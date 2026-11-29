@@ -20,7 +20,7 @@ export const GET: APIRoute = () => {
     ...catalog.tools.map((tool) => tool.path)
   ]);
   const urls = [...routes].sort().map((route) => {
-    const canonicalRoute = route === "/" ? "/" : route.replace(/\\/+$/, "") + "/";
+    const canonicalRoute = route === "/" ? "/" : "/" + route.split("/").filter(Boolean).join("/") + "/";
     return "  <url><loc>" + escapeXml(site + canonicalRoute) + "</loc></url>";
   })
   ).join("\n");
