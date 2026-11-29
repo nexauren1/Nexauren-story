@@ -4,8 +4,8 @@
   "description": "Ferramentas digitais para criar, editar e resolver.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0c1530",
-  "theme_color": "#0c1530",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/favicon.png",
