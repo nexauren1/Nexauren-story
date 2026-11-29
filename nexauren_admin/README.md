@@ -32,7 +32,7 @@ O Admin renova o token antes de validar o claim. Uma conta comum do Nexauren Sto
 
 Instala Flutter 3.44 ou superior e Dart 3.12 ou superior. A partir desta pasta:
 
-    flutter create --platforms=android --project-name nexauren_admin --org com.nexauren .
+    flutter create --platforms=android --project-name admin --org com.nexauren .
     flutter pub get
     flutter analyze
     flutter run
