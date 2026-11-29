@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import StoreCatalog from "../components/StoreCatalog";
+import { storeSeedApps } from "../data/storeSeed";
 ---
 <SiteLayout title="Nexauren Store | Aplicações Android oficiais" description="Explora e instala aplicações Android criadas pela Nexauren. Consulta versões e ligações oficiais de distribuição." showAds={false}>
   <div class="site-shell">
@@ -11,6 +12,22 @@ import StoreCatalog from "../components/StoreCatalog";
       <nav class="nx-breadcrumb" aria-label="Trilho de navegação"><a href="/">Início</a><span>›</span><span aria-current="page">Nexauren Store</span></nav>
       <StoreCatalog client:load />
     </main>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Aplicações Android da Nexauren",
+      "itemListElement": storeSeedApps.map((app, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "item": {
+          "@type": "SoftwareApplication",
+          "name": app.name,
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": app.minimumAndroid || "Android",
+          "url": app.apkPureUrl
+        }
+      }))
+    })}></script>
     <SiteFooter />
   </div>
 </SiteLayout>
