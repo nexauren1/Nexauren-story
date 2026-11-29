@@ -4,6 +4,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null && request.auth.token.admin == true;
     }
+
     match /users/{userId} {
       allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
       match /favorites/{favoriteId} {
@@ -13,10 +14,23 @@ service cloud.firestore {
         allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
       }
     }
+
     match /articles/{articleId} {
       allow read: if isAdmin() || resource.data.status == "published";
       allow create, update, delete: if isAdmin();
     }
+
+    // Public reads are restricted to published store entries. All changes require admin.
+    match /storeApps/{appId} {
+      allow read: if isAdmin() || resource.data.status == "published";
+      allow create, update, delete: if isAdmin();
+
+      match /versions/{versionId} {
+        allow read: if isAdmin() || resource.data.status == "published";
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
