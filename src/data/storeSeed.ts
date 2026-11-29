@@ -1,13 +1,93 @@
 export type StoreSeedApp = {
-  id: string; slug: string; name: string; summary: string; description: string;
-  packageId: string; category: string; iconText: string; latestVersion: string;
-  minimumAndroid: string; apkPureUrl: string; downloadUrl: string; sortOrder: number; featured: boolean;
+  id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  description: string;
+  packageId: string;
+  category: string;
+  iconText: string;
+  latestVersion: string;
+  minimumAndroid: string;
+  downloadUrl: string;
+  sortOrder: number;
+  featured: boolean;
 };
 
 export const storeSeedApps: StoreSeedApp[] = [
-  { id:"image-tools", slug:"image-tools", name:"Image Tools: Edit & Resize", summary:"Ferramentas de imagem para o dia a dia.", description:"Redimensiona, comprime, converte e prepara imagens no Android através de um conjunto de ferramentas num único aplicativo.", packageId:"com.nexauren.imagetools", category:"Imagem e produtividade", iconText:"IT", latestVersion:"1.21.0", minimumAndroid:"Android 10+", apkPureUrl:"https://apkpure.com/p/com.nexauren.imagetools", downloadUrl:"", sortOrder:1, featured:true },
-  { id:"pdf-max", slug:"pdf-max", name:"PDF Max: PDF Editor, Reader & Converter", summary:"Lê e organiza documentos PDF no Android.", description:"Um conjunto de ferramentas para ler, organizar, editar, comprimir e converter documentos PDF.", packageId:"com.nexauren.pdfmax", category:"Documentos", iconText:"PDF", latestVersion:"", minimumAndroid:"Android", apkPureUrl:"https://apkpure.com/pdf-max-pdf-editor-reader-converter/com.nexauren.pdfmax", downloadUrl:"", sortOrder:2, featured:true },
-  { id:"qr-studio", slug:"qr-studio", name:"QR Studio", summary:"Cria e lê códigos QR e códigos de barras.", description:"Cria, personaliza, lê, organiza e partilha códigos QR e códigos de barras diretamente no telemóvel.", packageId:"com.nexauren.qr_studio", category:"Produtividade", iconText:"QR", latestVersion:"", minimumAndroid:"Android", apkPureUrl:"https://apkpure.com/qr-studio-qr-code-barcode/com.nexauren.qr_studio", downloadUrl:"", sortOrder:3, featured:true },
-  { id:"archiver", slug:"archiver", name:"Archiver", summary:"Mantém ficheiros compactados organizados.", description:"Gestão de arquivos compactados para manter documentos e ficheiros organizados no Android.", packageId:"com.nexauren.archiver", category:"Ficheiros", iconText:"A", latestVersion:"", minimumAndroid:"Android", apkPureUrl:"https://apkpure.com/p/com.nexauren.archiver", downloadUrl:"", sortOrder:4, featured:false },
-  { id:"music-player", slug:"music-player", name:"Music Player", summary:"Ouve e organiza música no teu dispositivo.", description:"Leitor de música para ouvir e organizar ficheiros de áudio guardados no dispositivo Android.", packageId:"com.nexauren.musicplayer2", category:"Áudio", iconText:"♫", latestVersion:"", minimumAndroid:"Android", apkPureUrl:"https://apkpure.com/br/music-player/com.nexauren.musicplayer2", downloadUrl:"", sortOrder:5, featured:false }
+  {
+    id: "image-tools",
+    slug: "image-tools",
+    name: "Image Tools: Edit & Resize",
+    summary: "Um conjunto de ferramentas para editar imagens no Android.",
+    description: "Redimensiona, comprime, converte, recorta e prepara imagens através de ferramentas práticas num único aplicativo.",
+    packageId: "com.nexauren.imagetools",
+    category: "Imagem e produtividade",
+    iconText: "IT",
+    latestVersion: "1.21.0",
+    minimumAndroid: "Android 10+",
+    downloadUrl: "",
+    sortOrder: 1,
+    featured: true
+  },
+  {
+    id: "pdf-max",
+    slug: "pdf-max",
+    name: "PDF Max: PDF Editor, Reader & Converter",
+    summary: "Lê, organiza, edita e converte documentos PDF.",
+    description: "Um conjunto de ferramentas para ler, organizar, editar, comprimir e converter documentos PDF no Android.",
+    packageId: "com.nexauren.pdfmax",
+    category: "Documentos",
+    iconText: "PDF",
+    latestVersion: "",
+    minimumAndroid: "Android",
+    downloadUrl: "",
+    sortOrder: 2,
+    featured: true
+  },
+  {
+    id: "qr-studio",
+    slug: "qr-studio",
+    name: "QR Studio",
+    summary: "Cria, personaliza e lê códigos QR e de barras.",
+    description: "Cria, personaliza, lê, organiza e partilha códigos QR e códigos de barras diretamente no telemóvel.",
+    packageId: "com.nexauren.qr_studio",
+    category: "Produtividade",
+    iconText: "QR",
+    latestVersion: "",
+    minimumAndroid: "Android",
+    downloadUrl: "",
+    sortOrder: 3,
+    featured: true
+  },
+  {
+    id: "archiver",
+    slug: "archiver",
+    name: "Archiver",
+    summary: "Gere e organiza ficheiros compactados.",
+    description: "Uma aplicação para gerir ficheiros compactados e manter documentos organizados no Android.",
+    packageId: "com.nexauren.archiver",
+    category: "Ficheiros",
+    iconText: "A",
+    latestVersion: "",
+    minimumAndroid: "Android",
+    downloadUrl: "",
+    sortOrder: 4,
+    featured: false
+  },
+  {
+    id: "music-player",
+    slug: "music-player",
+    name: "Music Player",
+    summary: "Ouve e organiza música no teu dispositivo.",
+    description: "Leitor de música para ouvir e organizar ficheiros de áudio guardados no dispositivo Android.",
+    packageId: "com.nexauren.musicplayer2",
+    category: "Áudio",
+    iconText: "♫",
+    latestVersion: "",
+    minimumAndroid: "Android",
+    downloadUrl: "",
+    sortOrder: 5,
+    featured: false
+  }
 ];
