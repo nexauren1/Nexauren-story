@@ -214,3 +214,222 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Final component pass: target the actual components used by the site. */
+.ns-desktop-nav a[data-primary-nav] {
+  border:1px solid rgba(20,91,255,.26);
+  background:rgba(20,91,255,.11);
+  color:var(--ns-text);
+}
+.ns-desktop-nav a[data-primary-nav]:hover,
+.ns-desktop-nav a[data-primary-nav].active {
+  border-color:rgba(20,91,255,.48);
+  background:rgba(20,91,255,.2);
+}
+.ns-desktop-nav a[data-primary-nav].active:after {background:var(--brand-teal)}
+.ns-mobile-nav.open {
+  border-color:var(--ns-line-strong);
+}
+.ns-mobile-nav>a.active,
+.ns-mobile-nav>a[aria-current="page"] {
+  color:var(--ns-text);
+  background:rgba(20,91,255,.16);
+  box-shadow:inset 3px 0 0 var(--brand-blue);
+}
+.ns-mobile-nav>a[data-primary-nav] {
+  color:var(--ns-text);
+  background:rgba(20,91,255,.1);
+}
+.ns-mobile-nav>a[data-primary-nav].active {
+  background:rgba(20,91,255,.2);
+}
+.ns-menu-toggle[aria-expanded="true"] {
+  border-color:var(--brand-blue);
+  background:rgba(20,91,255,.16);
+}
+
+/* Consistent surfaces for the real app catalogue and site footer. */
+.app-product-card {
+  background:var(--ns-panel)!important;
+  border:1px solid var(--ns-line)!important;
+  border-radius:20px;
+  box-shadow:var(--ns-shadow);
+  color:var(--ns-text);
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.app-product-card:hover {
+  transform:translateY(-3px);
+  border-color:var(--ns-line-strong)!important;
+  box-shadow:0 22px 48px rgba(0,0,0,.14);
+}
+.app-product-info h2 {color:var(--ns-text)}
+.app-product-info p,.app-product-meta {color:var(--ns-muted)}
+.app-product-meta span {
+  border:1px solid var(--ns-line);
+  border-radius:999px;
+  background:var(--ns-panel2);
+  color:var(--ns-muted);
+}
+.app-catalog-note,.app-development-strip,.apps-catalog-toolbar {
+  border-color:var(--ns-line);
+  background:var(--ns-panel);
+  color:var(--ns-text);
+}
+.app-catalog-note small,.app-development-strip small,
+.apps-catalog-toolbar span {color:var(--ns-muted)}
+.ns-footer {
+  border-color:var(--ns-line);
+  background:var(--ns-panel);
+  box-shadow:var(--ns-shadow);
+  color:var(--ns-text);
+}
+.ns-footer .ns-brand-name {color:var(--ns-text)}
+.ns-footer .ns-brand-name b {color:#54A5FF}
+.ns-footer .ns-footer-column a {color:var(--ns-muted)}
+.ns-footer .ns-footer-column a:hover {color:#54A5FF}
+.ns-footer .ns-footer-bottom {border-color:var(--ns-line);color:var(--ns-dim)}
+html[data-theme="light"] .ns-footer {
+  background:rgba(255,255,255,.96);
+  box-shadow:0 18px 48px rgba(40,73,130,.09);
+}
+html[data-theme="light"] .ns-quick-tools,
+html[data-theme="light"] .ns-blog-secondary {
+  border-color:var(--ns-line);
+  background:linear-gradient(120deg,#fff,#EAF2FF);
+}
+html[data-theme="light"] .ns-quick-tools h2,
+html[data-theme="light"] .ns-blog-secondary h2 {color:var(--ns-text)}
+html[data-theme="light"] .ns-quick-tools p,
+html[data-theme="light"] .ns-blog-secondary p {color:var(--ns-muted)}
+html[data-theme="light"] .ns-quick-tool {
+  border-color:var(--ns-line);
+  background:#fff;
+  color:var(--ns-text);
+}
+
+/* Shared tool controls: predictable spacing, contrast and feedback. */
+.tool-page,.ns-tool-page {color:var(--ns-text)}
+.tool-page-header,.ns-tool-heading {min-width:0}
+.tool-title,.ns-tool-heading-copy {min-width:0}
+.tool-page-header .tool-title h1,
+.ns-tool-heading-copy h1 {overflow-wrap:anywhere}
+.tool-panel,.universal-tool .tool-panel,.ns-compressor-card {
+  background:var(--ns-panel);
+  border-color:var(--ns-line);
+  color:var(--ns-text);
+}
+.tool-panel label,.universal-tool label {color:var(--ns-muted)}
+.tool-panel input,.tool-panel select,.tool-panel textarea,
+.universal-tool input,.universal-tool select,.universal-tool textarea {
+  background:var(--ns-bg2);
+  color:var(--ns-text);
+}
+.tool-panel input::placeholder,.tool-panel textarea::placeholder,
+.universal-tool input::placeholder,.universal-tool textarea::placeholder {
+  color:var(--ns-dim);
+}
+.tool-page-premium .universal-tool .universal-settings {
+  background:radial-gradient(ellipse at 100% 0,rgba(20,91,255,.12),transparent 48%),var(--ns-panel);
+}
+.universal-tool .universal-input-panel,
+.universal-tool .universal-result-panel {
+  background:var(--ns-panel);
+}
+.universal-tool .universal-editor,
+.universal-tool .universal-result {
+  border-color:var(--ns-line-strong);
+  border-radius:13px;
+  background:var(--ns-bg2);
+  color:var(--ns-text);
+}
+.universal-tool .engine-status,
+.universal-tool .engine-assurance {
+  border-color:var(--ns-line);
+  background:var(--ns-panel2);
+  color:var(--ns-muted);
+}
+.universal-tool .progress-track,
+.ns-compressor-progress .track {
+  overflow:hidden;
+  border-radius:999px;
+  background:var(--ns-bg2);
+}
+.universal-tool .progress-fill {
+  border-radius:inherit;
+  background:linear-gradient(90deg,var(--brand-teal),var(--brand-blue),var(--brand-pink));
+}
+.universal-tool .primary-button,
+.tool-page .primary-button,
+.ns-tool-page .primary-button {
+  min-height:46px;
+  border-radius:12px;
+}
+.universal-tool .secondary-button,
+.tool-page .secondary-button {
+  min-height:42px;
+  border:1px solid var(--ns-line-strong);
+  border-radius:11px;
+  background:var(--ns-panel2);
+  color:var(--ns-text);
+}
+.universal-tool .secondary-button:hover,
+.tool-page .secondary-button:hover {
+  border-color:var(--brand-blue);
+  background:rgba(20,91,255,.12);
+}
+.universal-tool button:disabled,.tool-page button:disabled,
+.ns-tool-page button:disabled {opacity:.55;cursor:not-allowed}
+.universal-tool .tool-empty {
+  border:1px dashed var(--ns-line-strong);
+  border-radius:14px;
+  background:var(--ns-bg2);
+  color:var(--ns-muted);
+}
+.universal-tool .universal-download-row {
+  border-color:var(--ns-line);
+  background:var(--ns-panel2);
+}
+.universal-tool .universal-download-row small {color:var(--ns-muted)}
+.ns-tool-benefits span,.tool-trust-strip span {
+  border-color:var(--ns-line);
+  background:var(--ns-panel);
+}
+[role="alert"],.error-banner,.ns-compressor-error {
+  border-color:rgba(229,57,80,.34)!important;
+  background:rgba(229,57,80,.09)!important;
+  color:var(--brand-red);
+}
+[role="status"],.success-banner,.ns-compressor-success {
+  border-color:rgba(18,168,107,.3)!important;
+  background:rgba(18,168,107,.09)!important;
+  color:var(--brand-green);
+}
+
+/* Responsive finish for narrow phones and small tablets. */
+@media(max-width:800px) {
+  .ns-header-inner {gap:10px}
+  .ns-mobile-nav.open {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ns-mobile-nav>a {min-width:0}
+  .ns-mobile-nav>a[data-primary-nav] {font-weight:800}
+  .ns-tool-heading,.tool-page-header {gap:13px}
+  .tool-page,.ns-tool-page {padding-left:0;padding-right:0}
+  .universal-tool-main {grid-template-columns:minmax(0,1fr)!important}
+  .universal-tool .universal-settings {order:2}
+  .universal-tool .universal-input-panel {order:1}
+  .universal-tool .universal-result-panel {order:3}
+  .app-product-card {grid-template-columns:56px minmax(0,1fr)}
+}
+@media(max-width:520px) {
+  .ns-mobile-nav.open {gap:4px;padding:8px}
+  .ns-mobile-nav>a {padding:12px 10px;font-size:12px}
+  .ns-mobile-controls {gap:8px}
+  .ns-footer {padding:22px 14px 13px;border-radius:16px}
+  .ns-footer-main {gap:17px}
+  .app-product-card {grid-template-columns:46px minmax(0,1fr);gap:10px}
+  .app-product-card>.primary-button {grid-column:1/-1;width:100%;margin-top:5px}
+  .universal-tool .panel-topline {align-items:flex-start;gap:8px}
+  .universal-tool .text-output-count {white-space:nowrap}
+  .universal-tool .universal-result-actions {gap:8px}
+  .universal-tool .universal-result-actions button {width:100%}
+}
