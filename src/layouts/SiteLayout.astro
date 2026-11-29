@@ -14,7 +14,8 @@ const {
   noIndex = false,
   showAds = true
 } = Astro.props;
-const canonicalPath = Astro.url.pathname === "/" ? "/" : "/" + Astro.url.pathname.replace(/^\\/+|\\/+$/g, "") + "/";
+const cleanPath = Astro.url.pathname.split("/").filter(Boolean).join("/");
+const canonicalPath = cleanPath ? "/" + cleanPath + "/" : "/";
 const canonical = new URL(canonicalPath, "https://nexaurenstory.com").toString();
 const robots = noIndex ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
