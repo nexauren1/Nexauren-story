@@ -116,7 +116,8 @@ for (const tool of active.tools) {
     }
     verifyOrganization(html, tool.path);
     verifyBreadcrumb(html, tool.path);
-    if (!sitemap.includes(site + tool.path.replace(/\\/+$/, "") + "/")) {
+    const canonicalToolPath = "/" + tool.path.split("/").filter(Boolean).join("/") + "/";
+    if (!sitemap.includes(site + canonicalToolPath)) {
       errors.push("Página ausente no sitemap: " + tool.path);
     }
     if (!toolsPage.includes('href="' + tool.path + '"')) {
