@@ -1,5 +1,11 @@
 ---
 const current = Astro.url.pathname;
+const isHome = current === "/";
+const isTools = current.startsWith("/tools");
+const isApps = current === "/apps";
+const isAbout = current === "/about";
+const isContact = current === "/contact";
+const isAccount = current === "/account";
 ---
 <header class="ns-header">
   <div class="ns-header-inner">
@@ -8,11 +14,11 @@ const current = Astro.url.pathname;
       <span class="ns-brand-name">Nexauren <b>Story</b></span>
     </a>
     <nav class="ns-desktop-nav" aria-label="Navegação principal">
-      <a href="/" class:list={{active:current==="/"}}>Início</a>
-      <a href="/tools" class:list={{active:current.startsWith("/tools")}}>Ferramentas</a>
-      <a href="/apps" class:list={{active:current==="/apps"}}>Aplicações</a>
-      <a href="/about" class:list={{active:current==="/about"}}>Sobre</a>
-      <a href="/contact" class:list={{active:current==="/contact"}}>Contacto</a>
+      <a href="/" class:list={{active:isHome}} aria-current={isHome ? "page" : undefined}>Início</a>
+      <a href="/tools" data-primary-nav class:list={{active:isTools}} aria-current={isTools ? "page" : undefined}>Ferramentas</a>
+      <a href="/apps" class:list={{active:isApps}} aria-current={isApps ? "page" : undefined}>Aplicações</a>
+      <a href="/about" class:list={{active:isAbout}} aria-current={isAbout ? "page" : undefined}>Sobre</a>
+      <a href="/contact" class:list={{active:isContact}} aria-current={isContact ? "page" : undefined}>Contacto</a>
     </nav>
     <div class="ns-header-actions">
       <form class="ns-header-search" action="/tools" method="get" role="search">
@@ -27,21 +33,21 @@ const current = Astro.url.pathname;
           <option value="pt">PT</option>
         </select>
       </label>
-      <a class="ns-account-link" href="/account"><span aria-hidden="true">◉</span><span>Conta</span></a>
-      <button class="ns-menu-toggle" type="button" data-menu-toggle aria-label="Abrir menu" aria-expanded="false">
+      <a class="ns-account-link" href="/account" aria-current={isAccount ? "page" : undefined}><span aria-hidden="true">◉</span><span>Conta</span></a>
+      <button class="ns-menu-toggle" type="button" data-menu-toggle aria-label="Abrir menu" aria-controls="ns-mobile-navigation" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
   </div>
 </header>
-<nav class="ns-mobile-nav" data-mobile-menu aria-label="Navegação móvel">
+<nav id="ns-mobile-navigation" class="ns-mobile-nav" data-mobile-menu aria-label="Navegação móvel">
   <form class="ns-mobile-search" action="/tools" method="get" role="search"><label class="sr-only" for="ns-mobile-search-input">Pesquisar ferramentas</label><input id="ns-mobile-search-input" type="search" name="q" placeholder="Pesquisar ferramentas..." /><button type="submit" aria-label="Pesquisar">⌕</button></form>
-  <a href="/">Início</a>
-  <a href="/tools">Ferramentas</a>
-  <a href="/apps">Aplicações</a>
-  <a href="/about">Sobre</a>
-  <a href="/contact">Contacto</a>
-  <a href="/account">A minha conta</a>
+  <a href="/" class:list={{active:isHome}} aria-current={isHome ? "page" : undefined}>Início</a>
+  <a href="/tools" data-primary-nav class:list={{active:isTools}} aria-current={isTools ? "page" : undefined}>Ferramentas</a>
+  <a href="/apps" class:list={{active:isApps}} aria-current={isApps ? "page" : undefined}>Aplicações</a>
+  <a href="/about" class:list={{active:isAbout}} aria-current={isAbout ? "page" : undefined}>Sobre</a>
+  <a href="/contact" class:list={{active:isContact}} aria-current={isContact ? "page" : undefined}>Contacto</a>
+  <a href="/account" class:list={{active:isAccount}} aria-current={isAccount ? "page" : undefined}>A minha conta</a>
   <div class="ns-mobile-controls">
     <label>Idioma <select data-language-select aria-label="Idioma do site"><option value="en">English</option><option value="pt">Português</option></select></label>
     <button class="ns-icon-button" type="button" data-theme-toggle aria-label="Ativar modo claro"><span data-theme-icon>☼</span> Tema</button>
