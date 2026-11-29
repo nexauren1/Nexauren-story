@@ -1,0 +1,25 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+---
+<SiteLayout title="Página não encontrada — Nexauren Story" description="A página que procuras não está disponível. Explora as ferramentas online ou visita a Nexauren Store." noIndex={true} showAds={false}>
+  <div class="site-shell">
+    <SiteHeader />
+    <main class="ns-main simple-page" id="main-content">
+      <section class="ns-page-hero" aria-labelledby="not-found-title">
+        <div>
+          <span class="ns-eyebrow"><i aria-hidden="true">404</i> PÁGINA NÃO ENCONTRADA</span>
+          <h1 id="not-found-title">Este caminho não leva <em>a lado nenhum.</em></h1>
+          <p>O endereço pode estar incorreto ou a página pode ter sido movida. Podes voltar ao início ou continuar a explorar as ferramentas da Nexauren.</p>
+          <div class="ns-hero-actions">
+            <a class="ns-button ns-button-primary" href="/">Voltar à página inicial <span aria-hidden="true">↗</span></a>
+            <a class="ns-button" href="/tools" style="border:1px solid #DDE6F4;color:#145BFF;background:#fff">Explorar ferramentas <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="ns-page-hero-art" aria-hidden="true"><span class="ns-toolbox-symbol">404</span></div>
+      </section>
+    </main>
+    <SiteFooter />
+  </div>
+</SiteLayout>
