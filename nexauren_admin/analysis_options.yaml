@@ -6,3 +6,5 @@ linter:
     prefer_const_constructors: true
     prefer_final_locals: true
     require_trailing_commas: true
+    prefer_interpolation_to_compose_strings: false
+    unnecessary_underscores: false
