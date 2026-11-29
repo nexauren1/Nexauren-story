@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { getFirebaseClient } from "../lib/firebase";
 import FavoriteButton from "./FavoriteButton";
+import TrackedLink from "./TrackedLink";
 import { storeSeedApps, type StoreSeedApp } from "../data/storeSeed";
 
 type StoreApp = StoreSeedApp & { status?: string; iconUrl?: string; versionCode?: number };
@@ -111,7 +112,7 @@ export default function StoreCatalog() {
               </div>
               <div className="nx-store-card-actions">
                 <FavoriteButton itemId={"app-" + app.id} title={app.name} kind="app" href={destination || "/apps"} />
-                {destination ? <a className="nx-store-download" href={destination} target="_blank" rel="noopener noreferrer" aria-label={(direct ? "Baixar " : "Abrir página de ") + app.name}>{direct ? "Baixar APK" : "Obter aplicação"} <span>↗</span></a> : <span className="nx-store-coming">A preparar</span>}
+                {destination ? <TrackedLink activityId={"open-store-app-" + app.id} activityTitle={"Abriu " + app.name + " na Nexauren Store"} className="nx-store-download" href={destination} aria-label={(direct ? "Baixar " : "Abrir página de ") + app.name}>{direct ? "Baixar APK" : "Obter aplicação"} <span>↗</span></TrackedLink> : <span className="nx-store-coming">A preparar</span>}
               </div>
               <details className="nx-store-details">
                 <summary>Detalhes da aplicação <span>＋</span></summary>
