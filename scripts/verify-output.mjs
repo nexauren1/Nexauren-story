@@ -23,8 +23,8 @@ if (!adsTxt.split("\n").includes(adsPublisherLine)) {
 if (!homePage.includes('href="/favicon.png"')) {
   errors.push("Favicon PNG não está ligado no cabeçalho do site.");
 }
-if (!homePage.includes('content="https://nexaurenstory.com/favicon.png"')) {
-  errors.push("Imagem social não aponta para o logótipo Nexauren.");
+if (!homePage.includes('content="https://nexaurenstory.com/og-cover.svg"')) {
+  errors.push("Imagem social não aponta para a imagem de partilha da Nexauren.");
 }
 const adsScriptMarker = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
 const adsScriptCount = homePage.split(adsScriptMarker).length - 1;
