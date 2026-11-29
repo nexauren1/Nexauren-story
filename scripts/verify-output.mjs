@@ -11,6 +11,9 @@ const categoryPages = new Map();
 const errors = [];
 
 const homePage = await readFile("dist/index.html", "utf8");
+const notFoundPage = await readFile("dist/404.html", "utf8");
+if (!notFoundPage.includes('name="robots" content="noindex,nofollow"')) errors.push("Página 404 deve permanecer fora dos resultados de pesquisa.");
+if (sitemap.includes(site + "/404")) errors.push("Página 404 não deve aparecer no sitemap.");
 const adsTxt = await readFile("dist/ads.txt", "utf8");
 const adsPublisherLine = "google.com, pub-2381605116846917, DIRECT, f08c47fec0942fa0";
 const faviconPng = await readFile("dist/favicon.png");
@@ -23,6 +26,7 @@ if (!adsTxt.split("\n").includes(adsPublisherLine)) {
 if (!homePage.includes('href="/favicon.png"')) {
   errors.push("Favicon PNG não está ligado no cabeçalho do site.");
 }
+if (!homePage.includes('href="https://www.nexaurenstory.com/"')) errors.push("A página inicial não liga ao domínio actual do Nexauren News.");
 if (!homePage.includes('content="https://nexaurenstory.com/og-cover.svg"')) {
   errors.push("Imagem social não aponta para a imagem de partilha da Nexauren.");
 }
@@ -132,8 +136,8 @@ for (const tool of active.tools) {
   }
 }
 
-if (!redirects.includes("/blog https://nexauren.blogspot.com/?m=1 301")) errors.push("Redirect permanente /blog para Blogger ausente.");
-if (!redirects.includes("/blog/* https://nexauren.blogspot.com/?m=1 301")) errors.push("Redirect dos artigos antigos para Blogger ausente.");
+if (!redirects.includes("/blog https://www.nexaurenstory.com/ 301")) errors.push("Redirect permanente /blog para o domínio actual do Nexauren News ausente.");
+if (!redirects.includes("/blog/* https://www.nexaurenstory.com/ 301")) errors.push("Redirect dos artigos antigos para o domínio actual do Nexauren News ausente.");
 
 for (const route of ["/about", "/contact"]) {
   if (!sitemap.includes(site + route)) errors.push("Página institucional ausente do sitemap: " + route);
