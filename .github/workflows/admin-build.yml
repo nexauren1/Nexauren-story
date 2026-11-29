@@ -28,6 +28,15 @@ jobs:
       - name: Generate Android project files
         working-directory: nexauren_admin
         run: flutter create --platforms=android --project-name admin --org com.nexauren .
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('nexauren_admin/android/**/*.gradle*', 'nexauren_admin/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
       - name: Resolve packages
         working-directory: nexauren_admin
         run: flutter pub get
