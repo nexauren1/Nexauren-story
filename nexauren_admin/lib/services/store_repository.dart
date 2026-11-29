@@ -1,5 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+bool _isFirstPartyApkUrl(Uri uri) {
+  if (uri.scheme != 'https:' || !uri.path.toLowerCase().endsWith('.apk')) return false;
+  final host = uri.host.toLowerCase();
+  final ownDomain = host == 'nexaurenstory.com' || host == 'www.nexaurenstory.com';
+  final githubRelease = host == 'github.com'
+      && uri.pathSegments.isNotEmpty
+      && uri.pathSegments.first.toLowerCase() == 'nexauren1'
+      && uri.path.toLowerCase().contains('/releases/download/');
+  final firebaseStorage = host == 'firebasestorage.googleapis.com'
+      || host.endsWith('.firebasestorage.app')
+      || host.endsWith('.appspot.com');
+  final blockedStore = host == 'apkpure.com' || host.endsWith('.apkpure.com');
+  return !blockedStore && (ownDomain || githubRelease || firebaseStorage);
+}
+
 class StoreApp {
   const StoreApp({required this.id, required this.data});
   final String id;
@@ -43,11 +58,11 @@ class StoreRepository {
     final existing = await _apps.get();
     final existingIds = existing.docs.map((doc) => doc.id).toSet();
     final seeds = <Map<String, dynamic>>[
-      {'id':'image-tools','slug':'image-tools','name':'Image Tools: Edit & Resize','shortDescription':'Ferramentas de imagem para o dia a dia.','description':'Redimensiona, comprime, converte e prepara imagens no Android.','packageId':'com.nexauren.imagetools','category':'Imagem e produtividade','iconText':'IT','latestVersion':'1.21.0','minimumAndroid':'Android 10+','apkPureUrl':'https://apkpure.com/p/com.nexauren.imagetools','downloadUrl':'','sortOrder':1,'featured':true},
-      {'id':'pdf-max','slug':'pdf-max','name':'PDF Max: PDF Editor, Reader & Converter','shortDescription':'Lê e organiza documentos PDF no Android.','description':'Ferramentas para ler, organizar, editar, comprimir e converter documentos PDF.','packageId':'com.nexauren.pdfmax','category':'Documentos','iconText':'PDF','latestVersion':'','minimumAndroid':'Android','apkPureUrl':'https://apkpure.com/pdf-max-pdf-editor-reader-converter/com.nexauren.pdfmax','downloadUrl':'','sortOrder':2,'featured':true},
-      {'id':'qr-studio','slug':'qr-studio','name':'QR Studio','shortDescription':'Cria e lê códigos QR e códigos de barras.','description':'Cria, personaliza, lê, organiza e partilha códigos QR e códigos de barras.','packageId':'com.nexauren.qr_studio','category':'Produtividade','iconText':'QR','latestVersion':'','minimumAndroid':'Android','apkPureUrl':'https://apkpure.com/qr-studio-qr-code-barcode/com.nexauren.qr_studio','downloadUrl':'','sortOrder':3,'featured':true},
-      {'id':'archiver','slug':'archiver','name':'Archiver','shortDescription':'Mantém ficheiros compactados organizados.','description':'Gestão de arquivos compactados para manter documentos e ficheiros organizados.','packageId':'com.nexauren.archiver','category':'Ficheiros','iconText':'A','latestVersion':'','minimumAndroid':'Android','apkPureUrl':'https://apkpure.com/p/com.nexauren.archiver','downloadUrl':'','sortOrder':4,'featured':false},
-      {'id':'music-player','slug':'music-player','name':'Music Player','shortDescription':'Ouve e organiza música no teu dispositivo.','description':'Leitor de música para ouvir e organizar ficheiros de áudio no Android.','packageId':'com.nexauren.musicplayer2','category':'Áudio','iconText':'♫','latestVersion':'','minimumAndroid':'Android','apkPureUrl':'https://apkpure.com/br/music-player/com.nexauren.musicplayer2','downloadUrl':'','sortOrder':5,'featured':false},
+      {'id':'image-tools','slug':'image-tools','name':'Image Tools: Edit & Resize','shortDescription':'Ferramentas de imagem para o dia a dia.','description':'Redimensiona, comprime, converte e prepara imagens no Android.','packageId':'com.nexauren.imagetools','category':'Imagem e produtividade','iconText':'IT','latestVersion':'1.21.0','minimumAndroid':'Android 10+','downloadUrl':'','sortOrder':1,'featured':true},
+      {'id':'pdf-max','slug':'pdf-max','name':'PDF Max: PDF Editor, Reader & Converter','shortDescription':'Lê e organiza documentos PDF no Android.','description':'Ferramentas para ler, organizar, editar, comprimir e converter documentos PDF.','packageId':'com.nexauren.pdfmax','category':'Documentos','iconText':'PDF','latestVersion':'','minimumAndroid':'Android','downloadUrl':'','sortOrder':2,'featured':true},
+      {'id':'qr-studio','slug':'qr-studio','name':'QR Studio','shortDescription':'Cria e lê códigos QR e códigos de barras.','description':'Cria, personaliza, lê, organiza e partilha códigos QR e códigos de barras.','packageId':'com.nexauren.qr_studio','category':'Produtividade','iconText':'QR','latestVersion':'','minimumAndroid':'Android','downloadUrl':'','sortOrder':3,'featured':true},
+      {'id':'archiver','slug':'archiver','name':'Archiver','shortDescription':'Mantém ficheiros compactados organizados.','description':'Gestão de arquivos compactados para manter documentos e ficheiros organizados.','packageId':'com.nexauren.archiver','category':'Ficheiros','iconText':'A','latestVersion':'','minimumAndroid':'Android','downloadUrl':'','sortOrder':4,'featured':false},
+      {'id':'music-player','slug':'music-player','name':'Music Player','shortDescription':'Ouve e organiza música no teu dispositivo.','description':'Leitor de música para ouvir e organizar ficheiros de áudio no Android.','packageId':'com.nexauren.musicplayer2','category':'Áudio','iconText':'♫','latestVersion':'','minimumAndroid':'Android','downloadUrl':'','sortOrder':5,'featured':false},
     ];
     final missing = seeds.where((seed) => !existingIds.contains(seed['id'])).toList();
     if (missing.isEmpty) return 0;
@@ -66,13 +81,18 @@ class StoreRepository {
     final current = await document.get();
     if ((id == null || id.isEmpty) && current.exists) throw StateError('Já existe uma aplicação com este identificador. Escolhe outro slug.');
     await document.set({
-      ...values, 'slug':slug, 'updatedAt':FieldValue.serverTimestamp(),
+      ...values, 'slug':slug, 'apkPureUrl':FieldValue.delete(), 'updatedAt':FieldValue.serverTimestamp(),
       if (!current.exists) 'createdAt':FieldValue.serverTimestamp(),
     }, SetOptions(merge:true));
     return document.id;
   }
 
   Future<void> addVersion(String appId, Map<String, dynamic> values) async {
+    final apkUrl = (values['apkUrl'] as String? ?? '').trim();
+    final apkUri = Uri.tryParse(apkUrl);
+    if (apkUri == null || !_isFirstPartyApkUrl(apkUri)) {
+      throw StateError('O APK deve ser um ficheiro .apk HTTPS alojado no domínio Nexauren, numa GitHub Release da conta nexauren1 ou no Firebase Storage. Links de outras lojas não são aceites.');
+    }
     final code = values['versionCode'] as int;
     final reference = _apps.doc(appId).collection('versions').doc(code.toString());
     if ((await reference.get()).exists) throw StateError('Já existe uma versão com este código interno.');
@@ -88,7 +108,9 @@ class StoreRepository {
     final version = selected.data()!;
     final apkUrl = (version['apkUrl'] as String? ?? '').trim();
     final uri = Uri.tryParse(apkUrl);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) throw StateError('A versão precisa de uma ligação HTTPS válida para o APK.');
+    if (uri == null || !_isFirstPartyApkUrl(uri)) {
+      throw StateError('A versão precisa de um ficheiro .apk direto alojado pela Nexauren ou numa GitHub Release da conta nexauren1. Links de outras lojas não são aceites.');
+    }
     final allVersions = await versionsRef.get();
     final batch = _db.batch();
     for (final oldVersion in allVersions.docs) {
