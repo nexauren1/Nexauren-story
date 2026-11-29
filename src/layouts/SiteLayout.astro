@@ -6,6 +6,7 @@ import "../styles/account-premium.css";
 import "../styles/compressor.css";
 import "../styles/nexauren-palette.css";
 import "../styles/store.css";
+import "../styles/elite-experience.css";
 import catalog from "../data/activeTools.json";
 const {
   title = "Nexauren Story — Free Online Tools & Technology",
@@ -13,7 +14,9 @@ const {
   noIndex = false,
   showAds = true
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, "https://nexaurenstory.com").toString();
+const cleanPath = Astro.url.pathname.split("/").filter(Boolean).join("/");
+const canonicalPath = cleanPath ? "/" + cleanPath : "/";
+const canonical = new URL(canonicalPath, "https://nexaurenstory.com").toString();
 const robots = noIndex ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isAccountWorkspace = currentPath === "/account";
@@ -28,7 +31,7 @@ const breadcrumbTrail = currentPath === "/tools"
     : currentTool
       ? [
           { name: "Início", url: "https://nexaurenstory.com/" },
-          { name: "Ferramentas", url: "https://nexaurenstory.com/tools" },
+          { name: "Ferramentas", url: "https://nexaurenstory.com/tools/" },
           { name: catalog.categories.find((category) => category.id === currentTool.category)?.name ?? "Ferramentas", url: "https://nexaurenstory.com/tools/" + currentTool.category },
           { name: currentTool.name }
         ]
@@ -63,7 +66,7 @@ const schema = {
       "@id": "https://nexaurenstory.com/#website",
       "name": "Nexauren Story",
       "url": "https://nexaurenstory.com/",
-      "inLanguage": ["en", "pt"],
+      "inLanguage": ["pt-PT", "en"],
       "publisher": { "@id": "https://nexaurenstory.com/#organization" }
     },
     {
@@ -74,19 +77,19 @@ const schema = {
       "description": description,
       "isPartOf": { "@id": "https://nexaurenstory.com/#website" },
       "publisher": { "@id": "https://nexaurenstory.com/#organization" },
-      "inLanguage": ["en", "pt"]
+      "inLanguage": "pt-PT"
     },
     ...(breadcrumbSchema ? [breadcrumbSchema] : [])
   ]
 };
 ---
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="pt-PT" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   {renderAds && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2381605116846917" crossorigin="anonymous"></script>}
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#081936" />
   <meta name="color-scheme" content="light" />
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
@@ -96,26 +99,25 @@ const schema = {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
   <link rel="apple-touch-icon" href="/favicon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="apple-mobile-web-app-title" content="Nexauren Story" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Nexauren Story" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:locale:alternate" content="pt_PT" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content="https://nexaurenstory.com/favicon.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="256" />
-  <meta property="og:image:height" content="256" />
-  <meta property="og:image:alt" content="Logótipo Nexauren: um N em gradiente azul, violeta e rosa." />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://nexaurenstory.com/og-cover.svg" />
+  <meta property="og:image:type" content="image/svg+xml" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Nexauren Story: ferramentas online, aplicações Android e tecnologia." />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content="https://nexaurenstory.com/favicon.png" />
-  <meta name="twitter:image:alt" content="Logótipo Nexauren: um N em gradiente azul, violeta e rosa." />
+  <meta name="twitter:image" content="https://nexaurenstory.com/og-cover.svg" />
+  <meta name="twitter:image:alt" content="Nexauren Story: ferramentas online, aplicações Android e tecnologia." />
   <title>{title}</title>
   <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}></script>
   <script is:inline>
@@ -128,6 +130,7 @@ const schema = {
   </script>
 </head>
 <body>
+  <a class="skip-to-content" href="#main-content">Saltar para o conteúdo principal</a>
   <div class="site-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="navigation-progress" data-navigation-progress></div>
   <slot />
@@ -306,7 +309,7 @@ const schema = {
       if (requestId !== languageRequestId) return;
       dictionary = nextDictionary;
       current = selected;
-      document.documentElement.lang = selected;
+      document.documentElement.lang = selected === "pt" ? "pt-PT" : "en";
       const localeMeta = document.querySelector('meta[property="og:locale"]');
       if (localeMeta) localeMeta.setAttribute("content", selected === "en" ? "en_US" : "pt_PT");
       const alternate = document.querySelector('meta[property="og:locale:alternate"]');
@@ -362,6 +365,8 @@ const schema = {
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "aria-description", "title", "alt", "class"] });
     observer.observe(document.head, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["content"] });
+    const mainContent = document.querySelector("main");
+    if (mainContent && !mainContent.id) mainContent.id = "main-content";
     let pendingDownload = null;
     let replayingDownload = false;
     let downloadDialog = null;

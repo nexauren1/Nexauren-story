@@ -103,7 +103,7 @@ Set the PUBLIC_FIREBASE_* variables in .env using the Firebase Web app configura
 - 78 dedicated tool pages across ten categories
 - /account — account, favorites and activity
 - /apps — Android app catalogue
-- Blog externo: https://nexauren.blogspot.com/?m=1 (redirects from /blog and /blog/*)
+- Blog externo: https://www.nexaurenstory.com/ (Blogger on the www subdomain; legacy /blog routes redirect there)
 - /about and /contact — public information pages
 - /privacy, /terms
 - Blog editorial management is handled in Blogger; no local article CMS is included.
