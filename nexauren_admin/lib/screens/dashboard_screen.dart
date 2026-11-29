@@ -5,6 +5,22 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/store_repository.dart';
 
+bool _isFirstPartyApkUrl(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null || uri.scheme != 'https' || !uri.path.toLowerCase().endsWith('.apk')) return false;
+  final host = uri.host.toLowerCase();
+  final ownDomain = host == 'nexaurenstory.com' || host == 'www.nexaurenstory.com';
+  final githubRelease = host == 'github.com'
+      && uri.pathSegments.isNotEmpty
+      && uri.pathSegments.first.toLowerCase() == 'nexauren1'
+      && uri.path.toLowerCase().contains('/releases/download/');
+  final firebaseStorage = host == 'firebasestorage.googleapis.com'
+      || host.endsWith('.firebasestorage.app')
+      || host.endsWith('.appspot.com');
+  final blockedStore = host == 'apkpure.com' || host.endsWith('.apkpure.com');
+  return !blockedStore && (ownDomain || githubRelease || firebaseStorage);
+}
+
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
   @override
@@ -54,13 +70,18 @@ class _OverviewTab extends StatelessWidget {
       return ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 30), children: [
         Container(
           padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(23), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF145BFF), Color(0xFF0A347F), Color(0xFF00A89C)])),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(23),
+            border: Border.all(color: const Color(0xFFE5EBF4)),
+            boxShadow: [BoxShadow(color: const Color(0xFF193565).withValues(alpha: .06), blurRadius: 26, offset: const Offset(0, 10))],
+          ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('CENTRO DE CONTROLO', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.6)),
+            const Text('CENTRO DE CONTROLO', style: TextStyle(color: Color(0xFF145BFF), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.6)),
             const SizedBox(height: 12),
-            const Text('A tua distribuição.\nSob o teu controlo.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -1)),
+            const Text('A tua distribuição.\nSob o teu controlo.', style: TextStyle(color: Color(0xFF172541), fontSize: 26, height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -1)),
             const SizedBox(height: 12),
-            const Text('Gere o catálogo Nexauren, prepara novas versões e publica quando estiverem prontas.', style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 12)),
+            const Text('Gere o catálogo Nexauren, prepara novas versões e publica quando estiverem prontas.', style: TextStyle(color: Color(0xFF65738B), height: 1.5, fontSize: 12)),
             const SizedBox(height: 18),
             Wrap(spacing: 9, runSpacing: 8, children: [_HeroMetric(label:'PUBLICADAS', value:published.toString()), _HeroMetric(label:'RASCUNHOS', value:drafts.toString())]),
           ]),
@@ -272,7 +293,7 @@ class AppEditorScreen extends StatefulWidget {
 
 class _AppEditorScreenState extends State<AppEditorScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name, _slug, _summary, _description, _package, _category, _minimumAndroid, _apkPure;
+  late final TextEditingController _name, _slug, _summary, _description, _package, _category, _minimumAndroid;
   bool _featured = false, _busy = false, _slugManuallyEdited = false;
 
   @override
@@ -286,12 +307,11 @@ class _AppEditorScreenState extends State<AppEditorScreen> {
     _package = TextEditingController(text: app?.packageId ?? '');
     _category = TextEditingController(text: app?.text('category') ?? 'Produtividade');
     _minimumAndroid = TextEditingController(text: app?.text('minimumAndroid') ?? 'Android');
-    _apkPure = TextEditingController(text: app?.text('apkPureUrl') ?? '');
     _featured = app?.flag('featured') ?? false;
   }
 
   @override
-  void dispose() { for (final c in [_name,_slug,_summary,_description,_package,_category,_minimumAndroid,_apkPure]) { c.dispose(); } super.dispose(); }
+  void dispose() { for (final c in [_name,_slug,_summary,_description,_package,_category,_minimumAndroid]) { c.dispose(); } super.dispose(); }
 
   String _makeSlug(String value) => value.toLowerCase().trim().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
 
@@ -328,7 +348,7 @@ class _AppEditorScreenState extends State<AppEditorScreen> {
       final id=await StoreRepository.instance.saveApp(id:widget.app?.id,values:{
         'name':trimmedName,'slug':_slug.text.trim(),'shortDescription':_summary.text.trim(),
         'description':_description.text.trim(),'packageId':_package.text.trim(),'category':_category.text.trim(),
-        'minimumAndroid':_minimumAndroid.text.trim(),'apkPureUrl':_apkPure.text.trim(),'featured':_featured,
+        'minimumAndroid':_minimumAndroid.text.trim(),'featured':_featured,
         'iconText':widget.app?.text('iconText','N')??(trimmedName.isEmpty?'N':trimmedName.substring(0,1).toUpperCase()),
         'sortOrder':widget.app?.number('sortOrder')??99,'status':widget.app?.status??'draft',
         'downloadUrl':widget.app?.text('downloadUrl')??'','latestVersion':widget.app?.latestVersion??'',
@@ -364,12 +384,12 @@ class _VersionEditorSheetState extends State<VersionEditorSheet> {
       const SizedBox(height:20),
       Text('Preparar nova versão',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.w900)),
       const SizedBox(height:6),
-      const Text('Cria uma GitHub Release e anexa o APK. Depois cola aqui a ligação direta do ficheiro.'),
+      const Text('Publica o APK numa GitHub Release do repositório da aplicação ou num alojamento controlado pela Nexauren. Regista aqui a ligação direta para o ficheiro .apk.'),
       const SizedBox(height:18),
       _field(_version,'Nome da versão',hint:'ex.: 1.22.0'),
       _field(_code,'Código interno (versionCode)',keyboardType:TextInputType.number,hint:'ex.: 122'),
       _field(_android,'Android mínimo',hint:'ex.: Android 10+'),
-      _field(_apk,'Ligação direta para o APK',keyboardType:TextInputType.url,hint:'https://github.com/.../releases/download/.../app.apk'),
+      _field(_apk,'Ligação direta para o APK',keyboardType:TextInputType.url,hint:'https://github.com/nexauren1/.../releases/download/.../app.apk'),
       _field(_release,'Página da GitHub Release (opcional)',keyboardType:TextInputType.url),
       _field(_notes,'Notas da versão',maxLines:3),
       _field(_size,'Tamanho do APK (opcional)',hint:'ex.: 18,4 MB'),
@@ -384,7 +404,7 @@ class _VersionEditorSheetState extends State<VersionEditorSheet> {
     child:TextFormField(controller:controller,keyboardType:keyboardType,maxLines:maxLines,decoration:InputDecoration(labelText:label,hintText:hint,alignLabelWithHint:maxLines>1),validator:(value){
       if([_version,_code,_android,_apk].contains(controller)&&(value==null||value.trim().isEmpty))return'Este campo é obrigatório.';
       if(controller==_code&&int.tryParse(value??'')==null)return'Introduz um número inteiro.';
-      if(controller==_apk){final uri=Uri.tryParse(value??'');if(uri==null||uri.scheme!='https'||uri.host.isEmpty)return'Usa um endereço HTTPS válido.';}
+      if(controller==_apk&&!_isFirstPartyApkUrl(value??''))return'Usa um ficheiro .apk HTTPS alojado no domínio Nexauren, numa GitHub Release da conta nexauren1 ou no Firebase Storage.';
       if(controller==_release&&value!=null&&value.trim().isNotEmpty){final uri=Uri.tryParse(value.trim());if(uri==null||uri.scheme!='https'||uri.host.isEmpty)return'Usa um endereço HTTPS válido.';}
       return null;
     }),
@@ -493,9 +513,9 @@ class _HeroMetric extends StatelessWidget {
   const _HeroMetric({required this.label,required this.value});
   final String label;final String value;
   @override
-  Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),decoration:BoxDecoration(color:Colors.white.withValues(alpha:.12),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white24)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    Text(value,style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)),
-    Text(label,style:const TextStyle(color:Colors.white70,fontSize:9,letterSpacing:.8)),
+  Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),decoration:BoxDecoration(color:const Color(0xFFF5F8FF),borderRadius:BorderRadius.circular(12),border:Border.all(color:const Color(0xFFE1EAF8))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Text(value,style:const TextStyle(color:Color(0xFF145BFF),fontSize:17,fontWeight:FontWeight.w900)),
+    Text(label,style:const TextStyle(color:Color(0xFF718098),fontSize:9,letterSpacing:.8)),
   ]));
 }
 
