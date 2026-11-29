@@ -2,7 +2,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.token.admin == true;
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    // Admin records can only be managed from the trusted Firebase Console.
+    // A signed-in user may read their own record to verify panel access.
+    match /admins/{adminUid} {
+      allow read: if request.auth != null && request.auth.uid == adminUid;
+      allow write: if false;
     }
 
     match /users/{userId} {
@@ -20,7 +33,6 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // Public reads are restricted to published store entries. All changes require admin.
     match /storeApps/{appId} {
       allow read: if isAdmin() || resource.data.status == "published";
       allow create, update, delete: if isAdmin();

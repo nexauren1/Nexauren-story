@@ -23,10 +23,11 @@ O site usa o projeto Firebase **nexauren-story-e8327**. O Admin precisa de uma a
 3. Conclui o registo e copia o **Firebase App ID Android**.
 4. Substitui **REPLACE_WITH_ANDROID_APP_ID** em **lib/firebase_options.dart** pelo App ID Android recebido.
 5. Em Authentication → Sign-in method, confirma que E-mail/Palavra-passe está ativo.
-6. A conta administrativa precisa do custom claim **admin: true**. Esse claim só deve ser atribuído num ambiente confiável com Firebase Admin SDK; nunca a partir desta aplicação.
-7. Publica as novas **firestore.rules** do repositório principal no Firestore.
+6. Abre Authentication → Users e copia o UID da conta que vai gerir a Store. Essa conta tem de estar criada previamente no Firebase Authentication.
+7. Em Firestore Database, cria a coleção **admins** e um documento cujo ID é exatamente esse UID. Define os campos **active** (boolean: true) e **role** (string: owner). A aplicação verifica o registo antes de abrir o painel.
+8. Publica as novas **firestore.rules** do repositório principal no Firestore.
 
-O Admin renova o token antes de validar o claim. Uma conta comum do Nexauren Story não recebe acesso administrativo automaticamente.
+Por segurança, as regras bloqueiam todas as escritas na coleção admins a partir de aplicações. Só o proprietário do projeto, através da Firebase Console, deve criar ou alterar esses registos. O Admin também reconhece o custom claim **admin: true**, caso já exista.
 
 ## Gerar a estrutura Android e executar
 

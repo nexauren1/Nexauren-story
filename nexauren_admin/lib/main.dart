@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +103,9 @@ class _AdminClaimGateState extends State<_AdminClaimGate> {
 
   Future<bool> _checkAccess() async {
     final token = await widget.user.getIdTokenResult(true);
-    return token.claims?['admin'] == true;
+    if (token.claims?['admin'] == true) return true;
+    final adminRecord = await FirebaseFirestore.instance.collection('admins').doc(widget.user.uid).get();
+    return adminRecord.exists && adminRecord.data()?['active'] == true;
   }
 
   @override
@@ -111,7 +114,7 @@ class _AdminClaimGateState extends State<_AdminClaimGate> {
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) return const _LoadingScreen();
       if (snapshot.hasError) return const AccessDeniedScreen(message: 'Não foi possível validar a autorização. Verifica a ligação e tenta novamente.');
-      if (snapshot.data != true) return const AccessDeniedScreen(message: 'Esta conta iniciou sessão, mas não tem autorização de administrador para gerir a Nexauren Store.');
+      if (snapshot.data != true) return const AccessDeniedScreen(message: 'Esta conta iniciou sessão, mas não está autorizada na coleção admins do Firebase.');
       return const DashboardScreen();
     },
   );
