@@ -39,9 +39,9 @@ class StoreRepository {
     });
   }
 
-  Future<int> seedCatalogIfEmpty() async {
-    final existing = await _apps.limit(1).get();
-    if (existing.docs.isNotEmpty) return 0;
+  Future<int> importMissingInitialApps() async {
+    final existing = await _apps.get();
+    final existingIds = existing.docs.map((doc) => doc.id).toSet();
     final seeds = <Map<String, dynamic>>[
       {'id':'image-tools','slug':'image-tools','name':'Image Tools: Edit & Resize','shortDescription':'Ferramentas de imagem para o dia a dia.','description':'Redimensiona, comprime, converte e prepara imagens no Android.','packageId':'com.nexauren.imagetools','category':'Imagem e produtividade','iconText':'IT','latestVersion':'1.21.0','minimumAndroid':'Android 10+','apkPureUrl':'https://apkpure.com/p/com.nexauren.imagetools','downloadUrl':'','sortOrder':1,'featured':true},
       {'id':'pdf-max','slug':'pdf-max','name':'PDF Max: PDF Editor, Reader & Converter','shortDescription':'Lê e organiza documentos PDF no Android.','description':'Ferramentas para ler, organizar, editar, comprimir e converter documentos PDF.','packageId':'com.nexauren.pdfmax','category':'Documentos','iconText':'PDF','latestVersion':'','minimumAndroid':'Android','apkPureUrl':'https://apkpure.com/pdf-max-pdf-editor-reader-converter/com.nexauren.pdfmax','downloadUrl':'','sortOrder':2,'featured':true},
@@ -49,13 +49,15 @@ class StoreRepository {
       {'id':'archiver','slug':'archiver','name':'Archiver','shortDescription':'Mantém ficheiros compactados organizados.','description':'Gestão de arquivos compactados para manter documentos e ficheiros organizados.','packageId':'com.nexauren.archiver','category':'Ficheiros','iconText':'A','latestVersion':'','minimumAndroid':'Android','apkPureUrl':'https://apkpure.com/p/com.nexauren.archiver','downloadUrl':'','sortOrder':4,'featured':false},
       {'id':'music-player','slug':'music-player','name':'Music Player','shortDescription':'Ouve e organiza música no teu dispositivo.','description':'Leitor de música para ouvir e organizar ficheiros de áudio no Android.','packageId':'com.nexauren.musicplayer2','category':'Áudio','iconText':'♫','latestVersion':'','minimumAndroid':'Android','apkPureUrl':'https://apkpure.com/br/music-player/com.nexauren.musicplayer2','downloadUrl':'','sortOrder':5,'featured':false},
     ];
+    final missing = seeds.where((seed) => !existingIds.contains(seed['id'])).toList();
+    if (missing.isEmpty) return 0;
     final batch = _db.batch();
-    for (final seed in seeds) {
+    for (final seed in missing) {
       final id = seed.remove('id') as String;
       batch.set(_apps.doc(id), {...seed, 'status':'published', 'createdAt':FieldValue.serverTimestamp(), 'updatedAt':FieldValue.serverTimestamp()});
     }
     await batch.commit();
-    return seeds.length;
+    return missing.length;
   }
 
   Future<String> saveApp({String? id, required Map<String, dynamic> values}) async {

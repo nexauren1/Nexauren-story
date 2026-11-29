@@ -80,7 +80,7 @@ class _OverviewTab extends StatelessWidget {
         const SizedBox(height: 20),
         if (apps.isEmpty) _EmptyCatalog(onSeed: () async {
           try {
-            final count = await StoreRepository.instance.seedCatalogIfEmpty();
+            final count = await StoreRepository.instance.importMissingInitialApps();
             if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(count.toString() + ' aplicações iniciais adicionadas.')));
           } catch (error) {
             if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Não foi possível importar: ' + error.toString())));
@@ -108,6 +108,15 @@ class _OverviewTab extends StatelessWidget {
 
 class _ApplicationsTab extends StatelessWidget {
   const _ApplicationsTab();
+  Future<void> _importInitialApps(BuildContext context) async {
+    try {
+      final count = await StoreRepository.instance.importMissingInitialApps();
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(count == 0 ? 'O catálogo inicial já está completo.' : count.toString() + ' aplicações iniciais importadas.')));
+    } catch (error) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Falha ao importar: ' + error.toString())));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => StreamBuilder<List<StoreApp>>(
     stream: StoreRepository.instance.watchApps(),
@@ -121,12 +130,13 @@ class _ApplicationsTab extends StatelessWidget {
             Text('As minhas aplicações', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             Text(apps.length.toString() + ' registos no catálogo', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ])),
+          IconButton.filledTonal(tooltip: 'Importar aplicações existentes', onPressed: () => _importInitialApps(context), icon: const Icon(Icons.library_add_outlined)),
           FilledButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AppEditorScreen())), icon: const Icon(Icons.add_rounded), label: const Text('Nova')),
         ])),
         Expanded(child: apps.isEmpty
           ? _EmptyCatalog(onSeed: () async {
               try {
-                final count = await StoreRepository.instance.seedCatalogIfEmpty();
+                final count = await StoreRepository.instance.importMissingInitialApps();
                 if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(count.toString() + ' aplicações iniciais importadas.')));
               } catch (error) {
                 if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Falha: ' + error.toString())));
