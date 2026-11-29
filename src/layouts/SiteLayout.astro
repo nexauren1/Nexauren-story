@@ -15,7 +15,7 @@ const {
   showAds = true
 } = Astro.props;
 const cleanPath = Astro.url.pathname.split("/").filter(Boolean).join("/");
-const canonicalPath = cleanPath ? "/" + cleanPath + "/" : "/";
+const canonicalPath = cleanPath ? "/" + cleanPath : "/";
 const canonical = new URL(canonicalPath, "https://nexaurenstory.com").toString();
 const robots = noIndex ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
@@ -27,12 +27,12 @@ const currentTool = catalog.tools.find((tool) => currentPath === tool.path);
 const breadcrumbTrail = currentPath === "/tools"
   ? [{ name: "Início", url: "https://nexaurenstory.com/" }, { name: "Ferramentas" }]
   : currentCategory
-    ? [{ name: "Início", url: "https://nexaurenstory.com/" }, { name: "Ferramentas", url: "https://nexaurenstory.com/tools/" }, { name: currentCategory.name }]
+    ? [{ name: "Início", url: "https://nexaurenstory.com/" }, { name: "Ferramentas", url: "https://nexaurenstory.com/tools" }, { name: currentCategory.name }]
     : currentTool
       ? [
           { name: "Início", url: "https://nexaurenstory.com/" },
           { name: "Ferramentas", url: "https://nexaurenstory.com/tools/" },
-          { name: catalog.categories.find((category) => category.id === currentTool.category)?.name ?? "Ferramentas", url: "https://nexaurenstory.com/tools/" + currentTool.category + "/" },
+          { name: catalog.categories.find((category) => category.id === currentTool.category)?.name ?? "Ferramentas", url: "https://nexaurenstory.com/tools/" + currentTool.category },
           { name: currentTool.name }
         ]
       : [];
