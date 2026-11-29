@@ -19,8 +19,10 @@ export const GET: APIRoute = () => {
     ...catalog.categories.map((category) => "/tools/" + category.id),
     ...catalog.tools.map((tool) => tool.path)
   ]);
-  const urls = [...routes].sort().map((route) =>
-    "  <url><loc>" + escapeXml(site + route) + "</loc></url>"
+  const urls = [...routes].sort().map((route) => {
+    const canonicalRoute = route === "/" ? "/" : route.replace(/\\/+$/, "") + "/";
+    return "  <url><loc>" + escapeXml(site + canonicalRoute) + "</loc></url>";
+  })
   ).join("\n");
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
