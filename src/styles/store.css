@@ -358,3 +358,30 @@
   .nx-store-card, .nx-store-filters button, .nx-store-download { transition: none; }
   .nx-store-card:hover, .nx-store-filters button:hover, .nx-store-download:hover { transform: none; }
 }
+
+
+.nx-store-card-actions .favorite-control { flex: 0 0 auto; min-width: 0; }
+.nx-store-card-actions .favorite-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #E2E9F3;
+  border-radius: 11px;
+  background: #fff;
+  color: #65748E;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.nx-store-card-actions .favorite-button:hover,
+.nx-store-card-actions .favorite-button.is-saved {
+  border-color: #F4C7DC;
+  background: #FFF6FA;
+  color: #D83F86;
+}
+.nx-store-card-actions .favorite-button span { font-size: 15px; }
+.nx-store-card-actions .favorite-feedback { display: block; max-width: 120px; color: #8491A6; font-size: 9px; line-height: 1.35; }
