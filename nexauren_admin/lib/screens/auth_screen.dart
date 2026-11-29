@@ -55,11 +55,11 @@ class _AuthScreenState extends State<AuthScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF071126), Color(0xFF102A55), Color(0xFF071126)])),
+        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white, Color(0xFFF5F8FF), Colors.white])),
         child: SafeArea(child: Center(child: SingleChildScrollView(
           padding: const EdgeInsets.all(22),
           child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Card(
-            color: theme.brightness == Brightness.dark ? const Color(0xFF0C1D3A) : Colors.white,
+            color: Colors.white,
             child: Padding(padding: const EdgeInsets.all(26), child: Form(
               key: _formKey,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
