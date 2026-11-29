@@ -26,12 +26,12 @@ const currentTool = catalog.tools.find((tool) => currentPath === tool.path);
 const breadcrumbTrail = currentPath === "/tools"
   ? [{ name: "Início", url: "https://nexaurenstory.com/" }, { name: "Ferramentas" }]
   : currentCategory
-    ? [{ name: "Início", url: "https://nexaurenstory.com/" }, { name: "Ferramentas", url: "https://nexaurenstory.com/tools" }, { name: currentCategory.name }]
+    ? [{ name: "Início", url: "https://nexaurenstory.com/" }, { name: "Ferramentas", url: "https://nexaurenstory.com/tools/" }, { name: currentCategory.name }]
     : currentTool
       ? [
           { name: "Início", url: "https://nexaurenstory.com/" },
-          { name: "Ferramentas", url: "https://nexaurenstory.com/tools" },
-          { name: catalog.categories.find((category) => category.id === currentTool.category)?.name ?? "Ferramentas", url: "https://nexaurenstory.com/tools/" + currentTool.category },
+          { name: "Ferramentas", url: "https://nexaurenstory.com/tools/" },
+          { name: catalog.categories.find((category) => category.id === currentTool.category)?.name ?? "Ferramentas", url: "https://nexaurenstory.com/tools/" + currentTool.category + "/" },
           { name: currentTool.name }
         ]
       : [];
@@ -102,8 +102,8 @@ const schema = {
   <meta name="apple-mobile-web-app-title" content="Nexauren Story" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Nexauren Story" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:locale:alternate" content="pt_PT" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
