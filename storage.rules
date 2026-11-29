@@ -23,7 +23,8 @@ service firebase.storage {
     // APK binaries are public to download but only an authorized Nexauren admin
     // can upload or replace them. Deletion is intentionally disabled for now.
     match /store-apks/{appId}/{fileName} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if false;
       allow create, update: if isAdmin()
         && request.resource.size <= 200 * 1024 * 1024
         && request.resource.contentType == 'application/vnd.android.package-archive'
