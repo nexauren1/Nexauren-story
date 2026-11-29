@@ -328,7 +328,6 @@ class _AppEditorScreenState extends State<AppEditorScreen> {
       _formField(_package,'Package ID',requiredField:true,hint:'com.nexauren.nome'),
       _formField(_category,'Categoria',requiredField:true),
       _formField(_minimumAndroid,'Android mínimo',hint:'ex.: Android 10+'),
-      _formField(_apkPure,'Página APKPure (opcional)',keyboardType:TextInputType.url,hint:'https://apkpure.com/...'),
       SwitchListTile.adaptive(contentPadding:EdgeInsets.zero,title:const Text('Destacar no catálogo'),subtitle:const Text('A aplicação recebe prioridade na grelha pública.'),value:_featured,onChanged:(value)=>setState(()=>_featured=value)),
       const SizedBox(height:16),
       SizedBox(height:50,child:FilledButton.icon(onPressed:_busy?null:_save,icon:_busy?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save_rounded),label:Text(_busy?'A guardar…':'Guardar aplicação'))),
