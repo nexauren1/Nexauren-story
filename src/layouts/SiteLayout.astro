@@ -503,10 +503,21 @@ const schema = {
         const menu = document.querySelector("[data-mobile-menu]");
         const open = menu?.classList.toggle("open") ?? false;
         menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      } else if (!target.closest("[data-mobile-menu]") && !target.closest("[data-menu-toggle]")) {
+        const menu = document.querySelector("[data-mobile-menu]");
+        if (menu?.classList.contains("open")) {
+          menu.classList.remove("open");
+          const toggle = document.querySelector("[data-menu-toggle]");
+          toggle?.setAttribute("aria-expanded", "false");
+          toggle?.setAttribute("aria-label", "Abrir menu");
+        }
       }
       if (target.closest("[data-mobile-menu] a")) {
         document.querySelector("[data-mobile-menu]")?.classList.remove("open");
-        document.querySelector("[data-menu-toggle]")?.setAttribute("aria-expanded", "false");
+        const toggle = document.querySelector("[data-menu-toggle]");
+        toggle?.setAttribute("aria-expanded", "false");
+        toggle?.setAttribute("aria-label", "Abrir menu");
       }
       const link = target.closest("a[href]");
       if (link && link.origin === location.origin && !link.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
@@ -516,7 +527,9 @@ const schema = {
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         document.querySelector("[data-mobile-menu]")?.classList.remove("open");
-        document.querySelector("[data-menu-toggle]")?.setAttribute("aria-expanded", "false");
+        const toggle = document.querySelector("[data-menu-toggle]");
+        toggle?.setAttribute("aria-expanded", "false");
+        toggle?.setAttribute("aria-label", "Abrir menu");
       }
     });
     if ("IntersectionObserver" in window) {
