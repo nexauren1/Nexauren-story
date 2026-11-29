@@ -127,3 +127,13 @@ The portal launches free-first. `src/lib/plan-access.ts` centralises the future 
 ## Quality checks
 
 The pull-request workflow runs TypeScript checks, translation validation, bilingual catalogue search tests, catalogue route checks, a production Astro build and generated-output/sitemap verification. These checks catch structural regressions; each browser-based tool still needs hands-on testing with representative files and devices before being described as fully verified.
+
+
+## Nexauren Store e Nexauren Admin
+
+- A rota **/apps** é o catálogo público Nexauren Store; na primeira fase apresenta apenas aplicações Android próprias.
+- O catálogo lê documentos publicados em **storeApps/{appId}** no Firestore. Se a coleção ainda não tiver registos, apresenta uma lista inicial de reserva para não deixar a página vazia.
+- O Admin Flutter/Dart fica em **nexauren_admin/** e usa Firebase Authentication mais o custom claim **admin: true**.
+- As versões vivem em **storeApps/{appId}/versions/{versionCode}**. Rascunhos não são visíveis ao público; ao publicar uma versão, a ligação APK e a versão mais recente são atualizadas na aplicação.
+- O alojamento inicial dos APKs é feito em GitHub Releases. O Admin guarda a ligação HTTPS direta do asset; não contém tokens do GitHub e não faz upload binário.
+- Para configurar e compilar o Admin, segue **nexauren_admin/README.md**.
