@@ -69,7 +69,7 @@ class StoreRepository {
     final batch = _db.batch();
     for (final seed in missing) {
       final id = seed.remove('id') as String;
-      batch.set(_apps.doc(id), {...seed, 'status':'published', 'createdAt':FieldValue.serverTimestamp(), 'updatedAt':FieldValue.serverTimestamp()});
+      batch.set(_apps.doc(id), {...seed, 'status':'draft', 'createdAt':FieldValue.serverTimestamp(), 'updatedAt':FieldValue.serverTimestamp()});
     }
     await batch.commit();
     return missing.length;
@@ -129,5 +129,16 @@ class StoreRepository {
   }
 
   Future<void> archiveApp(String appId) => _apps.doc(appId).update({'status':'archived', 'updatedAt':FieldValue.serverTimestamp()});
-  Future<void> restoreApp(String appId) => _apps.doc(appId).update({'status':'published', 'updatedAt':FieldValue.serverTimestamp()});
+  Future<void> restoreApp(String appId) async {
+    final reference = _apps.doc(appId);
+    final snapshot = await reference.get();
+    if (!snapshot.exists) throw StateError('A aplicação já não existe.');
+    final data = snapshot.data() ?? <String, dynamic>{};
+    final hasPublishedRelease = (data['downloadUrl'] as String? ?? '').trim().isNotEmpty
+        && (data['latestVersion'] as String? ?? '').trim().isNotEmpty;
+    await reference.update({
+      'status': hasPublishedRelease ? 'published' : 'draft',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
 }
