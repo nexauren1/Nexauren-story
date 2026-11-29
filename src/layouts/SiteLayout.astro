@@ -81,13 +81,13 @@ const schema = {
 };
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   {renderAds && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2381605116846917" crossorigin="anonymous"></script>}
-  <meta name="theme-color" content="#050b1c" />
-  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="color-scheme" content="light" />
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
   <meta name="author" content="Nexauren Story" />
@@ -121,8 +121,8 @@ const schema = {
   <script is:inline>
     (() => {
       try {
-        const savedTheme = localStorage.getItem("nexauren:theme") || "dark";
-        document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = "light";
+        localStorage.setItem("nexauren:theme", "light");
       } catch {}
     })();
   </script>
@@ -335,19 +335,13 @@ const schema = {
     try { savedLanguage = localStorage.getItem("nexauren:portal-language") || "en"; } catch {}
     void setLanguage(savedLanguage);
 
-    let theme = document.documentElement.dataset.theme || "dark";
-    function setTheme(value) {
-      theme = value === "light" ? "light" : "dark";
-      document.documentElement.dataset.theme = theme;
-      try { localStorage.setItem("nexauren:theme", theme); } catch {}
-      document.querySelectorAll("[data-theme-toggle]").forEach(button => {
-        button.setAttribute("aria-label", theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro");
-        button.setAttribute("aria-pressed", String(theme === "dark"));
-        const icon = button.querySelector("[data-theme-icon]");
-        if (icon) icon.textContent = theme === "dark" ? "☼" : "☾";
-      });
+    let theme = "light";
+    function setTheme() {
+      theme = "light";
+      document.documentElement.dataset.theme = "light";
+      try { localStorage.setItem("nexauren:theme", "light"); } catch {}
     }
-    setTheme(theme);
+    setTheme();
 
     document.addEventListener("change", event => {
       const target = event.target;
