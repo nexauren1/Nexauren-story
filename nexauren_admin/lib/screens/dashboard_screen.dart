@@ -1,5 +1,10 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -360,67 +365,360 @@ class _AppEditorScreenState extends State<AppEditorScreen> {
 }
 
 class VersionEditorSheet extends StatefulWidget {
-  const VersionEditorSheet({super.key,required this.appId});
+  const VersionEditorSheet({super.key, required this.appId});
   final String appId;
+
   @override
-  State<VersionEditorSheet> createState()=>_VersionEditorSheetState();
+  State<VersionEditorSheet> createState() => _VersionEditorSheetState();
 }
 
 class _VersionEditorSheetState extends State<VersionEditorSheet> {
-  final _formKey=GlobalKey<FormState>();
-  final _version=TextEditingController(),_code=TextEditingController(),_android=TextEditingController(text:'Android 10+');
-  final _apk=TextEditingController(),_release=TextEditingController(),_notes=TextEditingController(),_size=TextEditingController(),_sha=TextEditingController();
-  bool _busy=false;
+  static const int _maxApkBytes = 200 * 1024 * 1024;
+
+  final _formKey = GlobalKey<FormState>();
+  final _version = TextEditingController();
+  final _code = TextEditingController();
+  final _android = TextEditingController(text: 'Android 10+');
+  final _apk = TextEditingController();
+  final _release = TextEditingController();
+  final _notes = TextEditingController();
+  final _size = TextEditingController();
+  final _sha = TextEditingController();
+
+  bool _busy = false;
+  bool _uploading = false;
+  double _uploadProgress = 0;
+  String? _uploadedFileName;
+  String? _uploadError;
+  UploadTask? _uploadTask;
+  StreamSubscription<TaskSnapshot>? _uploadSubscription;
 
   @override
-  void dispose(){for(final c in [_version,_code,_android,_apk,_release,_notes,_size,_sha]){c.dispose();}super.dispose();}
+  void dispose() {
+    _uploadSubscription?.cancel();
+    _uploadTask?.cancel();
+    for (final controller in [
+      _version, _code, _android, _apk, _release, _notes, _size, _sha,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
 
-  @override
-  Widget build(BuildContext context)=>Padding(
-    padding:EdgeInsets.only(left:20,right:20,top:18,bottom:MediaQuery.viewInsetsOf(context).bottom+22),
-    child:SingleChildScrollView(child:Form(key:_formKey,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,mainAxisSize:MainAxisSize.min,children:[
-      Center(child:Container(width:42,height:4,decoration:BoxDecoration(color:Theme.of(context).colorScheme.outlineVariant,borderRadius:BorderRadius.circular(9)))),
-      const SizedBox(height:20),
-      Text('Preparar nova versão',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.w900)),
-      const SizedBox(height:6),
-      const Text('Publica o APK numa GitHub Release do repositório da aplicação ou num alojamento controlado pela Nexauren. Regista aqui a ligação direta para o ficheiro .apk.'),
-      const SizedBox(height:18),
-      _field(_version,'Nome da versão',hint:'ex.: 1.22.0'),
-      _field(_code,'Código interno (versionCode)',keyboardType:TextInputType.number,hint:'ex.: 122'),
-      _field(_android,'Android mínimo',hint:'ex.: Android 10+'),
-      _field(_apk,'Ligação direta para o APK',keyboardType:TextInputType.url,hint:'https://github.com/nexauren1/.../releases/download/.../app.apk'),
-      _field(_release,'Página da GitHub Release (opcional)',keyboardType:TextInputType.url),
-      _field(_notes,'Notas da versão',maxLines:3),
-      _field(_size,'Tamanho do APK (opcional)',hint:'ex.: 18,4 MB'),
-      _field(_sha,'SHA-256 (opcional)'),
-      const SizedBox(height:8),
-      SizedBox(height:49,child:FilledButton.icon(onPressed:_busy?null:_save,icon:_busy?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save_rounded),label:Text(_busy?'A guardar…':'Guardar como rascunho'))),
-    ]))),
-  );
+  Future<void> _pickAndUploadApk() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['apk'],
+        allowMultiple: false,
+        withData: false,
+      );
+      if (result == null || result.files.isEmpty) return;
 
-  Widget _field(TextEditingController controller,String label,{String? hint,TextInputType? keyboardType,int maxLines=1})=>Padding(
-    padding:const EdgeInsets.only(bottom:12),
-    child:TextFormField(controller:controller,keyboardType:keyboardType,maxLines:maxLines,decoration:InputDecoration(labelText:label,hintText:hint,alignLabelWithHint:maxLines>1),validator:(value){
-      if([_version,_code,_android,_apk].contains(controller)&&(value==null||value.trim().isEmpty))return'Este campo é obrigatório.';
-      if(controller==_code&&int.tryParse(value??'')==null)return'Introduz um número inteiro.';
-      if(controller==_apk&&!_isFirstPartyApkUrl(value??''))return'Usa um ficheiro .apk HTTPS alojado no domínio Nexauren, numa GitHub Release da conta nexauren1 ou no Firebase Storage.';
-      if(controller==_release&&value!=null&&value.trim().isNotEmpty){final uri=Uri.tryParse(value.trim());if(uri==null||uri.scheme!='https'||uri.host.isEmpty)return'Usa um endereço HTTPS válido.';}
-      return null;
-    }),
-  );
+      final selected = result.files.single;
+      if (selected.extension?.toLowerCase() != 'apk') {
+        throw StateError('Seleciona um ficheiro com extensão .apk.');
+      }
+      if (selected.size <= 0 || selected.size > _maxApkBytes) {
+        throw StateError('O APK deve ter conteúdo e não pode ultrapassar 200 MB.');
+      }
+      final localPath = selected.path;
+      if (localPath == null || localPath.isEmpty) {
+        throw StateError('O gestor de ficheiros não disponibilizou um caminho local para este APK.');
+      }
+      if (!mounted) return;
 
-  Future<void> _save()async{
-    if(!_formKey.currentState!.validate())return;
-    setState(()=>_busy=true);
-    try{
-      await StoreRepository.instance.addVersion(widget.appId,{
-        'versionName':_version.text.trim(),'versionCode':int.parse(_code.text.trim()),
-        'minimumAndroid':_android.text.trim(),'apkUrl':_apk.text.trim(),'releasePageUrl':_release.text.trim(),
-        'releaseNotes':_notes.text.trim(),'fileSizeLabel':_size.text.trim(),'sha256':_sha.text.trim(),
+      setState(() {
+        _uploading = true;
+        _uploadProgress = 0;
+        _uploadError = null;
+        _uploadedFileName = null;
       });
-      if(mounted){Navigator.of(context).pop();ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Versão guardada como rascunho.')));}
-    }catch(error){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Não foi possível guardar a versão: '+error.toString())));}
-    finally{if(mounted)setState(()=>_busy=false);}
+
+      final safeName = selected.name.replaceAll(
+        RegExp(r'[^A-Za-z0-9._-]'),
+        '_',
+      );
+      final objectName = '${DateTime.now().millisecondsSinceEpoch}-$safeName';
+      final reference = FirebaseStorage.instance
+          .ref()
+          .child('store-apks')
+          .child(widget.appId)
+          .child(objectName);
+
+      final task = reference.putFile(
+        File(localPath),
+        SettableMetadata(
+          contentType: 'application/vnd.android.package-archive',
+          customMetadata: {
+            'appId': widget.appId,
+            'uploadedBy': FirebaseAuth.instance.currentUser?.uid ?? 'unknown',
+          },
+        ),
+      );
+      _uploadTask = task;
+      _uploadSubscription = task.snapshotEvents.listen((snapshot) {
+        if (!mounted) return;
+        setState(() {
+          _uploadProgress = snapshot.totalBytes == 0
+              ? 0
+              : snapshot.bytesTransferred / snapshot.totalBytes;
+        });
+      });
+
+      final snapshot = await task;
+      await _uploadSubscription?.cancel();
+      _uploadSubscription = null;
+      final downloadUrl = await snapshot.ref.getDownloadURL();
+
+      if (!mounted) return;
+      setState(() {
+        _apk.text = downloadUrl;
+        _size.text = '${(selected.size / (1024 * 1024)).toStringAsFixed(1)} MB';
+        _uploadedFileName = selected.name;
+        _uploadProgress = 1;
+        _uploading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('APK enviado para o Firebase Storage.')),
+      );
+    } catch (error) {
+      await _uploadSubscription?.cancel();
+      _uploadSubscription = null;
+      if (!mounted) return;
+      setState(() {
+        _uploading = false;
+        _uploadError = error.toString();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Falha no envio do APK: $error')),
+      );
+    } finally {
+      _uploadTask = null;
+      if (mounted && _uploading) {
+        setState(() => _uploading = false);
+      }
+    }
+  }
+
+  Future<void> _cancelUpload() async {
+    await _uploadTask?.cancel();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(
+      left: 20,
+      right: 20,
+      top: 18,
+      bottom: MediaQuery.viewInsetsOf(context).bottom + 22,
+    ),
+    child: SingleChildScrollView(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Preparar nova versão',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Seleciona o APK no telemóvel e envia-o diretamente para o armazenamento da Nexauren. Também podes introduzir uma ligação HTTPS direta já alojada.',
+            ),
+            const SizedBox(height: 18),
+            _field(_version, 'Nome da versão', hint: 'ex.: 1.22.0'),
+            _field(
+              _code,
+              'Código interno (versionCode)',
+              keyboardType: TextInputType.number,
+              hint: 'ex.: 122',
+            ),
+            _field(_android, 'Android mínimo', hint: 'ex.: Android 10+'),
+            OutlinedButton.icon(
+              onPressed: _busy || _uploading ? null : _pickAndUploadApk,
+              icon: _uploading
+                  ? const SizedBox(
+                      width: 17,
+                      height: 17,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.cloud_upload_outlined),
+              label: Text(
+                _uploading ? 'A enviar APK…' : 'Escolher APK e enviar',
+              ),
+            ),
+            if (_uploading) ...[
+              const SizedBox(height: 9),
+              LinearProgressIndicator(value: _uploadProgress),
+              const SizedBox(height: 5),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Envio: ${(_uploadProgress * 100).toStringAsFixed(0)}%',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _cancelUpload,
+                    child: const Text('Cancelar'),
+                  ),
+                ],
+              ),
+            ],
+            if (_uploadedFileName != null && !_uploading) ...[
+              const SizedBox(height: 7),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: Color(0xFF12A86B),
+                    size: 17,
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      'Enviado: $_uploadedFileName',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (_uploadError != null) ...[
+              const SizedBox(height: 7),
+              Text(
+                _uploadError!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            _field(
+              _apk,
+              'Ligação direta para o APK',
+              keyboardType: TextInputType.url,
+              hint: 'Preenchida automaticamente após o envio',
+            ),
+            _field(
+              _release,
+              'Página da GitHub Release (opcional)',
+              keyboardType: TextInputType.url,
+            ),
+            _field(_notes, 'Notas da versão', maxLines: 3),
+            _field(_size, 'Tamanho do APK (opcional)', hint: 'ex.: 18,4 MB'),
+            _field(_sha, 'SHA-256 (opcional)'),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 49,
+              child: FilledButton.icon(
+                onPressed: _busy || _uploading ? null : _save,
+                icon: _busy
+                    ? const SizedBox(
+                        width: 17,
+                        height: 17,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_rounded),
+                label: Text(
+                  _busy ? 'A guardar…' : 'Guardar como rascunho',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    String? hint,
+    TextInputType? keyboardType,
+    int maxLines = 1,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        alignLabelWithHint: maxLines > 1,
+      ),
+      validator: (value) {
+        if ([_version, _code, _android, _apk].contains(controller) &&
+            (value == null || value.trim().isEmpty)) {
+          return 'Este campo é obrigatório.';
+        }
+        if (controller == _code && int.tryParse(value ?? '') == null) {
+          return 'Introduz um número inteiro.';
+        }
+        if (controller == _apk && !_isFirstPartyApkUrl(value ?? '')) {
+          return 'Usa um ficheiro .apk HTTPS alojado no domínio Nexauren, numa GitHub Release da conta nexauren1 ou no Firebase Storage.';
+        }
+        if (controller == _release && value != null && value.trim().isNotEmpty) {
+          final uri = Uri.tryParse(value.trim());
+          if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+            return 'Usa um endereço HTTPS válido.';
+          }
+        }
+        return null;
+      },
+    ),
+  );
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    try {
+      await StoreRepository.instance.addVersion(widget.appId, {
+        'versionName': _version.text.trim(),
+        'versionCode': int.parse(_code.text.trim()),
+        'minimumAndroid': _android.text.trim(),
+        'apkUrl': _apk.text.trim(),
+        'releasePageUrl': _release.text.trim(),
+        'releaseNotes': _notes.text.trim(),
+        'fileSizeLabel': _size.text.trim(),
+        'sha256': _sha.text.trim(),
+      });
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Versão guardada como rascunho.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Não foi possível guardar a versão: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 }
 
