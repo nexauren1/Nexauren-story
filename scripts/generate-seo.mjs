@@ -15,7 +15,7 @@ async function walk(folder) {
     const local = relative(root, filePath).split(sep).join("/");
     let route;
     if (local === "index.html") route = "/";
-    else if (local.endsWith("/index.html")) route = "/" + local.slice(0, -"/index.html".length) + "/";
+    else if (local.endsWith("/index.html")) route = "/" + local.slice(0, -"/index.html".length);
     else route = "/" + local.replace(/\.html$/, "");
     pages.push({ route });
   }
