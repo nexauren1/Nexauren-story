@@ -51,7 +51,7 @@ class NexaurenAdminApp extends StatelessWidget {
           foregroundColor: Color(0xFF172541),
           surfaceTintColor: Colors.transparent,
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           color: Colors.white,
           surfaceTintColor: Colors.transparent,
           elevation: .5,
