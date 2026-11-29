@@ -19,7 +19,6 @@ const isAccount = current === "/account";
     </nav>
     <div class="ns-header-actions">
       <form class="ns-header-search" action="/tools" method="get" role="search"><span aria-hidden="true">⌕</span><input type="search" name="q" placeholder="Pesquisar ferramentas..." aria-label="Pesquisar ferramentas" /></form>
-      <button class="ns-icon-button" type="button" data-theme-toggle aria-label="Ativar modo claro" aria-pressed="true"><span data-theme-icon>☼</span></button>
       <label class="ns-language-select" title="Idioma do site"><span class="sr-only">Idioma do site</span><select data-language-select aria-label="Idioma do site"><option value="en">EN</option><option value="pt">PT</option></select></label>
       <a class="ns-account-link" href="/account" aria-current={isAccount ? "page" : undefined}><span aria-hidden="true">◉</span><span>Conta</span></a>
       <button class="ns-menu-toggle" type="button" data-menu-toggle aria-label="Abrir menu" aria-controls="ns-mobile-navigation" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -34,5 +33,4 @@ const isAccount = current === "/account";
   <a href="/about" class:list={{active:isAbout}} aria-current={isAbout ? "page" : undefined}>Sobre</a>
   <a href="/contact" class:list={{active:isContact}} aria-current={isContact ? "page" : undefined}>Contacto</a>
   <a href="/account" class:list={{active:isAccount}} aria-current={isAccount ? "page" : undefined}>A minha conta</a>
-  <div class="ns-mobile-controls"><label>Idioma <select data-language-select aria-label="Idioma do site"><option value="en">English</option><option value="pt">Português</option></select></label><button class="ns-icon-button" type="button" data-theme-toggle aria-label="Ativar modo claro"><span data-theme-icon>☼</span> Tema</button></div>
 </nav>
