@@ -10,6 +10,8 @@ import 'screens/dashboard_screen.dart';
 const brandBlue = Color(0xFF145BFF);
 const brandTeal = Color(0xFF00B8A9);
 const brandGreen = Color(0xFF12A86B);
+const brandPink = Color(0xFFF34F9B);
+const brandRed = Color(0xFFE53950);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,15 +39,51 @@ class NexaurenAdminApp extends StatelessWidget {
     return MaterialApp(
       title: 'Nexauren Admin',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: lightScheme.copyWith(secondary: brandTeal, primary: brandBlue, tertiary: brandGreen),
-        scaffoldBackgroundColor: const Color(0xFFF4F7FF),
-        appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0, backgroundColor: Color(0xFFF4F7FF)),
+        colorScheme: lightScheme.copyWith(secondary: brandTeal, primary: brandBlue, tertiary: brandPink, error: brandRed),
+        scaffoldBackgroundColor: Colors.white,
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+          backgroundColor: Colors.white,
+          foregroundColor: Color(0xFF172541),
+          surfaceTintColor: Colors.transparent,
+        ),
+        cardTheme: CardTheme(
+          color: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: .5,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFE5EBF4)),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: brandGreen,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: const Color(0xFFE5EBF4),
+            disabledForegroundColor: const Color(0xFF8A96A9),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+          ),
+        ),
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          backgroundColor: brandGreen,
+          foregroundColor: Colors.white,
+        ),
+        navigationBarTheme: const NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: Color(0xFFEEF4FF),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+        ),
+        dividerTheme: const DividerThemeData(color: Color(0xFFE5EBF4)),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFFF7F9FF),
+          fillColor: const Color(0xFFF8FAFF),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE5F5))),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE5F5))),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: brandBlue, width: 1.5)),
