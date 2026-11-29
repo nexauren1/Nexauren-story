@@ -31,7 +31,7 @@ Por segurança, as regras bloqueiam todas as escritas na coleção admins a part
 
 ## Gerar a estrutura Android e executar
 
-Instala Flutter 3.44 ou superior e Dart 3.12 ou superior. A partir desta pasta:
+Instala Flutter 3.50 ou superior e Dart 3.14 ou superior. A interface usa o pacote oficial material_ui, separado do SDK a partir das versões recentes do Flutter. A partir desta pasta:
 
     flutter create --platforms=android --project-name admin --org com.nexauren .
     flutter pub get
