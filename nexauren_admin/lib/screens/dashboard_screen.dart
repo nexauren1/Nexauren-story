@@ -407,19 +407,16 @@ class _VersionEditorSheetState extends State<VersionEditorSheet> {
 
   Future<void> _pickAndUploadApk() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final selected = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['apk'],
-        allowMultiple: false,
-        withData: false,
       );
-      if (result == null || result.files.isEmpty) return;
-
-      final selected = result.files.single;
+      if (selected == null) return;
+      final selectedSize = selected.lengthSync() ?? await selected.length() ?? 0;
       if (selected.extension?.toLowerCase() != 'apk') {
         throw StateError('Seleciona um ficheiro com extensão .apk.');
       }
-      if (selected.size <= 0 || selected.size > _maxApkBytes) {
+      if (selectedSize <= 0 || selectedSize > _maxApkBytes) {
         throw StateError('O APK deve ter conteúdo e não pode ultrapassar 200 MB.');
       }
       final localPath = selected.path;
@@ -474,7 +471,7 @@ class _VersionEditorSheetState extends State<VersionEditorSheet> {
       if (!mounted) return;
       setState(() {
         _apk.text = downloadUrl;
-        _size.text = '${(selected.size / (1024 * 1024)).toStringAsFixed(1)} MB';
+        _size.text = '${(selectedSize / (1024 * 1024)).toStringAsFixed(1)} MB';
         _uploadedFileName = selected.name;
         _uploadProgress = 1;
         _uploading = false;
