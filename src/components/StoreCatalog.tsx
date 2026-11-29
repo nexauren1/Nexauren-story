@@ -10,7 +10,9 @@ type StoreApp = StoreSeedApp & { status?: string; iconUrl?: string; versionCode?
 function normalizeApp(id: string, value: Record<string, unknown>): StoreApp {
   const seed = storeSeedApps.find((item) => item.id === id);
   return {
-    id, slug: String(value.slug ?? seed?.slug ?? id), name: String(value.name ?? seed?.name ?? "Aplicação Nexauren"),
+    id,
+    slug: String(value.slug ?? seed?.slug ?? id),
+    name: String(value.name ?? seed?.name ?? "Aplicação Nexauren"),
     summary: String(value.shortDescription ?? value.summary ?? seed?.summary ?? ""),
     description: String(value.description ?? seed?.description ?? ""),
     packageId: String(value.packageId ?? seed?.packageId ?? ""),
@@ -18,7 +20,6 @@ function normalizeApp(id: string, value: Record<string, unknown>): StoreApp {
     iconText: String(value.iconText ?? seed?.iconText ?? "N"),
     latestVersion: String(value.latestVersion ?? seed?.latestVersion ?? ""),
     minimumAndroid: String(value.minimumAndroid ?? seed?.minimumAndroid ?? "Android"),
-    apkPureUrl: String(value.apkPureUrl ?? seed?.apkPureUrl ?? ""),
     downloadUrl: String(value.downloadUrl ?? ""),
     sortOrder: Number(value.sortOrder ?? seed?.sortOrder ?? 99),
     featured: Boolean(value.featured ?? seed?.featured ?? false),
@@ -26,6 +27,33 @@ function normalizeApp(id: string, value: Record<string, unknown>): StoreApp {
     iconUrl: String(value.iconUrl ?? ""),
     versionCode: Number(value.latestVersionCode ?? 0)
   };
+}
+
+/**
+ * Only accept direct APK files controlled by Nexauren's own domain,
+ * the Nexauren GitHub account's release assets, or Firebase Storage.
+ * Store cards never fall back to third-party app-store pages.
+ */
+function getNexaurenDownloadUrl(rawUrl: string): string {
+  if (!rawUrl.trim()) return "";
+  try {
+    const url = new URL(rawUrl.trim());
+    const host = url.hostname.toLowerCase();
+    const path = url.pathname.toLowerCase();
+    const ownDomain = host === "nexaurenstory.com" || host === "www.nexaurenstory.com";
+    const githubRelease = host === "github.com"
+      && url.pathname.split("/").filter(Boolean)[0]?.toLowerCase() === "nexauren1"
+      && path.includes("/releases/download/");
+    const firebaseStorage = host === "firebasestorage.googleapis.com"
+      || host.endsWith(".firebasestorage.app")
+      || host.endsWith(".appspot.com");
+    const blockedStore = host === "apkpure.com" || host.endsWith(".apkpure.com");
+    if (url.protocol !== "https:" || blockedStore || !(ownDomain || githubRelease || firebaseStorage)) return "";
+    if (!path.endsWith(".apk")) return "";
+    return url.toString();
+  } catch {
+    return "";
+  }
 }
 
 export default function StoreCatalog() {
@@ -64,69 +92,143 @@ export default function StoreCatalog() {
     return () => stop?.();
   }, []);
 
-  const categories = useMemo(() => ["Todas", ...Array.from(new Set(apps.map((app) => app.category))).sort()], [apps]);
+  const categories = useMemo(
+    () => ["Todas", ...Array.from(new Set(apps.map((app) => app.category))).sort()],
+    [apps]
+  );
   const visibleApps = useMemo(() => {
     const filtered = filter === "Todas" ? apps : apps.filter((app) => app.category === filter);
     return [...filtered].sort((a, b) => Number(b.featured) - Number(a.featured) || a.sortOrder - b.sortOrder);
   }, [apps, filter]);
 
+  const availableCount = apps.filter((app) => getNexaurenDownloadUrl(app.downloadUrl)).length;
+
   return (
-    <section className="nx-store" aria-label="Catálogo de aplicações Nexauren">
-      <div className="nx-store-hero">
+    <section className="nx-store" aria-label="Nexauren Store — loja oficial de aplicações">
+      <section className="nx-store-hero">
         <div className="nx-store-hero-copy">
-          <span className="nx-store-kicker"><i /> NEXAUREN / DISTRIBUIÇÃO OFICIAL</span>
-          <h1>As tuas aplicações.<br /><span>Num só lugar.</span></h1>
-          <p>Descobre as aplicações Android criadas pela Nexauren. Consulta os detalhes e instala a versão mais recente através de uma ligação oficial.</p>
-          <div className="nx-store-hero-meta"><span><b>{apps.length.toString().padStart(2, "0")}</b> aplicações no catálogo</span><span><i /> Catálogo atualizado</span></div>
+          <span className="nx-store-kicker"><i /> LOJA OFICIAL NEXAUREN</span>
+          <h1>As nossas aplicações.<br /><span>Na nossa própria loja.</span></h1>
+          <p>
+            Descobre aplicações criadas pela Nexauren, consulta as suas informações
+            e instala atualizações diretamente a partir desta plataforma.
+          </p>
+          <div className="nx-store-hero-meta">
+            <span><b>{apps.length.toString().padStart(2, "0")}</b> aplicações no catálogo</span>
+            <span><b>{availableCount.toString().padStart(2, "0")}</b> com APK direto disponível</span>
+          </div>
         </div>
-        <div className="nx-store-orbit" aria-hidden="true">
-          <div className="nx-store-orbit-ring nx-ring-one" /><div className="nx-store-orbit-ring nx-ring-two" />
-          <div className="nx-store-orbit-core">N<span>.</span></div>
-          <i className="nx-orbit-dot nx-dot-blue" /><i className="nx-orbit-dot nx-dot-teal" /><i className="nx-orbit-dot nx-dot-pink" />
+        <div className="nx-store-hero-art" aria-hidden="true">
+          <div className="nx-store-art-glow" />
+          <div className="nx-store-art-window">
+            <div className="nx-store-art-top"><i /><i /><i /><span>NEXAUREN STORE</span></div>
+            <div className="nx-store-art-apps">
+              <b className="nx-art-app nx-art-blue">N</b>
+              <b className="nx-art-app nx-art-teal">PDF</b>
+              <b className="nx-art-app nx-art-pink">QR</b>
+            </div>
+            <div className="nx-store-art-line nx-store-art-line-wide" />
+            <div className="nx-store-art-line" />
+            <div className="nx-store-art-download"><span>Distribuição própria</span><b>✓</b></div>
+          </div>
+          <span className="nx-store-art-spark nx-spark-one">✦</span>
+          <span className="nx-store-art-spark nx-spark-two">✧</span>
         </div>
-      </div>
+      </section>
+
       <div className="nx-store-toolbar">
-        <div><span className="nx-store-eyebrow">CATÁLOGO</span><h2>Explorar aplicações</h2><p>Aplicações próprias da Nexauren, com distribuição direta e através de lojas parceiras.</p></div>
-        <span className="nx-store-sync" data-live={live ? "true" : "false"}><i />{live ? "Sincronizado" : "Catálogo inicial"}</span>
+        <div>
+          <span className="nx-store-eyebrow">CATÁLOGO OFICIAL</span>
+          <h2>Explorar aplicações</h2>
+          <p>Aplicações Android desenvolvidas e distribuídas pela Nexauren.</p>
+        </div>
+        <span className="nx-store-sync" data-live={live ? "true" : "false"}>
+          <i />{live ? "Catálogo sincronizado" : "Catálogo da Nexauren"}
+        </span>
       </div>
-      <div className="nx-store-filters" aria-label="Filtrar por categoria">
-        {categories.map((category) => <button key={category} type="button" className={filter === category ? "is-active" : ""} onClick={() => setFilter(category)} aria-pressed={filter === category}>{category}</button>)}
+
+      <div className="nx-store-filters" aria-label="Filtrar aplicações por categoria">
+        {categories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            className={filter === category ? "is-active" : ""}
+            onClick={() => setFilter(category)}
+            aria-pressed={filter === category}
+          >
+            {category}
+          </button>
+        ))}
       </div>
+
       <div className="nx-store-grid">
         {visibleApps.map((app) => {
-          const destination = app.downloadUrl || app.apkPureUrl;
-          const direct = Boolean(app.downloadUrl);
+          const downloadUrl = getNexaurenDownloadUrl(app.downloadUrl);
+          const available = Boolean(downloadUrl);
           return (
-            <article className={"nx-store-card" + (app.featured ? " is-featured" : "")} key={app.id}>
+            <article className={"nx-store-card" + (app.featured ? " is-featured" : "")} id={app.slug} key={app.id}>
               <div className="nx-store-card-top">
-                {app.iconUrl ? <img className="nx-store-icon-image" src={app.iconUrl} alt="" loading="lazy" /> : <div className={"nx-store-app-icon tone-" + (app.sortOrder % 3)}>{app.iconText}</div>}
-                <div className="nx-store-status"><i />Disponível</div>
+                {app.iconUrl
+                  ? <img className="nx-store-icon-image" src={app.iconUrl} alt="" loading="lazy" />
+                  : <div className={"nx-store-app-icon nx-store-icon-" + (app.sortOrder % 3)}>{app.iconText}</div>}
+                <span className={"nx-store-status" + (available ? " is-available" : " is-preparing")}>
+                  <i />{available ? "Disponível nesta loja" : "Em preparação"}
+                </span>
               </div>
+
               <div className="nx-store-card-copy">
-                <span className="nx-store-category">{app.category.toUpperCase()} · ANDROID</span>
-                <h3>{app.name}</h3><p>{app.summary}</p>
+                <span className="nx-store-category">{app.category.toUpperCase()} <i /> ANDROID</span>
+                <h3>{app.name}</h3>
+                <p>{app.summary}</p>
               </div>
+
               <div className="nx-store-meta">
-                {app.latestVersion ? <span>Versão {app.latestVersion}</span> : <span>Android</span>}
-                {app.minimumAndroid && <span>{app.minimumAndroid}</span>}
+                {app.latestVersion && <span>Versão {app.latestVersion}</span>}
+                {app.minimumAndroid && app.minimumAndroid !== "Android" && <span>{app.minimumAndroid}</span>}
+                {!app.latestVersion && <span>Versão a anunciar</span>}
               </div>
+
               <div className="nx-store-card-actions">
-                <FavoriteButton itemId={"app-" + app.id} title={app.name} kind="app" href={destination || "/apps"} />
-                {destination ? <TrackedLink activityId={"open-store-app-" + app.id} activityTitle={"Abriu " + app.name + " na Nexauren Store"} className="nx-store-download" href={destination} aria-label={(direct ? "Baixar " : "Abrir página de ") + app.name}>{direct ? "Baixar APK" : "Obter aplicação"} <span>↗</span></TrackedLink> : <span className="nx-store-coming">A preparar</span>}
+                <FavoriteButton itemId={"app-" + app.id} title={app.name} kind="app" href={"/apps#" + app.slug} />
+                {available
+                  ? <TrackedLink
+                      activityId={"download-store-app-" + app.id}
+                      activityTitle={"Descarregou " + app.name + " da Nexauren Store"}
+                      className="nx-store-download"
+                      href={downloadUrl}
+                      aria-label={"Descarregar " + app.name + " da Nexauren Store"}
+                    >Descarregar APK <span>↓</span></TrackedLink>
+                  : <span className="nx-store-coming" aria-label="O APK ainda não está publicado nesta loja">Em breve</span>}
               </div>
+
               <details className="nx-store-details">
-                <summary>Detalhes da aplicação <span>＋</span></summary>
+                <summary>Informações da aplicação <span>＋</span></summary>
                 <p>{app.description}</p>
-                {app.packageId && <small>Identificador: {app.packageId}</small>}
-                {app.apkPureUrl && <a href={app.apkPureUrl} target="_blank" rel="noopener noreferrer">Ver página na APKPure ↗</a>}
+                {app.packageId && <small>Identificador Android: {app.packageId}</small>}
+                {available && <small className="nx-store-source-note">Ficheiro publicado para distribuição direta pela Nexauren.</small>}
               </details>
             </article>
           );
         })}
       </div>
-      <div className="nx-store-footnote" role="note"><span>i</span><p><b>Antes de instalar:</b> verifica a versão, a origem do ficheiro e os requisitos Android. As ligações diretas só aparecem depois de uma versão ser publicada no catálogo.</p></div>
-      <div className="nx-store-admin-link"><div><b>Uma plataforma própria, construída passo a passo.</b><span>As aplicações e respetivas versões são geridas num painel administrativo separado.</span></div><a href="/about">Conhecer a Nexauren ↗</a></div>
-      {loading && <span className="nx-store-loading" aria-live="polite">A verificar atualizações do catálogo…</span>}
+
+      <div className="nx-store-footnote" role="note">
+        <span>i</span>
+        <p>
+          <b>Instalação segura:</b> os botões de download só aparecem quando existe um ficheiro APK
+          direto publicado para esta loja. Não encaminhamos para páginas de outras lojas.
+        </p>
+      </div>
+
+      <div className="nx-store-admin-link">
+        <div>
+          <b>Uma loja, controlada pela Nexauren.</b>
+          <span>O catálogo, as versões e a publicação são geridos no Nexauren Admin, um aplicativo próprio em Flutter.</span>
+        </div>
+        <span className="nx-store-admin-mark">N</span>
+      </div>
+
+      {loading && <span className="nx-store-loading" aria-live="polite">A sincronizar o catálogo…</span>}
     </section>
   );
 }
