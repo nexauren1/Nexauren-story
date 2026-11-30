@@ -28,6 +28,67 @@ service cloud.firestore {
       }
     }
 
+    match /dynamicQrCodes/{codeId} {
+      function validTarget(value) {
+        return value is string
+          && value.size() <= 2048
+          && value.matches('^https?://[^\\s]+
+      allow read: if isAdmin() || resource.data.status == "published";
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /storeApps/{appId} {
+      allow read: if isAdmin() || resource.data.status == "published";
+      allow create, update, delete: if isAdmin();
+
+      match /versions/{versionId} {
+        allow read: if isAdmin() || resource.data.status == "published";
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+);
+      }
+
+      allow get: if resource.data.status == "active"
+        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+
+      allow list: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+          "ownerUid", "name", "targetUrl", "status", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && validTarget(request.resource.data.targetUrl)
+        && request.resource.data.status == "active"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "name", "targetUrl", "status", "updatedAt"
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && validTarget(request.resource.data.targetUrl)
+        && request.resource.data.status in ["active", "disabled"]
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
     match /articles/{articleId} {
       allow read: if isAdmin() || resource.data.status == "published";
       allow create, update, delete: if isAdmin();
