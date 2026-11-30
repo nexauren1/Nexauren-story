@@ -115,8 +115,11 @@ for (const tool of active.tools) {
   const output = join("dist", tool.path.replace(/^\/+/, ""), "index.html");
   try {
     const html = await readFile(output, "utf8");
-    if (!html.includes("<title>") || !html.includes(tool.name)) {
+    if (!html.includes("<title>") || (!html.includes('data-tool-id="' + tool.id + '"') && !html.includes(tool.name))) {
       errors.push("Página sem título/conteúdo esperado: " + tool.path);
+    }
+    if (html.includes('data-tool-id="' + tool.id + '"') && (!html.includes('rel="alternate" hreflang="en"') || !html.includes('rel="alternate" hreflang="pt-PT"'))) {
+      errors.push("Página HTML bilingue sem ligações hreflang: " + tool.path);
     }
     verifyOrganization(html, tool.path);
     verifyBreadcrumb(html, tool.path);
