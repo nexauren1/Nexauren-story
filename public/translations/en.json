@@ -101,7 +101,7 @@
   "Demasiadas tentativas. Tenta novamente mais tarde.": "Too many attempts. Try again later.",
   "Falha de ligação. Verifica a Internet e tenta novamente.": "Connection failed. Check your internet connection and try again.",
   "Não foi possível concluir a operação. Tenta novamente.": "The operation could not be completed. Try again.",
-  "Enviámos um link de recuperação para o teu e-mail.": "We sent a recovery link to your email.",
+  "Enviámos um link de recuperação para o teu e-mail.": "We sent a password recovery link to your email.",
   "Escreve primeiro o teu e-mail para receberes o link de recuperação.": "Enter your email first to receive the recovery link.",
   "Um conjunto de ferramentas para editar, redimensionar, comprimir e converter imagens no telemóvel.": "A set of tools to edit, resize, compress and convert images on your phone.",
   "Gestão de arquivos compactados para manter documentos e ficheiros organizados.": "Archive management tools to keep documents and files organised.",
@@ -1840,5 +1840,18 @@
   "documento(s) adicionado(s). Podes alterar a ordem antes de combinar.": "document(s) added. You can change the order before merging.",
   "Remove vírgulas repetidas e indica apenas números ou intervalos válidos.": "Remove repeated commas and enter only valid numbers or ranges.",
   "A aplicar a transformação…": "Applying transformation…",
-  "A rever o resultado…": "Reviewing the result…"
+  "A rever o resultado…": "Reviewing the result…",
+  "Abrir": "Open",
+  "© 2026 Nexauren Story. Todos os direitos reservados.": "© 2026 Nexauren Story. All rights reserved.",
+  "Descarregou": "Downloaded",
+  "A tua conta": "Your account",
+  "A tua actividade": "Your activity",
+  "O teu histórico": "Your history",
+  "Os teus favoritos": "Your favourites",
+  "Não tens favoritos guardados.": "You have no saved favourites.",
+  "Ainda não tens actividade registada.": "You have no activity recorded yet.",
+  "A tua conta está pronta.": "Your account is ready.",
+  "A actualizar…": "Updating…",
+  "Recuperar palavra-passe": "Reset password",
+  "Esqueceu-se da palavra-passe?": "Forgot your password?"
 }
