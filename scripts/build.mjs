@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import { build as bundleJavaScript } from "esbuild";
 
 const SITE="https://nexaurenstory.com";
 const dist=join(process.cwd(),"dist");
@@ -10,8 +11,18 @@ await rm(dist,{recursive:true,force:true});
 await cp("public",dist,{recursive:true});
 const vendor=join(dist,"vendor");
 await mkdir(vendor,{recursive:true});
+await bundleJavaScript({
+  entryPoints:["node_modules/qrcode/lib/browser.js"],
+  outfile:join(vendor,"qrcode.min.js"),
+  bundle:true,
+  minify:true,
+  format:"iife",
+  globalName:"QRCode",
+  platform:"browser",
+  target:["es2018"],
+  legalComments:"none"
+});
 for(const [source,name] of [
-  ["node_modules/qrcode/build/qrcode.min.js","qrcode.min.js"],
   ["node_modules/jsqr/dist/jsQR.min.js","jsQR.min.js"],
   ["node_modules/pdf-lib/dist/pdf-lib.min.js","pdf-lib.min.js"],
   ["node_modules/pdfjs-dist/build/pdf.mjs","pdf.mjs"],
