@@ -52,7 +52,7 @@ async function walk(folder){
         html=html.replaceAll('href="'+from+'"','href="'+to+'"').replaceAll('href="'+from+'/"','href="'+to+'"');
       }
     }
-    html=html.replace(/<(span|div) class="(?:nxs-brand-mark|ns-brand-mark|app-brand-mark|nxq-brand-mark)">N\\.?<\\/\\1>/g,'<span class="brand-symbol-wrap"><img src="/nexauren-symbol.svg" alt=""></span>');
+    html=html.replace(/<(span|div) class="(?:nxs-brand-mark|ns-brand-mark|app-brand-mark|nxq-brand-mark)">N\.?<\/\1>/g,'<span class="brand-symbol-wrap"><img src="/nexauren-symbol.svg" alt=""></span>');
     for(const href of ["/site-static.css","/site-enhancements.css"]){
       if(!html.includes('href="'+href+'"'))html=html.replace("</head>",'<link rel="stylesheet" href="'+href+'">\\n</head>');
     }
