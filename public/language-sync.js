@@ -19,7 +19,8 @@
     try { url = new URL(anchor.href, location.href); } catch { return; }
     if (url.origin !== location.origin || url.pathname.startsWith("/pt/")) return;
     let next = null;
-    if (url.pathname === "/apps" || url.pathname === "/apps/") next = "/pt/apps/";
+    if (url.pathname === "/") next = "/pt/";
+    else if (url.pathname === "/apps" || url.pathname === "/apps/") next = "/pt/apps/";
     else if (url.pathname.startsWith("/apps/")) {
       const slug = url.pathname.split("/").filter(Boolean)[1];
       if (appSlugs.includes(slug)) next = "/pt/apps/" + slug;
