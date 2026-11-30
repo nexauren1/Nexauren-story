@@ -152,6 +152,8 @@
         section.hidden = !active;
         section.querySelectorAll("input,textarea,select").forEach((field) => { field.disabled = !active; });
       });
+      const wifiPassword = $("#qr-wifi-password");
+      if (wifiPassword && kind === "wifi") wifiPassword.disabled = $("#qr-wifi-security")?.value === "nopass";
     }
 
     $("#qr-kind")?.addEventListener("change", updateKind);
