@@ -24,7 +24,7 @@ for(const feature of ["indexedDBLocalPersistence","browserLocalPersistence","get
 for(const feature of ["ensureQrEngine","ensureQrScanner","/vendor/qrcode.min.js","/vendor/jsQR.min.js"])if(!qrToolsSource.includes(feature))throw new Error("Missing local QR engine loader: "+feature);
 if(!engineSource.includes('if(id==="pdf-compressor")return compressPdf(files[0])'))throw new Error("PDF compressor is listed without an implementation.");
 if(!engineSource.includes("async function compressPdf(file)"))throw new Error("PDF compression routine is missing.");
-for(const dependency of ["qrcode/build/qrcode.min.js","jsqr/dist/jsQR.min.js","pdf-lib/dist/pdf-lib.min.js","pdfjs-dist/build/pdf.min.js","pdfjs-dist/build/pdf.worker.min.js"])if(!buildSource.includes("node_modules/"+dependency))throw new Error("Browser vendor dependency is not copied by the build: "+dependency);
+for(const dependency of ["qrcode/build/qrcode.min.js","jsqr/dist/jsQR.min.js","pdf-lib/dist/pdf-lib.min.js","pdfjs-dist/build/pdf.mjs","pdfjs-dist/build/pdf.worker.mjs"])if(!buildSource.includes("node_modules/"+dependency))throw new Error("Browser vendor dependency is not copied by the build: "+dependency);
 
 const javascriptFiles=["public/account.js","public/qr-dynamic.js","public/qr-tools.js","public/site-static.js","public/tools-engine.js","public/store-catalog.js","worker.js","worker/pages.js","scripts/build.mjs"];
 for(const path of javascriptFiles){
