@@ -9,3 +9,10 @@
 .nx-consent-banner p{margin:0;color:#687892}.nx-consent-banner strong{display:block;margin-bottom:3px;color:#13213B;font-size:13px}
 .nx-consent-actions{display:flex;flex-wrap:wrap;gap:7px}.nx-consent-actions button{min-height:36px;padding:0 11px;border:1px solid #DCE5F2;border-radius:9px;color:#435675;background:#fff;font:800 10px Inter,system-ui,sans-serif;cursor:pointer}.nx-consent-actions button[data-accept]{border-color:#145BFF;color:#fff;background:#145BFF}
 @media(max-width:560px){.nx-consent-banner{right:10px;bottom:10px;grid-template-columns:1fr;padding:14px}.nx-consent-actions button{flex:1}}
+
+@media(max-width:900px){
+  .nxq-header,.app-header{flex-wrap:wrap!important;gap:8px!important}
+  .nxq-nav,.app-nav{display:flex!important;order:3;flex:1 0 100%;justify-content:flex-start!important;gap:3px!important;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+  .nxq-nav a,.app-nav a{min-height:34px!important;padding:0 9px!important;white-space:nowrap;font-size:10px!important}
+  .nxq-header-actions,.app-actions{margin-left:auto}
+}
