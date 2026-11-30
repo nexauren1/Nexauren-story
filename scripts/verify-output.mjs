@@ -168,7 +168,7 @@ if (!redirects.includes("/blog/* https://www.nexaurenstory.com/ 301")) errors.pu
 const appSlugs = ["image-tools", "pdf-max", "qr-studio", "archiver", "music-player"];
 for (const slug of appSlugs) {
   for (const localePath of ["/apps/" + slug, "/pt/apps/" + slug]) {
-    const filePath = join("dist", localePath.replace(/^\\/+/, ""), "index.html");
+    const filePath = join("dist", localePath.replace(/^\/+/, ""), "index.html");
     try {
       const html = await readFile(filePath, "utf8");
       if (!html.includes("<title>") || !html.includes("SoftwareApplication")) {
