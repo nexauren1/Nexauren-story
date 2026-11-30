@@ -85,13 +85,19 @@ async function loadSiteData(env,origin){
   return siteDataCache;
 }
 
+function normalizePath(pathname){
+  let path=String(pathname||"/");
+  while(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);
+  return path;
+}
+
 function addSecurityHeaders(response,request) {
   const headers=new Headers(response.headers);
   headers.set("x-content-type-options","nosniff");
   headers.set("referrer-policy","strict-origin-when-cross-origin");
   headers.set("x-frame-options","SAMEORIGIN");
   headers.set("permissions-policy","camera=(self), microphone=(self), clipboard-read=(self), clipboard-write=(self)");
-  const path=new URL(request.url).pathname.replace(/\\/+$/,"")||"/";
+  const path=normalizePath(new URL(request.url).pathname);
   if(path.startsWith("/account")||path.startsWith("/pt/account")||path.startsWith("/api/")||path.startsWith("/r/")) {
     headers.set("cache-control","no-store");
   } else if(response.headers.get("content-type")?.includes("text/html")) {
@@ -101,7 +107,7 @@ function addSecurityHeaders(response,request) {
 }
 
 function routeForWorker(pathname){
-  const normalized=pathname.replace(/\\/+$/,"")||"/";
+  const normalized=normalizePath(pathname);
   const local=normalized==="/pt" ? "/" : normalized.startsWith("/pt/") ? normalized.slice(3)||"/" : normalized;
   if(["/tools","/apps","/account"].includes(local)||INFORMATION_PAGES.has(local.slice(1))&&local==="/"+local.slice(1))return true;
   if(local.startsWith("/tools/")){
@@ -164,7 +170,7 @@ export default {
 
     if(request.method!=="GET"&&request.method!=="HEAD")return addSecurityHeaders(await env.ASSETS.fetch(request),request);
 
-    const normalized=url.pathname.replace(/\\/+$/,"")||"/";
+    const normalized=normalizePath(url.pathname);
     if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
 
     if(normalized==="/r"||normalized.startsWith("/r/")){
