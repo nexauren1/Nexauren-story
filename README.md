@@ -62,7 +62,7 @@ The image, PDF, audio and text operations run in the browser. Tool descriptions 
 - Static QR generation and QR scanning run locally in the browser. The dynamic QR destination is stored in Firestore and can be changed by its owner. No scan analytics or custom domain feature is included in this initial version.
 
 ## Languages
-- English and Portuguese have separate, crawlable URLs for the new QR and UID tools, with reciprocal hreflang annotations.
+- English and Portuguese have separate, crawlable URLs for the new QR and UID tools, with reciprocal hreflang annotations and separate static category directories under `/pt/`.
 - Legacy Astro pages still use the existing language selector while they are migrated.
 - The language selector is available in the desktop header and mobile menu.
 - The selected language is saved in the browser and applied across navigation, tool pages, descriptions, controls, account screens and legal information.
@@ -78,7 +78,7 @@ The image, PDF, audio and text operations run in the browser. Tool descriptions 
 - npm run check:catalog validates IDs, categories and the presence of each dedicated page.
 - The public catalogue searches in Portuguese and English, ignores accents, supports multi-word queries and common task aliases, and keeps search/category filters in shareable URL parameters.
 - Press `/` on the catalogue page to focus search; use `Escape` to clear the current query.
-- `npm run check:search` tests bilingual matching against all 78 active catalogue entries.
+- `npm run check:search` tests bilingual matching against all 83 active catalogue entries.
 - `npm run check:translations` checks required English labels, catalogue coverage and inline translation script syntax.
 - scripts/verify-output.mjs validates generated tool pages, catalogue links, sitemap entries and private admin exclusion.
 
@@ -113,7 +113,7 @@ Set the PUBLIC_FIREBASE_* variables in .env using the Firebase Web app configura
 ## Routes
 - / — bilingual home page (English default, Portuguese available)
 - /tools — searchable public catalogue with category filters
-- /tools/image, /tools/pdf, /tools/text, /tools/audio, /tools/converters, /tools/generators, /tools/calculators, /tools/developer, /tools/colors, /tools/dates — category pages
+- /tools/image, /tools/pdf, /tools/qr, /tools/text, /tools/audio, /tools/converters, /tools/generators, /tools/calculators, /tools/developer, /tools/colors, /tools/dates — category pages
 - 83 dedicated tool pages across eleven categories
 - /account — account, favorites and activity
 - /apps — Android app catalogue
@@ -140,7 +140,7 @@ The portal launches free-first. `src/lib/plan-access.ts` centralises the future 
 
 ## Quality checks
 
-The pull-request workflow runs TypeScript checks, translation validation, bilingual catalogue search tests, catalogue route checks, a production Astro build and generated-output/sitemap verification. These checks catch structural regressions; each browser-based tool still needs hands-on testing with representative files and devices before being described as fully verified.
+The pull-request workflow runs TypeScript checks, translation validation, bilingual catalogue search tests, catalogue route checks, QR/UID static-page and browser-engine checks, a production Astro build and generated-output/sitemap verification. These checks catch structural regressions; each browser-based tool still needs hands-on testing with representative files and devices before being described as fully verified.
 
 
 ## Nexauren Store e Nexauren Admin
