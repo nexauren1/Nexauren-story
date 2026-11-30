@@ -700,5 +700,17 @@
   "Dias do mês": "Jours du mois",
   "Conta os dias de um mês.": "Comptez les jours d'un mois.",
   "Número da semana": "Numéro de semaine",
-  "Calcula a semana ISO do ano.": "Calculez la semaine ISO de l'année."
+  "Calcula a semana ISO do ano.": "Calculez la semaine ISO de l'année.",
+  "QR Codes": "Codes QR",
+  "Cria, personaliza, lê e gere códigos QR para links, redes Wi-Fi, contactos e campanhas digitais.": "Créez, personnalisez, scannez et gérez des codes QR pour les liens, le Wi-Fi, les contacts et les campagnes numériques.",
+  "Gerador de QR Code Dinâmico Grátis": "Générateur gratuit de codes QR dynamiques",
+  "Cria um QR Code dinâmico e altera o endereço de destino depois de o imprimir, com gestão segura através da tua conta Nexauren.": "Créez un code QR dynamique modifiable et changez sa destination après impression. Gérez vos liens en toute sécurité avec un compte Nexauren.",
+  "Gerador de QR Code Gratuito": "Générateur gratuit de codes QR",
+  "Cria códigos QR para websites, texto, Wi-Fi, e-mail, telefone, SMS, contactos e WhatsApp, com exportação PNG e SVG.": "Créez des codes QR pour les sites Web, le texte, le Wi-Fi, les e-mails, les téléphones, les SMS, les contacts et WhatsApp. Téléchargez en PNG ou SVG.",
+  "Gerador de QR Code Wi-Fi": "Générateur de code QR Wi-Fi",
+  "Cria um QR Code Wi-Fi para partilhar o nome e a palavra-passe da rede sem obrigar as pessoas a escrever os dados manualmente.": "Créez un code QR Wi-Fi pour permettre à vos invités de rejoindre votre réseau sans saisir le nom ni le mot de passe.",
+  "Leitor e Scanner de QR Code": "Lecteur et scanner de codes QR",
+  "Lê QR Codes através da câmara ou de uma imagem, descodifica o conteúdo e permite copiar ou abrir o resultado com segurança.": "Scannez des codes QR avec votre appareil photo ou une image, décodez le contenu, puis copiez ou ouvrez le résultat en toute sécurité.",
+  "Gerador de UID e UUID": "Générateur d’UID et d’UUID",
+  "Gera identificadores únicos UUID v4, UUID v7, ULID e Nano ID para aplicações, bases de dados, APIs e testes.": "Générez des identifiants UUID v4, UUID v7, ULID et Nano ID pour les applications, bases de données, API et tests."
 }
