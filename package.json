@@ -17,7 +17,8 @@
     "check:apps": "node scripts/check-app-pages.mjs",
     "inject:site": "node scripts/inject-site-enhancements.mjs",
     "generate:static": "node scripts/generate-static-pages.mjs",
-    "prebuild": "node scripts/generate-static-pages.mjs"
+    "prebuild": "node scripts/generate-static-pages.mjs",
+    "deploy:worker": "npm run build && npx wrangler deploy"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.4",

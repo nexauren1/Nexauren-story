@@ -8,7 +8,7 @@ Portal de ferramentas online gratuitas e conteúdo tecnológico, com conta pesso
 - Tailwind CSS 4
 - Firebase Authentication (Google and email/password)
 - Cloud Firestore
-- Cloudflare Pages
+- Cloudflare Workers Static Assets (Workers Builds)
 - pdf-lib for browser-based PDF operations
 
 ## Public tools
@@ -58,7 +58,7 @@ The image, PDF, audio and text operations run in the browser. Tool descriptions 
 
 - Publish the updated Firestore rules before enabling dynamic QR links: `firebase deploy --only firestore:rules` from a Firebase CLI session connected to project `nexauren-story-e8327`, or use the Firebase Console Rules editor.
 - Confirm `nexaurenstory.com` is an authorised domain in Firebase Authentication. Google sign-in also depends on the OAuth configuration for that domain.
-- The Cloudflare Pages build does not deploy Firestore rules. Dynamic QR management remains unavailable until those rules are published.
+- The Cloudflare Workers build does not deploy Firestore rules. Dynamic QR management remains unavailable until those rules are published.
 - Static QR generation and QR scanning run locally in the browser. The dynamic QR destination is stored in Firestore and can be changed by its owner. No scan analytics or custom domain feature is included in this initial version.
 
 ## Languages
@@ -112,12 +112,12 @@ Requires Node.js 24.12.0 or newer.
 
 Set the PUBLIC_FIREBASE_* variables in .env using the Firebase Web app configuration.
 
-## Cloudflare Pages
+## Cloudflare Workers
 - Framework preset: Astro
 - Build command: npm run build
 - Build output directory: dist
 - Node.js version: 24.12.0 or newer
-- Add all PUBLIC_FIREBASE_* variables as Cloudflare Pages build environment variables.
+- Add all PUBLIC_FIREBASE_* variables under Workers Builds → Settings → Build → Variables and secrets.
 - Production branch: main
 - A successful build does not replace testing the deployed domain and tool pages.
 
@@ -141,7 +141,7 @@ Set the PUBLIC_FIREBASE_* variables in .env using the Firebase Web app configura
 1. Publish firestore.rules in Cloud Firestore.
 2. Enable Google and Email/Password under Authentication → Sign-in method.
 3. Add nexaurenstory.com and www.nexaurenstory.com under Authentication → Settings → Authorized domains.
-4. Add the exact Cloudflare Pages *.pages.dev hostname if it is used for testing or sign-in.
+4. Add the exact Worker preview hostname if it is used for testing or sign-in.
 5. Verify Firestore security rules allow an authenticated user to read and write only their own users/{uid} data.
 
 Never place service-account keys in browser code or commit them to this repository.
