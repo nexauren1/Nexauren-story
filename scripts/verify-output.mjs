@@ -26,6 +26,9 @@ for (const file of htmlFiles) {
 }
 
 const homePage = await readFile("dist/index.html", "utf8");
+const portugueseHomePage = await readFile("dist/pt/index.html", "utf8");
+if (!homePage.includes('class="nx-home-prompt"') || !homePage.includes('action="/tools/"')) errors.push("A página inicial inglesa deve orientar o visitante através do campo de objetivo.");
+if (!portugueseHomePage.includes('class="nx-home-prompt"') || !portugueseHomePage.includes('action="/pt/tools/"')) errors.push("A página inicial portuguesa deve orientar o visitante através do campo de objetivo.");
 const notFoundPage = await readFile("dist/404.html", "utf8");
 if (!notFoundPage.includes('name="robots" content="noindex,nofollow"')) errors.push("Página 404 deve permanecer fora dos resultados de pesquisa.");
 if (sitemap.includes(site + "/404")) errors.push("Página 404 não deve aparecer no sitemap.");
