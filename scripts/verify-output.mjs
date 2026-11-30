@@ -6,7 +6,7 @@ const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 const errors=[];
 const check=async(path)=>{try{await access(path);}catch{errors.push("Missing: "+path);}};
-for(const path of ["dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg","dist/data/activeTools.json","dist/site-static.css","dist/site-enhancements.css","dist/r/index.html"])await check(path);
+for(const path of ["dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg","dist/data/activeTools.json","dist/site-static.css","dist/site-enhancements.css","dist/vendor/qrcode.min.js","dist/vendor/jsQR.min.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.min.js","dist/vendor/pdf.worker.min.js","dist/r/index.html"])await check(path);
 
 for(const slug of ["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"]){
   for(const lang of ["","pt/"])await check(join("dist",lang,"tools",slug,"index.html"));
@@ -50,7 +50,11 @@ async function inspectStaticHtml(folder){
     if(html.includes("/favicon.png")||html.includes("/favicon.svg"))errors.push("Legacy icon reference remains: "+path);
     if(!/<meta name="theme-color" content="#176DE5">/i.test(html))errors.push("Blue browser theme missing: "+path);
     if(!html.includes('href="/site-enhancements.css"'))errors.push("Shared brand stylesheet missing: "+path);
+    if(html.includes("cdn.jsdelivr.net/npm/qrcode@1.5.4")||html.includes("cdn.jsdelivr.net/npm/jsqr@1.4.0"))errors.push("QR page still depends on a remote QR CDN: "+path);
+
     if(html.includes('<html lang="pt-PT"')){
+      if(html.includes('>Nexauren Store</a>'))errors.push("Portuguese page still has the English store label: "+path);
+      if(html.includes('aria-label="Open menu"')||html.includes('aria-label="Primary navigation"'))errors.push("Portuguese page has English accessibility labels: "+path);
       for(const segment of ["about","contact","privacy","terms","account"]){
         if(html.includes('href="/'+segment+'"')||html.includes('href="/'+segment+'/"'))errors.push("Portuguese page contains an English-only internal route: "+path+" -> "+segment);
       }
