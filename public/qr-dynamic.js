@@ -5,6 +5,7 @@
   const t = (english, portuguese) => pt ? portuguese : english;
   const statusNode = $("[data-status]");
   const setStatus = (message, state = "info") => {
+    if (!statusNode) return;
     statusNode.textContent = message;
     statusNode.dataset.state = state;
     statusNode.setAttribute("role", state === "error" ? "alert" : "status");
@@ -20,6 +21,85 @@
   };
   const scriptVersion = "13.4.0";
   const firebaseBase = "https://www.gstatic.com/firebasejs/" + scriptVersion + "/";
+
+  let qrEnginePromise = null;
+  async function ensureQrEngine() {
+    if (window.QRCode) return window.QRCode;
+    if (!qrEnginePromise) {
+      qrEnginePromise = (async () => {
+        const sources = [
+          "/vendor/qrcode.min.js",
+          "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
+          "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"
+        ];
+        let lastError = null;
+        for (const source of sources) {
+          try {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.src = source;
+              script.async = true;
+              script.onload = resolve;
+              script.onerror = () => reject(new Error("Could not load the QR engine."));
+              document.head.append(script);
+            });
+            if (window.QRCode) return window.QRCode;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        throw lastError || new Error(t("The QR engine is unavailable.","O motor QR não está disponível."));
+      })().catch(error => {
+        qrEnginePromise = null;
+        throw error;
+      });
+    }
+    return qrEnginePromise;
+  }
+
+  function authError(error) {
+    const code = error?.code || "";
+    const messages = {
+      "auth/unauthorized-domain": t(
+        "This website address is not authorised in Firebase Authentication. Add nexaurenstory.com and www.nexaurenstory.com under Authentication → Settings → Authorized domains.",
+        "Este endereço não está autorizado no Firebase Authentication. Adiciona nexaurenstory.com e www.nexaurenstory.com em Authentication → Settings → Authorized domains."
+      ),
+      "auth/operation-not-allowed": t(
+        "Google sign-in is not enabled in Firebase Authentication. Enable the Google provider under Sign-in method.",
+        "O início de sessão Google não está activo no Firebase Authentication. Activa o fornecedor Google em Sign-in method."
+      ),
+      "auth/network-request-failed": t(
+        "The Google connection failed. Check your internet connection and try again.",
+        "A ligação ao Google falhou. Verifica a Internet e tenta novamente."
+      ),
+      "auth/popup-blocked": t(
+        "The browser blocked the Google window. Try again or open the Nexauren account page.",
+        "O navegador bloqueou a janela Google. Tenta novamente ou abre a página da conta Nexauren."
+      ),
+      "auth/popup-closed-by-user": t(
+        "The Google sign-in window was closed before completion.",
+        "A janela de sessão Google foi fechada antes de terminar."
+      ),
+      "auth/account-exists-with-different-credential": t(
+        "This Google email already has a password account. Sign in to Nexauren ID with that email and password, then connect Google from your account page.",
+        "Este e-mail Google já tem uma conta com palavra-passe. Inicia sessão no Nexauren ID com esse e-mail e palavra-passe e associa o Google na página da conta."
+      ),
+      "auth/credential-already-in-use": t(
+        "This Google account is already linked to another Nexauren account. Sign in with that account to access its saved data.",
+        "Esta conta Google já está associada a outra conta Nexauren. Inicia sessão nessa conta para aceder aos dados guardados."
+      ),
+      "permission-denied": t(
+        "Google sign-in succeeded, but Firestore denied access to your saved QR codes. The published Firestore rules may be outdated.",
+        "A sessão Google foi iniciada, mas o Firestore bloqueou o acesso aos teus QR Codes. As regras publicadas do Firestore podem estar desactualizadas."
+      )
+    };
+    const message = messages[code] || t(
+      "The request failed. Check Firebase Authentication, Firestore access and your connection.",
+      "O pedido falhou. Verifica o Firebase Authentication, o acesso ao Firestore e a ligação."
+    );
+    return message + (code ? " [" + code + "]" : "");
+  }
+
   const login = $("[data-google-login]");
   const logout = $("[data-google-logout]");
   const accountPanels = [...document.querySelectorAll("[data-account-panel]")];
@@ -57,7 +137,7 @@
   }
 
   async function createPreview(shortUrl) {
-    if (!window.QRCode) throw new Error(t("The QR generator could not be loaded. Refresh and try again.","O motor QR não foi carregado. Atualiza a página e tenta novamente."));
+    await ensureQrEngine();
     lastPng = await window.QRCode.toDataURL(shortUrl, {
       errorCorrectionLevel: "H",
       margin: 3,
@@ -104,6 +184,7 @@
       const image = document.createElement("img");
       image.alt = t("QR code preview","Pré-visualização do QR Code");
       try {
+        await ensureQrEngine();
         image.src = await window.QRCode.toDataURL(location.origin + "/r/" + item.id, {
           errorCorrectionLevel: "H", margin: 2, width: 180
         });
@@ -178,19 +259,47 @@
         import(firebaseBase + "firebase-auth.js"),
         import(firebaseBase + "firebase-firestore.js")
       ]);
-      const app = appModule.initializeApp(config);
+      const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(config);
       const auth = authModule.getAuth(app);
       const db = storeModule.getFirestore(app);
       firebase = { ...authModule, ...storeModule, auth, db, app };
-      await authModule.getRedirectResult(auth).catch(() => null);
+
+      let persistenceReady = false;
+      for (const persistence of [
+        authModule.indexedDBLocalPersistence,
+        authModule.browserLocalPersistence,
+        authModule.browserSessionPersistence
+      ]) {
+        try {
+          await authModule.setPersistence(auth, persistence);
+          persistenceReady = true;
+          break;
+        } catch (error) {
+          console.warn("Dynamic QR Auth persistence fallback:", error);
+        }
+      }
+      if (!persistenceReady) console.warn("Dynamic QR could not enable durable Auth persistence.");
+
+      try {
+        await authModule.getRedirectResult(auth);
+      } catch (error) {
+        setStatus(authError(error), "error");
+      }
       authModule.onAuthStateChanged(auth, async (user) => {
         currentUser = user;
         signedOut.hidden = Boolean(user);
         accountPanels.forEach((panel) => { panel.hidden = !user; });
         userName.textContent = user?.displayName || user?.email || "";
         if (user) {
-          try { await refreshList(); }
-          catch { setStatus(t("Could not load saved QR codes. Check Firestore access rules.","Não foi possível carregar os QR Codes guardados. Verifica as regras de acesso do Firestore."), "error"); }
+          try {
+            await refreshList();
+            setStatus(t(
+              "Your Nexauren account is connected. Your saved QR codes are synchronised.",
+              "A tua conta Nexauren está ligada. Os teus QR Codes guardados estão sincronizados."
+            ), "success");
+          } catch (error) {
+            setStatus(authError(error), "error");
+          }
         } else {
           list.replaceChildren();
           listEmpty.hidden = true;
@@ -200,15 +309,25 @@
         login.disabled = true;
         try {
           const provider = new authModule.GoogleAuthProvider();
-          await authModule.signInWithPopup(auth, provider);
-        } catch (error) {
-          if (error?.code === "auth/popup-blocked" || error?.code === "auth/popup-closed-by-user") {
-            try { await authModule.signInWithRedirect(auth, new authModule.GoogleAuthProvider()); }
-            catch { setStatus(t("Google sign-in could not start. Open the account page and check the authorised domain.","Não foi possível iniciar a sessão Google. Verifica o domínio autorizado no Firebase."), "error"); }
-          } else {
-            setStatus(t("Google sign-in failed. Check that this domain is authorised in Firebase Authentication.","A autenticação Google falhou. Confirma se este domínio está autorizado no Firebase."), "error");
+          provider.setCustomParameters({ prompt: "select_account" });
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          if (isMobile) {
+            await authModule.signInWithRedirect(auth, provider);
+            return;
           }
-        } finally { login.disabled = false; }
+          try {
+            await authModule.signInWithPopup(auth, provider);
+          } catch (error) {
+            if (error?.code === "auth/popup-blocked") {
+              await authModule.signInWithRedirect(auth, provider);
+              return;
+            }
+            throw error;
+          }
+        } catch (error) {
+          setStatus(authError(error), "error");
+          login.disabled = false;
+        }
       });
       logout.addEventListener("click", async () => {
         try { await authModule.signOut(auth); resetForm(); setStatus(t("Signed out.","Sessão terminada."), "success"); }
@@ -244,7 +363,7 @@
           createButton.textContent = t("Save destination","Guardar destino");
           cancelEdit.hidden = false;
         } catch (error) {
-          setStatus(t("Could not save this QR code. Check your Firestore rules and account permissions.","Não foi possível guardar este QR Code. Verifica as regras do Firestore e as permissões da conta."), "error");
+          setStatus(authError(error), "error");
         } finally { createButton.disabled = false; }
       });
       cancelEdit.addEventListener("click", resetForm);
@@ -260,6 +379,5 @@
     }
   }
 
-  if (window.QRCode) void start();
-  else setStatus("The QR generator is loading. Refresh if it does not appear.", "busy");
+  void start();
 })();
