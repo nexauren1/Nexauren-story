@@ -35,7 +35,7 @@
       showError("The QR link is not valid. Check the code or contact the person who shared it.");
     } else {
       try {
-        const version = "13.3.0";
+        const version = "13.4.0";
         const base = "https://www.gstatic.com/firebasejs/" + version + "/";
         const [appModule, firestore] = await Promise.all([
           import(base + "firebase-app.js"),
