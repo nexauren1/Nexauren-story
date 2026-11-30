@@ -12,7 +12,11 @@
     "validate:worker": "wrangler deploy --dry-run"
   },
   "devDependencies": {
-    "wrangler": "4.169.1"
+    "wrangler": "4.169.1",
+    "qrcode": "1.5.4",
+    "jsqr": "1.4.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "3.11.174"
   },
   "engines": {
     "node": ">=24.12.0"
