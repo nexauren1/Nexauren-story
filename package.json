@@ -13,7 +13,8 @@
     "check:translations": "node scripts/check-translations.mjs",
     "check:search": "node scripts/check-tool-search.mjs",
     "verify:output": "node scripts/verify-output.mjs",
-    "check:qr": "node scripts/check-qr-tools.mjs"
+    "check:qr": "node scripts/check-qr-tools.mjs",
+    "check:apps": "node scripts/check-app-pages.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.4",
