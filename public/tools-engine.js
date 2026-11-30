@@ -147,8 +147,10 @@ async function loadPdf(){
  return loadLocalLibrary("/vendor/pdf-lib.min.js","PDFLib");
 }
 async function loadPdfRenderer(){
- const pdfjs=await loadLocalLibrary("/vendor/pdf.min.js","pdfjsLib");
- pdfjs.GlobalWorkerOptions.workerSrc="/vendor/pdf.worker.min.js";
+ if(window.NexaurenPdfjs)return window.NexaurenPdfjs;
+ const pdfjs=await import("/vendor/pdf.mjs");
+ pdfjs.GlobalWorkerOptions.workerSrc="/vendor/pdf.worker.mjs";
+ window.NexaurenPdfjs=pdfjs;
  return pdfjs;
 }
 async function compressPdf(file){
