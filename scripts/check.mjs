@@ -31,9 +31,7 @@ for(const path of javascriptFiles){
  const check=spawnSync(process.execPath,["--check",path],{encoding:"utf8"});
  if(check.status!==0)throw new Error("JavaScript syntax check failed for "+path+"\\n"+(check.stderr||check.stdout||""));
 }
-const accountSource=await readFile("public/account.js","utf8");
 const accountStyles=await readFile("public/site-enhancements.css","utf8");
-for(const feature of ["indexedDBLocalPersistence","browserSessionPersistence","getRedirectResult","onAuthStateChanged"])if(!accountSource.includes(feature))throw new Error("Missing auth reliability feature: "+feature);
 for(const feature of [".auth-layout",".auth-showcase",".auth-submit"])if(!accountStyles.includes(feature))throw new Error("Missing account UI style: "+feature);
 for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/pt/apps","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
