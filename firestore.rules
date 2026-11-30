@@ -12,7 +12,6 @@ service cloud.firestore {
     }
 
     // Admin records can only be managed from the trusted Firebase Console.
-    // A signed-in user may read their own record to verify panel access.
     match /admins/{adminUid} {
       allow read: if request.auth != null && request.auth.uid == adminUid;
       allow write: if false;
@@ -28,31 +27,13 @@ service cloud.firestore {
       }
     }
 
+    // A public get is required so a QR scanner can resolve an active short link.
+    // Listing and changing records remains restricted to their signed-in owner.
     match /dynamicQrCodes/{codeId} {
       function validTarget(value) {
         return value is string
           && value.size() <= 2048
-          && value.matches('^https?://[^\\s]+
-      allow read: if isAdmin() || resource.data.status == "published";
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /storeApps/{appId} {
-      allow read: if isAdmin() || resource.data.status == "published";
-      allow create, update, delete: if isAdmin();
-
-      match /versions/{versionId} {
-        allow read: if isAdmin() || resource.data.status == "published";
-        allow create, update, delete: if isAdmin();
-      }
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-);
+          && value.matches('^https?://[^ ]+$');
       }
 
       allow get: if resource.data.status == "active"
