@@ -4,7 +4,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import catalog from "../data/activeTools.json";
 ---
-<SiteLayout title="Ferramentas online gratuitas — Imagem, PDF, texto e áudio | Nexauren Story" description="Explore 78 ferramentas online gratuitas para editar imagens, organizar PDFs, transformar texto, trabalhar com áudio e converter dados. Pesquise e filtre o catálogo Nexauren Story.">
+<SiteLayout title="Ferramentas online gratuitas — Imagem, PDF, texto e áudio | Nexauren Story" description="Explore 83 ferramentas online gratuitas para editar imagens, organizar PDFs, transformar texto, trabalhar com áudio e converter dados. Pesquise e filtre o catálogo Nexauren Story.">
 <div class="site-shell">
   <SiteHeader />
   <main class="ns-main ns-catalog-page">
@@ -14,7 +14,7 @@ import catalog from "../data/activeTools.json";
     </header>
     <section class="ns-catalog-controls" aria-label="Pesquisar e filtrar ferramentas">
       <label class="ns-search-field"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" value="" placeholder="Pesquisar ferramentas..." aria-label="Pesquisar ferramentas" autocomplete="off"/><kbd class="ns-search-shortcut" aria-hidden="true" title="Atalho de pesquisa: /">/</kbd><button id="tool-search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button></label>
-      <div class="ns-search-suggestions" aria-label="Pesquisas rápidas"><span>Pesquisa rápida:</span><button type="button" data-search-suggestion="pdf">PDF</button><button type="button" data-search-suggestion="image">Imagem</button><button type="button" data-search-suggestion="audio">Áudio</button><button type="button" data-search-suggestion="convert">Converter</button></div>
+      <div class="ns-search-suggestions" aria-label="Pesquisas rápidas"><span>Pesquisa rápida:</span><button type="button" data-search-suggestion="pdf">PDF</button><button type="button" data-search-suggestion="image">Imagem</button><button type="button" data-search-suggestion="audio">Áudio</button><button type="button" data-search-suggestion="qr">QR Codes</button><button type="button" data-search-suggestion="uid">UID</button><button type="button" data-search-suggestion="convert">Converter</button></div>
       <div class="ns-filter-row" role="group" aria-label="Filtrar por categoria">
         <button type="button" class="ns-filter-chip is-active" data-tool-filter="all" aria-pressed="true">Todas as ferramentas</button>
         {catalog.categories.map(category => <button type="button" class="ns-filter-chip" data-tool-filter={category.id} aria-pressed="false"><span>{category.icon}</span>{category.name}<small>{catalog.tools.filter(tool => tool.category === category.id).length}</small></button>)}
