@@ -147,7 +147,7 @@
 
     function updateKind() {
       const kind = toolId === "wifi-qr-code-generator" ? "wifi" : $("#qr-kind")?.value || "url";
-      $$$("[data-qr-kind]").forEach((section) => {
+      $("[data-qr-kind]").forEach((section) => {
         const active = section.dataset.qrKind === kind;
         section.hidden = !active;
         section.querySelectorAll("input,textarea,select").forEach((field) => { field.disabled = !active; });
