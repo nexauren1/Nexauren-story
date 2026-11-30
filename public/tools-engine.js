@@ -6,6 +6,7 @@ const id=main.dataset.toolId,kind=main.dataset.toolKind;
 const $=s=>main.querySelector(s);
 const form=$("[data-tool-form]"),fileInput=$("[data-file]"),fileName=$("[data-file-name]"),output=$("[data-tool-output]"),empty=$("[data-result-empty]"),error=$("[data-tool-error]"),downloadRow=$("[data-download-row]"),download=$("[data-download]"),copy=$("[data-copy]");
 const pt=document.documentElement.lang.toLowerCase().startsWith("pt");
+const tr=(english,portuguese)=>pt?portuguese:english;
 const textInput=$("[data-main-input]");
 let currentText="",currentBlob=null,currentUrl="",busy=false;
 const param=k=>$('[data-param="'+k+'"]')?.value?.trim()||"";
@@ -41,10 +42,10 @@ async function textOperation(v){
  case "uuid-generator":return crypto.randomUUID();
  case "password-generator":{const n=Math.max(8,Math.min(128,Number(a)||24)),abc="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_",rnd=crypto.getRandomValues(new Uint32Array(n));return Array.from(rnd,x=>abc[x%abc.length]).join("");}
  case "random-number-generator":{const min=Number(a||0),max=Number(b||100),count=Math.max(1,Math.min(100,Number(c)||10));if(!Number.isFinite(min)||!Number.isFinite(max)||max<min)throw new Error(pt?"Define um intervalo válido.":"Enter a valid range.");const rnd=crypto.getRandomValues(new Uint32Array(count));return Array.from(rnd,x=>String(Math.floor(x/4294967296*(max-min+1))+min)).join("\n");}
- case "text-toolbox":return "WORDS: "+(v.trim()?v.trim().split(/\s+/u).length:0)+"\nCHARACTERS: "+v.length+"\nLINES: "+(v?lines.length:0)+"\nCLEAN TEXT:\n"+lines.map(x=>x.replace(/[ \t]+/g," ").trim()).filter(Boolean).join("\n")+"\nUNIQUE LINES: "+[...new Set(lines.map(x=>x.trim()).filter(Boolean))].length;
+ case "text-toolbox":return tr("WORDS: ","PALAVRAS: ")+(v.trim()?v.trim().split(/\s+/u).length:0)+"\n"+tr("CHARACTERS: ","CARACTERES: ")+v.length+"\n"+tr("LINES: ","LINHAS: ")+(v?lines.length:0)+"\n"+tr("CLEAN TEXT:\n","TEXTO LIMPO:\n")+lines.map(x=>x.replace(/[ \t]+/g," ").trim()).filter(Boolean).join("\n")+"\n"+tr("UNIQUE LINES: ","LINHAS ÚNICAS: ")+[...new Set(lines.map(x=>x.trim()).filter(Boolean))].length;
  case "text-case-converter":{const words=v.trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean),mode=(a||"camelCase").toLowerCase();if(mode==="camelcase")return words.map((x,i)=>i?x[0].toUpperCase()+x.slice(1).toLowerCase():x.toLowerCase()).join("");if(mode==="pascalcase")return words.map(x=>x[0].toUpperCase()+x.slice(1).toLowerCase()).join("");if(mode==="snake_case")return words.map(x=>x.toLowerCase()).join("_");if(mode==="kebab-case")return words.map(x=>x.toLowerCase()).join("-");if(mode==="constant_case")return words.map(x=>x.toUpperCase()).join("_");if(mode==="dot.case")return words.map(x=>x.toLowerCase()).join(".");if(mode==="sentence")return words.map(x=>x.toLowerCase()).join(" ").replace(/^\p{L}/u,x=>x.toUpperCase());throw new Error("Choose camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case or sentence.");}
- case "text-find-replace":{if(!a)throw new Error("Enter the text to find.");const count=v.split(a).length-1;return v.split(a).join(b)+"\n\nReplacements: "+count;}
- case "text-word-counter":return "PALAVRAS  "+(v.trim()?v.trim().split(/\s+/u).length:0)+"\nCARACTERES  "+v.length+"\nSEM ESPAÇOS  "+v.replace(/\s/g,"").length+"\nLINHAS  "+(v?lines.length:0)+"\nPARÁGRAFOS  "+(v.trim()?v.trim().split(/\n\s*\n/).length:0);
+ case "text-find-replace":{if(!a)throw new Error(tr("Enter the text to find.","Introduz o texto a localizar."));const count=v.split(a).length-1;return v.split(a).join(b)+"\n\n"+tr("Replacements: ","Substituições: ")+count;}
+ case "text-word-counter":return tr("WORDS  ","PALAVRAS  ")+(v.trim()?v.trim().split(/\s+/u).length:0)+"\n"+tr("CHARACTERS  ","CARACTERES  ")+v.length+"\n"+tr("WITHOUT SPACES  ","SEM ESPAÇOS  ")+v.replace(/\s/g,"").length+"\n"+tr("LINES  ","LINHAS  ")+(v?lines.length:0)+"\n"+tr("PARAGRAPHS  ","PARÁGRAFOS  ")+(v.trim()?v.trim().split(/\n\s*\n/).length:0);
  case "text-character-counter":return "Caracteres: "+v.length+"\nSem espaços: "+v.replace(/\s/g,"").length+"\nBytes UTF-8: "+enc.encode(v).length;
  case "text-uppercase":return v.toLocaleUpperCase();
  case "text-lowercase":return v.toLocaleLowerCase();
@@ -67,7 +68,7 @@ async function textOperation(v){
  case "json-formatter":return JSON.stringify(JSON.parse(v),null,2);
  case "json-minifier":return JSON.stringify(JSON.parse(v));
  case "json-validator":JSON.parse(v);return pt?"JSON válido. A estrutura foi interpretada sem erros.":"Valid JSON. The structure was parsed successfully.";
- case "jwt-decoder":{const parts=v.trim().split(".");if(parts.length!==3)throw new Error("JWT must contain three dot-separated parts.");const parse=s=>JSON.stringify(JSON.parse(decodeBase64(s.replace(/-/g,"+").replace(/_/g,"/"))),null,2);return "HEADER\n"+parse(parts[0])+"\n\nPAYLOAD\n"+parse(parts[1])+"\n\n"+(pt?"A assinatura não foi validada.":"The signature has not been verified.");}
+ case "jwt-decoder":{const parts=v.trim().split(".");if(parts.length!==3)throw new Error(tr("JWT must contain three dot-separated parts.","O JWT deve conter três partes separadas por pontos."));const parse=s=>JSON.stringify(JSON.parse(decodeBase64(s.replace(/-/g,"+").replace(/_/g,"/"))),null,2);return tr("HEADER\n","CABEÇALHO\n")+parse(parts[0])+"\n\n"+tr("PAYLOAD\n","CONTEÚDO\n")+parse(parts[1])+"\n\n"+tr("The signature has not been verified.","A assinatura não foi verificada.");}
  case "regex-tester":{const flags=b.includes("g")?b:b+"g",re=new RegExp(a,flags),matches=[...v.matchAll(re)];return matches.length?matches.map((m,i)=>(i+1)+". "+m[0]+" ("+(pt?"posição ":"position ")+m.index+")").join("\n"):(pt?"Nenhuma correspondência encontrada.":"No matches found.");}
  case "timestamp-converter":{const n=Number(v.trim());if(!Number.isFinite(n))throw new Error("Enter a Unix timestamp in seconds or milliseconds.");const date=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(date.getTime()))throw new Error("Timestamp out of range.");return "ISO: "+date.toISOString()+"\nLocal: "+date.toLocaleString()+"\nUnix (s): "+Math.floor(date.getTime()/1000);}
  case "url-parser":{const u=new URL(v.trim());return JSON.stringify({protocol:u.protocol,hostname:u.hostname,port:u.port,pathname:u.pathname,query:Object.fromEntries(u.searchParams),hash:u.hash},null,2);}
@@ -80,7 +81,7 @@ async function textOperation(v){
 function calculator(v){
  const a=Number(param("a").replace(",",".")),b=Number(param("b").replace(",",".")),c=Number(param("c").replace(",",".")),fmt=n=>Number.isFinite(n)?new Intl.NumberFormat(pt?"pt-PT":"en-GB",{maximumFractionDigits:6}).format(n):"—";
  switch(id){
- case "percentage-calculator":return fmt(a*b/100)+" ("+fmt(b)+"% of "+fmt(a)+")";
+ case "percentage-calculator":return fmt(a*b/100)+" ("+fmt(b)+"% "+tr("of ","de ")+fmt(a)+")";
  case "unit-converter":{const factors={"km-mi":.621371,"mi-km":1.60934,"kg-lb":2.20462,"lb-kg":.453592,"m-ft":3.28084,"ft-m":.3048};const u=param("b")||"km-mi";if(u==="c-f")return fmt(a*1.8+32)+" °F";if(u==="f-c")return fmt((a-32)/1.8)+" °C";if(u==="c-k")return fmt(a+273.15)+" K";if(!Number.isFinite(a)||factors[u]===undefined)throw new Error("Choose km-mi, mi-km, kg-lb, lb-kg, m-ft, ft-m, c-f, f-c or c-k.");return fmt(a*factors[u]);}
  default:throw new Error("Unknown calculation.");
  }
@@ -88,7 +89,7 @@ function calculator(v){
 function colorOperation(v){
  if(id==="rgb-to-hex")return rgbHex(param("a"),param("b"),param("c"));
  if(id==="hex-to-rgb"){const rgb=rgbChannels(v);return "rgb("+rgb.join(", ")+")\nR: "+rgb[0]+"\nG: "+rgb[1]+"\nB: "+rgb[2];}
- if(id==="contrast-checker"){const first=luminance(rgbChannels(v)),second=luminance(rgbChannels(param("a"))),ratio=(Math.max(first,second)+.05)/(Math.min(first,second)+.05);return "Contrast ratio: "+ratio.toFixed(2)+":1\nWCAG AA normal text: "+(ratio>=4.5?"Pass":"Fail")+"\nWCAG AAA normal text: "+(ratio>=7?"Pass":"Fail");}
+ if(id==="contrast-checker"){const first=luminance(rgbChannels(v)),second=luminance(rgbChannels(param("a"))),ratio=(Math.max(first,second)+.05)/(Math.min(first,second)+.05);return tr("Contrast ratio: ","Rácio de contraste: ")+ratio.toFixed(2)+":1\nWCAG AA "+tr("normal text: ","texto normal: ")+(ratio>=4.5?tr("Pass","Aprovado"):tr("Fail","Reprovado"))+"\nWCAG AAA "+tr("normal text: ","texto normal: ")+(ratio>=7?tr("Pass","Aprovado"):tr("Fail","Reprovado"));}
  throw new Error("Unknown colour operation.");
 }
 function dateOperation(v){
@@ -97,8 +98,8 @@ function dateOperation(v){
  case "timestamp-converter":{const n=Number(v.trim());if(!Number.isFinite(n))throw new Error("Enter a Unix timestamp in seconds or milliseconds.");const d=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(d.getTime()))throw new Error("Timestamp out of range.");return "ISO: "+d.toISOString()+"\nLocal: "+d.toLocaleString()+"\nUnix (s): "+Math.floor(d.getTime()/1000);}
  case "date-difference":if(Number.isNaN(second.getTime()))throw new Error("Enter the second date.");{const days=Math.abs(first-second)/86400000;return "Days: "+Math.floor(days)+"\nWeeks: "+(days/7).toFixed(2);}
  case "weekday-finder":return first.toLocaleDateString(pt?"pt-PT":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
- case "days-in-month":return "Days: "+new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
- case "iso-week":{const copy=new Date(Date.UTC(first.getFullYear(),first.getMonth(),first.getDate()));copy.setUTCDate(copy.getUTCDate()+4-(copy.getUTCDay()||7));const start=new Date(Date.UTC(copy.getUTCFullYear(),0,1));return "ISO week: "+Math.ceil((((copy-start)/86400000)+1)/7);}
+ case "days-in-month":return tr("Days: ","Dias: ")+new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+ case "iso-week":{const copy=new Date(Date.UTC(first.getFullYear(),first.getMonth(),first.getDate()));copy.setUTCDate(copy.getUTCDate()+4-(copy.getUTCDay()||7));const start=new Date(Date.UTC(copy.getUTCFullYear(),0,1));return tr("ISO week: ","Semana ISO: ")+Math.ceil((((copy-start)/86400000)+1)/7);}
  default:throw new Error("Unknown date operation.");
  }
 }
@@ -110,7 +111,7 @@ async function imageOperation(file){
  const {img,url}=await decodeImage(file);
  try{
   const w=img.naturalWidth,h=img.naturalHeight;
-  if(id==="image-info")return {text:"Name: "+file.name+"\nFormat: "+(file.type||"unknown")+"\nDimensions: "+w+" × "+h+" px\nSize: "+sizeLabel(file.size)};
+  if(id==="image-info")return {text:tr("Name: ","Nome: ")+file.name+"\n"+tr("Format: ","Formato: ")+(file.type||"unknown")+"\n"+tr("Dimensions: ","Dimensões: ")+w+" × "+h+" px\n"+tr("Size: ","Tamanho: ")+sizeLabel(file.size)};
   let width=w,height=h,sx=0,sy=0,sw=w,sh=h;
   if(id==="image-resizer"){const mw=Math.max(1,Number(param("a"))||w),mh=Math.max(1,Number(param("b"))||h),ratio=Math.min(1,mw/w,mh/h);width=Math.round(w*ratio);height=Math.round(h*ratio);}
   if(id==="image-cropper"){width=Math.max(1,Math.min(w,Number(param("a"))||Math.round(w*.75)));height=Math.max(1,Math.min(h,Number(param("b"))||Math.round(h*.75)));sx=Math.floor((w-width)/2);sy=Math.floor((h-height)/2);}
@@ -127,17 +128,117 @@ async function imageOperation(file){
   const mime=id==="image-convert"?($("[data-format]")?.value||"image/webp"):(file.type==="image/png"&&id!=="image-compressor"?"image/png":"image/webp");
   const quality=id==="image-compressor"?Math.max(.1,Math.min(1,(Number(param("a"))||80)/100)):.86;
   const blob=await canvasBlob(canvas,mime,quality),ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
-  return {text:"Image processed: "+width+" × "+height+" px\nFormat: "+mime.replace("image/","").toUpperCase()+"\nOriginal: "+sizeLabel(file.size)+"\nOutput: "+sizeLabel(blob.size),blob,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren."+ext};
+  return {text:tr("Image processed: ","Imagem processada: ")+width+" × "+height+" px\n"+tr("Format: ","Formato: ")+mime.replace("image/","").toUpperCase()+"\n"+tr("Original: ","Original: ")+sizeLabel(file.size)+"\n"+tr("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren."+ext};
  }finally{URL.revokeObjectURL(url);}
+}
+function loadLocalLibrary(src,globalName){
+ if(window[globalName])return Promise.resolve(window[globalName]);
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src=src;
+  script.async=true;
+  script.onload=()=>window[globalName]?resolve(window[globalName]):reject(new Error("The "+globalName+" library did not initialise."));
+  script.onerror=()=>reject(new Error("Could not load the local "+globalName+" library."));
+  document.head.append(script);
+ });
 }
 async function loadPdf(){
  if(window.PDFLib)return window.PDFLib;
- await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";s.onload=resolve;s.onerror=()=>reject(new Error("PDF engine could not be loaded. Check your internet connection and retry."));document.head.append(s);});
- if(!window.PDFLib)throw new Error("PDF engine is unavailable.");
- return window.PDFLib;
+ return loadLocalLibrary("/vendor/pdf-lib.min.js","PDFLib");
+}
+async function loadPdfRenderer(){
+ const pdfjs=await loadLocalLibrary("/vendor/pdf.min.js","pdfjsLib");
+ pdfjs.GlobalWorkerOptions.workerSrc="/vendor/pdf.worker.min.js";
+ return pdfjs;
+}
+async function compressPdf(file){
+ const accepted=window.confirm(tr(
+  "This compression rebuilds each page as a JPEG image. Text will no longer be selectable and links, forms and annotations will be removed. Your original PDF will not be changed. Continue?",
+  "Esta compressão reconstrói cada página como imagem JPEG. O texto deixará de ser seleccionável e as ligações, formulários e anotações serão removidos. O PDF original não será alterado. Continuar?"
+ ));
+ if(!accepted)throw new Error(tr("Compression cancelled. Your original PDF is unchanged.","Compressão cancelada. O PDF original não foi alterado."));
+
+ const [PDFLib,pdfjs]=await Promise.all([loadPdf(),loadPdfRenderer()]);
+ const buffer=await file.arrayBuffer();
+ const source=await pdfjs.getDocument({
+  data:new Uint8Array(buffer),
+  isEvalSupported:false,
+  useWorkerFetch:false
+ }).promise;
+
+ if(source.numPages>100){
+  await source.destroy();
+  throw new Error(tr("This tool supports up to 100 pages per compression job.","Esta ferramenta suporta até 100 páginas por operação de compressão."));
+ }
+
+ const qualityValue=Number(param("a"))||65;
+ const scaleValue=Number(param("b"))||1.4;
+ const quality=Math.max(.4,Math.min(.9,qualityValue/100));
+ const scale=Math.max(.8,Math.min(2,scaleValue));
+ const output=await PDFLib.PDFDocument.create();
+
+ try{
+  for(let number=1;number<=source.numPages;number++){
+   const page=await source.getPage(number);
+   const originalViewport=page.getViewport({scale:1});
+   const viewport=page.getViewport({scale});
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.ceil(viewport.width));
+   canvas.height=Math.max(1,Math.ceil(viewport.height));
+   const context=canvas.getContext("2d",{alpha:false});
+   if(!context)throw new Error(tr("Canvas is unavailable in this browser.","O canvas não está disponível neste navegador."));
+   context.fillStyle="#FFFFFF";
+   context.fillRect(0,0,canvas.width,canvas.height);
+
+   await page.render({
+    canvasContext:context,
+    viewport,
+    background:"#FFFFFF"
+   }).promise;
+
+   const jpeg=await canvasBlob(canvas,"image/jpeg",quality);
+   const image=await output.embedJpg(new Uint8Array(await jpeg.arrayBuffer()));
+   const outputPage=output.addPage([originalViewport.width,originalViewport.height]);
+   outputPage.drawImage(image,{
+    x:0,y:0,
+    width:originalViewport.width,
+    height:originalViewport.height
+   });
+
+   canvas.width=0;
+   canvas.height=0;
+   page.cleanup?.();
+   progress(
+    28+Math.round(number/source.numPages*62),
+    tr("Compressing page ","A comprimir a página ")+number+"/"+source.numPages+"…"
+   );
+  }
+
+  const bytes=await output.save({useObjectStreams:true});
+  const saving=Math.round((1-bytes.length/file.size)*100);
+  if(bytes.length>=file.size){
+   throw new Error(tr(
+    "This PDF did not become smaller with the selected quality. Try a lower JPEG quality or resolution. The original file is unchanged.",
+    "Este PDF não ficou mais pequeno com a qualidade seleccionada. Experimenta reduzir a qualidade JPEG ou a resolução. O ficheiro original não foi alterado."
+   ));
+  }
+
+  return {
+   text:tr("PDF compressed: ","PDF comprimido: ")+sizeLabel(file.size)+" → "+sizeLabel(bytes.length)+
+    " ("+saving+"% "+tr("smaller","mais pequeno")+")\\n"+
+    tr("Pages: ","Páginas: ")+source.numPages+"\\n"+
+    tr("Image quality: ","Qualidade de imagem: ")+Math.round(quality*100)+"%\\n"+
+    tr("Important: text is not selectable in this compressed copy.","Importante: o texto não é seleccionável nesta cópia comprimida."),
+   blob:new Blob([bytes],{type:"application/pdf"}),
+   name:file.name.replace(/\\.pdf$/i,"")+"-compressed.pdf"
+  };
+ }finally{
+  await source.destroy().catch(()=>{});
+ }
 }
 async function pdfOperation(files){
  if(!files.length)throw new Error(pt?"Seleciona um PDF.":"Choose a PDF.");
+ if(id==="pdf-compressor")return compressPdf(files[0]);
  const {PDFDocument,degrees}=await loadPdf();
  if(id==="pdf-merger"){
   if(files.length<2)throw new Error(pt?"Seleciona pelo menos dois PDFs.":"Choose at least two PDFs.");
@@ -171,7 +272,7 @@ async function audioOperation(file){
  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error("Web Audio is not supported in this browser.");
  const context=new Ctx();let source;
  try{source=await context.decodeAudioData(await file.arrayBuffer());}finally{await context.close();}
- if(id==="audio-info")return {text:"Duration: "+source.duration.toFixed(2)+" seconds\nChannels: "+source.numberOfChannels+"\nSample rate: "+source.sampleRate+" Hz\nSamples: "+source.length};
+ if(id==="audio-info")return {text:tr("Duration: ","Duração: ")+source.duration.toFixed(2)+" "+tr("seconds","segundos")+"\n"+tr("Channels: ","Canais: ")+source.numberOfChannels+"\n"+tr("Sample rate: ","Frequência de amostragem: ")+source.sampleRate+" Hz\n"+tr("Samples: ","Amostras: ")+source.length};
  let start=0,end=source.length;
  if(id==="audio-cutter"){start=Math.max(0,Math.floor((Number(param("a"))||0)*source.sampleRate));const endSeconds=Number(param("b"))||source.duration;end=Math.min(source.length,Math.floor(endSeconds*source.sampleRate));if(end<=start)throw new Error("The selected audio interval is empty.");}
  if(id==="audio-trim-silence"){let first=end,last=0;for(let c=0;c<source.numberOfChannels;c++){const ch=source.getChannelData(c);for(let i=0;i<ch.length;i++)if(Math.abs(ch[i])>.012){first=Math.min(first,i);last=Math.max(last,i);}}start=Math.max(0,first-Math.floor(source.sampleRate*.03));end=Math.min(source.length,last+Math.floor(source.sampleRate*.03));if(end<=start)throw new Error("No audible section was detected.");}
