@@ -23,7 +23,7 @@ await bundleJavaScript({
   legalComments:"none"
 });
 for(const [source,name] of [
-  ["node_modules/jsqr/dist/jsQR.min.js","jsQR.min.js"],
+  ["node_modules/jsqr/dist/jsQR.js","jsQR.js"],
   ["node_modules/pdf-lib/dist/pdf-lib.min.js","pdf-lib.min.js"],
   ["node_modules/pdfjs-dist/build/pdf.mjs","pdf.mjs"],
   ["node_modules/pdfjs-dist/build/pdf.worker.mjs","pdf.worker.mjs"]
