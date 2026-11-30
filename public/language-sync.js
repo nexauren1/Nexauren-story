@@ -48,4 +48,46 @@
       try { localStorage.setItem("nexauren:portal-language", select.value === "pt" ? "pt" : "en"); } catch {}
     }
   });
+  const consentKey = "nexauren:analytics-consent";
+  let consent = null;
+  try { consent = localStorage.getItem(consentKey); } catch {}
+  if (typeof window.gtag === "function" && consent === "accepted") {
+    window.gtag("consent", "update", { analytics_storage: "granted" });
+  }
+  if (consent !== "accepted" && consent !== "rejected") {
+    const portuguese = document.documentElement.lang.toLowerCase().startsWith("pt");
+    const banner = document.createElement("section");
+    banner.className = "nx-consent-banner";
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-label", portuguese ? "Preferências de análise" : "Analytics preferences");
+    const copy = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = portuguese ? "Ajuda-nos a melhorar a Nexauren" : "Help us improve Nexauren";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = portuguese
+      ? "Podemos utilizar o Google Analytics para compreender, de forma agregada, como o site é utilizado. A medição fica desativada até dares autorização."
+      : "We use Google Analytics to understand how the site is used. Analytics stays disabled unless you choose to allow it.";
+    copy.append(title, paragraph);
+    const actions = document.createElement("div");
+    actions.className = "nx-consent-actions";
+    const reject = document.createElement("button");
+    reject.type = "button";
+    reject.textContent = portuguese ? "Só necessário" : "Necessary only";
+    const accept = document.createElement("button");
+    accept.type = "button";
+    accept.dataset.accept = "true";
+    accept.textContent = portuguese ? "Permitir análise" : "Allow analytics";
+    function save(value) {
+      try { localStorage.setItem(consentKey, value); } catch {}
+      if (typeof window.gtag === "function") {
+        window.gtag("consent", "update", { analytics_storage: value === "accepted" ? "granted" : "denied" });
+      }
+      banner.remove();
+    }
+    reject.addEventListener("click", () => save("rejected"));
+    accept.addEventListener("click", () => save("accepted"));
+    actions.append(reject, accept);
+    banner.append(copy, actions);
+    document.body.append(banner);
+  }
 })();
