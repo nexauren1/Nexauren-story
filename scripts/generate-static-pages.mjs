@@ -50,7 +50,7 @@ function meta({ title, description, canonical, alternate, locale }) {
 <script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@graph":[org,{"@type":"WebSite","@id":site+"/#website","name":"Nexauren Story","url":site+"/","inLanguage":["en","pt-PT"],"publisher":{"@id":site+"/#organization"}},{"@type":"WebPage","@id":canonical+"#page","url":canonical,"name":title,"description":description,"inLanguage":language,"publisher":{"@id":site+"/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":locale==="pt"?"Início":"Home","item":site+(locale==="pt"?"/pt/":"/")},{"@type":"ListItem","position":2,"name":title}]}]})}</script>
 </head>`;
 }
-function header(pt, current) {
+function header(pt, current, alternateHref) {
   const prefix = pt ? "/pt" : "";
   const text = pt
     ? { home:"Início", tools:"Ferramentas", apps:"Aplicações", about:"Sobre", contact:"Contacto", account:"Conta", lang:"EN", langHref:"/", hreflang:"en" }
@@ -64,7 +64,7 @@ function header(pt, current) {
 <a href="${pt?"/pt/apps/":"/apps"}" ${current==="apps"?'aria-current="page"':""}>${text.apps}</a>
 <a href="/about">${text.about}</a><a href="/contact">${text.contact}</a></nav>
 <button class="nxs-menu-toggle" type="button" data-static-menu-toggle aria-label="${pt?"Abrir menu":"Open menu"}" aria-expanded="false"><i></i><i></i><i></i></button>
-<div class="nxs-actions"><a class="nxs-lang" href="${text.langHref}" hreflang="${text.hreflang}" lang="${text.hreflang}">${text.lang}</a><a class="nxs-account" href="/account">${text.account}</a></div>
+<div class="nxs-actions"><a class="nxs-lang" href="${alternateHref || text.langHref}" hreflang="${text.hreflang}" lang="${text.hreflang}">${text.lang}</a><a class="nxs-account" href="/account">${text.account}</a></div>
 </header><nav class="nxs-mobile-nav" data-static-mobile-menu aria-label="${pt?"Navegação móvel":"Mobile navigation"}">
 <a href="${prefix}/">${text.home}</a><a href="${pt?"/pt/tools/":"/tools/"}">${text.tools}</a><a href="${pt?"/pt/apps/":"/apps"}">${text.apps}</a><a href="/about">${text.about}</a><a href="/contact">${text.contact}</a><a href="/account">${text.account}</a></nav>`;
 }
@@ -91,7 +91,7 @@ function directory(pt) {
     ? { eyebrow:"NEXAUREN / CATÁLOGO", h1:"Encontra o que precisas.", intro:"Pesquisa pelo objetivo ou escolhe uma categoria. Cada ferramenta tem uma página própria com instruções e opções.", search:"O que precisas de fazer?", suggestions:"PESQUISAS POPULARES", all:"Todas", result:"Resultados", clear:"Limpar", reset:"Limpar pesquisa e filtros", empty:"Não encontrámos ferramentas com esses critérios." }
     : { eyebrow:"NEXAUREN / DIRECTORY", h1:"Find what you need.", intro:"Search by goal or choose a category. Every tool has its own page with instructions and options.", search:"What do you need to do?", suggestions:"POPULAR SEARCHES", all:"All", result:"Results", clear:"Clear", reset:"Clear search and filters", empty:"No tools matched your search." };
   const filters = [{id:"all",name:pageHeader.all},...catalog.categories.map(c=>({id:c.id,name:pt?c.name:english(c.name)}))];
-  return meta({title,description,canonical,alternate,locale:pt?"pt":"en"}) + `<body>${header(pt,"tools")}<main id="main" class="nxs-main">
+  return meta({title,description,canonical,alternate,locale:pt?"pt":"en"}) + `<body>${header(pt,"tools",pt?"/tools":"/pt/tools/")}<main id="main" class="nxs-main">
 <section class="nxs-page-hero"><div><span class="nxs-overline">${pageHeader.eyebrow}</span><h1>${pageHeader.h1}</h1><p>${pageHeader.intro}</p></div><div class="nxs-page-art" aria-hidden="true">⌕</div></section>
 <section class="nxs-catalog-controls" aria-label="${pt?"Pesquisa e filtros":"Search and filters"}">
 <div class="nxs-catalog-search"><span aria-hidden="true">⌕</span><input type="search" data-directory-search placeholder="${pageHeader.search}" aria-label="${pageHeader.search}"><button type="button" data-directory-clear hidden>${pageHeader.clear}</button></div>
@@ -111,7 +111,7 @@ function categoryPage(category, pt) {
   const canonical = site + (pt ? "/pt/tools/" + slug + "/" : "/tools/" + slug);
   const alternate = { en:site+"/tools/"+slug, pt:site+"/pt/tools/"+slug+"/" };
   const tools = catalog.tools.filter((tool) => tool.category === slug);
-  return meta({title,description:desc,canonical,alternate,locale:pt?"pt":"en"}) + `<body>${header(pt,"tools")}<main id="main" class="nxs-main">
+  return meta({title,description:desc,canonical,alternate,locale:pt?"pt":"en"}) + `<body>${header(pt,"tools",pt?"/tools":"/pt/tools/")}<main id="main" class="nxs-main">
 <section class="nxs-page-hero"><div><span class="nxs-overline">${pt?"CATEGORIA DE FERRAMENTAS":"TOOL CATEGORY"}</span><h1>${esc(name)}</h1><p>${esc(description)}</p></div><div class="nxs-page-art" aria-hidden="true">${esc(category.icon || "✦")}</div></section>
 <div class="nxs-results"><div><span class="nxs-overline">${pt?"FERRAMENTAS DISPONÍVEIS":"AVAILABLE TOOLS"}</span><h2>${pt?"Escolhe uma ferramenta":"Choose a tool"}</h2></div><span>${tools.length} ${pt?"ferramentas":"tools"}</span></div>
 <div class="nxs-tool-grid">${tools.map(tool=>toolCard(tool,pt)).join("")}</div>
