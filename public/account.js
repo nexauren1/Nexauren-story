@@ -3,8 +3,8 @@ import {
   getAuth, onAuthStateChanged, setPersistence,
   indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider,
-  sendPasswordResetEmail, signOut
+  signInWithPopup, signInWithRedirect, linkWithPopup, linkWithRedirect,
+  getRedirectResult, GoogleAuthProvider, sendPasswordResetEmail, signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc, getDocs, collection, query,
@@ -48,6 +48,14 @@ function readableError(error) {
   const messages = {
     "auth/email-already-in-use": t("This email already has an account. Sign in instead.", "Este e-mail já tem uma conta. Inicia sessão."),
     "auth/invalid-credential": t("The email or password is incorrect.", "O e-mail ou a palavra-passe estão incorrectos."),
+    "auth/account-exists-with-different-credential": t(
+      "This Google email already has a password account. Sign in with that email and password, then connect Google from your account.",
+      "Este e-mail Google já tem uma conta com palavra-passe. Inicia sessão com esse e-mail e palavra-passe e depois associa o Google na tua conta."
+    ),
+    "auth/credential-already-in-use": t(
+      "This Google account is already linked to another Nexauren account. Sign in with that account to use its saved data.",
+      "Esta conta Google já está associada a outra conta Nexauren. Inicia sessão nessa conta para usar os dados guardados."
+    ),
     "auth/invalid-email": t("Enter a valid email address.", "Introduz um endereço de e-mail válido."),
     "auth/weak-password": t("Use a password with at least 6 characters.", "Usa uma palavra-passe com pelo menos 6 caracteres."),
     "auth/user-disabled": t("This account has been disabled.", "Esta conta foi desactivada."),
@@ -357,6 +365,7 @@ function renderSignedIn() {
   if (!root || !currentUser) return;
 
   const name = currentUser.displayName || currentUser.email?.split("@")[0] || t("User", "Utilizador");
+  const googleLinked = currentUser.providerData.some(provider => provider.providerId === "google.com");
   const list = (items, kind) => items.length
     ? '<ul class="account-list">' + items.map(item =>
         '<li><span class="app-code">' + (kind === "favourites" ? "☆" : "◷") + '</span><span>' +
@@ -380,6 +389,7 @@ function renderSignedIn() {
         '<div><span class="eyebrow">' + t("ACCOUNT CONNECTED", "CONTA LIGADA") + '</span>' +
           '<h2>' + escapeHtml(name) + '</h2><p>' + escapeHtml(currentUser.email || "Google account") + '</p></div>' +
         '<span class="account-live"><i></i>' + t("SIGNED IN", "SESSÃO ACTIVA") + '</span>' +
+        (googleLinked ? "" : '<button class="link-google" data-link-google>' + t("Connect Google", "Associar Google") + '</button>') +
         '<button class="signout" data-signout>' + t("Sign out", "Terminar sessão") + '</button>' +
       '</div>' +
       (persistenceNote ? '<p class="auth-message is-error">' + escapeHtml(persistenceNote) + '</p>' : "") +
@@ -395,6 +405,30 @@ function renderSignedIn() {
         "A tua conta está ligada. Os favoritos e a actividade sincronizam quando a base de dados está disponível."
       ) + '</p>' +
     '</div>';
+
+  root.querySelector("[data-link-google]")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = t("Connecting Google…", "A associar Google…");
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        await linkWithRedirect(currentUser, provider);
+        return;
+      }
+      const result = await linkWithPopup(currentUser, provider);
+      currentUser = result.user;
+      await ensureProfile(currentUser);
+      authMessage = t("Google is now linked to this Nexauren account.", "O Google está agora associado a esta conta Nexauren.");
+      authMessageIsError = false;
+      renderSignedIn();
+    } catch (error) {
+      setMessage(readableError(error), true);
+      button.disabled = false;
+      button.textContent = t("Connect Google", "Associar Google");
+    }
+  });
 
   root.querySelector("[data-signout]").addEventListener("click", async event => {
     const button = event.currentTarget;
