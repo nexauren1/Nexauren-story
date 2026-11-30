@@ -1,6 +1,17 @@
+import { renderSitePage } from "./worker/pages.js";
+
 const FIREBASE_PROJECT = "nexauren-story-e8327";
 const FIREBASE_API_KEY = "AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw";
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
+const STATIC_TOOL_PAGES = new Set([
+  "dynamic-qr-code-generator-free",
+  "qr-code-generator",
+  "qr-code-scanner",
+  "uid-generator",
+  "wifi-qr-code-generator"
+]);
+const INFORMATION_PAGES = new Set(["about","contact","privacy","terms"]);
+let siteDataCache;
 
 function json(data,status=200,extra={}) {
   const headers=new Headers({
@@ -34,13 +45,7 @@ async function getPublishedApps() {
   const queryBody={
     structuredQuery:{
       from:[{collectionId:"storeApps"}],
-      where:{
-        fieldFilter:{
-          field:{fieldPath:"status"},
-          op:"EQUAL",
-          value:{stringValue:"published"}
-        }
-      }
+      where:{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"published"}}}
     }
   };
   try {
@@ -66,19 +71,59 @@ async function getPublishedApps() {
   }
 }
 
+async function loadSiteData(env,origin){
+  if(!siteDataCache){
+    siteDataCache=Promise.all([
+      env.ASSETS.fetch(new Request(new URL("/data/activeTools.json",origin))),
+      env.ASSETS.fetch(new Request(new URL("/translations/en.json",origin)))
+    ]).then(async([catalogResponse,translationResponse])=>{
+      if(!catalogResponse.ok||!translationResponse.ok)throw new Error("Site data assets could not be loaded.");
+      const [active,translations]=await Promise.all([catalogResponse.json(),translationResponse.json()]);
+      return {active,translations};
+    }).catch(error=>{siteDataCache=undefined;throw error;});
+  }
+  return siteDataCache;
+}
+
 function addSecurityHeaders(response,request) {
   const headers=new Headers(response.headers);
   headers.set("x-content-type-options","nosniff");
   headers.set("referrer-policy","strict-origin-when-cross-origin");
   headers.set("x-frame-options","SAMEORIGIN");
   headers.set("permissions-policy","camera=(self), microphone=(self), clipboard-read=(self), clipboard-write=(self)");
-  const path=new URL(request.url).pathname;
-  if(path.startsWith("/account")||path.startsWith("/api/")||path.startsWith("/r/")) {
+  const path=new URL(request.url).pathname.replace(/\\/+$/,"")||"/";
+  if(path.startsWith("/account")||path.startsWith("/pt/account")||path.startsWith("/api/")||path.startsWith("/r/")) {
     headers.set("cache-control","no-store");
   } else if(response.headers.get("content-type")?.includes("text/html")) {
     headers.set("cache-control","public, max-age=60, stale-while-revalidate=300");
   }
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+}
+
+function routeForWorker(pathname){
+  const normalized=pathname.replace(/\\/+$/,"")||"/";
+  const local=normalized==="/pt" ? "/" : normalized.startsWith("/pt/") ? normalized.slice(3)||"/" : normalized;
+  if(["/tools","/apps","/account"].includes(local)||INFORMATION_PAGES.has(local.slice(1))&&local==="/"+local.slice(1))return true;
+  if(local.startsWith("/tools/")){
+    const slug=local.split("/")[2]||"";
+    return !STATIC_TOOL_PAGES.has(slug);
+  }
+  return false;
+}
+
+function htmlResponse(html,request,status=200){
+  const body=request.method==="HEAD"?null:html;
+  return addSecurityHeaders(new Response(body,{status,headers:{
+    "content-type":"text/html; charset=utf-8",
+    "cache-control":"public, max-age=60, stale-while-revalidate=300"
+  }}),request);
+}
+
+function unavailablePage(request){
+  const pt=new URL(request.url).pathname.startsWith("/pt/");
+  const message=pt?"Não foi possível carregar esta página neste momento.":"This page could not be loaded right now.";
+  const html='<!doctype html><html lang="'+(pt?"pt-PT":"en")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8CCEFF"><title>Nexauren — temporarily unavailable</title><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>'+message+'</h1><a class="primary-button" href="'+(pt?"/pt/":"/")+'">'+(pt?"Voltar ao início":"Return home")+'</a></main></body></html>';
+  return htmlResponse(html,request,503);
 }
 
 export default {
@@ -99,13 +144,14 @@ export default {
     if(url.pathname.startsWith("/api/")) {
       const origin=request.headers.get("origin");
       if(origin&&origin!==url.origin)return json({error:"origin_not_allowed"},403);
-      if(request.method!=="GET")return json({error:"method_not_allowed"},405,{"allow":"GET, OPTIONS"});
+      if(request.method!=="GET"&&request.method!=="HEAD")return json({error:"method_not_allowed"},405,{"allow":"GET, HEAD, OPTIONS"});
       if(url.pathname==="/api/v1/health")return json({
         ok:true,
         service:"nexauren-story",
         runtime:"cloudflare-worker",
         version:VERSION,
-        stack:["HTML","CSS","JavaScript","Firebase"]
+        stack:["HTML","CSS","JavaScript","Firebase"],
+        pageRendering:"on-demand"
       });
       if(url.pathname==="/api/v1/store/apps")return getPublishedApps();
       if(url.pathname==="/api/v1/tools/catalog") {
@@ -116,7 +162,28 @@ export default {
       return json({error:"api_route_not_found"},404);
     }
 
-    const assetResponse=await env.ASSETS.fetch(request);
-    return addSecurityHeaders(assetResponse,request);
+    if(request.method!=="GET"&&request.method!=="HEAD")return addSecurityHeaders(await env.ASSETS.fetch(request),request);
+
+    const normalized=url.pathname.replace(/\\/+$/,"")||"/";
+    if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
+
+    if(normalized==="/r"||normalized.startsWith("/r/")){
+      const resolverUrl=new URL("/r/index.html",url.origin);
+      const resolverRequest=new Request(resolverUrl,{method:request.method,headers:request.headers});
+      return addSecurityHeaders(await env.ASSETS.fetch(resolverRequest),request);
+    }
+
+    if(routeForWorker(normalized)){
+      try{
+        const {active,translations}=await loadSiteData(env,url.origin);
+        const lang=normalized==="/pt"||normalized.startsWith("/pt/")?"pt":"en";
+        const page=renderSitePage(normalized,lang,active,translations);
+        if(page)return htmlResponse(page,request);
+      }catch(error){
+        return unavailablePage(request);
+      }
+    }
+
+    return addSecurityHeaders(await env.ASSETS.fetch(request),request);
   }
 };
