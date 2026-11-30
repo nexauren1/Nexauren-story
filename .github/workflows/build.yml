@@ -21,6 +21,7 @@ jobs:
       - run: npm run check
       - run: npm run check:translations
       - run: npm run check:search
+      - run: npm run generate:static
       - run: npm run check:catalog
       - run: npm run check:qr
       - run: npm run check:apps
