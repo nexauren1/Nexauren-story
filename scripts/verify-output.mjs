@@ -142,6 +142,31 @@ for (const tool of active.tools) {
 if (!redirects.includes("/blog https://www.nexaurenstory.com/ 301")) errors.push("Redirect permanente /blog para o domínio actual do Nexauren News ausente.");
 if (!redirects.includes("/blog/* https://www.nexaurenstory.com/ 301")) errors.push("Redirect dos artigos antigos para o domínio actual do Nexauren News ausente.");
 
+const appSlugs = ["image-tools", "pdf-max", "qr-studio", "archiver", "music-player"];
+for (const slug of appSlugs) {
+  for (const localePath of ["/apps/" + slug, "/pt/apps/" + slug]) {
+    const filePath = join("dist", localePath.replace(/^\\/+/, ""), "index.html");
+    try {
+      const html = await readFile(filePath, "utf8");
+      if (!html.includes("<title>") || !html.includes("SoftwareApplication")) {
+        errors.push("Página de produto sem título/dados SoftwareApplication: " + localePath);
+      }
+      const canonical = site + localePath;
+      if (!html.includes('rel="canonical" href="' + canonical + '"')) {
+        errors.push("Canonical da aplicação incorrecto: " + localePath);
+      }
+      if (!html.includes('hreflang="en"') || !html.includes('hreflang="pt-PT"')) {
+        errors.push("Página de aplicação sem hreflang: " + localePath);
+      }
+      if (!sitemap.includes(canonical)) {
+        errors.push("Página de aplicação ausente do sitemap: " + localePath);
+      }
+    } catch {
+      errors.push("Página de aplicação não foi gerada: " + localePath);
+    }
+  }
+}
+
 for (const route of ["/about", "/contact"]) {
   if (!sitemap.includes(site + route)) errors.push("Página institucional ausente do sitemap: " + route);
 }
