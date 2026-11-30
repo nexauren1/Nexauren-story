@@ -440,6 +440,41 @@ const dynamicInterfaceRequired = [
   "Sem resultados",
   "Nenhum ficheiro selecionado"
 ];
+const componentRequired = [
+  "A janela do Google foi fechada antes de terminar.",
+  "O navegador bloqueou a janela. Permite pop-ups e tenta novamente.",
+  "Explorar ferramentas ↗",
+  "Ferramenta utilizada",
+  "Página visitada",
+  "Experimenta ferramentas diferentes para desbloquear marcos da plataforma.",
+  "O progresso está sincronizado na tua conta.",
+  "O progresso de visitante fica guardado neste navegador.",
+  "Experimentaste cinco ferramentas diferentes.",
+  "Exploraste dez ferramentas diferentes.",
+  "Usaste 25 ferramentas diferentes.",
+  "Mestre de ferramentas",
+  "Chegaste a metade da biblioteca.",
+  "Exploraste as 100 ferramentas.",
+  "Guardado nos favoritos.",
+  "Removido dos favoritos.",
+  "Usa a ordem desejada, por exemplo 3,1-2,5.",
+  "O JSON tem de ser uma lista de objetos.",
+  "Segunda data",
+  "Escreve ou cola os dados aqui…",
+  "● MOTOR LOCAL",
+  "Data ou hora principal",
+  "Cor HEX / texto principal",
+  "Lista de valores / entrada",
+  "Entrada",
+  "Versão",
+  "páginas, pela ordem escolhida.",
+  "documento(s) adicionado(s). Podes alterar a ordem antes de combinar.",
+  "Remove vírgulas repetidas e indica apenas números ou intervalos válidos."
+];
+for (const key of componentRequired) {
+  if (!(key in dictionary)) missing.push("Missing component translation: " + key);
+}
+
 for (const key of dynamicInterfaceRequired) {
   if (!(key in dictionary)) missing.push("Missing dynamic interface translation: " + key);
 }
