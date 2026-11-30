@@ -9,6 +9,46 @@
   const toolId = main.dataset.toolId;
   const pt = document.documentElement.lang === "pt-PT";
   const t = (english, portuguese) => pt ? portuguese : english;
+
+  const dependencyLoads = new Map();
+  function loadGlobal(name, sources) {
+    if (window[name]) return Promise.resolve(window[name]);
+    if (dependencyLoads.has(name)) return dependencyLoads.get(name);
+    const loading = (async () => {
+      let lastError = null;
+      for (const source of sources) {
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = source;
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("Could not load " + name + " from " + source));
+            document.head.append(script);
+          });
+          if (window[name]) return window[name];
+          throw new Error(name + " did not initialise.");
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError || new Error(name + " is unavailable.");
+    })();
+    dependencyLoads.set(name, loading);
+    loading.catch(() => dependencyLoads.delete(name));
+    return loading;
+  }
+  const ensureQrEngine = () => loadGlobal("QRCode", [
+    "/vendor/qrcode.min.js",
+    "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
+    "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"
+  ]);
+  const ensureQrScanner = () => loadGlobal("jsQR", [
+    "/vendor/jsQR.min.js",
+    "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js",
+    "https://unpkg.com/jsqr@1.4.0/dist/jsQR.min.js"
+  ]);
+
   const statusNode = $("[data-status]");
   const setStatus = (message, state = "info") => {
     if (!statusNode) return;
@@ -44,7 +84,7 @@
   }
 
   async function renderQr(payload, preview) {
-    if (!window.QRCode) throw new Error(t("The QR engine could not be loaded. Refresh the page and try again.","O motor QR não foi carregado. Atualiza a página e tenta novamente."));
+    await ensureQrEngine();
     const foreground = $("#qr-foreground")?.value || "#101B35";
     const background = $("#qr-background")?.value || "#FFFFFF";
     const options = {
@@ -246,7 +286,7 @@
       if (!file || !file.type.startsWith("image/")) throw new Error(t("Choose a PNG, JPG or WebP image.","Escolhe uma imagem PNG, JPG ou WebP."));
       if (file.size > 18 * 1024 * 1024) throw new Error(t("The image must be smaller than 18 MB.","A imagem deve ter menos de 18 MB."));
       setStatus(t("Reading the image…","A ler a imagem…"), "busy");
-      if (!window.jsQR) throw new Error(t("The QR scanner could not load. Check your connection and refresh the page.","O leitor QR não foi carregado. Verifica a ligação e atualiza a página."));
+      await ensureQrScanner();
       let bitmap = null;
       let objectUrl = "";
       try {
@@ -325,8 +365,10 @@
     }
 
     cameraButton?.addEventListener("click", async () => {
-      if (!window.jsQR) {
-        setStatus(t("The QR scanner could not load. Check your connection and refresh the page.","O leitor QR não foi carregado. Verifica a ligação e atualiza a página."), "error");
+      try {
+        await ensureQrScanner();
+      } catch (error) {
+        setStatus(t("The QR scanner could not load. Check your connection and refresh the page.","O leitor QR não foi carregado. Verifica a ligação e atualiza a página.") + " " + (error?.message || ""), "error");
         return;
       }
       if (!context) {
