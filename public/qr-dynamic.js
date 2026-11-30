@@ -20,9 +20,8 @@
   const firebaseBase = "https://www.gstatic.com/firebasejs/" + scriptVersion + "/";
   const login = $("[data-google-login]");
   const logout = $("[data-google-logout]");
-  const accountPanel = $("[data-account-panel]");
+  const accountPanels = [...document.querySelectorAll("[data-account-panel]")];
   const signedOut = $("[data-signed-out]");
-  const signedIn = $("[data-signed-in]");
   const userName = $("[data-user-name]");
   const form = $("[data-dynamic-form]");
   const nameInput = $("#dynamic-name");
@@ -189,8 +188,7 @@
       authModule.onAuthStateChanged(auth, async (user) => {
         currentUser = user;
         signedOut.hidden = Boolean(user);
-        signedIn.hidden = !user;
-        accountPanel.hidden = !user;
+        accountPanels.forEach((panel) => { panel.hidden = !user; });
         userName.textContent = user?.displayName || user?.email || "";
         if (user) {
           try { await refreshList(); }
