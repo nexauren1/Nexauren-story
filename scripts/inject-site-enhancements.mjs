@@ -3,8 +3,7 @@ import { join } from "node:path";
 
 const root = "dist";
 const measurementId = "G-9026ZTZKZ7";
-const tag = `<script async src="https://www.googletagmanager.com/gtag/js?id=${measurementId}"></script>
-<script>
+const tag = `<script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('consent', 'default', {
@@ -14,9 +13,9 @@ const tag = `<script async src="https://www.googletagmanager.com/gtag/js?id=${me
     ad_personalization: 'denied',
     wait_for_update: 500
   });
-  gtag('js', new Date());
-  gtag('config', '${measurementId}', { anonymize_ip: true });
-</script>`;
+  window.NEXAUREN_GA_ID = '${measurementId}';
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=${measurementId}"></script>`;
 let updated = 0;
 async function walk(folder) {
   let entries;
