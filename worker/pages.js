@@ -48,7 +48,14 @@ function paramHtml(id,lang){
  const needA=["text-case-converter","text-find-replace","pdf-split","pdf-splitter","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","image-rotate","image-cropper","image-resizer","image-compressor","image-watermark","audio-cutter","audio-volume","audio-speed","password-generator","random-number-generator","percentage-calculator","unit-converter","date-difference","lorem-generator","regex-tester","contrast-checker","rgb-to-hex"].includes(id);
  const needB=["text-find-replace","pdf-split","pdf-splitter","pdf-reorder-pages","image-cropper","image-resizer","audio-cutter","random-number-generator","unit-converter","percentage-calculator","date-difference","contrast-checker","rgb-to-hex"].includes(id);
  const needC=["random-number-generator","rgb-to-hex"].includes(id);
+ const isPdfCompressor=id==="pdf-compressor";
+
  let out='<div class="parameter-grid">';
+ if(isPdfCompressor){
+  out+='<label class="field-label"><span>'+ (pt?"Qualidade JPEG (40–90)":"JPEG quality (40–90)") +'</span><input data-param="a" type="number" min="40" max="90" step="5" value="65"></label>';
+  out+='<label class="field-label"><span>'+ (pt?"Resolução (0,8–2×)":"Resolution (0.8–2×)") +'</span><input data-param="b" type="number" min="0.8" max="2" step="0.1" value="1.4"></label>';
+ }
+
  if(needA)out+='<label class="field-label"><span>'+esc(A[id]||(pt?"Opção":"Option"))+'</span><input data-param="a" type="'+(id==="date-difference"?"date":"text")+'"></label>';
  if(needB)out+='<label class="field-label"><span>'+esc(B[id]||(pt?"Segundo valor":"Second value"))+'</span><input data-param="b" type="'+(id==="date-difference"?"date":"text")+'"></label>';
  if(needC)out+='<label class="field-label"><span>'+(pt?"Terceiro valor":"Third value")+'</span><input data-param="c"></label>';
