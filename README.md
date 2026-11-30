@@ -116,7 +116,8 @@ Set the PUBLIC_FIREBASE_* variables in .env using the Firebase Web app configura
 - /tools/image, /tools/pdf, /tools/qr, /tools/text, /tools/audio, /tools/converters, /tools/generators, /tools/calculators, /tools/developer, /tools/colors, /tools/dates — category pages
 - 83 dedicated tool pages across eleven categories
 - /account — account, favorites and activity
-- /apps — Android app catalogue
+- /apps — Android app catalogue with individual pages at /apps/image-tools, /apps/pdf-max, /apps/qr-studio, /apps/archiver and /apps/music-player
+- /pt/apps/ — Portuguese Android app catalogue with separate pages under /pt/apps/
 - Blog externo: https://www.nexaurenstory.com/ (Blogger on the www subdomain; legacy /blog routes redirect there)
 - /about and /contact — public information pages
 - /privacy, /terms
@@ -140,8 +141,15 @@ The portal launches free-first. `src/lib/plan-access.ts` centralises the future 
 
 ## Quality checks
 
-The pull-request workflow runs TypeScript checks, translation validation, bilingual catalogue search tests, catalogue route checks, QR/UID static-page and browser-engine checks, a production Astro build and generated-output/sitemap verification. These checks catch structural regressions; each browser-based tool still needs hands-on testing with representative files and devices before being described as fully verified.
+The pull-request workflow runs TypeScript checks, translation validation, bilingual catalogue search tests, catalogue route checks, QR/UID tool checks, individual Android app page checks, a production build and generated-output/sitemap verification. These checks catch structural regressions; each browser-based tool still needs hands-on testing with representative files and devices before being described as fully verified.
 
+
+## Individual Android product pages
+
+- Each Nexauren Android product has its own English and Portuguese URL under `/apps/{slug}` and `/pt/apps/{slug}`.
+- Product pages include unique titles, descriptions, canonical URLs, hreflang, Open Graph metadata and SoftwareApplication structured data.
+- The product page checks the `storeApps/{appId}` record and exposes a download button only for a published direct APK from an approved Nexauren-controlled domain or Firebase Storage.
+- The store catalogue, homepage cards and item-list structured data link to the individual product pages.
 
 ## Nexauren Store e Nexauren Admin
 
