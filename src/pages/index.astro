@@ -104,7 +104,7 @@ const homeApps = [...storeSeedApps].sort((a, b) => Number(b.featured) - Number(a
         <a class="ns-text-link" href="/apps">Visitar a loja <b>↗</b></a>
       </div>
       <div class="ns-home-app-grid">
-        {homeApps.map((app) => <a class="ns-home-app-card" href={"/apps#" + app.slug}>
+        {homeApps.map((app) => <a class="ns-home-app-card" href={"/apps/" + app.slug}>
           <span class="ns-home-app-mark" aria-hidden="true">{app.iconText}</span>
           <span class="ns-home-app-copy"><small>{app.category.toUpperCase()} · ANDROID</small><b>{app.name}</b><span>{app.summary}</span><strong>Ver aplicação <i aria-hidden="true">↗</i></strong></span>
         </a>)}
