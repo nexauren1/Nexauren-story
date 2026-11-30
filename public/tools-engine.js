@@ -94,7 +94,7 @@ async function textOperation(v){
  case "css-minifier":return v.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ").replace(/\s*([{}:;,])\s*/g,"$1").trim();
  case "sha256-generator":{const digest=await crypto.subtle.digest("SHA-256",enc.encode(v));return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");}
  case "lorem-generator":{const words="lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua".split(" "),n=Math.max(10,Math.min(1000,Number(a)||80));return Array.from({length:n},(_,i)=>words[i%words.length]).join(" ")+ ".";}
- default:throw new Error(pt?"Esta operação ainda não está disponível.":"This operation is not available yet.");
+ default:throw new Error(tr("This operation is not available yet.","Esta operação ainda não está disponível."));
  }
 }
 function calculator(v){
@@ -102,7 +102,7 @@ function calculator(v){
  switch(id){
  case "percentage-calculator":return fmt(a*b/100)+" ("+fmt(b)+"% "+tr("of ","de ")+fmt(a)+")";
  case "unit-converter":{const factors={"km-mi":.621371,"mi-km":1.60934,"kg-lb":2.20462,"lb-kg":.453592,"m-ft":3.28084,"ft-m":.3048};const u=param("b")||"km-mi";if(u==="c-f")return fmt(a*1.8+32)+" °F";if(u==="f-c")return fmt((a-32)/1.8)+" °C";if(u==="c-k")return fmt(a+273.15)+" K";if(!Number.isFinite(a)||factors[u]===undefined)throw new Error(tr("Choose km-mi, mi-km, kg-lb, lb-kg, m-ft, ft-m, c-f, f-c or c-k.","Escolhe km-mi, mi-km, kg-lb, lb-kg, m-ft, ft-m, c-f, f-c ou c-k."));return fmt(a*factors[u]);}
- default:throw new Error("Unknown calculation.");
+ default:throw new Error(tr("Unknown calculation.","Cálculo desconhecido."));
  }
 }
 function colorOperation(v){
@@ -136,7 +136,7 @@ async function imageOperation(file){
   if(id==="image-cropper"){width=Math.max(1,Math.min(w,Number(param("a"))||Math.round(w*.75)));height=Math.max(1,Math.min(h,Number(param("b"))||Math.round(h*.75)));sx=Math.floor((w-width)/2);sy=Math.floor((h-height)/2);}
   const angle=id==="image-rotate"?(Number(param("a"))||90):0;
   if(Math.abs(angle)%180===90){const tmp=width;width=height;height=tmp;}
-  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable.");
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d");if(!ctx)throw new Error(tr("Canvas is unavailable.","O canvas não está disponível."));
   if(id==="image-grayscale")ctx.filter="grayscale(1)";
   if(id==="image-invert")ctx.filter="invert(1)";
   if(id==="image-rotate"){ctx.translate(width/2,height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);}
@@ -325,7 +325,7 @@ async function run(){
  error.hidden=true;result("",null);progress(8,pt?"A preparar o processamento…":"Preparing processing…");
  try{
   const files=fileInput?[...fileInput.files]:[];
-  if(fileInput&&files.some(f=>f.size>60*1048576))throw new Error("Each file must be no larger than 60 MB.");
+  if(fileInput&&files.some(f=>f.size>60*1048576))throw new Error(tr("Each file must be no larger than 60 MB.","Cada ficheiro deve ter no máximo 60 MB."));
   progress(25,pt?"A iniciar o motor…":"Starting the engine…");
   let output;
   if(kind==="image")output=await imageOperation(files[0]);
