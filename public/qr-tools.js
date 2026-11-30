@@ -44,7 +44,7 @@
     "https://unpkg.com/qrcode@1.5.1/build/qrcode.min.js"
   ]);
   const ensureQrScanner = () => loadGlobal("jsQR", [
-    "/vendor/jsQR.min.js",
+    "/vendor/jsQR.js",
     "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js",
     "https://unpkg.com/jsqr@1.4.0/dist/jsQR.min.js"
   ]);
