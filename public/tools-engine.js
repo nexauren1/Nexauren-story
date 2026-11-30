@@ -92,7 +92,7 @@ function colorOperation(v){
  throw new Error("Unknown colour operation.");
 }
 function dateOperation(v){
- const first=new Date(v||new Date().toISOString().slice(0,10)),second=new Date(param("a")||param("b"));if(Number.isNaN(first.getTime()))throw new Error("Enter a valid date.");
+ const firstValue=id==="date-difference"?(param("b")||v):v,secondValue=id==="date-difference"?param("a"):(param("a")||param("b"));const first=new Date(firstValue||new Date().toISOString().slice(0,10)),second=new Date(secondValue);if(Number.isNaN(first.getTime()))throw new Error("Enter a valid date.");
  switch(id){
  case "timestamp-converter":{const n=Number(v.trim());if(!Number.isFinite(n))throw new Error("Enter a Unix timestamp in seconds or milliseconds.");const d=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(d.getTime()))throw new Error("Timestamp out of range.");return "ISO: "+d.toISOString()+"\nLocal: "+d.toLocaleString()+"\nUnix (s): "+Math.floor(d.getTime()/1000);}
  case "date-difference":if(Number.isNaN(second.getTime()))throw new Error("Enter the second date.");{const days=Math.abs(first-second)/86400000;return "Days: "+Math.floor(days)+"\nWeeks: "+(days/7).toFixed(2);}
@@ -196,7 +196,7 @@ async function run(){
   if(kind==="image")output=await imageOperation(files[0]);
   else if(kind==="pdf")output=await pdfOperation(files);
   else if(kind==="audio")output=await audioOperation(files[0]);
-  else {const v=textInput?.value||"";if(!v.trim()&& !["uuid-generator","password-generator","random-number-generator","lorem-generator"].includes(id))throw new Error(pt?"Preenche primeiro os dados de entrada.":"Enter the input data first.");if(kind==="calculators")output={text:calculator(v)};else if(kind==="colors")output={text:colorOperation(v)};else if(kind==="dates")output={text:dateOperation(v)};else output={text:await textOperation(v)};}
+  else {const v=textInput?.value||"";if(!v.trim()&& !["uuid-generator","password-generator","random-number-generator","lorem-generator","rgb-to-hex","percentage-calculator","unit-converter","date-difference"].includes(id))throw new Error(pt?"Preenche primeiro os dados de entrada.":"Enter the input data first.");if(kind==="calculators")output={text:calculator(v)};else if(kind==="colors")output={text:colorOperation(v)};else if(kind==="dates")output={text:dateOperation(v)};else output={text:await textOperation(v)};}
   progress(100,pt?"Concluído no teu dispositivo.":"Completed on your device.");
   result(output.text||"",output.blob||null,output.name||"nexauren-result");
   if(window.NexaurenAccount?.recordActivity)window.NexaurenAccount.recordActivity({id,title:document.querySelector("h1")?.textContent||id,kind:"tool",href:location.pathname});
