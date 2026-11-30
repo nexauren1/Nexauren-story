@@ -14,7 +14,9 @@
     "check:search": "node scripts/check-tool-search.mjs",
     "verify:output": "node scripts/verify-output.mjs",
     "check:qr": "node scripts/check-qr-tools.mjs",
-    "check:apps": "node scripts/check-app-pages.mjs"
+    "check:apps": "node scripts/check-app-pages.mjs",
+    "generate:static": "node scripts/generate-static-pages.mjs",
+    "prebuild": "node scripts/generate-static-pages.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.4",
