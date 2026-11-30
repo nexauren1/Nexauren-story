@@ -8,6 +8,18 @@ const put=async(path,content)=>{await mkdir(join(path,".."),{recursive:true});aw
 
 await rm(dist,{recursive:true,force:true});
 await cp("public",dist,{recursive:true});
+const vendor=join(dist,"vendor");
+await mkdir(vendor,{recursive:true});
+for(const [source,name] of [
+  ["node_modules/qrcode/build/qrcode.min.js","qrcode.min.js"],
+  ["node_modules/jsqr/dist/jsQR.min.js","jsQR.min.js"],
+  ["node_modules/pdf-lib/dist/pdf-lib.min.js","pdf-lib.min.js"],
+  ["node_modules/pdfjs-dist/build/pdf.min.js","pdf.min.js"],
+  ["node_modules/pdfjs-dist/build/pdf.worker.min.js","pdf.worker.min.js"]
+]){
+  await cp(source,join(vendor,name));
+}
+
 await mkdir(join(dist,"data"),{recursive:true});
 await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
 
@@ -46,11 +58,23 @@ async function walk(folder){
     html=html.replaceAll('<link rel="icon" href="/favicon.svg" type="image/svg+xml">',"");
     if(!html.includes('href="/nexauren-symbol.svg"'))html=html.replace("</head>",'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml">\n</head>');
     html=html.replaceAll("https://nexaurenstory.com/favicon.svg","https://nexaurenstory.com/nexauren-symbol.svg");
+    html=html
+      .replaceAll("https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js","/vendor/qrcode.min.js")
+      .replaceAll("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js","/vendor/jsQR.min.js");
+
     if(isPortuguese){
       const localizedRoutes=[["/about","/pt/about/"],["/contact","/pt/contact/"],["/privacy","/pt/privacy/"],["/terms","/pt/terms/"],["/account","/pt/account/"]];
       for(const [from,to] of localizedRoutes){
         html=html.replaceAll('href="'+from+'"','href="'+to+'"').replaceAll('href="'+from+'/"','href="'+to+'"');
       }
+      html=html
+        .replaceAll('href="/apps">Nexauren Store</a>','href="/pt/apps/">Aplicações</a>')
+        .replaceAll('href="/about">Sobre</a>','href="/pt/about/">Sobre</a>')
+        .replaceAll('href="/account">Conta</a>','href="/pt/account/">Conta</a>')
+        .replaceAll('href="/privacy">Privacidade</a>','href="/pt/privacy/">Privacidade</a>')
+        .replaceAll('href="/contact">Contacto</a>','href="/pt/contact/">Contacto</a>')
+        .replaceAll('aria-label="Open menu"','aria-label="Abrir menu"')
+        .replaceAll('aria-label="Primary navigation"','aria-label="Navegação principal"');
     }
     html=html.replace(/<(span|div) class="(?:nxs-brand-mark|ns-brand-mark|app-brand-mark|nxq-brand-mark)">N\.?<\/\1>/g,'<span class="brand-symbol-wrap"><img src="/nexauren-symbol.svg" alt=""></span>');
     for(const href of ["/site-static.css","/site-enhancements.css"]){
