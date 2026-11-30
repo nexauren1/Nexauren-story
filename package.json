@@ -13,10 +13,11 @@
   },
   "devDependencies": {
     "wrangler": "4.169.1",
-    "qrcode": "1.5.1",
+    "qrcode": "1.5.4",
     "jsqr": "1.4.0",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "esbuild": "0.28.2"
   },
   "engines": {
     "node": ">=24.12.0"
