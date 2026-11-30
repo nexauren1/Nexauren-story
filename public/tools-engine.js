@@ -33,6 +33,25 @@ function escapeHtml(v){return v.replace(/&/g,"&amp;").replace(/</g,"&lt;").repla
 function base64Utf8(v){const bytes=new TextEncoder().encode(v);let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary);}
 function decodeBase64(v){const raw=atob(v.trim());return new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)));}
 function parseRanges(v,total){const set=new Set();for(const part of v.split(",")){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw new Error(pt?"Indica páginas como 1-3,5.":"Enter pages like 1-3,5.");const a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>total)throw new Error((pt?"As páginas devem estar entre 1 e ":"Pages must be between 1 and ")+total+".");for(let p=a;p<=b;p++)set.add(p-1);}return [...set].sort((a,b)=>a-b);}
+function parsePageSequence(value,total){
+ const pages=[];
+ const seen=new Set();
+ for(const part of value.split(",")){
+  const match=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+  if(!match)throw new Error(tr("Enter page order like 3,1,2 or 1-3,5.","Indica a ordem como 3,1,2 ou 1-3,5."));
+  const first=Number(match[1]),last=Number(match[2]||match[1]);
+  if(first<1||last<first||last>total)throw new Error(tr("Every page must be between 1 and ","Cada página deve estar entre 1 e ")+total+".");
+  for(let page=first;page<=last;page++){
+   if(seen.has(page))throw new Error(tr("Do not repeat a page in the new order.","Não repitas uma página na nova ordem."));
+   seen.add(page);
+   pages.push(page-1);
+  }
+ }
+ if(!pages.length)throw new Error(tr("Enter at least one page.","Indica pelo menos uma página."));
+ if(pages.length!==total)throw new Error(tr("Include every page exactly once to reorder the full document.","Inclui todas as páginas uma única vez para reordenar o documento completo."));
+ return pages;
+}
+
 function rgbChannels(hex){let s=String(hex).trim().replace(/^#/,"");if(/^[0-9a-f]{3}$/i.test(s))s=s.split("").map(c=>c+c).join("");if(!/^[0-9a-f]{6}$/i.test(s))throw new Error(pt?"Introduz uma cor HEX válida.":"Enter a valid HEX colour.");return [parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16)];}
 function rgbHex(r,g,b){const values=[r,g,b].map(n=>Math.max(0,Math.min(255,Math.round(Number(n)))));if(values.some(n=>!Number.isFinite(n)))throw new Error(pt?"Os canais RGB devem ser números.":"RGB channels must be numbers.");return "#"+values.map(n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();}
 function luminance(rgb){const c=rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2];}
@@ -121,7 +140,14 @@ async function imageOperation(file){
   if(id==="image-grayscale")ctx.filter="grayscale(1)";
   if(id==="image-invert")ctx.filter="invert(1)";
   if(id==="image-rotate"){ctx.translate(width/2,height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);}
-  else if(id==="image-flip"){ctx.translate(width,0);ctx.scale(-1,1);ctx.drawImage(img,0,0,width,height);}
+  else if(id==="image-flip"){
+    const direction=param("a")||"horizontal";
+    const flipX=direction==="horizontal"||direction==="both";
+    const flipY=direction==="vertical"||direction==="both";
+    ctx.translate(flipX?width:0,flipY?height:0);
+    ctx.scale(flipX?-1:1,flipY?-1:1);
+    ctx.drawImage(img,0,0,width,height);
+  }
   else if(id==="image-cropper"){ctx.drawImage(img,sx,sy,sw===w?width:sw,sh===h?height:sh,0,0,width,height);}
   else {ctx.drawImage(img,0,0,width,height);}
   if(id==="image-watermark"){const text=param("a")||(pt?"Nexauren":"Nexauren");ctx.filter="none";ctx.fillStyle="rgba(255,255,255,.82)";ctx.strokeStyle="rgba(20,50,70,.45)";ctx.lineWidth=Math.max(1,width/450);ctx.font="bold "+Math.max(18,width/24)+"px sans-serif";ctx.textAlign="right";ctx.textBaseline="bottom";ctx.strokeText(text,width-22,height-22);ctx.fillText(text,width-22,height-22);}
@@ -252,10 +278,16 @@ async function pdfOperation(files){
  if(id==="pdf-page-count")return {text:tr("Pages: ","Páginas: ")+total+"\n"+tr("Size: ","Tamanho: ")+sizeLabel(file.size)+"\n"+tr("Title: ","Título: ")+(doc.getTitle()||"—")+"\n"+tr("Author: ","Autor: ")+(doc.getAuthor()||"—")};
  if(id==="pdf-info"||id==="pdf-metadata")return {text:JSON.stringify({pageCount:total,title:doc.getTitle(),author:doc.getAuthor(),subject:doc.getSubject(),creator:doc.getCreator(),producer:doc.getProducer(),keywords:doc.getKeywords(),dimensions:pages.map(p=>p.getSize())},null,2)};
  let out=doc;
- if(["pdf-split","pdf-splitter","pdf-remove-pages","pdf-reorder-pages"].includes(id)){
+ if(id==="pdf-reorder-pages"){
+  const indices=parsePageSequence(param("a")||Array.from({length:total},(_,index)=>String(index+1)).join(","),total);
+  const reordered=await PDFDocument.create();
+  const selected=await reordered.copyPages(doc,indices);
+  selected.forEach(page=>reordered.addPage(page));
+  out=reordered;
+ }else if(["pdf-split","pdf-splitter","pdf-remove-pages"].includes(id)){
   const indices=parseRanges(param("a")||"1-"+total,total);
   if(id==="pdf-remove-pages"){if(indices.length>=total)throw new Error(tr("You cannot remove every page.","Não podes remover todas as páginas."));for(const index of [...indices].sort((a,b)=>b-a))doc.removePage(index);}
-  else {const newDoc=await PDFDocument.create();const selected=await newDoc.copyPages(doc,indices);selected.forEach(p=>newDoc.addPage(p));out=newDoc;}
+  else {const newDoc=await PDFDocument.create();const selected=await newDoc.copyPages(doc,indices);selected.forEach(page=>newDoc.addPage(page));out=newDoc;}
  }else if(id==="pdf-rotate"||id==="pdf-rotator"){pages.forEach(p=>p.setRotation(degrees((p.getRotation().angle+90)%360)));}
  else if(id==="pdf-duplicate-page"){const index=Math.max(1,Number(param("a"))||1)-1;if(index>=total)throw new Error(tr("Page does not exist.","A página indicada não existe."));const copied=await doc.copyPages(doc,[index]);doc.insertPage(index+1,copied[0]);}
  else if(id==="pdf-clean-metadata"){doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);doc.setCreator("");doc.setProducer("");}
