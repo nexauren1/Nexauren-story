@@ -4,9 +4,11 @@ import { buildTranslatedSearchText, matchesToolSearch, normaliseToolSearch } fro
 
 const dictionary = JSON.parse(await readFile(new URL("../public/translations/en.json", import.meta.url), "utf8"));
 const catalog = JSON.parse(await readFile(new URL("../src/data/activeTools.json", import.meta.url), "utf8"));
-const toolsPage = await readFile(new URL("../src/pages/tools.astro", import.meta.url), "utf8");
-assert.ok(toolsPage.includes("new URLSearchParams(window.location.search)"), "Directory search must read query parameters in the browser for static hosting");
-assert.ok(toolsPage.includes('input.value = initialParams.get("q") || ""'), "Homepage search query must prefill the catalogue search");
+const toolsPage = await readFile(new URL("../public/tools/index.html", import.meta.url), "utf8");
+const searchScript = await readFile(new URL("../public/site-static.js", import.meta.url), "utf8");
+assert.ok(toolsPage.includes("data-directory-search"), "Static directory must expose its search field");
+assert.ok(searchScript.includes("new URLSearchParams(location.search)"), "Directory search must read query parameters in the browser for static hosting");
+assert.ok(searchScript.includes('input.value = params.get("q") || ""'), "Search query must prefill the catalogue search");
 
 assert.equal(normaliseToolSearch("Áudio e Imagens"), "audio e imagens");
 
@@ -25,6 +27,12 @@ assert.equal(matchesToolSearch("merge pdf", getTool("pdf-merger"), dictionary), 
 assert.equal(matchesToolSearch("juntar PDFs", getTool("pdf-merger"), dictionary), true);
 assert.equal(matchesToolSearch("trim audio", getTool("audio-cutter"), dictionary), true);
 assert.equal(matchesToolSearch("cortar audio", getTool("audio-cutter"), dictionary), true);
+assert.equal(matchesToolSearch("dynamic qr code generator free", getTool("dynamic-qr-code-generator-free"), dictionary), true);
+assert.equal(matchesToolSearch("editable qr code", getTool("dynamic-qr-code-generator-free"), dictionary), true);
+assert.equal(matchesToolSearch("wifi qr", getTool("wifi-qr-code-generator"), dictionary), true);
+assert.equal(matchesToolSearch("scan qr code", getTool("qr-code-scanner"), dictionary), true);
+assert.equal(matchesToolSearch("uid ulid nanoid", getTool("uid-generator"), dictionary), true);
+assert.equal(matchesToolSearch("uuid generator", getTool("uuid-generator"), dictionary), true);
 
 for (const tool of catalog.tools) {
   const values = getTool(tool.id);

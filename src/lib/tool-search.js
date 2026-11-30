@@ -16,7 +16,13 @@ const SEARCH_ALIASES = {
   "audio-normalizer": "normalizar normalizar volume normalize normalise loudness",
   "text-case-converter": "converter formato texto text case converter camelcase snakecase",
   "text-find-replace": "localizar substituir procurar find replace search",
-  "text-toolbox": "caixa ferramentas texto text utilities word counter"
+  "text-toolbox": "caixa ferramentas texto text utilities word counter",
+  "dynamic-qr-code-generator-free": "dynamic qr code generator free editable qr code change destination update link",
+  "qr-code-generator": "qr code generator create make free qr image barcode url link",
+  "wifi-qr-code-generator": "wifi wireless network wlan router password qr code connect",
+  "qr-code-scanner": "qr code scanner reader scan camera image decode read",
+  "uid-generator": "uid uuid unique identifier id generator uuid v4 uuid v7 ulid nanoid",
+  "uuid-generator": "uuid uid unique identifier id version 4 v4"
 };
 
 export function normaliseToolSearch(value) {

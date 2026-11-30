@@ -1534,5 +1534,17 @@
   "2 aplicações listadas": "2 apps listed",
   "Disponível": "Available",
   "Visitar o blog": "Visit the blog",
-  "CONHECIMENTO E TECNOLOGIA": "KNOWLEDGE AND TECHNOLOGY"
+  "CONHECIMENTO E TECNOLOGIA": "KNOWLEDGE AND TECHNOLOGY",
+  "QR Codes": "QR Codes",
+  "Cria, personaliza, lê e gere códigos QR para links, redes Wi-Fi, contactos e campanhas digitais.": "Create, customise, scan and manage QR codes for links, Wi-Fi networks, contacts and digital campaigns.",
+  "Gerador de QR Code Dinâmico Grátis": "Free Dynamic QR Code Generator",
+  "Cria um QR Code dinâmico e altera o endereço de destino depois de o imprimir, com gestão segura através da tua conta Nexauren.": "Create an editable dynamic QR code and change its destination after printing. Manage your links securely with a Nexauren account.",
+  "Gerador de QR Code Gratuito": "Free QR Code Generator",
+  "Cria códigos QR para websites, texto, Wi-Fi, e-mail, telefone, SMS, contactos e WhatsApp, com exportação PNG e SVG.": "Create QR codes for websites, text, Wi-Fi, email, phone numbers, SMS, contacts and WhatsApp. Download PNG or SVG files.",
+  "Gerador de QR Code Wi-Fi": "Wi-Fi QR Code Generator",
+  "Cria um QR Code Wi-Fi para partilhar o nome e a palavra-passe da rede sem obrigar as pessoas a escrever os dados manualmente.": "Create a Wi-Fi QR code so guests can join your network without typing the network name or password.",
+  "Leitor e Scanner de QR Code": "QR Code Scanner and Reader",
+  "Lê QR Codes através da câmara ou de uma imagem, descodifica o conteúdo e permite copiar ou abrir o resultado com segurança.": "Scan QR codes with your camera or an image file, decode the content, then copy or safely open the result.",
+  "Gerador de UID e UUID": "UID and UUID Generator",
+  "Gera identificadores únicos UUID v4, UUID v7, ULID e Nano ID para aplicações, bases de dados, APIs e testes.": "Generate UUID v4, UUID v7, ULID and Nano ID identifiers for applications, databases, APIs and testing."
 }

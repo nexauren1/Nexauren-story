@@ -178,8 +178,9 @@ export default function StoreCatalog() {
 
               <div className="nx-store-card-copy">
                 <span className="nx-store-category">{app.category.toUpperCase()} <i /> ANDROID</span>
-                <h3>{app.name}</h3>
+                <h3><a className="nx-store-product-link" href={"/apps/" + app.slug}>{app.name}</a></h3>
                 <p>{app.summary}</p>
+                <a className="nx-store-detail-link" href={"/apps/" + app.slug}>Ver página da aplicação <span>↗</span></a>
               </div>
 
               <div className="nx-store-meta">
@@ -189,7 +190,7 @@ export default function StoreCatalog() {
               </div>
 
               <div className="nx-store-card-actions">
-                <FavoriteButton itemId={"app-" + app.id} title={app.name} kind="app" href={"/apps#" + app.slug} />
+                <FavoriteButton itemId={"app-" + app.id} title={app.name} kind="app" href={"/apps/" + app.slug} />
                 {available
                   ? <TrackedLink
                       activityId={"download-store-app-" + app.id}

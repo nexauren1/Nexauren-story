@@ -17,6 +17,11 @@ async function walk(folder) {
     if (local === "index.html") route = "/";
     else if (local.endsWith("/index.html")) route = "/" + local.slice(0, -"/index.html".length);
     else route = "/" + local.replace(/\.html$/, "");
+    const canonicalMatch = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
+    const canonicalUrl = canonicalMatch?.[1];
+    if (canonicalUrl?.startsWith(site + "/")) {
+      route = canonicalUrl.slice(site.length);
+    }
     pages.push({ route });
   }
 }

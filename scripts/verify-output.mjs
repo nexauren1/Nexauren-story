@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const site = "https://nexaurenstory.com";
@@ -9,8 +9,26 @@ const redirects = await readFile("dist/_redirects", "utf8");
 const toolsPage = await readFile("dist/tools/index.html", "utf8");
 const categoryPages = new Map();
 const errors = [];
+const htmlFiles = [];
+async function collectHtml(folder) {
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) await collectHtml(path);
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".html")) htmlFiles.push(path);
+  }
+}
+await collectHtml("dist");
+for (const file of htmlFiles) {
+  const html = await readFile(file, "utf8");
+  if (!html.includes("G-9026ZTZKZ7")) errors.push("Google Analytics ausente: " + file);
+  if (!html.includes('src="/language-sync.js"')) errors.push("Sincronização de idioma ausente: " + file);
+  if (!html.includes('href="/site-enhancements.css"')) errors.push("Estilos globais ausentes: " + file);
+}
 
 const homePage = await readFile("dist/index.html", "utf8");
+const portugueseHomePage = await readFile("dist/pt/index.html", "utf8");
+if (!homePage.includes('class="nx-home-prompt"') || !homePage.includes('action="/tools/"')) errors.push("A página inicial inglesa deve orientar o visitante através do campo de objetivo.");
+if (!portugueseHomePage.includes('class="nx-home-prompt"') || !portugueseHomePage.includes('action="/pt/tools/"')) errors.push("A página inicial portuguesa deve orientar o visitante através do campo de objetivo.");
 const notFoundPage = await readFile("dist/404.html", "utf8");
 if (!notFoundPage.includes('name="robots" content="noindex,nofollow"')) errors.push("Página 404 deve permanecer fora dos resultados de pesquisa.");
 if (sitemap.includes(site + "/404")) errors.push("Página 404 não deve aparecer no sitemap.");
@@ -103,8 +121,16 @@ for (const category of active.categories) {
     categoryPages.set(category.id, html);
     verifyOrganization(html, "/tools/" + category.id);
     verifyBreadcrumb(html, "/tools/" + category.id);
-    if (!toolsPage.includes('data-tool-filter="' + category.id + '"')) {
-      errors.push("Filtro de categoria ausente no diretório: " + category.id);
+    if (!toolsPage.includes('data-directory-filter="' + category.id + '"')) {
+      errors.push("Filtro de categoria ausente no diretório estático: " + category.id);
+    }
+    const portugueseCategory = join("dist", "pt", "tools", category.id, "index.html");
+    try {
+      const ptHtml = await readFile(portugueseCategory, "utf8");
+      verifyOrganization(ptHtml, "/pt/tools/" + category.id);
+      verifyBreadcrumb(ptHtml, "/pt/tools/" + category.id);
+    } catch {
+      errors.push("Página de categoria em português não foi gerada: /pt/tools/" + category.id);
     }
   } catch {
     errors.push("Página de categoria não foi gerada: /tools/" + category.id);
@@ -115,8 +141,11 @@ for (const tool of active.tools) {
   const output = join("dist", tool.path.replace(/^\/+/, ""), "index.html");
   try {
     const html = await readFile(output, "utf8");
-    if (!html.includes("<title>") || !html.includes(tool.name)) {
+    if (!html.includes("<title>") || (!html.includes('data-tool-id="' + tool.id + '"') && !html.includes(tool.name))) {
       errors.push("Página sem título/conteúdo esperado: " + tool.path);
+    }
+    if (html.includes('data-tool-id="' + tool.id + '"') && (!html.includes('rel="alternate" hreflang="en"') || !html.includes('rel="alternate" hreflang="pt-PT"'))) {
+      errors.push("Página HTML bilingue sem ligações hreflang: " + tool.path);
     }
     verifyOrganization(html, tool.path);
     verifyBreadcrumb(html, tool.path);
@@ -139,6 +168,31 @@ for (const tool of active.tools) {
 if (!redirects.includes("/blog https://www.nexaurenstory.com/ 301")) errors.push("Redirect permanente /blog para o domínio actual do Nexauren News ausente.");
 if (!redirects.includes("/blog/* https://www.nexaurenstory.com/ 301")) errors.push("Redirect dos artigos antigos para o domínio actual do Nexauren News ausente.");
 
+const appSlugs = ["image-tools", "pdf-max", "qr-studio", "archiver", "music-player"];
+for (const slug of appSlugs) {
+  for (const localePath of ["/apps/" + slug, "/pt/apps/" + slug]) {
+    const filePath = join("dist", localePath.replace(/^\/+/, ""), "index.html");
+    try {
+      const html = await readFile(filePath, "utf8");
+      if (!html.includes("<title>") || !html.includes("SoftwareApplication")) {
+        errors.push("Página de produto sem título/dados SoftwareApplication: " + localePath);
+      }
+      const canonical = site + localePath;
+      if (!html.includes('rel="canonical" href="' + canonical + '"')) {
+        errors.push("Canonical da aplicação incorrecto: " + localePath);
+      }
+      if (!html.includes('hreflang="en"') || !html.includes('hreflang="pt-PT"')) {
+        errors.push("Página de aplicação sem hreflang: " + localePath);
+      }
+      if (!sitemap.includes(canonical)) {
+        errors.push("Página de aplicação ausente do sitemap: " + localePath);
+      }
+    } catch {
+      errors.push("Página de aplicação não foi gerada: " + localePath);
+    }
+  }
+}
+
 for (const route of ["/about", "/contact"]) {
   if (!sitemap.includes(site + route)) errors.push("Página institucional ausente do sitemap: " + route);
 }
@@ -151,6 +205,7 @@ if (errors.length) {
   for (const error of [...new Set(errors)]) console.error(" - " + error);
   process.exit(1);
 }
+console.log("Google Analytics e sincronização de idioma verificados em", htmlFiles.length, "páginas HTML.");
 console.log("Pesquisa bilingue verificada: " + searchCards + " ferramentas no diretório.");
 console.log("BreadcrumbList e Organization schema válidos em " + (active.categories.length + active.tools.length + 1) + " páginas de navegação.");
 console.log("Ferramentas verificadas: " + active.tools.length + " páginas dedicadas, com presença no diretório, categoria e sitemap.");

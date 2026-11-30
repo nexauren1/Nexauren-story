@@ -12,7 +12,6 @@ service cloud.firestore {
     }
 
     // Admin records can only be managed from the trusted Firebase Console.
-    // A signed-in user may read their own record to verify panel access.
     match /admins/{adminUid} {
       allow read: if request.auth != null && request.auth.uid == adminUid;
       allow write: if false;
@@ -26,6 +25,49 @@ service cloud.firestore {
       match /toolHistory/{entryId} {
         allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
       }
+    }
+
+    // A public get is required so a QR scanner can resolve an active short link.
+    // Listing and changing records remains restricted to their signed-in owner.
+    match /dynamicQrCodes/{codeId} {
+      function validTarget(value) {
+        return value is string
+          && value.size() <= 2048
+          && value.matches('^https?://[^ ]+$');
+      }
+
+      allow get: if resource.data.status == "active"
+        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+
+      allow list: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+          "ownerUid", "name", "targetUrl", "status", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && validTarget(request.resource.data.targetUrl)
+        && request.resource.data.status == "active"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "name", "targetUrl", "status", "updatedAt"
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && validTarget(request.resource.data.targetUrl)
+        && request.resource.data.status in ["active", "disabled"]
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
     }
 
     match /articles/{articleId} {

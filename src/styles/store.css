@@ -385,3 +385,18 @@
 }
 .nx-store-card-actions .favorite-button span { font-size: 15px; }
 .nx-store-card-actions .favorite-feedback { display: block; max-width: 120px; color: #8491A6; font-size: 9px; line-height: 1.35; }
+
+
+.nx-store-product-link { color: inherit; text-decoration: none; }
+.nx-store-product-link:hover { color: #145BFF; }
+.nx-store-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  color: #145BFF;
+  font-size: 9px;
+  font-weight: 900;
+}
+.nx-store-detail-link span { font-size: 14px; transition: transform .18s ease; }
+.nx-store-detail-link:hover span { transform: translate(3px,-2px); }

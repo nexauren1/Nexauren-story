@@ -8,11 +8,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "tsc --noEmit",
-    "postbuild": "node scripts/generate-seo.mjs",
+    "postbuild": "node scripts/generate-seo.mjs && node scripts/inject-site-enhancements.mjs",
     "check:catalog": "node scripts/check-catalog.mjs",
     "check:translations": "node scripts/check-translations.mjs",
     "check:search": "node scripts/check-tool-search.mjs",
-    "verify:output": "node scripts/verify-output.mjs"
+    "verify:output": "node scripts/verify-output.mjs",
+    "check:qr": "node scripts/check-qr-tools.mjs",
+    "check:apps": "node scripts/check-app-pages.mjs",
+    "inject:site": "node scripts/inject-site-enhancements.mjs",
+    "generate:static": "node scripts/generate-static-pages.mjs",
+    "prebuild": "node scripts/generate-static-pages.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.4",
