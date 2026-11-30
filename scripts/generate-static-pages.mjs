@@ -111,7 +111,7 @@ function categoryPage(category, pt) {
   const canonical = site + (pt ? "/pt/tools/" + slug + "/" : "/tools/" + slug);
   const alternate = { en:site+"/tools/"+slug, pt:site+"/pt/tools/"+slug+"/" };
   const tools = catalog.tools.filter((tool) => tool.category === slug);
-  return meta({title,description:desc,canonical,alternate,locale:pt?"pt":"en"}) + `<body>${header(pt,"tools",pt?"/tools":"/pt/tools/")}<main id="main" class="nxs-main">
+  return meta({title,description:desc,canonical,alternate,locale:pt?"pt":"en"}) + `<body>${header(pt,"tools",pt?"/tools/"+slug:"/pt/tools/"+slug+"/")}<main id="main" class="nxs-main">
 <section class="nxs-page-hero"><div><span class="nxs-overline">${pt?"CATEGORIA DE FERRAMENTAS":"TOOL CATEGORY"}</span><h1>${esc(name)}</h1><p>${esc(description)}</p></div><div class="nxs-page-art" aria-hidden="true">${esc(category.icon || "✦")}</div></section>
 <div class="nxs-results"><div><span class="nxs-overline">${pt?"FERRAMENTAS DISPONÍVEIS":"AVAILABLE TOOLS"}</span><h2>${pt?"Escolhe uma ferramenta":"Choose a tool"}</h2></div><span>${tools.length} ${pt?"ferramentas":"tools"}</span></div>
 <div class="nxs-tool-grid">${tools.map(tool=>toolCard(tool,pt)).join("")}</div>
