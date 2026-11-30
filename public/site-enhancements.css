@@ -1,18 +1,10 @@
-:root{--nexauren-blue:#145BFF;--nexauren-navy:#081936;--nexauren-teal:#00B8A9;--nexauren-pink:#F34F9B;--nexauren-ink:#13213B;--nexauren-line:#E4EAF4}
-.nxq-header,.app-header,.nxs-header,.ns-header{border-color:rgba(221,230,243,.95)!important;background:rgba(255,255,255,.96)!important;box-shadow:0 8px 28px rgba(20,43,82,.07)!important;backdrop-filter:blur(18px)}
-.nxq-brand-mark,.app-brand-mark,.nxs-brand-mark,.ns-brand-mark,.ns-footer-brand span{background:linear-gradient(145deg,var(--nexauren-teal),var(--nexauren-blue) 58%,var(--nexauren-pink))!important}
-.nxq-account,.app-account,.nxs-account,.ns-account-link{border-color:var(--nexauren-blue)!important;color:#fff!important;background:linear-gradient(135deg,#216AFF,#104BD4)!important}
-.nxq-nav a[aria-current=page],.app-nav a[aria-current=page],.nxs-nav a[aria-current=page],.ns-desktop-nav a[aria-current=page]{color:var(--nexauren-blue)!important;background:#EEF4FF!important}
-.nxq-hero,.app-hero,.nxs-hero,.ns-hero{border-color:#16376D!important;color:#fff!important;background:radial-gradient(circle at 88% 7%,rgba(0,184,169,.22),transparent 30%),radial-gradient(circle at 5% 100%,rgba(243,79,155,.13),transparent 35%),linear-gradient(125deg,#081936,#12336F 65%,#0B4568)!important}
-.nxq-button:not(.secondary):not(.danger),.app-download,.nxs-button-primary,.ns-primary-button{background:linear-gradient(135deg,#216AFF,#104BD4)!important}
-.nx-consent-banner{position:fixed;z-index:10000;right:18px;bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;width:min(620px,calc(100% - 28px));padding:16px 18px;border:1px solid #DCE5F2;border-radius:16px;background:#fff;box-shadow:0 18px 55px rgba(8,25,54,.2);color:#1B2F50;font:12px/1.6 Inter,system-ui,sans-serif}
-.nx-consent-banner p{margin:0;color:#687892}.nx-consent-banner strong{display:block;margin-bottom:3px;color:#13213B;font-size:13px}
-.nx-consent-actions{display:flex;flex-wrap:wrap;gap:7px}.nx-consent-actions button{min-height:36px;padding:0 11px;border:1px solid #DCE5F2;border-radius:9px;color:#435675;background:#fff;font:800 10px Inter,system-ui,sans-serif;cursor:pointer}.nx-consent-actions button[data-accept]{border-color:#145BFF;color:#fff;background:#145BFF}
-@media(max-width:560px){.nx-consent-banner{right:10px;bottom:10px;grid-template-columns:1fr;padding:14px}.nx-consent-actions button{flex:1}}
-
-@media(max-width:900px){
-  .nxq-header,.app-header{flex-wrap:wrap!important;gap:8px!important}
-  .nxq-nav,.app-nav{display:flex!important;order:3;flex:1 0 100%;justify-content:flex-start!important;gap:3px!important;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-  .nxq-nav a,.app-nav a{min-height:34px!important;padding:0 9px!important;white-space:nowrap;font-size:10px!important}
-  .nxq-header-actions,.app-actions{margin-left:auto}
-}
+:root{--brand-blue:#278BE2;--brand-blue-strong:#176BB7;--brand-teal:#20A96B;--brand-pink:#EF5962;--brand-yellow:#F5C143;--brand-red:#EF5962;--brand-brown:#8B674F;--brand-gradient:linear-gradient(100deg,#278BE2,#20B877,#F5C143,#EF5962,#8B674F)}
+.nxs-header,.app-header,.ns-header,.nxq-header{position:sticky!important;background:rgba(255,255,255,.96)!important;border-color:#d4e9f8!important}
+.nxs-brand-mark,.app-brand-mark,.ns-brand-mark,.nxq-brand-mark,.brand-symbol-wrap{display:inline-grid!important;width:43px!important;height:43px!important;place-items:center!important;border-radius:12px!important;background:#eaf7ff!important}
+.nxs-brand-mark img,.app-brand-mark img,.ns-brand-mark img,.nxq-brand-mark img,.brand-symbol-wrap img{width:43px;height:43px;object-fit:contain}
+.nxs-brand,.app-brand,.ns-brand,.nxq-brand{color:#153957!important}
+.nxs-account,.app-account,.ns-account-link,.nxq-account{background:linear-gradient(120deg,#329de6,#1676c0)!important}
+.nxs-hero,.app-hero,.ns-hero,.nxq-hero{background:linear-gradient(120deg,#dff3ff,#a9dcff 64%,#effaff)!important;border-color:#acd9f6!important;color:#174b70!important}
+.nxs-hero h1,.app-hero h1,.ns-hero h1{color:#174b70!important}
+.nxs-button-primary,.app-download,.ns-primary-button,.nxq-button:not(.secondary){background:#278bd1!important}
+.nx-consent-banner{border-color:#d7eaf6!important;box-shadow:0 18px 50px rgba(35,105,157,.17)!important}

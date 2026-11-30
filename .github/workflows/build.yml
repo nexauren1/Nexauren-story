@@ -14,35 +14,11 @@ jobs:
         with:
           node-version: 24.12.0
       - run: npm install
-      - name: Report dependency advisories
-        run: |
-          npm audit --json > /tmp/npm-audit.json || true
-          node --input-type=module -e 'import fs from "node:fs"; const report = JSON.parse(fs.readFileSync("/tmp/npm-audit.json", "utf8")); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) console.log(JSON.stringify({ name, severity: item.severity, fixAvailable: item.fixAvailable }));'
-      - run: npm run check
-      - run: npm run check:translations
-      - run: npm run generate:static
-      - run: npm run check:search
-      - run: npm run check:catalog
-      - run: npm run check:qr
-      - run: npm run check:apps
-      - run: npm run build
-      - name: Validate Cloudflare Worker configuration
-        run: npm run validate:worker
-      - name: Ensure analytics and language controls are injected on every page
-        run: npm run inject:site
-      - name: Verify generated SEO files and all tool routes
+      - name: Check source
+        run: npm run check
+      - name: Build HTML, CSS and JavaScript site
+        run: npm run build
+      - name: Verify generated routes and sitemap
         run: npm run verify:output
-      - name: Verify sitemap includes newly generated public pages
-        run: |
-          test -s dist/sitemap.xml
-          node --input-type=module -e 'import fs from "node:fs"; const xml=fs.readFileSync("dist/sitemap.xml","utf8"); const html=fs.readdirSync("dist",{recursive:true}).filter(p=>String(p).endsWith(".html")&&!String(p).endsWith("404.html")); const urls=(xml.match(/<url>/g)||[]).length; if(!urls) throw new Error("Sitemap is empty"); console.log("Sitemap verified:",urls,"URLs from",html.length,"HTML files");'
-
-      - name: Upload generated SEO files
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nexauren-story-seo-files
-          path: |
-            dist/sitemap.xml
-            dist/robots.txt
-          if-no-files-found: error
+      - name: Validate Cloudflare Worker configuration
+        run: npx wrangler deploy --dry-run

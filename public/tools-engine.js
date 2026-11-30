@@ -1,0 +1,210 @@
+(() => {
+"use strict";
+const main=document.querySelector("main[data-tool-id]");
+if(!main)return;
+const id=main.dataset.toolId,kind=main.dataset.toolKind;
+const $=s=>main.querySelector(s);
+const form=$("[data-tool-form]"),fileInput=$("[data-file]"),fileName=$("[data-file-name]"),output=$("[data-tool-output]"),empty=$("[data-result-empty]"),error=$("[data-tool-error]"),downloadRow=$("[data-download-row]"),download=$("[data-download]"),copy=$("[data-copy]");
+const pt=document.documentElement.lang.toLowerCase().startsWith("pt");
+const textInput=$("[data-main-input]");
+let currentText="",currentBlob=null,currentUrl="",busy=false;
+const param=k=>$('[data-param="'+k+'"]')?.value?.trim()||"";
+const sizeLabel=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
+const showError=msg=>{error.textContent=msg;error.hidden=false;};
+function progress(value,label){$("[data-progress-value]").textContent=value+"%";$("[data-progress-bar]").style.width=value+"%";$("[data-progress-label]").textContent=label|| (pt?"A processar…":"Processing…");$("[data-result-badge]").textContent=value>=100?(pt?"Concluído":"Complete"):(pt?"A processar":"Working");main.classList.toggle("engine-busy",value>0&&value<100);}
+function result(value,blob,name){
+ currentText=typeof value==="string"?value:"";
+ output.textContent=currentText;output.hidden=!currentText;empty.hidden=!!currentText||!!blob;
+ currentBlob=blob||null;
+ if(currentUrl)URL.revokeObjectURL(currentUrl);
+ currentUrl=blob?URL.createObjectURL(blob):"";
+ downloadRow.hidden=!blob;
+ if(blob){download.href=currentUrl;download.download=name||"nexauren-result";$("[data-download-name]").textContent=name||"nexauren-result";}
+ copy.disabled=!currentText;
+}
+function parseCsv(source){
+ const rows=[];let row=[],cell="",quoted=false;
+ for(let i=0;i<source.length;i++){const ch=source[i];if(ch==='"'&&quoted&&source[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=!quoted;else if(ch===","&&!quoted){row.push(cell);cell="";}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&source[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell="";}else cell+=ch;}
+ row.push(cell);if(row.some(x=>x.length))rows.push(row);if(quoted)throw new Error(pt?"CSV contém aspas sem par.":"CSV contains unmatched quotes.");return rows;
+}
+function slugify(v){return v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function escapeHtml(v){return v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function base64Utf8(v){const bytes=new TextEncoder().encode(v);let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary);}
+function decodeBase64(v){const raw=atob(v.trim());return new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)));}
+function parseRanges(v,total){const set=new Set();for(const part of v.split(",")){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw new Error(pt?"Indica páginas como 1-3,5.":"Enter pages like 1-3,5.");const a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>total)throw new Error((pt?"As páginas devem estar entre 1 e ":"Pages must be between 1 and ")+total+".");for(let p=a;p<=b;p++)set.add(p-1);}return [...set].sort((a,b)=>a-b);}
+function rgbChannels(hex){let s=String(hex).trim().replace(/^#/,"");if(/^[0-9a-f]{3}$/i.test(s))s=s.split("").map(c=>c+c).join("");if(!/^[0-9a-f]{6}$/i.test(s))throw new Error(pt?"Introduz uma cor HEX válida.":"Enter a valid HEX colour.");return [parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16)];}
+function rgbHex(r,g,b){const values=[r,g,b].map(n=>Math.max(0,Math.min(255,Math.round(Number(n)))));if(values.some(n=>!Number.isFinite(n)))throw new Error(pt?"Os canais RGB devem ser números.":"RGB channels must be numbers.");return "#"+values.map(n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();}
+function luminance(rgb){const c=rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+async function textOperation(v){
+ const lines=v.replace(/\r\n/g,"\n").split("\n"),a=param("a"),b=param("b"),c=param("c"),enc=new TextEncoder(),dec=new TextDecoder();
+ switch(id){
+ case "uuid-generator":return crypto.randomUUID();
+ case "password-generator":{const n=Math.max(8,Math.min(128,Number(a)||24)),abc="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_",rnd=crypto.getRandomValues(new Uint32Array(n));return Array.from(rnd,x=>abc[x%abc.length]).join("");}
+ case "random-number-generator":{const min=Number(a||0),max=Number(b||100),count=Math.max(1,Math.min(100,Number(c)||10));if(!Number.isFinite(min)||!Number.isFinite(max)||max<min)throw new Error(pt?"Define um intervalo válido.":"Enter a valid range.");const rnd=crypto.getRandomValues(new Uint32Array(count));return Array.from(rnd,x=>String(Math.floor(x/4294967296*(max-min+1))+min)).join("\n");}
+ case "text-toolbox":return "WORDS: "+(v.trim()?v.trim().split(/\s+/u).length:0)+"\nCHARACTERS: "+v.length+"\nLINES: "+(v?lines.length:0)+"\nCLEAN TEXT:\n"+lines.map(x=>x.replace(/[ \t]+/g," ").trim()).filter(Boolean).join("\n")+"\nUNIQUE LINES: "+[...new Set(lines.map(x=>x.trim()).filter(Boolean))].length;
+ case "text-case-converter":{const words=v.trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean),mode=(a||"camelCase").toLowerCase();if(mode==="camelcase")return words.map((x,i)=>i?x[0].toUpperCase()+x.slice(1).toLowerCase():x.toLowerCase()).join("");if(mode==="pascalcase")return words.map(x=>x[0].toUpperCase()+x.slice(1).toLowerCase()).join("");if(mode==="snake_case")return words.map(x=>x.toLowerCase()).join("_");if(mode==="kebab-case")return words.map(x=>x.toLowerCase()).join("-");if(mode==="constant_case")return words.map(x=>x.toUpperCase()).join("_");if(mode==="dot.case")return words.map(x=>x.toLowerCase()).join(".");if(mode==="sentence")return words.map(x=>x.toLowerCase()).join(" ").replace(/^\p{L}/u,x=>x.toUpperCase());throw new Error("Choose camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case or sentence.");}
+ case "text-find-replace":{if(!a)throw new Error("Enter the text to find.");const count=v.split(a).length-1;return v.split(a).join(b)+"\n\nReplacements: "+count;}
+ case "text-word-counter":return "PALAVRAS  "+(v.trim()?v.trim().split(/\s+/u).length:0)+"\nCARACTERES  "+v.length+"\nSEM ESPAÇOS  "+v.replace(/\s/g,"").length+"\nLINHAS  "+(v?lines.length:0)+"\nPARÁGRAFOS  "+(v.trim()?v.trim().split(/\n\s*\n/).length:0);
+ case "text-character-counter":return "Caracteres: "+v.length+"\nSem espaços: "+v.replace(/\s/g,"").length+"\nBytes UTF-8: "+enc.encode(v).length;
+ case "text-uppercase":return v.toLocaleUpperCase();
+ case "text-lowercase":return v.toLocaleLowerCase();
+ case "text-title-case":return v.toLocaleLowerCase().replace(/(^|[\s-])\p{L}/gu,x=>x.toLocaleUpperCase());
+ case "text-clean-spaces":return lines.map(x=>x.replace(/[ \t]+/g," ").trim()).filter(Boolean).join("\n");
+ case "text-sort-lines":return [...lines].map(x=>x.trim()).filter(Boolean).sort((x,y)=>x.localeCompare(y,pt?"pt":"en")).join("\n");
+ case "text-unique-lines":return [...new Set(lines.map(x=>x.trim()).filter(Boolean))].join("\n");
+ case "text-reverse-lines":return [...lines].reverse().join("\n");
+ case "text-slug":return slugify(v);
+ case "base64-encode":return base64Utf8(v);
+ case "base64-decode":return decodeBase64(v);
+ case "url-encode":return encodeURIComponent(v);
+ case "url-decode":return decodeURIComponent(v);
+ case "html-escape":return escapeHtml(v);
+ case "html-unescape":{const el=document.createElement("textarea");el.innerHTML=v;return el.value;}
+ case "csv-to-json":{const rows=parseCsv(v);if(rows.length<2)throw new Error(pt?"Adiciona cabeçalho e pelo menos uma linha.":"Add a header and at least one data row.");const headers=rows[0];return JSON.stringify(rows.slice(1).map(row=>Object.fromEntries(headers.map((h,i)=>[h,row[i]||""]))),null,2);}
+ case "json-to-csv":{const data=JSON.parse(v);if(!Array.isArray(data)||!data.length||typeof data[0]!=="object")throw new Error("JSON must be a non-empty list of objects.");const headers=[...new Set(data.flatMap(x=>Object.keys(x)))],quote=x=>'"'+String(x??"").replace(/"/g,'""')+'"';return [headers.map(quote).join(","),...data.map(row=>headers.map(h=>quote(row[h])).join(","))].join("\n");}
+ case "text-to-binary":return [...enc.encode(v)].map(x=>x.toString(2).padStart(8,"0")).join(" ");
+ case "binary-to-text":{const bits=v.trim().split(/\s+/);if(!bits.length||bits.some(x=>!/^[01]{8}$/.test(x)))throw new Error(pt?"Usa grupos de 8 bits separados por espaços.":"Use groups of 8 bits separated by spaces.");return dec.decode(new Uint8Array(bits.map(x=>parseInt(x,2))));}
+ case "json-formatter":return JSON.stringify(JSON.parse(v),null,2);
+ case "json-minifier":return JSON.stringify(JSON.parse(v));
+ case "json-validator":JSON.parse(v);return pt?"JSON válido. A estrutura foi interpretada sem erros.":"Valid JSON. The structure was parsed successfully.";
+ case "jwt-decoder":{const parts=v.trim().split(".");if(parts.length!==3)throw new Error("JWT must contain three dot-separated parts.");const parse=s=>JSON.stringify(JSON.parse(decodeBase64(s.replace(/-/g,"+").replace(/_/g,"/"))),null,2);return "HEADER\n"+parse(parts[0])+"\n\nPAYLOAD\n"+parse(parts[1])+"\n\n"+(pt?"A assinatura não foi validada.":"The signature has not been verified.");}
+ case "regex-tester":{const flags=b.includes("g")?b:b+"g",re=new RegExp(a,flags),matches=[...v.matchAll(re)];return matches.length?matches.map((m,i)=>(i+1)+". "+m[0]+" ("+(pt?"posição ":"position ")+m.index+")").join("\n"):(pt?"Nenhuma correspondência encontrada.":"No matches found.");}
+ case "timestamp-converter":{const n=Number(v.trim());if(!Number.isFinite(n))throw new Error("Enter a Unix timestamp in seconds or milliseconds.");const date=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(date.getTime()))throw new Error("Timestamp out of range.");return "ISO: "+date.toISOString()+"\nLocal: "+date.toLocaleString()+"\nUnix (s): "+Math.floor(date.getTime()/1000);}
+ case "url-parser":{const u=new URL(v.trim());return JSON.stringify({protocol:u.protocol,hostname:u.hostname,port:u.port,pathname:u.pathname,query:Object.fromEntries(u.searchParams),hash:u.hash},null,2);}
+ case "css-minifier":return v.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ").replace(/\s*([{}:;,])\s*/g,"$1").trim();
+ case "sha256-generator":{const digest=await crypto.subtle.digest("SHA-256",enc.encode(v));return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+ case "lorem-generator":{const words="lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua".split(" "),n=Math.max(10,Math.min(1000,Number(a)||80));return Array.from({length:n},(_,i)=>words[i%words.length]).join(" ")+ ".";}
+ default:throw new Error(pt?"Esta operação ainda não está disponível.":"This operation is not available yet.");
+ }
+}
+function calculator(v){
+ const a=Number(param("a").replace(",",".")),b=Number(param("b").replace(",",".")),c=Number(param("c").replace(",",".")),fmt=n=>Number.isFinite(n)?new Intl.NumberFormat(pt?"pt-PT":"en-GB",{maximumFractionDigits:6}).format(n):"—";
+ switch(id){
+ case "percentage-calculator":return fmt(a*b/100)+" ("+fmt(b)+"% of "+fmt(a)+")";
+ case "unit-converter":{const factors={"km-mi":.621371,"mi-km":1.60934,"kg-lb":2.20462,"lb-kg":.453592,"m-ft":3.28084,"ft-m":.3048};const u=param("b")||"km-mi";if(u==="c-f")return fmt(a*1.8+32)+" °F";if(u==="f-c")return fmt((a-32)/1.8)+" °C";if(u==="c-k")return fmt(a+273.15)+" K";if(!Number.isFinite(a)||factors[u]===undefined)throw new Error("Choose km-mi, mi-km, kg-lb, lb-kg, m-ft, ft-m, c-f, f-c or c-k.");return fmt(a*factors[u]);}
+ default:throw new Error("Unknown calculation.");
+ }
+}
+function colorOperation(v){
+ if(id==="rgb-to-hex")return rgbHex(param("a"),param("b"),param("c"));
+ if(id==="hex-to-rgb"){const rgb=rgbChannels(v);return "rgb("+rgb.join(", ")+")\nR: "+rgb[0]+"\nG: "+rgb[1]+"\nB: "+rgb[2];}
+ if(id==="contrast-checker"){const first=luminance(rgbChannels(v)),second=luminance(rgbChannels(param("a"))),ratio=(Math.max(first,second)+.05)/(Math.min(first,second)+.05);return "Contrast ratio: "+ratio.toFixed(2)+":1\nWCAG AA normal text: "+(ratio>=4.5?"Pass":"Fail")+"\nWCAG AAA normal text: "+(ratio>=7?"Pass":"Fail");}
+ throw new Error("Unknown colour operation.");
+}
+function dateOperation(v){
+ const first=new Date(v||new Date().toISOString().slice(0,10)),second=new Date(param("a")||param("b"));if(Number.isNaN(first.getTime()))throw new Error("Enter a valid date.");
+ switch(id){
+ case "timestamp-converter":{const n=Number(v.trim());if(!Number.isFinite(n))throw new Error("Enter a Unix timestamp in seconds or milliseconds.");const d=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(d.getTime()))throw new Error("Timestamp out of range.");return "ISO: "+d.toISOString()+"\nLocal: "+d.toLocaleString()+"\nUnix (s): "+Math.floor(d.getTime()/1000);}
+ case "date-difference":if(Number.isNaN(second.getTime()))throw new Error("Enter the second date.");{const days=Math.abs(first-second)/86400000;return "Days: "+Math.floor(days)+"\nWeeks: "+(days/7).toFixed(2);}
+ case "weekday-finder":return first.toLocaleDateString(pt?"pt-PT":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ case "days-in-month":return "Days: "+new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+ case "iso-week":{const copy=new Date(Date.UTC(first.getFullYear(),first.getMonth(),first.getDate()));copy.setUTCDate(copy.getUTCDate()+4-(copy.getUTCDay()||7));const start=new Date(Date.UTC(copy.getUTCFullYear(),0,1));return "ISO week: "+Math.ceil((((copy-start)/86400000)+1)/7);}
+ default:throw new Error("Unknown date operation.");
+ }
+}
+function decodeImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not read this image. Try JPG, PNG or WebP."));};img.src=url;});}
+function canvasBlob(canvas,mime,quality){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not export image.")),mime,quality));}
+async function imageOperation(file){
+ if(!file)throw new Error(pt?"Seleciona uma imagem.":"Choose an image.");
+ if(id==="image-base64")return {text:await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error("Could not read image."));r.readAsDataURL(file);})};
+ const {img,url}=await decodeImage(file);
+ try{
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(id==="image-info")return {text:"Name: "+file.name+"\nFormat: "+(file.type||"unknown")+"\nDimensions: "+w+" × "+h+" px\nSize: "+sizeLabel(file.size)};
+  let width=w,height=h,sx=0,sy=0,sw=w,sh=h;
+  if(id==="image-resizer"){const mw=Math.max(1,Number(param("a"))||w),mh=Math.max(1,Number(param("b"))||h),ratio=Math.min(1,mw/w,mh/h);width=Math.round(w*ratio);height=Math.round(h*ratio);}
+  if(id==="image-cropper"){width=Math.max(1,Math.min(w,Number(param("a"))||Math.round(w*.75)));height=Math.max(1,Math.min(h,Number(param("b"))||Math.round(h*.75)));sx=Math.floor((w-width)/2);sy=Math.floor((h-height)/2);}
+  const angle=id==="image-rotate"?(Number(param("a"))||90):0;
+  if(Math.abs(angle)%180===90){const tmp=width;width=height;height=tmp;}
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable.");
+  if(id==="image-grayscale")ctx.filter="grayscale(1)";
+  if(id==="image-invert")ctx.filter="invert(1)";
+  if(id==="image-rotate"){ctx.translate(width/2,height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);}
+  else if(id==="image-flip"){ctx.translate(width,0);ctx.scale(-1,1);ctx.drawImage(img,0,0,width,height);}
+  else if(id==="image-cropper"){ctx.drawImage(img,sx,sy,sw===w?width:sw,sh===h?height:sh,0,0,width,height);}
+  else {ctx.drawImage(img,0,0,width,height);}
+  if(id==="image-watermark"){const text=param("a")||(pt?"Nexauren":"Nexauren");ctx.filter="none";ctx.fillStyle="rgba(255,255,255,.82)";ctx.strokeStyle="rgba(20,50,70,.45)";ctx.lineWidth=Math.max(1,width/450);ctx.font="bold "+Math.max(18,width/24)+"px sans-serif";ctx.textAlign="right";ctx.textBaseline="bottom";ctx.strokeText(text,width-22,height-22);ctx.fillText(text,width-22,height-22);}
+  const mime=id==="image-convert"?($("[data-format]")?.value||"image/webp"):(file.type==="image/png"&&id!=="image-compressor"?"image/png":"image/webp");
+  const quality=id==="image-compressor"?Math.max(.1,Math.min(1,(Number(param("a"))||80)/100)):.86;
+  const blob=await canvasBlob(canvas,mime,quality),ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
+  return {text:"Image processed: "+width+" × "+height+" px\nFormat: "+mime.replace("image/","").toUpperCase()+"\nOriginal: "+sizeLabel(file.size)+"\nOutput: "+sizeLabel(blob.size),blob,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren."+ext};
+ }finally{URL.revokeObjectURL(url);}
+}
+async function loadPdf(){
+ if(window.PDFLib)return window.PDFLib;
+ await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";s.onload=resolve;s.onerror=()=>reject(new Error("PDF engine could not be loaded. Check your internet connection and retry."));document.head.append(s);});
+ if(!window.PDFLib)throw new Error("PDF engine is unavailable.");
+ return window.PDFLib;
+}
+async function pdfOperation(files){
+ if(!files.length)throw new Error(pt?"Seleciona um PDF.":"Choose a PDF.");
+ const {PDFDocument,degrees}=await loadPdf();
+ if(id==="pdf-merger"){
+  if(files.length<2)throw new Error(pt?"Seleciona pelo menos dois PDFs.":"Choose at least two PDFs.");
+  const merged=await PDFDocument.create();
+  for(const file of files){const source=await PDFDocument.load(await file.arrayBuffer());const pages=await merged.copyPages(source,source.getPageIndices());pages.forEach(p=>merged.addPage(p));}
+  const bytes=await merged.save({useObjectStreams:true});return {text:"Merged "+files.length+" PDFs.\nPages: "+merged.getPageCount()+"\nSize: "+sizeLabel(bytes.length),blob:new Blob([bytes],{type:"application/pdf"}),name:"nexauren-merged.pdf"};
+ }
+ const file=files[0],doc=await PDFDocument.load(await file.arrayBuffer()),pages=doc.getPages(),total=pages.length;
+ if(id==="pdf-page-count")return {text:"Pages: "+total+"\nSize: "+sizeLabel(file.size)+"\nTitle: "+(doc.getTitle()||"—")+"\nAuthor: "+(doc.getAuthor()||"—")};
+ if(id==="pdf-info"||id==="pdf-metadata")return {text:JSON.stringify({pageCount:total,title:doc.getTitle(),author:doc.getAuthor(),subject:doc.getSubject(),creator:doc.getCreator(),producer:doc.getProducer(),keywords:doc.getKeywords(),dimensions:pages.map(p=>p.getSize())},null,2)};
+ let out=doc;
+ if(["pdf-split","pdf-splitter","pdf-remove-pages","pdf-reorder-pages"].includes(id)){
+  const indices=parseRanges(param("a")||"1-"+total,total);
+  if(id==="pdf-remove-pages"){if(indices.length>=total)throw new Error("You cannot remove every page.");for(const index of [...indices].sort((a,b)=>b-a))doc.removePage(index);}
+  else {const newDoc=await PDFDocument.create();const selected=await newDoc.copyPages(doc,indices);selected.forEach(p=>newDoc.addPage(p));out=newDoc;}
+ }else if(id==="pdf-rotate"||id==="pdf-rotator"){pages.forEach(p=>p.setRotation(degrees((p.getRotation().angle+90)%360)));}
+ else if(id==="pdf-duplicate-page"){const index=Math.max(1,Number(param("a"))||1)-1;if(index>=total)throw new Error("Page does not exist.");const copied=await doc.copyPages(doc,[index]);doc.insertPage(index+1,copied[0]);}
+ else if(id==="pdf-clean-metadata"){doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);doc.setCreator("");doc.setProducer("");}
+ const bytes=await out.save({useObjectStreams:true});
+ return {text:"Processing complete.\nPages: "+out.getPageCount()+"\nOriginal: "+sizeLabel(file.size)+"\nOutput: "+sizeLabel(bytes.length),blob:new Blob([bytes],{type:"application/pdf"}),name:file.name.replace(/\.pdf$/i,"")+"-nexauren.pdf"};
+}
+function encodeWav(channels,rate){
+ const length=channels[0].length,buffer=new ArrayBuffer(44+length*channels.length*2),view=new DataView(buffer);
+ const write=(offset,string)=>{for(let i=0;i<string.length;i++)view.setUint8(offset+i,string.charCodeAt(i));};
+ write(0,"RIFF");view.setUint32(4,36+length*channels.length*2,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels.length,true);view.setUint32(24,rate,true);view.setUint32(28,rate*channels.length*2,true);view.setUint16(32,channels.length*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,length*channels.length*2,true);
+ let offset=44;for(let i=0;i<length;i++)for(const channel of channels){const sample=Math.max(-1,Math.min(1,channel[i]));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;}
+ return new Blob([buffer],{type:"audio/wav"});
+}
+async function audioOperation(file){
+ if(!file)throw new Error(pt?"Seleciona um áudio.":"Choose an audio file.");
+ const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error("Web Audio is not supported in this browser.");
+ const context=new Ctx();let source;
+ try{source=await context.decodeAudioData(await file.arrayBuffer());}finally{await context.close();}
+ if(id==="audio-info")return {text:"Duration: "+source.duration.toFixed(2)+" seconds\nChannels: "+source.numberOfChannels+"\nSample rate: "+source.sampleRate+" Hz\nSamples: "+source.length};
+ let start=0,end=source.length;
+ if(id==="audio-cutter"){start=Math.max(0,Math.floor((Number(param("a"))||0)*source.sampleRate));const endSeconds=Number(param("b"))||source.duration;end=Math.min(source.length,Math.floor(endSeconds*source.sampleRate));if(end<=start)throw new Error("The selected audio interval is empty.");}
+ if(id==="audio-trim-silence"){let first=end,last=0;for(let c=0;c<source.numberOfChannels;c++){const ch=source.getChannelData(c);for(let i=0;i<ch.length;i++)if(Math.abs(ch[i])>.012){first=Math.min(first,i);last=Math.max(last,i);}}start=Math.max(0,first-Math.floor(source.sampleRate*.03));end=Math.min(source.length,last+Math.floor(source.sampleRate*.03));if(end<=start)throw new Error("No audible section was detected.");}
+ let channels=Array.from({length:source.numberOfChannels},(_,i)=>new Float32Array(source.getChannelData(i).slice(start,end)));
+ if(id==="audio-volume"){const gain=Math.pow(10,Number(param("a"))/20);channels=channels.map(ch=>Float32Array.from(ch,x=>Math.max(-1,Math.min(1,x*gain))));}
+ if(id==="audio-normalizer"){let peak=0;channels.forEach(ch=>ch.forEach(x=>peak=Math.max(peak,Math.abs(x))));const factor=peak?Math.min(8,.891/peak):1;channels=channels.map(ch=>Float32Array.from(ch,x=>x*factor));}
+ if(id==="audio-fade-in"||id==="audio-fade-out")channels=channels.map(ch=>Float32Array.from(ch,(x,i)=>{const r=ch.length>1?i/(ch.length-1):1;return x*(id==="audio-fade-in"?Math.min(1,r*8):Math.min(1,(1-r)*8));}));
+ if(id==="audio-reverse")channels=channels.map(ch=>ch.reverse());
+ if(id==="audio-speed"){const speed=Math.max(.5,Math.min(2,Number(param("a"))||1.25));channels=channels.map(ch=>{const len=Math.max(1,Math.floor(ch.length/speed)),out=new Float32Array(len);for(let i=0;i<len;i++){const p=i*speed,lo=Math.floor(p),hi=Math.min(ch.length-1,lo+1),mix=p-lo;out[i]=ch[lo]*(1-mix)+ch[hi]*mix;}return out;});}
+ const wav=encodeWav(channels,source.sampleRate),duration=channels[0].length/source.sampleRate;
+ return {text:"Audio processed successfully.\nDuration: "+duration.toFixed(2)+" s\nFormat: WAV PCM 16-bit\nOutput size: "+sizeLabel(wav.size),blob:wav,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren.wav"};
+}
+async function run(){
+ if(busy)return;busy=true;
+ const button=$(".run-button");button.disabled=true;
+ error.hidden=true;result("",null);progress(8,pt?"A preparar o processamento…":"Preparing processing…");
+ try{
+  const files=fileInput?[...fileInput.files]:[];
+  if(fileInput&&files.some(f=>f.size>60*1048576))throw new Error("Each file must be no larger than 60 MB.");
+  progress(25,pt?"A iniciar o motor…":"Starting the engine…");
+  let output;
+  if(kind==="image")output=await imageOperation(files[0]);
+  else if(kind==="pdf")output=await pdfOperation(files);
+  else if(kind==="audio")output=await audioOperation(files[0]);
+  else {const v=textInput?.value||"";if(!v.trim()&& !["uuid-generator","password-generator","random-number-generator","lorem-generator"].includes(id))throw new Error(pt?"Preenche primeiro os dados de entrada.":"Enter the input data first.");if(kind==="calculators")output={text:calculator(v)};else if(kind==="colors")output={text:colorOperation(v)};else if(kind==="dates")output={text:dateOperation(v)};else output={text:await textOperation(v)};}
+  progress(100,pt?"Concluído no teu dispositivo.":"Completed on your device.");
+  result(output.text||"",output.blob||null,output.name||"nexauren-result");
+  if(window.NexaurenAccount?.recordActivity)window.NexaurenAccount.recordActivity({id,title:document.querySelector("h1")?.textContent||id,kind:"tool",href:location.pathname});
+ }catch(err){showError(err instanceof Error?err.message:"Processing failed. Check the input and retry.");progress(0,pt?"Verifica os dados e tenta novamente.":"Check your input and try again.");}
+ finally{busy=false;button.disabled=false;}
+}
+form?.addEventListener("submit",event=>{event.preventDefault();run();});
+fileInput?.addEventListener("change",()=>{const files=[...fileInput.files];if(fileName)fileName.textContent=files.length?files.map(f=>f.name+" ("+sizeLabel(f.size)+")").join(", "):(pt?"Seleciona ou arrasta o ficheiro":"Choose or drop your file");result("",null);error.hidden=true;});
+copy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(currentText);copy.textContent=pt?"Copiado":"Copied";setTimeout(()=>copy.textContent=pt?"Copiar resultado":"Copy result",1100);}catch{showError(pt?"Não foi possível copiar.":"Could not copy the result.");}});
+$("[data-reset]")?.addEventListener("click",()=>{form.reset();if(fileName)fileName.textContent=pt?"Seleciona ou arrasta o ficheiro":"Choose or drop your file";result("",null);error.hidden=true;progress(0,pt?"Pronto para começar":"Ready to start");});
+})();
