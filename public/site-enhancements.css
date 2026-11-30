@@ -589,3 +589,34 @@ body{
   .account-live{margin-left:0}
   .account-welcome .signout{margin-left:auto}
 }
+
+/* Ensure the refreshed form controls override the original generic account styles. */
+.auth-card button.auth-submit[type="submit"]{
+  display:flex!important;
+  width:100%!important;
+  min-height:49px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+  margin-top:17px!important;
+  border:0!important;
+  border-radius:12px!important;
+  color:#fff!important;
+  background:linear-gradient(110deg,#176DE5 0%,#287DEB 75%,#E5485D 100%)!important;
+  box-shadow:0 10px 22px rgba(23,109,229,.2)!important;
+  font-size:11px!important;
+  font-weight:950!important;
+}
+.auth-card p.auth-subtitle{
+  margin:0 0 22px!important;
+  color:#71839A!important;
+  font-size:11px!important;
+  line-height:1.7!important;
+}
+.auth-card p.auth-footnote{
+  margin:20px 0 0!important;
+  color:#91A0B2!important;
+  font-size:9px!important;
+  line-height:1.7!important;
+  text-align:center!important;
+}

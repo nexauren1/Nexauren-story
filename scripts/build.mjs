@@ -40,8 +40,8 @@ async function walk(folder){
     if(rel==="r/index.html")continue;
     let html=await readFile(path,"utf8");
     const isPortuguese=html.includes('<html lang="pt-PT"');
-    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#8CCEFF">');
-    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#8CCEFF">\n</head>');
+    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#176DE5">');
+    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#176DE5">\n</head>');
     html=html.replaceAll('<link rel="icon" href="/favicon.png" type="image/png">',"");
     html=html.replaceAll('<link rel="icon" href="/favicon.svg" type="image/svg+xml">',"");
     if(!html.includes('href="/nexauren-symbol.svg"'))html=html.replace("</head>",'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml">\n</head>');
@@ -67,7 +67,7 @@ async function walk(folder){
 }
 await walk(dist);
 
-const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8CCEFF"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
+const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176DE5"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
 await put(join(dist,"404.html"),notFound);
 const sitemap=[...routes].sort().map(route=>'  <url><loc>'+SITE+route+'</loc></url>').join("\n");
 await put(join(dist,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemap+'\n</urlset>\n');
