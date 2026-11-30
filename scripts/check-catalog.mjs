@@ -55,7 +55,10 @@ for (const tool of active.tools) {
     }
   }
   try { await access("src/pages" + tool.path + ".astro"); }
-  catch { console.error("A ferramenta não tem uma página dedicada:", tool.id, tool.path); process.exit(1); }
+  catch {
+    try { await access("public" + tool.path + "/index.html"); }
+    catch { console.error("A ferramenta não tem uma página HTML dedicada:", tool.id, tool.path); process.exit(1); }
+  }
 }
 await access("src/pages/tools/[category].astro");
 console.log("Catálogo validado:", active.tools.length, "ferramentas públicas em", active.categories.length, "categorias.");
