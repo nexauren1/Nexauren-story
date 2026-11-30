@@ -14,8 +14,8 @@ for(const [source,name] of [
   ["node_modules/qrcode/build/qrcode.min.js","qrcode.min.js"],
   ["node_modules/jsqr/dist/jsQR.min.js","jsQR.min.js"],
   ["node_modules/pdf-lib/dist/pdf-lib.min.js","pdf-lib.min.js"],
-  ["node_modules/pdfjs-dist/build/pdf.min.js","pdf.min.js"],
-  ["node_modules/pdfjs-dist/build/pdf.worker.min.js","pdf.worker.min.js"]
+  ["node_modules/pdfjs-dist/build/pdf.mjs","pdf.mjs"],
+  ["node_modules/pdfjs-dist/build/pdf.worker.mjs","pdf.worker.mjs"]
 ]){
   await cp(source,join(vendor,name));
 }
