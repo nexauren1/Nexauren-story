@@ -88,19 +88,19 @@ function calculator(v){
 }
 function colorOperation(v){
  if(id==="rgb-to-hex")return rgbHex(param("a"),param("b"),param("c"));
- if(id==="hex-to-rgb"){const rgb=rgbChannels(v);return "rgb("+rgb.join(", ")+")\nR: "+rgb[0]+"\nG: "+rgb[1]+"\nB: "+rgb[2];}
+ if(id==="hex-to-rgb"){const rgb=rgbChannels(v);return "rgb("+rgb.join(", ")+")\n"+tr("Red: ","Vermelho: ")+rgb[0]+"\n"+tr("Green: ","Verde: ")+rgb[1]+"\n"+tr("Blue: ","Azul: ")+rgb[2];}
  if(id==="contrast-checker"){const first=luminance(rgbChannels(v)),second=luminance(rgbChannels(param("a"))),ratio=(Math.max(first,second)+.05)/(Math.min(first,second)+.05);return tr("Contrast ratio: ","Rácio de contraste: ")+ratio.toFixed(2)+":1\nWCAG AA "+tr("normal text: ","texto normal: ")+(ratio>=4.5?tr("Pass","Aprovado"):tr("Fail","Reprovado"))+"\nWCAG AAA "+tr("normal text: ","texto normal: ")+(ratio>=7?tr("Pass","Aprovado"):tr("Fail","Reprovado"));}
- throw new Error("Unknown colour operation.");
+ throw new Error(tr("Unknown colour operation.","Operação de cor desconhecida."));
 }
 function dateOperation(v){
- const firstValue=id==="date-difference"?(param("b")||v):v,secondValue=id==="date-difference"?param("a"):(param("a")||param("b"));const first=new Date(firstValue||new Date().toISOString().slice(0,10)),second=new Date(secondValue);if(Number.isNaN(first.getTime()))throw new Error("Enter a valid date.");
+ const firstValue=id==="date-difference"?(param("b")||v):v,secondValue=id==="date-difference"?param("a"):(param("a")||param("b"));const first=new Date(firstValue||new Date().toISOString().slice(0,10)),second=new Date(secondValue);if(Number.isNaN(first.getTime()))throw new Error(tr("Enter a valid date.","Introduz uma data válida."));
  switch(id){
  case "timestamp-converter":{const n=Number(v.trim());if(!Number.isFinite(n))throw new Error("Enter a Unix timestamp in seconds or milliseconds.");const d=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(d.getTime()))throw new Error("Timestamp out of range.");return "ISO: "+d.toISOString()+"\nLocal: "+d.toLocaleString()+"\nUnix (s): "+Math.floor(d.getTime()/1000);}
- case "date-difference":if(Number.isNaN(second.getTime()))throw new Error("Enter the second date.");{const days=Math.abs(first-second)/86400000;return "Days: "+Math.floor(days)+"\nWeeks: "+(days/7).toFixed(2);}
+ case "date-difference":if(Number.isNaN(second.getTime()))throw new Error(tr("Enter the second date.","Introduz a segunda data."));{const days=Math.abs(first-second)/86400000;return tr("Days: ","Dias: ")+Math.floor(days)+"\n"+tr("Weeks: ","Semanas: ")+(days/7).toFixed(2);}
  case "weekday-finder":return first.toLocaleDateString(pt?"pt-PT":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  case "days-in-month":return tr("Days: ","Dias: ")+new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
  case "iso-week":{const copy=new Date(Date.UTC(first.getFullYear(),first.getMonth(),first.getDate()));copy.setUTCDate(copy.getUTCDate()+4-(copy.getUTCDay()||7));const start=new Date(Date.UTC(copy.getUTCFullYear(),0,1));return tr("ISO week: ","Semana ISO: ")+Math.ceil((((copy-start)/86400000)+1)/7);}
- default:throw new Error("Unknown date operation.");
+ default:throw new Error(tr("Unknown date operation.","Operação de data desconhecida."));
  }
 }
 function decodeImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not read this image. Try JPG, PNG or WebP."));};img.src=url;});}
@@ -246,21 +246,21 @@ async function pdfOperation(files){
   if(files.length<2)throw new Error(pt?"Seleciona pelo menos dois PDFs.":"Choose at least two PDFs.");
   const merged=await PDFDocument.create();
   for(const file of files){const source=await PDFDocument.load(await file.arrayBuffer());const pages=await merged.copyPages(source,source.getPageIndices());pages.forEach(p=>merged.addPage(p));}
-  const bytes=await merged.save({useObjectStreams:true});return {text:"Merged "+files.length+" PDFs.\nPages: "+merged.getPageCount()+"\nSize: "+sizeLabel(bytes.length),blob:new Blob([bytes],{type:"application/pdf"}),name:"nexauren-merged.pdf"};
+  const bytes=await merged.save({useObjectStreams:true});return {text:tr("Merged ","Unidos ")+files.length+" PDFs.\n"+tr("Pages: ","Páginas: ")+merged.getPageCount()+"\n"+tr("Size: ","Tamanho: ")+sizeLabel(bytes.length),blob:new Blob([bytes],{type:"application/pdf"}),name:"nexauren-merged.pdf"};
  }
  const file=files[0],doc=await PDFDocument.load(await file.arrayBuffer()),pages=doc.getPages(),total=pages.length;
- if(id==="pdf-page-count")return {text:"Pages: "+total+"\nSize: "+sizeLabel(file.size)+"\nTitle: "+(doc.getTitle()||"—")+"\nAuthor: "+(doc.getAuthor()||"—")};
+ if(id==="pdf-page-count")return {text:tr("Pages: ","Páginas: ")+total+"\n"+tr("Size: ","Tamanho: ")+sizeLabel(file.size)+"\n"+tr("Title: ","Título: ")+(doc.getTitle()||"—")+"\n"+tr("Author: ","Autor: ")+(doc.getAuthor()||"—")};
  if(id==="pdf-info"||id==="pdf-metadata")return {text:JSON.stringify({pageCount:total,title:doc.getTitle(),author:doc.getAuthor(),subject:doc.getSubject(),creator:doc.getCreator(),producer:doc.getProducer(),keywords:doc.getKeywords(),dimensions:pages.map(p=>p.getSize())},null,2)};
  let out=doc;
  if(["pdf-split","pdf-splitter","pdf-remove-pages","pdf-reorder-pages"].includes(id)){
   const indices=parseRanges(param("a")||"1-"+total,total);
-  if(id==="pdf-remove-pages"){if(indices.length>=total)throw new Error("You cannot remove every page.");for(const index of [...indices].sort((a,b)=>b-a))doc.removePage(index);}
+  if(id==="pdf-remove-pages"){if(indices.length>=total)throw new Error(tr("You cannot remove every page.","Não podes remover todas as páginas."));for(const index of [...indices].sort((a,b)=>b-a))doc.removePage(index);}
   else {const newDoc=await PDFDocument.create();const selected=await newDoc.copyPages(doc,indices);selected.forEach(p=>newDoc.addPage(p));out=newDoc;}
  }else if(id==="pdf-rotate"||id==="pdf-rotator"){pages.forEach(p=>p.setRotation(degrees((p.getRotation().angle+90)%360)));}
- else if(id==="pdf-duplicate-page"){const index=Math.max(1,Number(param("a"))||1)-1;if(index>=total)throw new Error("Page does not exist.");const copied=await doc.copyPages(doc,[index]);doc.insertPage(index+1,copied[0]);}
+ else if(id==="pdf-duplicate-page"){const index=Math.max(1,Number(param("a"))||1)-1;if(index>=total)throw new Error(tr("Page does not exist.","A página indicada não existe."));const copied=await doc.copyPages(doc,[index]);doc.insertPage(index+1,copied[0]);}
  else if(id==="pdf-clean-metadata"){doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);doc.setCreator("");doc.setProducer("");}
  const bytes=await out.save({useObjectStreams:true});
- return {text:"Processing complete.\nPages: "+out.getPageCount()+"\nOriginal: "+sizeLabel(file.size)+"\nOutput: "+sizeLabel(bytes.length),blob:new Blob([bytes],{type:"application/pdf"}),name:file.name.replace(/\.pdf$/i,"")+"-nexauren.pdf"};
+ return {text:tr("Processing complete.\n","Processamento concluído.\n")+tr("Pages: ","Páginas: ")+out.getPageCount()+"\n"+tr("Original: ","Original: ")+sizeLabel(file.size)+"\n"+tr("Output: ","Resultado: ")+sizeLabel(bytes.length),blob:new Blob([bytes],{type:"application/pdf"}),name:file.name.replace(/\.pdf$/i,"")+"-nexauren.pdf"};
 }
 function encodeWav(channels,rate){
  const length=channels[0].length,buffer=new ArrayBuffer(44+length*channels.length*2),view=new DataView(buffer);
@@ -271,13 +271,13 @@ function encodeWav(channels,rate){
 }
 async function audioOperation(file){
  if(!file)throw new Error(pt?"Seleciona um áudio.":"Choose an audio file.");
- const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error("Web Audio is not supported in this browser.");
+ const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error(tr("Web Audio is not supported in this browser.","O processamento de áudio não é suportado neste navegador."));
  const context=new Ctx();let source;
  try{source=await context.decodeAudioData(await file.arrayBuffer());}finally{await context.close();}
  if(id==="audio-info")return {text:tr("Duration: ","Duração: ")+source.duration.toFixed(2)+" "+tr("seconds","segundos")+"\n"+tr("Channels: ","Canais: ")+source.numberOfChannels+"\n"+tr("Sample rate: ","Frequência de amostragem: ")+source.sampleRate+" Hz\n"+tr("Samples: ","Amostras: ")+source.length};
  let start=0,end=source.length;
- if(id==="audio-cutter"){start=Math.max(0,Math.floor((Number(param("a"))||0)*source.sampleRate));const endSeconds=Number(param("b"))||source.duration;end=Math.min(source.length,Math.floor(endSeconds*source.sampleRate));if(end<=start)throw new Error("The selected audio interval is empty.");}
- if(id==="audio-trim-silence"){let first=end,last=0;for(let c=0;c<source.numberOfChannels;c++){const ch=source.getChannelData(c);for(let i=0;i<ch.length;i++)if(Math.abs(ch[i])>.012){first=Math.min(first,i);last=Math.max(last,i);}}start=Math.max(0,first-Math.floor(source.sampleRate*.03));end=Math.min(source.length,last+Math.floor(source.sampleRate*.03));if(end<=start)throw new Error("No audible section was detected.");}
+ if(id==="audio-cutter"){start=Math.max(0,Math.floor((Number(param("a"))||0)*source.sampleRate));const endSeconds=Number(param("b"))||source.duration;end=Math.min(source.length,Math.floor(endSeconds*source.sampleRate));if(end<=start)throw new Error(tr("The selected audio interval is empty.","O intervalo de áudio seleccionado está vazio."));}
+ if(id==="audio-trim-silence"){let first=end,last=0;for(let c=0;c<source.numberOfChannels;c++){const ch=source.getChannelData(c);for(let i=0;i<ch.length;i++)if(Math.abs(ch[i])>.012){first=Math.min(first,i);last=Math.max(last,i);}}start=Math.max(0,first-Math.floor(source.sampleRate*.03));end=Math.min(source.length,last+Math.floor(source.sampleRate*.03));if(end<=start)throw new Error(tr("No audible section was detected.","Não foi detectada uma parte audível."));}
  let channels=Array.from({length:source.numberOfChannels},(_,i)=>new Float32Array(source.getChannelData(i).slice(start,end)));
  if(id==="audio-volume"){const gain=Math.pow(10,Number(param("a"))/20);channels=channels.map(ch=>Float32Array.from(ch,x=>Math.max(-1,Math.min(1,x*gain))));}
  if(id==="audio-normalizer"){let peak=0;channels.forEach(ch=>ch.forEach(x=>peak=Math.max(peak,Math.abs(x))));const factor=peak?Math.min(8,.891/peak):1;channels=channels.map(ch=>Float32Array.from(ch,x=>x*factor));}
@@ -285,7 +285,7 @@ async function audioOperation(file){
  if(id==="audio-reverse")channels=channels.map(ch=>ch.reverse());
  if(id==="audio-speed"){const speed=Math.max(.5,Math.min(2,Number(param("a"))||1.25));channels=channels.map(ch=>{const len=Math.max(1,Math.floor(ch.length/speed)),out=new Float32Array(len);for(let i=0;i<len;i++){const p=i*speed,lo=Math.floor(p),hi=Math.min(ch.length-1,lo+1),mix=p-lo;out[i]=ch[lo]*(1-mix)+ch[hi]*mix;}return out;});}
  const wav=encodeWav(channels,source.sampleRate),duration=channels[0].length/source.sampleRate;
- return {text:"Audio processed successfully.\nDuration: "+duration.toFixed(2)+" s\nFormat: WAV PCM 16-bit\nOutput size: "+sizeLabel(wav.size),blob:wav,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren.wav"};
+ return {text:tr("Audio processed successfully.\n","Áudio processado com sucesso.\n")+tr("Duration: ","Duração: ")+duration.toFixed(2)+" s\n"+tr("Format: ","Formato: ")+"WAV PCM 16-bit\n"+tr("Output size: ","Tamanho final: ")+sizeLabel(wav.size),blob:wav,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren.wav"};
 }
 async function run(){
  if(busy)return;busy=true;
