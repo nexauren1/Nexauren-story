@@ -1,0 +1,420 @@
+(() => {
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const main = $("main[data-tool-id]");
+  if (!main) return;
+
+  const toolId = main.dataset.toolId;
+  const statusNode = $("[data-status]");
+  const setStatus = (message, state = "info") => {
+    if (!statusNode) return;
+    statusNode.textContent = message;
+    statusNode.dataset.state = state;
+    statusNode.setAttribute("role", state === "error" ? "alert" : "status");
+  };
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  function copyText(value) {
+    if (navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(value);
+    }
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    return copied ? Promise.resolve() : Promise.reject(new Error("Copy is unavailable"));
+  }
+
+  async function renderQr(payload, preview) {
+    if (!window.QRCode) throw new Error("The QR engine could not be loaded. Refresh the page and try again.");
+    const foreground = $("#qr-foreground")?.value || "#101B35";
+    const background = $("#qr-background")?.value || "#FFFFFF";
+    const options = {
+      errorCorrectionLevel: "H",
+      margin: 3,
+      width: 1024,
+      color: { dark: foreground, light: background }
+    };
+    const dataUrl = await window.QRCode.toDataURL(payload, options);
+    const image = $("[data-qr-image]", preview);
+    const placeholder = $("[data-qr-placeholder]", preview);
+    image.src = dataUrl;
+    image.classList.add("is-ready");
+    placeholder.hidden = true;
+    preview.dataset.payload = payload;
+    preview.dataset.png = dataUrl;
+    preview.dataset.foreground = foreground;
+    preview.dataset.background = background;
+    return dataUrl;
+  }
+
+  function safeUrl(value) {
+    try {
+      const parsed = new URL(value);
+      return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function escapeWifi(value) {
+    return String(value).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/:/g, "\\:");
+  }
+
+  if (toolId === "qr-code-generator" || toolId === "wifi-qr-code-generator") {
+    const form = $("[data-qr-form]");
+    const preview = $("[data-qr-preview]");
+    const generateButton = $("[data-generate-qr]");
+    let currentPayload = "";
+
+    function buildPayload() {
+      const get = (id) => $("#" + id)?.value?.trim() || "";
+      const kind = toolId === "wifi-qr-code-generator" ? "wifi" : get("qr-kind");
+      if (kind === "url") {
+        const url = safeUrl(get("qr-url"));
+        if (!url) throw new Error("Enter a valid website address starting with https:// or http://.");
+        return url;
+      }
+      if (kind === "text") {
+        const value = get("qr-text");
+        if (!value) throw new Error("Enter the text you want to encode.");
+        return value;
+      }
+      if (kind === "wifi") {
+        const ssid = get("qr-wifi-name");
+        const password = get("qr-wifi-password");
+        const security = get("qr-wifi-security") || "WPA";
+        if (!ssid) throw new Error("Enter the Wi-Fi network name (SSID).");
+        if (security !== "nopass" && !password) throw new Error("Enter the Wi-Fi password.");
+        const hidden = $("#qr-wifi-hidden")?.checked ? "true" : "false";
+        return "WIFI:T:" + security + ";S:" + escapeWifi(ssid) + ";P:" + escapeWifi(password) + ";H:" + hidden + ";;";
+      }
+      if (kind === "email") {
+        const email = get("qr-email");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
+        const params = new URLSearchParams();
+        if (get("qr-email-subject")) params.set("subject", get("qr-email-subject"));
+        if (get("qr-email-body")) params.set("body", get("qr-email-body"));
+        return "mailto:" + email + (params.size ? "?" + params.toString() : "");
+      }
+      if (kind === "phone") {
+        const phone = get("qr-phone");
+        if (!/^\+?[0-9\s().-]{5,24}$/.test(phone)) throw new Error("Enter a valid phone number.");
+        return "tel:" + phone.replace(/[^\d+]/g, "");
+      }
+      if (kind === "sms") {
+        const phone = get("qr-sms-phone");
+        if (!/^\+?[0-9\s().-]{5,24}$/.test(phone)) throw new Error("Enter a valid phone number.");
+        return "SMSTO:" + phone.replace(/[^\d+]/g, "") + ":" + get("qr-sms-message");
+      }
+      if (kind === "vcard") {
+        const name = get("qr-contact-name");
+        if (!name) throw new Error("Enter the contact name.");
+        return [
+          "BEGIN:VCARD", "VERSION:3.0", "FN:" + name.replace(/[\r\n]/g, " "),
+          get("qr-contact-phone") ? "TEL:" + get("qr-contact-phone") : "",
+          get("qr-contact-email") ? "EMAIL:" + get("qr-contact-email") : "",
+          "END:VCARD"
+        ].filter(Boolean).join("\r\n");
+      }
+      if (kind === "whatsapp") {
+        const number = get("qr-whatsapp").replace(/[^\d]/g, "");
+        if (number.length < 7) throw new Error("Enter a phone number with country code.");
+        const url = new URL("https://wa.me/" + number);
+        if (get("qr-whatsapp-message")) url.searchParams.set("text", get("qr-whatsapp-message"));
+        return url.href;
+      }
+      throw new Error("Choose a supported QR code type.");
+    }
+
+    function updateKind() {
+      const kind = toolId === "wifi-qr-code-generator" ? "wifi" : $("#qr-kind")?.value || "url";
+      $$("[data-qr-kind]").forEach((section) => { section.hidden = section.dataset.qrKind !== kind; });
+    }
+
+    $("#qr-kind")?.addEventListener("change", updateKind);
+    $("#qr-wifi-security")?.addEventListener("change", (event) => {
+      const noPassword = event.target.value === "nopass";
+      const field = $("#qr-wifi-password");
+      if (field) {
+        field.disabled = noPassword;
+        field.required = !noPassword;
+        if (noPassword) field.value = "";
+      }
+    });
+    updateKind();
+
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      generateButton.disabled = true;
+      setStatus("Preparing your QR code…", "busy");
+      try {
+        currentPayload = buildPayload();
+        await renderQr(currentPayload, preview);
+        $("[data-qr-caption]", preview).textContent = "QR code ready to download";
+        setStatus("QR code created in this browser. Your content has not been uploaded.", "success");
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "The QR code could not be created.", "error");
+      } finally {
+        generateButton.disabled = false;
+      }
+    });
+
+    $("[data-download-png]")?.addEventListener("click", () => {
+      const image = $("[data-qr-image]", preview);
+      if (!currentPayload || !image?.src) return setStatus("Generate a QR code first.", "error");
+      const anchor = document.createElement("a");
+      anchor.href = image.src;
+      anchor.download = "nexauren-qr-code.png";
+      anchor.click();
+      setStatus("PNG download started.", "success");
+    });
+
+    $("[data-download-svg]")?.addEventListener("click", async () => {
+      if (!currentPayload) return setStatus("Generate a QR code first.", "error");
+      try {
+        const svg = await window.QRCode.toString(currentPayload, {
+          type: "svg", errorCorrectionLevel: "H", margin: 3,
+          color: { dark: preview.dataset.foreground || "#101B35", light: preview.dataset.background || "#FFFFFF" }
+        });
+        downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "nexauren-qr-code.svg");
+        setStatus("SVG download started.", "success");
+      } catch {
+        setStatus("SVG export failed. Try the PNG download.", "error");
+      }
+    });
+
+    $("[data-copy-payload]")?.addEventListener("click", async () => {
+      if (!currentPayload) return setStatus("Generate a QR code first.", "error");
+      try { await copyText(currentPayload); setStatus("QR content copied.", "success"); }
+      catch { setStatus("The content could not be copied.", "error"); }
+    });
+  }
+
+  if (toolId === "qr-code-scanner") {
+    const input = $("#qr-image-file");
+    const video = $("[data-scanner-video]");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    const output = $("[data-scan-result]");
+    const openLink = $("[data-open-scan-link]");
+    const copyButton = $("[data-copy-scan]");
+    const cameraButton = $("[data-start-camera]");
+    const stopButton = $("[data-stop-camera]");
+    let stream = null;
+    let animationId = 0;
+    let lastResult = "";
+
+    function showResult(value) {
+      lastResult = value;
+      output.textContent = value;
+      const link = safeUrl(value);
+      if (openLink) {
+        openLink.hidden = !link;
+        openLink.href = link || "#";
+      }
+      if (copyButton) copyButton.disabled = !value;
+      setStatus("QR code found. Check the content before opening any link.", "success");
+    }
+
+    function decodePixels(width, height) {
+      if (!window.jsQR || !context || !width || !height) return null;
+      const max = 1400;
+      const scale = Math.min(1, max / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      context.drawImage(video?.srcObject && video.readyState >= 2 ? video : canvas.sourceImage, 0, 0, canvas.width, canvas.height);
+      const data = context.getImageData(0, 0, canvas.width, canvas.height);
+      return window.jsQR(data.data, data.width, data.height, { inversionAttempts: "attemptBoth" });
+    }
+
+    async function scanFile(file) {
+      if (!file || !file.type.startsWith("image/")) throw new Error("Choose a PNG, JPG or WebP image.");
+      if (file.size > 18 * 1024 * 1024) throw new Error("The image must be smaller than 18 MB.");
+      setStatus("Reading the image…", "busy");
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file);
+        const max = 1600;
+        const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        const code = window.jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
+        if (!code) throw new Error("No QR code was found. Try a clearer, higher-resolution image.");
+        showResult(code.data);
+      } finally {
+        bitmap?.close?.();
+      }
+    }
+
+    input?.addEventListener("change", async () => {
+      try { await scanFile(input.files?.[0]); }
+      catch (error) { setStatus(error instanceof Error ? error.message : "Image scanning failed.", "error"); }
+      finally { input.value = ""; }
+    });
+
+    function stopCamera() {
+      if (animationId) cancelAnimationFrame(animationId);
+      animationId = 0;
+      stream?.getTracks().forEach((track) => track.stop());
+      stream = null;
+      if (video) {
+        video.pause();
+        video.srcObject = null;
+        video.classList.remove("is-active");
+      }
+      if (cameraButton) cameraButton.disabled = false;
+      if (stopButton) stopButton.hidden = true;
+    }
+
+    async function scanFrame() {
+      if (!stream || !video || video.readyState < 2) {
+        animationId = requestAnimationFrame(scanFrame);
+        return;
+      }
+      try {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        canvas.width = width;
+        canvas.height = height;
+        context.drawImage(video, 0, 0, width, height);
+        const pixels = context.getImageData(0, 0, width, height);
+        const code = window.jsQR(pixels.data, width, height, { inversionAttempts: "attemptBoth" });
+        if (code) {
+          showResult(code.data);
+          stopCamera();
+          return;
+        }
+      } catch {
+        // Keep the scanner active; the user can stop it with the visible button.
+      }
+      animationId = requestAnimationFrame(scanFrame);
+    }
+
+    cameraButton?.addEventListener("click", async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setStatus("Camera access requires HTTPS and a browser that supports camera capture. Upload an image instead.", "error");
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        video.srcObject = stream;
+        video.classList.add("is-active");
+        await video.play();
+        cameraButton.disabled = true;
+        stopButton.hidden = false;
+        setStatus("Camera active. Point it at a QR code.", "busy");
+        animationId = requestAnimationFrame(scanFrame);
+      } catch (error) {
+        stopCamera();
+        setStatus(error instanceof Error ? error.message : "Camera access was not granted.", "error");
+      }
+    });
+    stopButton?.addEventListener("click", stopCamera);
+    copyButton?.addEventListener("click", async () => {
+      if (!lastResult) return;
+      try { await copyText(lastResult); setStatus("QR result copied.", "success"); }
+      catch { setStatus("The result could not be copied.", "error"); }
+    });
+    window.addEventListener("pagehide", stopCamera);
+  }
+
+  if (toolId === "uid-generator") {
+    const generate = $("[data-generate-uid]");
+    const output = $("[data-uid-output]");
+    const type = $("#uid-type");
+    const count = $("#uid-count");
+
+    function randomBytes(length) {
+      const bytes = new Uint8Array(length);
+      crypto.getRandomValues(bytes);
+      return bytes;
+    }
+
+    function uuidV4() {
+      const bytes = randomBytes(16);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = [...bytes].map((value) => value.toString(16).padStart(2, "0")).join("");
+      return hex.slice(0,8) + "-" + hex.slice(8,12) + "-" + hex.slice(12,16) + "-" + hex.slice(16,20) + "-" + hex.slice(20);
+    }
+
+    function uuidV7() {
+      const bytes = randomBytes(16);
+      const time = BigInt(Date.now());
+      for (let index = 5; index >= 0; index--) {
+        bytes[index] = Number((time >> BigInt((5-index)*8)) & 255n);
+      }
+      bytes[6] = (bytes[6] & 0x0f) | 0x70;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = [...bytes].map((value) => value.toString(16).padStart(2, "0")).join("");
+      return hex.slice(0,8) + "-" + hex.slice(8,12) + "-" + hex.slice(12,16) + "-" + hex.slice(16,20) + "-" + hex.slice(20);
+    }
+
+    const crockford = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    function ulid() {
+      let time = BigInt(Date.now());
+      let timePart = "";
+      for (let index = 0; index < 10; index++) {
+        timePart = crockford[Number(time & 31n)] + timePart;
+        time >>= 5n;
+      }
+      const bytes = randomBytes(10);
+      let value = 0n;
+      for (const byte of bytes) value = (value << 8n) | BigInt(byte);
+      let randomPart = "";
+      for (let index = 0; index < 16; index++) {
+        randomPart = crockford[Number(value & 31n)] + randomPart;
+        value >>= 5n;
+      }
+      return timePart + randomPart;
+    }
+
+    const nanoAlphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz-";
+    function nanoid() {
+      const bytes = randomBytes(21);
+      return [...bytes].map((byte) => nanoAlphabet[byte & 63]).join("");
+    }
+
+    generate?.addEventListener("click", () => {
+      try {
+        const amount = Math.max(1, Math.min(100, Number(count?.value) || 1));
+        const method = type?.value || "uuid-v4";
+        const create = method === "uuid-v7" ? uuidV7 : method === "ulid" ? ulid : method === "nanoid" ? nanoid : uuidV4;
+        const values = Array.from({ length: amount }, create);
+        output.value = values.join("\n");
+        setStatus(values.length + " identifier(s) generated locally.", "success");
+      } catch {
+        setStatus("Secure random generation is unavailable in this browser. Open the site over HTTPS.", "error");
+      }
+    });
+    $("[data-copy-uid]")?.addEventListener("click", async () => {
+      if (!output.value) return setStatus("Generate identifiers first.", "error");
+      try { await copyText(output.value); setStatus("Identifiers copied.", "success"); }
+      catch { setStatus("The identifiers could not be copied.", "error"); }
+    });
+    $("[data-download-uid]")?.addEventListener("click", () => {
+      if (!output.value) return setStatus("Generate identifiers first.", "error");
+      downloadBlob(new Blob([output.value + "\n"], { type: "text/plain;charset=utf-8" }), "nexauren-unique-identifiers.txt");
+      setStatus("Text file download started.", "success");
+    });
+  }
+})();
