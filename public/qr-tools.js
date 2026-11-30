@@ -7,6 +7,8 @@
   if (!main) return;
 
   const toolId = main.dataset.toolId;
+  const pt = document.documentElement.lang === "pt-PT";
+  const t = (english, portuguese) => pt ? portuguese : english;
   const statusNode = $("[data-status]");
   const setStatus = (message, state = "info") => {
     if (!statusNode) return;
@@ -42,7 +44,7 @@
   }
 
   async function renderQr(payload, preview) {
-    if (!window.QRCode) throw new Error("The QR engine could not be loaded. Refresh the page and try again.");
+    if (!window.QRCode) throw new Error(t("The QR engine could not be loaded. Refresh the page and try again.","O motor QR não foi carregado. Atualiza a página e tenta novamente."));
     const foreground = $("#qr-foreground")?.value || "#101B35";
     const background = $("#qr-background")?.value || "#FFFFFF";
     const options = {
@@ -88,26 +90,26 @@
       const kind = toolId === "wifi-qr-code-generator" ? "wifi" : get("qr-kind");
       if (kind === "url") {
         const url = safeUrl(get("qr-url"));
-        if (!url) throw new Error("Enter a valid website address starting with https:// or http://.");
+        if (!url) throw new Error(t("Enter a valid website address starting with https:// or http://.","Introduz um endereço válido, começado por https:// ou http://."));
         return url;
       }
       if (kind === "text") {
         const value = get("qr-text");
-        if (!value) throw new Error("Enter the text you want to encode.");
+        if (!value) throw new Error(t("Enter the text you want to encode.","Introduz o texto que pretendes incluir."));
         return value;
       }
       if (kind === "wifi") {
         const ssid = get("qr-wifi-name");
         const password = get("qr-wifi-password");
         const security = get("qr-wifi-security") || "WPA";
-        if (!ssid) throw new Error("Enter the Wi-Fi network name (SSID).");
-        if (security !== "nopass" && !password) throw new Error("Enter the Wi-Fi password.");
+        if (!ssid) throw new Error(t("Enter the Wi-Fi network name (SSID).","Introduz o nome da rede Wi-Fi (SSID)."));
+        if (security !== "nopass" && !password) throw new Error(t("Enter the Wi-Fi password.","Introduz a palavra-passe da rede Wi-Fi."));
         const hidden = $("#qr-wifi-hidden")?.checked ? "true" : "false";
         return "WIFI:T:" + security + ";S:" + escapeWifi(ssid) + ";P:" + escapeWifi(password) + ";H:" + hidden + ";;";
       }
       if (kind === "email") {
         const email = get("qr-email");
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(t("Enter a valid email address.","Introduz um endereço de email válido."));
         const params = new URLSearchParams();
         if (get("qr-email-subject")) params.set("subject", get("qr-email-subject"));
         if (get("qr-email-body")) params.set("body", get("qr-email-body"));
@@ -115,17 +117,17 @@
       }
       if (kind === "phone") {
         const phone = get("qr-phone");
-        if (!/^\+?[0-9\s().-]{5,24}$/.test(phone)) throw new Error("Enter a valid phone number.");
+        if (!/^\+?[0-9\s().-]{5,24}$/.test(phone)) throw new Error(t("Enter a valid phone number.","Introduz um número de telefone válido."));
         return "tel:" + phone.replace(/[^\d+]/g, "");
       }
       if (kind === "sms") {
         const phone = get("qr-sms-phone");
-        if (!/^\+?[0-9\s().-]{5,24}$/.test(phone)) throw new Error("Enter a valid phone number.");
+        if (!/^\+?[0-9\s().-]{5,24}$/.test(phone)) throw new Error(t("Enter a valid phone number.","Introduz um número de telefone válido."));
         return "SMSTO:" + phone.replace(/[^\d+]/g, "") + ":" + get("qr-sms-message");
       }
       if (kind === "vcard") {
         const name = get("qr-contact-name");
-        if (!name) throw new Error("Enter the contact name.");
+        if (!name) throw new Error(t("Enter the contact name.","Introduz o nome do contacto."));
         return [
           "BEGIN:VCARD", "VERSION:3.0", "FN:" + name.replace(/[\r\n]/g, " "),
           get("qr-contact-phone") ? "TEL:" + get("qr-contact-phone") : "",
@@ -135,12 +137,12 @@
       }
       if (kind === "whatsapp") {
         const number = get("qr-whatsapp").replace(/[^\d]/g, "");
-        if (number.length < 7) throw new Error("Enter a phone number with country code.");
+        if (number.length < 7) throw new Error(t("Enter a phone number with country code.","Introduz um número de telefone com indicativo do país."));
         const url = new URL("https://wa.me/" + number);
         if (get("qr-whatsapp-message")) url.searchParams.set("text", get("qr-whatsapp-message"));
         return url.href;
       }
-      throw new Error("Choose a supported QR code type.");
+      throw new Error(t("Choose a supported QR code type.","Escolhe um tipo de conteúdo QR suportado."));
     }
 
     function updateKind() {
@@ -168,14 +170,14 @@
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       generateButton.disabled = true;
-      setStatus("Preparing your QR code…", "busy");
+      setStatus(t("Preparing your QR code…","A preparar o teu código QR…"), "busy");
       try {
         currentPayload = buildPayload();
         await renderQr(currentPayload, preview);
-        $("[data-qr-caption]", preview).textContent = "QR code ready to download";
-        setStatus("QR code created in this browser. Your content has not been uploaded.", "success");
+        $("[data-qr-caption]", preview).textContent = t("QR code ready to download","Código QR pronto para descarregar");
+        setStatus(t("QR code created in this browser. Your content has not been uploaded.","Código QR criado no navegador. O teu conteúdo não foi enviado para um servidor."), "success");
       } catch (error) {
-        setStatus(error instanceof Error ? error.message : "The QR code could not be created.", "error");
+        setStatus(error instanceof Error ? error.message : t("The QR code could not be created.","Não foi possível criar o código QR."), "error");
       } finally {
         generateButton.disabled = false;
       }
@@ -183,32 +185,32 @@
 
     $("[data-download-png]")?.addEventListener("click", () => {
       const image = $("[data-qr-image]", preview);
-      if (!currentPayload || !image?.src) return setStatus("Generate a QR code first.", "error");
+      if (!currentPayload || !image?.src) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
       const anchor = document.createElement("a");
       anchor.href = image.src;
       anchor.download = "nexauren-qr-code.png";
       anchor.click();
-      setStatus("PNG download started.", "success");
+      setStatus(t("PNG download started.","A transferência PNG começou."), "success");
     });
 
     $("[data-download-svg]")?.addEventListener("click", async () => {
-      if (!currentPayload) return setStatus("Generate a QR code first.", "error");
+      if (!currentPayload) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
       try {
         const svg = await window.QRCode.toString(currentPayload, {
           type: "svg", errorCorrectionLevel: "H", margin: 3,
           color: { dark: preview.dataset.foreground || "#101B35", light: preview.dataset.background || "#FFFFFF" }
         });
         downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "nexauren-qr-code.svg");
-        setStatus("SVG download started.", "success");
+        setStatus(t("SVG download started.","A transferência SVG começou."), "success");
       } catch {
-        setStatus("SVG export failed. Try the PNG download.", "error");
+        setStatus(t("SVG export failed. Try the PNG download.","A exportação SVG falhou. Experimenta descarregar PNG."), "error");
       }
     });
 
     $("[data-copy-payload]")?.addEventListener("click", async () => {
-      if (!currentPayload) return setStatus("Generate a QR code first.", "error");
-      try { await copyText(currentPayload); setStatus("QR content copied.", "success"); }
-      catch { setStatus("The content could not be copied.", "error"); }
+      if (!currentPayload) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
+      try { await copyText(currentPayload); setStatus(t("QR content copied.","Conteúdo do QR copiado."), "success"); }
+      catch { setStatus(t("The content could not be copied.","Não foi possível copiar o conteúdo."), "error"); }
     });
   }
 
@@ -235,14 +237,14 @@
         openLink.href = link || "#";
       }
       if (copyButton) copyButton.disabled = !value;
-      setStatus("QR code found. Check the content before opening any link.", "success");
+      setStatus(t("QR code found. Check the content before opening any link.","QR Code encontrado. Verifica o conteúdo antes de abrir uma ligação."), "success");
     }
 
     async function scanFile(file) {
-      if (!file || !file.type.startsWith("image/")) throw new Error("Choose a PNG, JPG or WebP image.");
-      if (file.size > 18 * 1024 * 1024) throw new Error("The image must be smaller than 18 MB.");
-      setStatus("Reading the image…", "busy");
-      if (!window.jsQR) throw new Error("The QR scanner could not load. Check your connection and refresh the page.");
+      if (!file || !file.type.startsWith("image/")) throw new Error(t("Choose a PNG, JPG or WebP image.","Escolhe uma imagem PNG, JPG ou WebP."));
+      if (file.size > 18 * 1024 * 1024) throw new Error(t("The image must be smaller than 18 MB.","A imagem deve ter menos de 18 MB."));
+      setStatus(t("Reading the image…","A ler a imagem…"), "busy");
+      if (!window.jsQR) throw new Error(t("The QR scanner could not load. Check your connection and refresh the page.","O leitor QR não foi carregado. Verifica a ligação e atualiza a página."));
       let bitmap = null;
       let objectUrl = "";
       try {
@@ -268,7 +270,7 @@
         context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
         const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
         const code = window.jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
-        if (!code) throw new Error("No QR code was found. Try a clearer, higher-resolution image.");
+        if (!code) throw new Error(t("No QR code was found. Try a clearer, higher-resolution image.","Não foi encontrado nenhum QR Code. Experimenta uma imagem mais nítida e com maior resolução."));
         showResult(code.data);
       } finally {
         bitmap?.close?.();
@@ -278,7 +280,7 @@
 
     input?.addEventListener("change", async () => {
       try { await scanFile(input.files?.[0]); }
-      catch (error) { setStatus(error instanceof Error ? error.message : "Image scanning failed.", "error"); }
+      catch (error) { setStatus(error instanceof Error ? error.message : t("Image scanning failed.","A leitura da imagem falhou."), "error"); }
       finally { input.value = ""; }
     });
 
@@ -322,15 +324,15 @@
 
     cameraButton?.addEventListener("click", async () => {
       if (!window.jsQR) {
-        setStatus("The QR scanner could not load. Check your connection and refresh the page.", "error");
+        setStatus(t("The QR scanner could not load. Check your connection and refresh the page.","O leitor QR não foi carregado. Verifica a ligação e atualiza a página."), "error");
         return;
       }
       if (!context) {
-        setStatus("This browser cannot process camera images. Upload a QR image instead.", "error");
+        setStatus(t("This browser cannot process camera images. Upload a QR image instead.","Este navegador não consegue processar imagens da câmara. Carrega uma imagem QR."), "error");
         return;
       }
       if (!navigator.mediaDevices?.getUserMedia) {
-        setStatus("Camera access requires HTTPS and a browser that supports camera capture. Upload an image instead.", "error");
+        setStatus(t("Camera access requires HTTPS and a browser that supports camera capture. Upload an image instead.","O acesso à câmara exige HTTPS e um navegador compatível. Em alternativa, carrega uma imagem."), "error");
         return;
       }
       try {
@@ -340,18 +342,18 @@
         await video.play();
         cameraButton.disabled = true;
         stopButton.hidden = false;
-        setStatus("Camera active. Point it at a QR code.", "busy");
+        setStatus(t("Camera active. Point it at a QR code.","Câmara ativa. Aponta-a para um QR Code."), "busy");
         animationId = requestAnimationFrame(scanFrame);
       } catch (error) {
         stopCamera();
-        setStatus(error instanceof Error ? error.message : "Camera access was not granted.", "error");
+        setStatus(error instanceof Error ? error.message : t("Camera access was not granted.","O acesso à câmara não foi autorizado."), "error");
       }
     });
     stopButton?.addEventListener("click", stopCamera);
     copyButton?.addEventListener("click", async () => {
       if (!lastResult) return;
-      try { await copyText(lastResult); setStatus("QR result copied.", "success"); }
-      catch { setStatus("The result could not be copied.", "error"); }
+      try { await copyText(lastResult); setStatus(t("QR result copied.","Resultado QR copiado."), "success"); }
+      catch { setStatus(t("The result could not be copied.","Não foi possível copiar o resultado."), "error"); }
     });
     window.addEventListener("pagehide", stopCamera);
   }
@@ -420,20 +422,20 @@
         const create = method === "uuid-v7" ? uuidV7 : method === "ulid" ? ulid : method === "nanoid" ? nanoid : uuidV4;
         const values = Array.from({ length: amount }, create);
         output.value = values.join("\n");
-        setStatus(values.length + " identifier(s) generated locally.", "success");
+        setStatus(values.length + (pt ? " identificador(es) gerado(s) localmente." : " identifier(s) generated locally."), "success");
       } catch {
-        setStatus("Secure random generation is unavailable in this browser. Open the site over HTTPS.", "error");
+        setStatus(t("Secure random generation is unavailable in this browser. Open the site over HTTPS.","A geração aleatória segura não está disponível neste navegador. Abre o site através de HTTPS."), "error");
       }
     });
     $("[data-copy-uid]")?.addEventListener("click", async () => {
-      if (!output.value) return setStatus("Generate identifiers first.", "error");
-      try { await copyText(output.value); setStatus("Identifiers copied.", "success"); }
-      catch { setStatus("The identifiers could not be copied.", "error"); }
+      if (!output.value) return setStatus(t("Generate identifiers first.","Gera primeiro os identificadores."), "error");
+      try { await copyText(output.value); setStatus(t("Identifiers copied.","Identificadores copiados."), "success"); }
+      catch { setStatus(t("The identifiers could not be copied.","Não foi possível copiar os identificadores."), "error"); }
     });
     $("[data-download-uid]")?.addEventListener("click", () => {
-      if (!output.value) return setStatus("Generate identifiers first.", "error");
+      if (!output.value) return setStatus(t("Generate identifiers first.","Gera primeiro os identificadores."), "error");
       downloadBlob(new Blob([output.value + "\n"], { type: "text/plain;charset=utf-8" }), "nexauren-unique-identifiers.txt");
-      setStatus("Text file download started.", "success");
+      setStatus(t("Text file download started.","A transferência do ficheiro de texto começou."), "success");
     });
   }
 })();
