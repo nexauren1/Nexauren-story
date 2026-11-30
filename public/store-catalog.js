@@ -61,6 +61,7 @@ if(root){
   });
  }
  render(seeds,false);
+ fetch("/api/v1/store/apps",{headers:{accept:"application/json"}}).then(response=>response.ok?response.json():[]).then(items=>{if(Array.isArray(items)&&items.length)render(items.map(item=>normalize(item.id,item)),true);}).catch(()=>{});
  try{
   const app=getApps().length?getApp():initializeApp(config),db=getFirestore(app);
   const published=query(collection(db,"storeApps"),where("status","==","published"));

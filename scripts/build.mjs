@@ -13,6 +13,7 @@ const prefix=lang=>lang==="pt"?"/pt":"";
 const cats=active.categories,tools=active.tools;
 await rm(dist,{recursive:true,force:true});
 await cp("public",dist,{recursive:true});
+await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
 
 function head(title,desc,canonical,lang,altEn,altPt){
   const locale=lang==="pt"?"pt-PT":"en";

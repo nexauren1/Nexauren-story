@@ -1,14 +1,28 @@
 # Nexauren
 
-A browser-first web platform for Nexauren online tools and Android products.
+A bilingual digital platform for Nexauren online tools and Android products.
 
 ## Website stack
 
-The website is built with **HTML, CSS and vanilla JavaScript**. It does not use Astro, React, TypeScript or Tailwind. There is no application server: Cloudflare Workers Static Assets serves the generated site from `dist/`.
+The website uses **HTML, CSS and vanilla JavaScript**. It does not use Astro, React, TypeScript or Tailwind.
 
-Firebase Authentication and Cloud Firestore power account sign-in, favourites, activity history and dynamic QR links. Firebase is loaded as a browser JavaScript SDK. PDF processing uses PDF-Lib in the browser; image and audio tasks use browser APIs.
+- `worker.js` is the Cloudflare Worker runtime. It handles requests before serving assets, applies response security headers and exposes dynamic API routes.
+- `public/` contains the website's HTML, CSS, browser JavaScript and static product assets.
+- `scripts/build.mjs` creates the bilingual public pages and prepares the Worker asset directory in `dist/`.
+- Firebase Authentication and Cloud Firestore provide account sign-in, favourites, activity history, the live apps catalogue and dynamic QR link data.
+- Image, text, audio and PDF operations run in the browser. PDF processing loads PDF-Lib as a browser library when required.
 
 The Flutter Admin application remains separate in `nexauren_admin/` and is not part of the public website build.
+
+## Runtime API
+
+The Worker runs before the asset layer and exposes:
+
+- `GET /api/v1/health` — Worker runtime health and version.
+- `GET /api/v1/tools/catalog` — active bilingual tool catalogue.
+- `GET /api/v1/store/apps` — published app records from Firestore, filtered by the public `status == published` query.
+
+Other requests are served through the `ASSETS` binding. Account and dynamic QR pages are marked non-cacheable. The browser app catalogue also subscribes to Firestore for live updates.
 
 ## Local development
 
@@ -22,7 +36,7 @@ npm run verify:output
 npm run dev
 ```
 
-The build copies the public HTML/CSS/JavaScript assets, generates the bilingual tools directory and category pages, creates dedicated pages for the active tool catalogue, and writes the sitemap and robots file.
+The build copies public assets, generates bilingual tool and category pages, prepares the active catalogue JSON for the Worker API, and writes the sitemap and robots file.
 
 ## Cloudflare Workers
 
@@ -34,22 +48,22 @@ In Workers Builds, configure:
 - Production branch: `main`.
 - Node.js version: `24.12.0` or newer.
 
-The Worker configuration in `wrangler.jsonc` serves `./dist`. The build must run before Wrangler deploys, otherwise the assets directory will not exist.
+`wrangler.jsonc` declares `worker.js` as the Worker entry point and binds the generated `dist/` directory as `ASSETS`. The build must run before Wrangler deploys, otherwise the assets directory will not exist.
 
 ## Firebase
 
 Firebase project: `nexauren-story-e8327`.
 
-The public website uses Firebase Authentication and Firestore from the browser. Keep the Firestore and Storage security rules published in the Firebase Console. Never put service-account keys or Admin SDK credentials in browser code.
+The website uses Firebase Authentication and Firestore from browser JavaScript, and the Worker uses the Firestore REST API only for the public published-apps query. Keep the Firestore and Storage security rules published in the Firebase Console. Never put service-account keys or Admin SDK credentials in browser or Worker code.
 
 The following features depend on Firebase being enabled and the website domain being authorised in Firebase Authentication:
 
 - Google and email/password sign-in.
 - User profiles, favourites and activity history.
 - Dynamic QR code ownership, editing and public link resolution.
-- Store catalogue availability information.
+- Live application catalogue.
 
-The website's browser Firebase configuration is public client configuration. Access control must remain enforced by Firebase Authentication and Firestore Rules.
+The Firebase web API key is public client configuration, not a secret. Access control must remain enforced by Firebase Authentication and Firestore Rules.
 
 ## Public routes
 
@@ -59,14 +73,14 @@ The website's browser Firebase configuration is public client configuration. Acc
 - 11 category pages in both languages.
 - `/apps/` and `/pt/apps/` — Android app catalogue.
 - Individual app pages under `/apps/{slug}/` and `/pt/apps/{slug}/`.
-- `/account/` — Firebase account, favourites and recent activity.
-- `/about/`, `/contact/`, `/privacy/`, `/terms/`.
+- `/account/` and `/pt/account/` — Firebase account, favourites and recent activity.
+- `/about/`, `/contact/`, `/privacy/`, `/terms/` in both languages.
 - `/r/{id}` — dynamic QR resolver.
 
 The blog remains on Nexauren News at https://www.nexaurenstory.com/.
 
 ## Build validation
 
-`npm run check` validates the source catalogue and confirms that the website has no Astro/React/Tailwind dependencies.
+`npm run check` validates the source catalogue, Worker entry point and the absence of Astro/React/Tailwind dependencies.
 
-`npm run verify:output` checks the generated bilingual tool routes, categories, homepage structure and sitemap after the build.
+`npm run verify:output` checks the generated bilingual tool routes, categories, catalogue data, homepage structure and sitemap.

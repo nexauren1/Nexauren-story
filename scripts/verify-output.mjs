@@ -3,7 +3,7 @@ import { join } from "node:path";
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const errors=[];
 const check=async(path)=>{try{await access(path);}catch{errors.push("Missing: "+path);}};
-for(const path of ["dist/index.html","dist/pt/index.html","dist/tools/index.html","dist/pt/tools/index.html","dist/apps/index.html","dist/pt/apps/index.html","dist/account/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg"])await check(path);
+for(const path of ["dist/index.html","dist/pt/index.html","dist/tools/index.html","dist/pt/tools/index.html","dist/apps/index.html","dist/pt/apps/index.html","dist/account/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg","dist/data/activeTools.json"])await check(path);
 for(const tool of active.tools){await check(join("dist",tool.path.slice(1),"index.html"));await check(join("dist","pt",tool.path.slice(1),"index.html"));}
 for(const cat of active.categories){await check(join("dist","tools",cat.id,"index.html"));await check(join("dist","pt","tools",cat.id,"index.html"));}
 const home=await readFile("dist/index.html","utf8").catch(()=> "");
