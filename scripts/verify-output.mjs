@@ -103,8 +103,16 @@ for (const category of active.categories) {
     categoryPages.set(category.id, html);
     verifyOrganization(html, "/tools/" + category.id);
     verifyBreadcrumb(html, "/tools/" + category.id);
-    if (!toolsPage.includes('data-tool-filter="' + category.id + '"')) {
-      errors.push("Filtro de categoria ausente no diretório: " + category.id);
+    if (!toolsPage.includes('data-directory-filter="' + category.id + '"')) {
+      errors.push("Filtro de categoria ausente no diretório estático: " + category.id);
+    }
+    const portugueseCategory = join("dist", "pt", "tools", category.id, "index.html");
+    try {
+      const ptHtml = await readFile(portugueseCategory, "utf8");
+      verifyOrganization(ptHtml, "/pt/tools/" + category.id);
+      verifyBreadcrumb(ptHtml, "/pt/tools/" + category.id);
+    } catch {
+      errors.push("Página de categoria em português não foi gerada: /pt/tools/" + category.id);
     }
   } catch {
     errors.push("Página de categoria não foi gerada: /tools/" + category.id);
