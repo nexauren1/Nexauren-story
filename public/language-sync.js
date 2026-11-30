@@ -53,9 +53,15 @@
   const consentKey = "nexauren:analytics-consent";
   let consent = null;
   try { consent = localStorage.getItem(consentKey); } catch {}
-  if (typeof window.gtag === "function" && consent === "accepted") {
+  let analyticsConfigured = false;
+  function activateAnalytics() {
+    if (analyticsConfigured || typeof window.gtag !== "function") return;
+    analyticsConfigured = true;
     window.gtag("consent", "update", { analytics_storage: "granted" });
+    window.gtag("js", new Date());
+    window.gtag("config", window.NEXAUREN_GA_ID || "G-9026ZTZKZ7", { anonymize_ip: true });
   }
+  if (consent === "accepted") activateAnalytics();
   if (consent !== "accepted" && consent !== "rejected") {
     const portuguese = document.documentElement.lang.toLowerCase().startsWith("pt");
     const banner = document.createElement("section");
@@ -81,9 +87,8 @@
     accept.textContent = portuguese ? "Permitir análise" : "Allow analytics";
     function save(value) {
       try { localStorage.setItem(consentKey, value); } catch {}
-      if (typeof window.gtag === "function") {
-        window.gtag("consent", "update", { analytics_storage: value === "accepted" ? "granted" : "denied" });
-      }
+      if (value === "accepted") activateAnalytics();
+      else if (typeof window.gtag === "function") window.gtag("consent", "update", { analytics_storage: "denied" });
       banner.remove();
     }
     reject.addEventListener("click", () => save("rejected"));
