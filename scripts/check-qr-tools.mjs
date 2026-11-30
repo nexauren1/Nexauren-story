@@ -63,6 +63,7 @@ for (const file of ["public/qr-tools.js", "public/qr-dynamic.js"]) checkJavaScri
 
 const qrEngine = await read("public/qr-tools.js");
 assert.ok(qrEngine.includes("QRCode.toDataURL"), "Static QR image generation is missing.");
+assert.ok(qrEngine.includes('$("[data-qr-kind]")'), "QR content type selector is missing.");
 assert.ok(qrEngine.includes("QRCode.toString"), "SVG QR export is missing.");
 assert.ok(qrEngine.includes("jsQR"), "QR scanner decoder is missing.");
 assert.ok(qrEngine.includes("uuidV4") && qrEngine.includes("uuidV7") && qrEngine.includes("ulid") && qrEngine.includes("nanoid"), "One or more UID formats are missing.");
