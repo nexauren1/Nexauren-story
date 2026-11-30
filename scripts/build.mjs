@@ -27,7 +27,7 @@ function header(lang,current,alternate){
 }
 function footer(lang){
  const pt=lang==="pt";
- return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Tecnologia prática. Possibilidades maiores.":"Practical technology. Greater possibilities.")+'</span></div></div><nav><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><a href="'+(pt?"/pt/apps/":"/apps/")+'">'+(pt?"Aplicações":"Apps")+'</a><a href="/about/">'+(pt?"Sobre":"About")+'</a><a href="/contact/">'+(pt?"Contacto":"Contact")+'</a><a href="/privacy/">'+(pt?"Privacidade":"Privacy")+'</a><a href="/terms/">'+(pt?"Termos":"Terms")+'</a><a href="https://www.nexaurenstory.com/">Nexauren News ↗</a></nav><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script><script type="module" src="/account.js"></script></body></html>';
+ return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Tecnologia prática. Possibilidades maiores.":"Practical technology. Greater possibilities.")+'</span></div></div><nav><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><a href="'+(pt?"/pt/apps/":"/apps/")+'">'+(pt?"Aplicações":"Apps")+'</a><a href="'+(pt?"/pt/about/":"/about/")+'">'+(pt?"Sobre":"About")+'</a><a href="'+(pt?"/pt/contact/":"/contact/")+'">'+(pt?"Contacto":"Contact")+'</a><a href="'+(pt?"/pt/privacy/":"/privacy/")+'">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+(pt?"/pt/terms/":"/terms/")+'">'+(pt?"Termos":"Terms")+'</a><a href="https://www.nexaurenstory.com/">Nexauren News ↗</a></nav><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script><script type="module" src="/account.js"></script></body></html>';
 }
 function catName(cat,lang){return lang==="pt"?cat.name:english(cat.name);}
 function toolName(tool,lang){return lang==="pt"?tool.name:english(tool.name);}
@@ -124,7 +124,18 @@ async function walk(folder){
   if(entry.isDirectory()){await walk(path);continue;}
   if(!entry.isFile()||!entry.name.endsWith(".html")||path.includes(join("dist","r","index.html")))continue;
   let html=await readFile(path,"utf8");
-  html=html.replace('<link rel="icon" href="/favicon.png" type="image/png">','<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml">');
+  const isPortuguese=html.includes('<html lang="pt-PT"');
+  html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#8CCEFF">');
+  html=html.replaceAll('<link rel="icon" href="/favicon.png" type="image/png">',"");
+  html=html.replaceAll('<link rel="icon" href="/favicon.svg" type="image/svg+xml">',"");
+  if(!html.includes('href="/nexauren-symbol.svg"'))html=html.replace("</head>",'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml">\n</head>');
+  html=html.replaceAll("https://nexaurenstory.com/favicon.svg","https://nexaurenstory.com/nexauren-symbol.svg");
+  if(isPortuguese){
+    const localizedRoutes=[["/about","/pt/about/"],["/contact","/pt/contact/"],["/privacy","/pt/privacy/"],["/terms","/pt/terms/"],["/account","/pt/account/"]];
+    for(const [from,to] of localizedRoutes){
+      html=html.replaceAll('href="'+from+'"','href="'+to+'"').replaceAll('href="'+from+'/"','href="'+to+'"');
+    }
+  }
   html=html.replace('<div class="nx-conversation-foot"><span>N</span>','<div class="nx-conversation-foot"><span class="brand-symbol-wrap"><img src="/nexauren-symbol.svg" alt=""></span>');
   if(!html.includes('href="/site-static.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/site-static.css">\n</head>');
   if(!html.includes('href="/site-enhancements.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/site-enhancements.css">\n</head>');
