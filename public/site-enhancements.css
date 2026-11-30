@@ -620,3 +620,159 @@ body{
   line-height:1.7!important;
   text-align:center!important;
 }
+
+
+/* Nexauren: shared visual language across every site surface. */
+:root{
+  --brand-blue:#176DE5;
+  --brand-blue-strong:#1057C5;
+  --brand-red:#E5485D;
+  --brand-green:#19A66F;
+  --brand-pink:#E5485D;
+  --brand-gradient:linear-gradient(108deg,#176DE5 0%,#287DEB 65%,#E5485D 84%,#19A66F 100%);
+  --nx-blue:#176DE5;
+  --nx-blue-dark:#1057C5;
+  --nx-navy:#123B75;
+  --nx-red:#E5485D;
+  --nx-pink:#E5485D;
+  --nx-green:#19A66F;
+  --nx-teal:#19A66F;
+  --nx-line:#D8E5F6;
+  --nx-page:#F4F8FF;
+  --nx-shadow:0 18px 44px rgba(24,75,148,.10);
+}
+body{
+  background:
+    radial-gradient(ellipse at 96% 8%,rgba(229,72,93,.055),transparent 27rem),
+    radial-gradient(ellipse at 2% 42%,rgba(23,109,229,.06),transparent 28rem),
+    #F4F8FF!important;
+}
+.site-header:before,.nxs-header:before,.app-header:before,.ns-header:before,.nxq-header:before{
+  background:var(--brand-gradient)!important;
+}
+.site-header,.nxs-header,.app-header,.ns-header,.nxq-header{
+  border-color:#D5E4F7!important;
+  box-shadow:0 10px 34px rgba(24,75,148,.10)!important;
+}
+.brand,.nxs-brand,.app-brand,.ns-brand,.nxq-brand{color:#153D77!important}
+.account-link,.nxs-account,.app-account,.ns-account-link,.nxq-account{
+  color:#fff!important;
+  background:linear-gradient(110deg,#176DE5 0%,#287DEB 72%,#E5485D 100%)!important;
+  box-shadow:0 8px 20px rgba(23,109,229,.2)!important;
+}
+.desktop-nav a:hover,.desktop-nav a[aria-current=page],
+.nxs-nav a:hover,.nxs-nav a[aria-current=page],
+.app-nav a:hover,.app-nav a[aria-current=page],
+.ns-desktop-nav a:hover,.ns-desktop-nav a.active,
+.nxq-nav a:hover,.nxq-nav a[aria-current=page]{
+  color:#1057C5!important;background:#EAF2FF!important;
+}
+
+/* The same deep-blue showcase style used by Nexauren ID, adapted to page heroes. */
+.page-hero,.nx-home-hero,.app-hero,.nxq-hero{
+  border:1px solid #174FAE!important;
+  color:#fff!important;
+  background:
+    radial-gradient(circle at 100% 2%,rgba(229,72,93,.36),transparent 30%),
+    radial-gradient(circle at 0% 100%,rgba(25,166,111,.18),transparent 35%),
+    linear-gradient(128deg,#0D43A5 0%,#176DE5 58%,#1558C4 100%)!important;
+  box-shadow:0 24px 58px rgba(20,79,174,.16)!important;
+}
+.page-hero:after,.nx-home-hero:after,.nxq-hero:after,.app-hero:before{
+  background:linear-gradient(90deg,#fff 0 66%,#E5485D 66% 84%,#19A66F 84% 100%)!important;
+}
+.page-hero h1,.nx-home-copy h1,.app-hero h1,.nxq-hero h1{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+.page-hero p,.nx-home-copy>p,.app-hero p,.nxq-hero p{
+  color:rgba(255,255,255,.82)!important;
+}
+.page-hero .eyebrow,.nx-home-overline,.nx-home-kicker,.app-kicker,.nxq-kicker,.nxq-overline{
+  color:#D8E8FF!important;
+}
+.hero-symbol{
+  border-color:rgba(255,255,255,.55)!important;
+  background:rgba(255,255,255,.12)!important;
+  box-shadow:0 18px 36px rgba(5,30,85,.14)!important;
+}
+.hero-symbol img{filter:drop-shadow(0 6px 16px rgba(0,0,0,.16))}
+.nxq-hero .nxq-hero-qr,.nxq-hero .nxq-hero-orbit{z-index:1}
+
+/* Reuse the same rounded white work surfaces, borders and shadows site-wide. */
+.tool-panel,.auth-card,.account-card,.prose-card,.app-panel,.app-article,.app-aside,
+.nxq-panel,.nxq-article,.nxq-aside-card,.nx-intent-card,.nx-home-principle,
+.directory-controls,.tool-card,.app-list-card{
+  border-color:#D8E5F6!important;
+  border-radius:20px!important;
+  background:#fff!important;
+  box-shadow:0 12px 34px rgba(24,75,148,.075)!important;
+}
+.tool-card:hover,.app-list-card:hover,.nx-intent-card:hover{
+  border-color:#A9C8F7!important;
+  box-shadow:0 17px 34px rgba(24,75,148,.11)!important;
+}
+.primary-button,.run-button,.nx-home-button:not(.secondary),
+.nxq-button:not(.secondary),.app-download,.nxq-primary-button{
+  color:#fff!important;
+  background:linear-gradient(110deg,#176DE5 0%,#287DEB 73%,#E5485D 100%)!important;
+  box-shadow:0 9px 20px rgba(23,109,229,.2)!important;
+}
+.nxq-button.green,.download-button,.store-app-download{
+  color:#fff!important;
+  background:linear-gradient(120deg,#19A66F,#087F55)!important;
+}
+.nxq-button.danger,.signout{
+  border-color:#F0C6CC!important;
+  color:#C83F53!important;
+  background:#FFF5F6!important;
+}
+.nxq-brand-mark,.app-brand-mark,.nxs-brand-mark,.ns-brand-mark{
+  background:linear-gradient(145deg,#176DE5 0%,#287DEB 65%,#E5485D 85%,#19A66F 100%)!important;
+}
+.tool-card-icon,.result-orbit,.nx-intent-icon{
+  color:#176DE5!important;background:#EAF2FF!important;
+}
+.nx-intent-card:nth-child(2) .nx-intent-icon,.nxq-feature:nth-child(2) .nxq-feature-icon{
+  color:#16885D!important;background:#EAF9F1!important;
+}
+.nx-intent-card:nth-child(3) .nx-intent-icon,.nxq-feature:nth-child(3) .nxq-feature-icon{
+  color:#D4475A!important;background:#FFF0F2!important;
+}
+.nxq-feature:nth-child(1) .nxq-feature-icon{
+  color:#176DE5!important;background:#EAF2FF!important;
+}
+.nxq-hero .nxq-hero-orbit:before{background:#19A66F!important}
+.nxq-hero .nxq-hero-orbit:after{background:#E5485D!important}
+.nxq-article a,.nxq-aside-card a,.nxq-breadcrumb a,.nxq-overline,
+.tool-card>b,.app-list-card strong,.social-links a{color:#176DE5!important}
+.status-pill,.local-pill,.result-badge,.nxq-badge{
+  border-color:#CFE8DA!important;color:#167A55!important;background:#F0FBF5!important;
+}
+.nxq-status[data-state=success],.account-live{
+  border-color:#CFE8DA!important;color:#167A55!important;background:#F0FBF5!important;
+}
+.nxq-status[data-state=error],.tool-error,.auth-message.is-error{
+  border-color:#F1C8CE!important;color:#B83248!important;background:#FFF4F5!important;
+}
+.nxq-status[data-state=busy]{
+  border-color:#D5E4FA!important;color:#1C5FC0!important;background:#F0F6FF!important;
+}
+.link-google{
+  min-height:35px;
+  padding:0 11px;
+  border:1px solid #C9DCF9;
+  border-radius:10px;
+  color:#176DE5;
+  background:#F2F7FF;
+  font-size:9px;
+  font-weight:900;
+}
+.link-google:hover{border-color:#8BB2F0;background:#E9F2FF}
+.account-welcome{flex-wrap:wrap}
+@media(max-width:720px){
+  .page-hero,.nx-home-hero,.app-hero,.nxq-hero{
+    box-shadow:0 15px 34px rgba(20,79,174,.14)!important;
+  }
+  .account-live{margin-left:0}
+}
