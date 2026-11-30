@@ -58,14 +58,14 @@ function header(pt, current) {
   return `<a class="nxs-skip" href="#main">${pt ? "Saltar para o conteúdo" : "Skip to content"}</a>
 <div class="nxs-shell"><header class="nxs-header">
 <a class="nxs-brand" href="${prefix}/"><span class="nxs-brand-mark">N</span><span>Nexauren <b>Story</b></span></a>
-<nav class="nxs-nav" aria-label="Primary navigation">
+<nav class="nxs-nav" aria-label="${pt?"Navegação principal":"Primary navigation"}">
 <a href="${prefix}/" ${current==="home"?'aria-current="page"':""}>${text.home}</a>
 <a href="${pt?"/pt/tools/":"/tools/"}" ${current==="tools"?'aria-current="page"':""}>${text.tools}</a>
 <a href="${pt?"/pt/apps/":"/apps"}" ${current==="apps"?'aria-current="page"':""}>${text.apps}</a>
 <a href="/about">${text.about}</a><a href="/contact">${text.contact}</a></nav>
 <button class="nxs-menu-toggle" type="button" data-static-menu-toggle aria-label="${pt?"Abrir menu":"Open menu"}" aria-expanded="false"><i></i><i></i><i></i></button>
 <div class="nxs-actions"><a class="nxs-lang" href="${text.langHref}" hreflang="${text.hreflang}" lang="${text.hreflang}">${text.lang}</a><a class="nxs-account" href="/account">${text.account}</a></div>
-</header><nav class="nxs-mobile-nav" data-static-mobile-menu aria-label="Mobile navigation">
+</header><nav class="nxs-mobile-nav" data-static-mobile-menu aria-label="${pt?"Navegação móvel":"Mobile navigation"}">
 <a href="${prefix}/">${text.home}</a><a href="${pt?"/pt/tools/":"/tools/"}">${text.tools}</a><a href="${pt?"/pt/apps/":"/apps"}">${text.apps}</a><a href="/about">${text.about}</a><a href="/contact">${text.contact}</a><a href="/account">${text.account}</a></nav>`;
 }
 function footer(pt) {
@@ -94,7 +94,7 @@ function directory(pt) {
   return meta({title,description,canonical,alternate,locale:pt?"pt":"en"}) + `<body>${header(pt,"tools")}<main id="main" class="nxs-main">
 <section class="nxs-page-hero"><div><span class="nxs-overline">${pageHeader.eyebrow}</span><h1>${pageHeader.h1}</h1><p>${pageHeader.intro}</p></div><div class="nxs-page-art" aria-hidden="true">⌕</div></section>
 <section class="nxs-catalog-controls" aria-label="${pt?"Pesquisa e filtros":"Search and filters"}">
-<label class="nxs-catalog-search"><span aria-hidden="true">⌕</span><input type="search" data-directory-search placeholder="${pageHeader.search}" aria-label="${pageHeader.search}"><button type="button" data-directory-clear hidden>${pageHeader.clear}</button></label>
+<div class="nxs-catalog-search"><span aria-hidden="true">⌕</span><input type="search" data-directory-search placeholder="${pageHeader.search}" aria-label="${pageHeader.search}"><button type="button" data-directory-clear hidden>${pageHeader.clear}</button></div>
 <div class="nxs-suggestions"><b>${pageHeader.suggestions}</b><button type="button" data-directory-suggestion="qr code">QR Code</button><button type="button" data-directory-suggestion="pdf">PDF</button><button type="button" data-directory-suggestion="${pt?"imagem":"image"}">${pt?"Imagem":"Image"}</button><button type="button" data-directory-suggestion="uuid">UUID</button></div>
 <div class="nxs-filters" role="group" aria-label="${pt?"Filtrar por categoria":"Filter by category"}">${filters.map(f=>`<button class="nxs-filter${f.id==="all"?" is-active":""}" type="button" data-directory-filter="${f.id}" aria-pressed="${f.id==="all"?"true":"false"}">${esc(f.name)}</button>`).join("")}</div></section>
 <div class="nxs-results"><div><span class="nxs-overline">${pageHeader.result}</span><h2>${pt?"Todas as ferramentas":"All tools"}</h2></div><span data-directory-count>${catalog.tools.length} ${pt?"ferramentas":"tools"}</span></div>
