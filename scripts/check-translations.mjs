@@ -471,6 +471,33 @@ const componentRequired = [
   "documento(s) adicionado(s). Podes alterar a ordem antes de combinar.",
   "Remove vírgulas repetidas e indica apenas números ou intervalos válidos."
 ];
+const accountAndFooterRequired = [
+  "Terminar sessão ↗",
+  "Abrir",
+  "Enviámos um link de recuperação para o teu e-mail.",
+  "Aplicação",
+  "Artigo",
+  "Ferramenta",
+  "Secção",
+  "© 2026 Nexauren Story. Todos os direitos reservados.",
+  "Descarregou",
+  "A tua conta",
+  "A tua actividade",
+  "O teu histórico",
+  "Os teus favoritos",
+  "Não tens favoritos guardados.",
+  "Ainda não tens actividade registada.",
+  "A tua conta está pronta.",
+  "A actualizar…",
+  "A sincronizar…",
+  "Terminar sessão",
+  "Recuperar palavra-passe",
+  "Esqueceu-se da palavra-passe?"
+];
+for (const key of accountAndFooterRequired) {
+  if (!(key in dictionary)) missing.push("Missing account/footer translation: " + key);
+}
+
 for (const key of componentRequired) {
   if (!(key in dictionary)) missing.push("Missing component translation: " + key);
 }
