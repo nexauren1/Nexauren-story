@@ -54,6 +54,11 @@ for (const id of tools) {
     assert.ok(html.includes('rel="alternate" hreflang="en" href="' + alternateEn + '"'), "Missing English hreflang: " + sourcePath);
     assert.ok(html.includes('rel="alternate" hreflang="pt-PT" href="' + alternatePt + '"'), "Missing Portuguese hreflang: " + sourcePath);
     assert.ok(html.includes('data-tool-id="' + id + '"'), "Missing tool identity: " + sourcePath);
+    assert.ok(html.includes("/qr-tools.js") || html.includes("/qr-dynamic.js"), "Missing browser engine script: " + sourcePath);
+    if (id === "dynamic-qr-code-generator-free" || id === "qr-code-generator" || id === "wifi-qr-code-generator") {
+      assert.ok(html.includes("qrcode@1.5.4/build/qrcode.min.js"), "Missing QRCode browser library: " + sourcePath);
+    }
+    if (id === "qr-code-scanner") assert.ok(html.toLowerCase().includes("jsqr@1.4.0"), "Missing QR scanner library: " + sourcePath);
     assert.ok(html.includes('property="og:title"') && html.includes('property="og:description"'), "Missing social metadata: " + sourcePath);
     extractSchema(html, sourcePath);
   }
@@ -63,6 +68,7 @@ for (const file of ["public/qr-tools.js", "public/qr-dynamic.js"]) checkJavaScri
 
 const qrEngine = await read("public/qr-tools.js");
 assert.ok(qrEngine.includes("QRCode.toDataURL"), "Static QR image generation is missing.");
+assert.ok(qrEngine.includes('$("[data-qr-kind]")'), "QR content type selector is missing.");
 assert.ok(qrEngine.includes('$("[data-qr-kind]")'), "QR content type selector is missing.");
 assert.ok(qrEngine.includes("QRCode.toString"), "SVG QR export is missing.");
 assert.ok(qrEngine.includes("jsQR"), "QR scanner decoder is missing.");
