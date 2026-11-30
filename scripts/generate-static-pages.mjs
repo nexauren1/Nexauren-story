@@ -47,7 +47,7 @@ function meta({ title, description, canonical, alternate, locale }) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${site}/og-cover.svg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${site}/og-cover.svg">
 <title>${esc(title)}</title>
-<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@graph":[org,{"@type":"WebSite","@id":site+"/#website","name":"Nexauren Story","url":site+"/","inLanguage":["en","pt-PT"],"publisher":{"@id":site+"/#organization"}},{"@type":"WebPage","@id":canonical+"#page","url":canonical,"name":title,"description":description,"inLanguage":language,"publisher":{"@id":site+"/#organization"}}]})}</script>
+<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@graph":[org,{"@type":"WebSite","@id":site+"/#website","name":"Nexauren Story","url":site+"/","inLanguage":["en","pt-PT"],"publisher":{"@id":site+"/#organization"}},{"@type":"WebPage","@id":canonical+"#page","url":canonical,"name":title,"description":description,"inLanguage":language,"publisher":{"@id":site+"/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":locale==="pt"?"Início":"Home","item":site+(locale==="pt"?"/pt/":"/")},{"@type":"ListItem","position":2,"name":title}]}]})}</script>
 </head>`;
 }
 function header(pt, current) {
@@ -60,16 +60,16 @@ function header(pt, current) {
 <a class="nxs-brand" href="${prefix}/"><span class="nxs-brand-mark">N</span><span>Nexauren <b>Story</b></span></a>
 <nav class="nxs-nav" aria-label="Primary navigation">
 <a href="${prefix}/" ${current==="home"?'aria-current="page"':""}>${text.home}</a>
-<a href="${pt?"/pt/tools/":"/tools/"} ${current==="tools"?'aria-current="page"':""}>${text.tools}</a>
-<a href="${pt?"/pt/apps/":"/apps"} ${current==="apps"?'aria-current="page"':""}>${text.apps}</a>
+<a href="${pt?"/pt/tools/":"/tools/"}" ${current==="tools"?'aria-current="page"':""}>${text.tools}</a>
+<a href="${pt?"/pt/apps/":"/apps"}" ${current==="apps"?'aria-current="page"':""}>${text.apps}</a>
 <a href="/about">${text.about}</a><a href="/contact">${text.contact}</a></nav>
 <button class="nxs-menu-toggle" type="button" data-static-menu-toggle aria-label="${pt?"Abrir menu":"Open menu"}" aria-expanded="false"><i></i><i></i><i></i></button>
 <div class="nxs-actions"><a class="nxs-lang" href="${text.langHref}" hreflang="${text.hreflang}" lang="${text.hreflang}">${text.lang}</a><a class="nxs-account" href="/account">${text.account}</a></div>
 </header><nav class="nxs-mobile-nav" data-static-mobile-menu aria-label="Mobile navigation">
-<a href="${prefix}/">${text.home}</a><a href="${pt?"/pt/tools/":"/tools/"}>${text.tools}</a><a href="${pt?"/pt/apps/":"/apps"}>${text.apps}</a><a href="/about">${text.about}</a><a href="/contact">${text.contact}</a><a href="/account">${text.account}</a></nav>`;
+<a href="${prefix}/">${text.home}</a><a href="${pt?"/pt/tools/":"/tools/"}">${text.tools}</a><a href="${pt?"/pt/apps/":"/apps"}">${text.apps}</a><a href="/about">${text.about}</a><a href="/contact">${text.contact}</a><a href="/account">${text.account}</a></nav>`;
 }
 function footer(pt) {
-  return `<footer class="nxs-footer"><span>© 2026 Nexauren Story</span><nav><a href="${pt?"/pt/tools/":"/tools/"}>${pt?"Ferramentas":"Tools"}</a><a href="${pt?"/pt/apps/":"/apps"}>${pt?"Aplicações":"Apps"}</a><a href="/about">${pt?"Sobre":"About"}</a><a href="/privacy">${pt?"Privacidade":"Privacy"}</a><a href="/contact">${pt?"Contacto":"Contact"}</a><a href="https://www.nexaurenstory.com/">Nexauren News</a></nav></footer></div><script src="/site-static.js" defer></script></body></html>`;
+  return `<footer class="nxs-footer"><span>© 2026 Nexauren Story</span><nav><a href="${pt?"/pt/tools/":"/tools/"}">${pt?"Ferramentas":"Tools"}</a><a href="${pt?"/pt/apps/":"/apps"}">${pt?"Aplicações":"Apps"}</a><a href="/about">${pt?"Sobre":"About"}</a><a href="/privacy">${pt?"Privacidade":"Privacy"}</a><a href="/contact">${pt?"Contacto":"Contact"}</a><a href="https://www.nexaurenstory.com/">Nexauren News</a></nav></footer></div><script src="/site-static.js" defer></script></body></html>`;
 }
 function toolCard(tool, pt) {
   const name = pt ? tool.name : english(tool.name);
@@ -95,7 +95,7 @@ function directory(pt) {
 <section class="nxs-page-hero"><div><span class="nxs-overline">${pageHeader.eyebrow}</span><h1>${pageHeader.h1}</h1><p>${pageHeader.intro}</p></div><div class="nxs-page-art" aria-hidden="true">⌕</div></section>
 <section class="nxs-catalog-controls" aria-label="${pt?"Pesquisa e filtros":"Search and filters"}">
 <label class="nxs-catalog-search"><span aria-hidden="true">⌕</span><input type="search" data-directory-search placeholder="${pageHeader.search}" aria-label="${pageHeader.search}"><button type="button" data-directory-clear hidden>${pageHeader.clear}</button></label>
-<div class="nxs-suggestions"><b>${pageHeader.suggestions}</b><button type="button" data-directory-suggestion="qr code">QR Code</button><button type="button" data-directory-suggestion="pdf">PDF</button><button type="button" data-directory-suggestion="image">Image</button><button type="button" data-directory-suggestion="uuid">UUID</button></div>
+<div class="nxs-suggestions"><b>${pageHeader.suggestions}</b><button type="button" data-directory-suggestion="qr code">QR Code</button><button type="button" data-directory-suggestion="pdf">PDF</button><button type="button" data-directory-suggestion="${pt?"imagem":"image"}">${pt?"Imagem":"Image"}</button><button type="button" data-directory-suggestion="uuid">UUID</button></div>
 <div class="nxs-filters" role="group" aria-label="${pt?"Filtrar por categoria":"Filter by category"}">${filters.map(f=>`<button class="nxs-filter${f.id==="all"?" is-active":""}" type="button" data-directory-filter="${f.id}" aria-pressed="${f.id==="all"?"true":"false"}">${esc(f.name)}</button>`).join("")}</div></section>
 <div class="nxs-results"><div><span class="nxs-overline">${pageHeader.result}</span><h2>${pt?"Todas as ferramentas":"All tools"}</h2></div><span data-directory-count>${catalog.tools.length} ${pt?"ferramentas":"tools"}</span></div>
 <div class="nxs-tool-grid" data-directory-grid>${catalog.tools.map(tool=>toolCard(tool,pt)).join("")}</div>
