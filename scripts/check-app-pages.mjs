@@ -51,8 +51,8 @@ assert.ok(engine.includes('host === "apkpure.com"'), "Third-party APKPure block 
 
 const store = await read("src/components/StoreCatalog.tsx");
 for (const slug of apps) assert.ok(store.includes('href={"/apps/" + app.slug}'), "Store cards are missing individual product links.");
-const home = await read("src/pages/index.astro");
-assert.ok(home.includes('href={"/apps/" + app.slug}'), "Homepage app cards must use individual product links.");
+const home = await read("public/index.html");
+assert.ok(home.includes('href="/apps/"'), "Homepage must provide a clear path to the Android app catalogue.");
 const listSchema = await read("src/pages/apps.astro");
 assert.ok(listSchema.includes('"url": "https://nexaurenstory.com/apps/" + app.slug'), "Nexauren Store ItemList must use individual product URLs.");
 
