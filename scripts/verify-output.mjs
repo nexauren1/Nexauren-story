@@ -48,7 +48,7 @@ async function inspectStaticHtml(folder){
     const html=await readFile(path,"utf8");
     if(!html.includes('href="/nexauren-symbol.svg"'))errors.push("Canonical brand icon missing: "+path);
     if(html.includes("/favicon.png")||html.includes("/favicon.svg"))errors.push("Legacy icon reference remains: "+path);
-    if(!/<meta name="theme-color" content="#8CCEFF">/i.test(html))errors.push("Sky-blue browser theme missing: "+path);
+    if(!/<meta name="theme-color" content="#176DE5">/i.test(html))errors.push("Blue browser theme missing: "+path);
     if(!html.includes('href="/site-enhancements.css"'))errors.push("Shared brand stylesheet missing: "+path);
     if(html.includes('<html lang="pt-PT"')){
       for(const segment of ["about","contact","privacy","terms","account"]){
