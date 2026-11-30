@@ -27,8 +27,14 @@ for (const file of htmlFiles) {
 
 const homePage = await readFile("dist/index.html", "utf8");
 const portugueseHomePage = await readFile("dist/pt/index.html", "utf8");
+if (!homePage.includes('<title>Nexauren Story | A practical digital platform</title>')) errors.push("A página inicial inglesa não usa o título visitante-primeiro esperado.");
+if (!homePage.includes('<h1>Hello. What would you like to <em>do today?</em></h1>')) errors.push("A página inicial inglesa não apresenta a saudação visitante-primeiro.");
 if (!homePage.includes('class="nx-home-prompt"') || !homePage.includes('action="/tools/"')) errors.push("A página inicial inglesa deve orientar o visitante através do campo de objetivo.");
+if (homePage.includes("Ferramentas digitais. Mais possibilidades.")) errors.push("A página inicial antiga ainda está presente na saída inglesa.");
+if (!portugueseHomePage.includes('<title>Nexauren Story | Plataforma digital para tarefas e tecnologia</title>')) errors.push("A página inicial portuguesa não usa o título visitante-primeiro esperado.");
+if (!portugueseHomePage.includes('<h1>Olá. O que gostarias de <em>fazer hoje?</em></h1>')) errors.push("A página inicial portuguesa não apresenta a saudação visitante-primeiro.");
 if (!portugueseHomePage.includes('class="nx-home-prompt"') || !portugueseHomePage.includes('action="/pt/tools/"')) errors.push("A página inicial portuguesa deve orientar o visitante através do campo de objetivo.");
+if (portugueseHomePage.includes("Ferramentas digitais. Mais possibilidades.")) errors.push("A página inicial antiga ainda está presente na saída portuguesa.");
 const notFoundPage = await readFile("dist/404.html", "utf8");
 if (!notFoundPage.includes('name="robots" content="noindex,nofollow"')) errors.push("Página 404 deve permanecer fora dos resultados de pesquisa.");
 if (sitemap.includes(site + "/404")) errors.push("Página 404 não deve aparecer no sitemap.");
