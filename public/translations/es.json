@@ -700,5 +700,17 @@
   "Dias do mês": "Días del mes",
   "Conta os dias de um mês.": "Cuenta los días de un mes.",
   "Número da semana": "Número de semana",
-  "Calcula a semana ISO do ano.": "Calcula la semana ISO del año."
+  "Calcula a semana ISO do ano.": "Calcula la semana ISO del año.",
+  "QR Codes": "Códigos QR",
+  "Cria, personaliza, lê e gere códigos QR para links, redes Wi-Fi, contactos e campanhas digitais.": "Crea, personaliza, escanea y gestiona códigos QR para enlaces, redes Wi-Fi, contactos y campañas digitales.",
+  "Gerador de QR Code Dinâmico Grátis": "Generador gratuito de códigos QR dinámicos",
+  "Cria um QR Code dinâmico e altera o endereço de destino depois de o imprimir, com gestão segura através da tua conta Nexauren.": "Crea un código QR dinámico editable y cambia su destino después de imprimirlo. Gestiona tus enlaces de forma segura con una cuenta Nexauren.",
+  "Gerador de QR Code Gratuito": "Generador gratuito de códigos QR",
+  "Cria códigos QR para websites, texto, Wi-Fi, e-mail, telefone, SMS, contactos e WhatsApp, com exportação PNG e SVG.": "Crea códigos QR para sitios web, texto, Wi-Fi, correo electrónico, teléfonos, SMS, contactos y WhatsApp. Descarga archivos PNG o SVG.",
+  "Gerador de QR Code Wi-Fi": "Generador de códigos QR para Wi-Fi",
+  "Cria um QR Code Wi-Fi para partilhar o nome e a palavra-passe da rede sem obrigar as pessoas a escrever os dados manualmente.": "Crea un código QR Wi-Fi para que tus invitados se conecten sin escribir el nombre ni la contraseña de la red.",
+  "Leitor e Scanner de QR Code": "Lector y escáner de códigos QR",
+  "Lê QR Codes através da câmara ou de uma imagem, descodifica o conteúdo e permite copiar ou abrir o resultado com segurança.": "Escanea códigos QR con la cámara o una imagen, descodifica el contenido y permite copiar o abrir el resultado de forma segura.",
+  "Gerador de UID e UUID": "Generador de UID y UUID",
+  "Gera identificadores únicos UUID v4, UUID v7, ULID e Nano ID para aplicações, bases de dados, APIs e testes.": "Genera identificadores UUID v4, UUID v7, ULID y Nano ID para aplicaciones, bases de datos, API y pruebas."
 }
