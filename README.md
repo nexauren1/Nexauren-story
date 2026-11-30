@@ -13,7 +13,7 @@ Portal de ferramentas online gratuitas e conteúdo tecnológico, com conta pesso
 
 ## Public tools
 
-O catálogo público tem **83 ferramentas activas**, distribuídas por dez categorias. Cada ferramenta tem uma página dedicada e operações próprias; os cartões só são publicados depois de existir um motor de processamento.
+O catálogo público tem **83 ferramentas activas**, distribuídas por onze categorias. Cada ferramenta tem uma página dedicada e operações próprias; os cartões só são publicados depois de existir um motor de processamento.
 
 ### Image — 11 tools
 - Resize image; crop image; image watermark; rotate and flip image.
@@ -24,14 +24,14 @@ O catálogo público tem **83 ferramentas activas**, distribuídas por dez categ
 - Page count; metadata viewer; extract page ranges; remove pages; reorder pages; rotate pages; duplicate pages; clear metadata.
 
 ### Text — 21 tools
-- Text toolbox; text case converter; find and replace; word counter; character counter; password and UUID generators.
+- Text toolbox; text case converter; find and replace; word counter; character counter; password generator.
 - Uppercase; lowercase; title case; clean spaces and lines; sort lines; remove duplicate lines; reverse lines; URL slug; Base64 encode/decode; URL encode/decode; JSON formatter/minifier; CSV to JSON.
 
 ### Converters — 5 tools
 - HTML escape/unescape; JSON to CSV; text to binary; binary to text.
 
 ### Generators — 5 tools
-- SHA-256 hash; random number; Lorem text.
+- SHA-256 hash; random number; Lorem text; UID/UUID identifier generation.
 
 ### Calculators — 2 tools
 - Unit conversion; percentage calculation.
@@ -43,16 +43,23 @@ O catálogo público tem **83 ferramentas activas**, distribuídas por dez categ
 - Contrast checking; HEX to RGB; RGB to HEX.
 
 ### Date and time — 4 tools
+- Date difference; weekday finder; days in month; ISO week.
 
 ### QR Codes — 4 tools
-- Free dynamic QR codes with editable destinations; static QR generation for URLs, text, Wi-Fi, email, phone, SMS and contacts.
-- Wi-Fi QR generation; QR scanning from camera or uploaded image.
-- Date difference; weekday finder; days in month; ISO week.
+- Dynamic QR codes with editable destinations; static QR generation for websites, text, Wi-Fi, email, phone, SMS and contacts.
+- Wi-Fi QR generation and QR scanning from camera or uploaded image.
 
 ### Audio — 9 tools
 - Audio cutter; volume normaliser; audio information; silence trimming; gain adjustment; fade-in; fade-out; reverse audio; speed adjustment.
 
 The image, PDF, audio and text operations run in the browser. Tool descriptions state format and output limitations; file processing does not upload source files to Nexauren servers.
+
+## Dynamic QR deployment
+
+- Publish the updated Firestore rules before enabling dynamic QR links: `firebase deploy --only firestore:rules` from a Firebase CLI session connected to project `nexauren-story-e8327`, or use the Firebase Console Rules editor.
+- Confirm `nexaurenstory.com` is an authorised domain in Firebase Authentication. Google sign-in also depends on the OAuth configuration for that domain.
+- The Cloudflare Pages build does not deploy Firestore rules. Dynamic QR management remains unavailable until those rules are published.
+- Static QR generation and QR scanning run locally in the browser. The dynamic QR destination is stored in Firestore and can be changed by its owner. No scan analytics or custom domain feature is included in this initial version.
 
 ## Languages
 - English and Portuguese have separate, crawlable URLs for the new QR and UID tools, with reciprocal hreflang annotations.
@@ -64,9 +71,10 @@ The image, PDF, audio and text operations run in the browser. Tool descriptions 
 ## Catalogue rules
 
 - src/data/activeTools.json is the source of truth for public tool and category cards.
-- Every public tool must have a dedicated Astro page at the exact path declared in that file.
+- Every public tool must have a dedicated Astro or static HTML page at the exact path declared in that file.
 - The wider src/data/toolCatalog.json is retained for future development, but its entries are not advertised as live tools until they have a dedicated, tested page.
 - New QR/UID pages are plain static HTML with shared CSS and browser JavaScript; they do not require Astro at runtime. Legacy routes remain Astro while the site is migrated incrementally.
+- Dynamic QR links use Firebase Authentication and a Firestore collection named `dynamicQrCodes`. The short-link resolver is `/r/{id}` and must remain publicly readable only for active links.
 - npm run check:catalog validates IDs, categories and the presence of each dedicated page.
 - The public catalogue searches in Portuguese and English, ignores accents, supports multi-word queries and common task aliases, and keeps search/category filters in shareable URL parameters.
 - Press `/` on the catalogue page to focus search; use `Escape` to clear the current query.
