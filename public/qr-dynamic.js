@@ -29,8 +29,8 @@
       qrEnginePromise = (async () => {
         const sources = [
           "/vendor/qrcode.min.js",
-          "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
-          "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"
+          "https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js",
+          "https://unpkg.com/qrcode@1.5.1/build/qrcode.min.js"
         ];
         let lastError = null;
         for (const source of sources) {
