@@ -60,6 +60,9 @@ for (const tool of active.tools) {
     catch { console.error("A ferramenta não tem uma página HTML dedicada:", tool.id, tool.path); process.exit(1); }
   }
 }
-await access("src/pages/tools/[category].astro");
+for (const category of active.categories) {
+  await access("public/tools/" + category.id + "/index.html");
+  await access("public/pt/tools/" + category.id + "/index.html");
+}
 console.log("Catálogo validado:", active.tools.length, "ferramentas públicas em", active.categories.length, "categorias.");
 console.log("Páginas dedicadas e traduções inglesas validadas; catálogo interno preservado.");
