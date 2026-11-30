@@ -18,7 +18,7 @@
     appId: "1:311732324848:web:3f8e90385d7381f8df3535",
     measurementId: "G-9026ZTZKZ7"
   };
-  const scriptVersion = "13.3.0";
+  const scriptVersion = "13.4.0";
   const firebaseBase = "https://www.gstatic.com/firebasejs/" + scriptVersion + "/";
   const login = $("[data-google-login]");
   const logout = $("[data-google-logout]");
