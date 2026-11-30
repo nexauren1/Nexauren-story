@@ -15,6 +15,13 @@
       "tone": "rose"
     },
     {
+      "id": "qr",
+      "name": "QR Codes",
+      "description": "Cria, personaliza, lê e gere códigos QR para links, redes Wi-Fi, contactos e campanhas digitais.",
+      "icon": "▦",
+      "tone": "cyan"
+    },
+    {
       "id": "text",
       "name": "Texto",
       "description": "Escreve, transforma, codifica, valida e organiza texto e dados.",
@@ -72,6 +79,51 @@
     }
   ],
   "tools": [
+    {
+      "id": "dynamic-qr-code-generator-free",
+      "name": "Gerador de QR Code Dinâmico Grátis",
+      "description": "Cria um QR Code dinâmico e altera o endereço de destino depois de o imprimir, com gestão segura através da tua conta Nexauren.",
+      "category": "qr",
+      "path": "/tools/dynamic-qr-code-generator-free",
+      "icon": "↗",
+      "featured": true
+    },
+    {
+      "id": "qr-code-generator",
+      "name": "Gerador de QR Code Gratuito",
+      "description": "Cria códigos QR para websites, texto, Wi-Fi, e-mail, telefone, SMS, contactos e WhatsApp, com exportação PNG e SVG.",
+      "category": "qr",
+      "path": "/tools/qr-code-generator",
+      "icon": "▦",
+      "featured": true
+    },
+    {
+      "id": "wifi-qr-code-generator",
+      "name": "Gerador de QR Code Wi-Fi",
+      "description": "Cria um QR Code Wi-Fi para partilhar o nome e a palavra-passe da rede sem obrigar as pessoas a escrever os dados manualmente.",
+      "category": "qr",
+      "path": "/tools/wifi-qr-code-generator",
+      "icon": "WiFi",
+      "featured": true
+    },
+    {
+      "id": "qr-code-scanner",
+      "name": "Leitor e Scanner de QR Code",
+      "description": "Lê QR Codes através da câmara ou de uma imagem, descodifica o conteúdo e permite copiar ou abrir o resultado com segurança.",
+      "category": "qr",
+      "path": "/tools/qr-code-scanner",
+      "icon": "⌕",
+      "featured": false
+    },
+    {
+      "id": "uid-generator",
+      "name": "Gerador de UID e UUID",
+      "description": "Gera identificadores únicos UUID v4, UUID v7, ULID e Nano ID para aplicações, bases de dados, APIs e testes.",
+      "category": "generators",
+      "path": "/tools/uid-generator",
+      "icon": "UID",
+      "featured": true
+    },
     {
       "id": "image-resizer",
       "name": "Compressor e redimensionador de imagens",
@@ -553,7 +605,7 @@
       "id": "uuid-generator",
       "name": "Gerador UUID",
       "description": "Gera identificadores UUID aleatórios para aplicações, bases de dados e testes.",
-      "category": "text",
+      "category": "generators",
       "path": "/tools/uuid-generator",
       "icon": "✳",
       "featured": false
