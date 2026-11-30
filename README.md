@@ -68,6 +68,17 @@ The image, PDF, audio and text operations run in the browser. Tool descriptions 
 - The selected language is saved in the browser and applied across navigation, tool pages, descriptions, controls, account screens and legal information.
 - The official blog is hosted separately on Blogger; the portal sends blog visitors to the Blogger site.
 
+
+## Homepage, language routing and analytics
+
+- The homepage is a visitor-first welcome page. It asks what the visitor wants to achieve and directs them to the relevant area; the full tool catalogue stays on `/tools`.
+- English and Portuguese homepages are maintained separately at `public/index.html` and `public/pt/index.html`.
+- `scripts/generate-static-pages.mjs` generates the English and Portuguese tool directories and all category pages from `src/data/activeTools.json`.
+- `public/language-sync.js` keeps the selected language across static pages and maps navigation to Portuguese app/category routes where a Portuguese page exists. Legacy Astro pages continue to use the language selector in `SiteLayout.astro`.
+- `scripts/inject-site-enhancements.mjs` runs in the build lifecycle and inserts Google Analytics 4 (`G-9026ZTZKZ7`), the shared visual overrides and the language helper into every generated HTML page.
+- Analytics consent starts as denied. The bilingual consent prompt enables analytics storage only after the visitor chooses to allow it; rejecting keeps analytics storage disabled.
+- `scripts/verify-output.mjs` checks that every generated HTML page contains the analytics tag, language helper and shared stylesheet.
+
 ## Catalogue rules
 
 - src/data/activeTools.json is the source of truth for public tool and category cards.
