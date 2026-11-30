@@ -1,6 +1,8 @@
 (() => {
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
+  const pt = document.documentElement.lang === "pt-PT";
+  const t = (english, portuguese) => pt ? portuguese : english;
   const statusNode = $("[data-status]");
   const setStatus = (message, state = "info") => {
     statusNode.textContent = message;
@@ -46,12 +48,8 @@
     }
   }
 
-  function copy(value) {
-    return navigator.clipboard.writeText(value);
-  }
-
   function downloadPng() {
-    if (!lastPng) return setStatus("Create a dynamic QR code first.", "error");
+    if (!lastPng) return setStatus(t("Create a dynamic QR code first.","Gera primeiro um QR Code dinâmico."), "error");
     const link = document.createElement("a");
     link.href = lastPng;
     link.download = "nexauren-dynamic-qr.png";
@@ -59,7 +57,7 @@
   }
 
   async function createPreview(shortUrl) {
-    if (!window.QRCode) throw new Error("The QR generator could not be loaded. Refresh and try again.");
+    if (!window.QRCode) throw new Error(t("The QR generator could not be loaded. Refresh and try again.","O motor QR não foi carregado. Atualiza a página e tenta novamente."));
     lastPng = await window.QRCode.toDataURL(shortUrl, {
       errorCorrectionLevel: "H",
       margin: 3,
@@ -78,7 +76,7 @@
     currentDocId = "";
     editId.value = "";
     form.reset();
-    createButton.textContent = "Create dynamic QR code";
+    createButton.textContent = t("Create dynamic QR code","Criar QR Code dinâmico");
     cancelEdit.hidden = true;
   }
 
@@ -104,7 +102,7 @@
       const card = document.createElement("article");
       card.className = "nxq-list-card";
       const image = document.createElement("img");
-      image.alt = "QR code preview";
+      image.alt = t("QR code preview","Pré-visualização do QR Code");
       try {
         image.src = await window.QRCode.toDataURL(location.origin + "/r/" + item.id, {
           errorCorrectionLevel: "H", margin: 2, width: 180
@@ -114,38 +112,38 @@
       }
       const copy = document.createElement("div");
       const heading = document.createElement("h3");
-      heading.textContent = item.name || "Untitled dynamic QR";
+      heading.textContent = item.name || t("Untitled dynamic QR","QR dinâmico sem título");
       const target = document.createElement("p");
       target.textContent = item.targetUrl || "";
       const short = document.createElement("p");
       short.textContent = location.origin + "/r/" + item.id;
       const state = document.createElement("p");
-      state.textContent = item.status === "active" ? "Active" : "Disabled";
+      state.textContent = item.status === "active" ? t("Active","Ativo") : t("Disabled","Desativado");
       copy.append(heading, target, short, state);
       const actions = document.createElement("div");
       actions.className = "nxq-list-actions";
       const edit = document.createElement("button");
       edit.type = "button";
-      edit.textContent = "Edit destination";
+      edit.textContent = t("Edit destination","Editar destino");
       edit.addEventListener("click", () => {
         currentDocId = item.id;
         editId.value = item.id;
         nameInput.value = item.name || "";
         targetInput.value = item.targetUrl || "";
-        createButton.textContent = "Save destination";
+        createButton.textContent = t("Save destination","Guardar destino");
         cancelEdit.hidden = false;
         form.scrollIntoView({ behavior: "smooth", block: "center" });
       });
       const copyLink = document.createElement("button");
       copyLink.type = "button";
-      copyLink.textContent = "Copy short link";
+      copyLink.textContent = t("Copy short link","Copiar ligação curta");
       copyLink.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(location.origin + "/r/" + item.id); setStatus("Short link copied.", "success"); }
-        catch { setStatus("The link could not be copied.", "error"); }
+        try { await navigator.clipboard.writeText(location.origin + "/r/" + item.id); setStatus(t("Short link copied.","Ligação curta copiada."), "success"); }
+        catch { setStatus(t("The link could not be copied.","Não foi possível copiar a ligação."), "error"); }
       });
       const toggle = document.createElement("button");
       toggle.type = "button";
-      toggle.textContent = item.status === "active" ? "Disable" : "Enable";
+      toggle.textContent = item.status === "active" ? t("Disable","Desativar") : t("Enable","Ativar");
       toggle.addEventListener("click", async () => {
         try {
           await firebase.updateDoc(firebase.doc(firebase.db, "dynamicQrCodes", item.id), {
@@ -153,14 +151,14 @@
             updatedAt: firebase.serverTimestamp()
           });
           await refreshList();
-          setStatus(item.status === "active" ? "The short link is disabled." : "The short link is active again.", "success");
+          setStatus(item.status === "active" ? t("The short link is disabled.","A ligação curta foi desativada.") : t("The short link is active again.","A ligação curta está ativa novamente."), "success");
         } catch (error) {
-          setStatus("Could not update this link. Check your account and Firestore rules.", "error");
+          setStatus(t("Could not update this link. Check your account and Firestore rules.","Não foi possível atualizar a ligação. Verifica a conta e as regras do Firestore."), "error");
         }
       });
       const download = document.createElement("button");
       download.type = "button";
-      download.textContent = "Download QR";
+      download.textContent = t("Download QR","Descarregar QR");
       download.addEventListener("click", () => {
         const anchor = document.createElement("a");
         anchor.href = image.src;
@@ -192,7 +190,7 @@
         userName.textContent = user?.displayName || user?.email || "";
         if (user) {
           try { await refreshList(); }
-          catch { setStatus("Could not load saved QR codes. Check Firestore access rules.", "error"); }
+          catch { setStatus(t("Could not load saved QR codes. Check Firestore access rules.","Não foi possível carregar os QR Codes guardados. Verifica as regras de acesso do Firestore."), "error"); }
         } else {
           list.replaceChildren();
           listEmpty.hidden = true;
@@ -206,24 +204,24 @@
         } catch (error) {
           if (error?.code === "auth/popup-blocked" || error?.code === "auth/popup-closed-by-user") {
             try { await authModule.signInWithRedirect(auth, new authModule.GoogleAuthProvider()); }
-            catch { setStatus("Google sign-in could not start. Open the account page and check the authorised domain.", "error"); }
+            catch { setStatus(t("Google sign-in could not start. Open the account page and check the authorised domain.","Não foi possível iniciar a sessão Google. Verifica o domínio autorizado no Firebase."), "error"); }
           } else {
-            setStatus("Google sign-in failed. Check that this domain is authorised in Firebase Authentication.", "error");
+            setStatus(t("Google sign-in failed. Check that this domain is authorised in Firebase Authentication.","A autenticação Google falhou. Confirma se este domínio está autorizado no Firebase."), "error");
           }
         } finally { login.disabled = false; }
       });
       logout.addEventListener("click", async () => {
-        try { await authModule.signOut(auth); resetForm(); setStatus("Signed out.", "success"); }
-        catch { setStatus("Could not sign out.", "error"); }
+        try { await authModule.signOut(auth); resetForm(); setStatus(t("Signed out.","Sessão terminada."), "success"); }
+        catch { setStatus(t("Could not sign out.","Não foi possível terminar a sessão."), "error"); }
       });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (!currentUser) return setStatus("Sign in with your Google account to save a dynamic QR code.", "error");
-        const name = nameInput.value.trim().slice(0, 100) || "My dynamic QR";
+        if (!currentUser) return setStatus(t("Sign in with your Google account to save a dynamic QR code.","Inicia sessão com Google para guardar um QR Code dinâmico."), "error");
+        const name = nameInput.value.trim().slice(0, 100) || t("My dynamic QR","O meu QR dinâmico");
         const targetUrl = safeTarget(targetInput.value);
-        if (!targetUrl) return setStatus("Enter a valid http:// or https:// destination URL.", "error");
+        if (!targetUrl) return setStatus(t("Enter a valid http:// or https:// destination URL.","Introduz um endereço de destino válido, começado por http:// ou https://."), "error");
         createButton.disabled = true;
-        setStatus(currentDocId ? "Updating the destination…" : "Saving your dynamic QR code…", "busy");
+        setStatus(currentDocId ? t("Updating the destination…","A atualizar o destino…") : t("Saving your dynamic QR code…","A guardar o teu QR Code dinâmico…"), "busy");
         try {
           const timestamp = storeModule.serverTimestamp();
           if (currentDocId) {
@@ -242,23 +240,23 @@
           const shortUrl = location.origin + "/r/" + currentDocId;
           await createPreview(shortUrl);
           await refreshList();
-          setStatus(currentDocId ? "Dynamic QR code saved. Its destination can be edited later." : "Dynamic QR code saved.", "success");
-          createButton.textContent = "Save destination";
+          setStatus(currentDocId ? t("Dynamic QR code saved. Its destination can be edited later.","QR Code dinâmico guardado. Podes editar o destino mais tarde.") : t("Dynamic QR code saved.","QR Code dinâmico guardado."), "success");
+          createButton.textContent = t("Save destination","Guardar destino");
           cancelEdit.hidden = false;
         } catch (error) {
-          setStatus("Could not save this QR code. Check your Firestore rules and account permissions.", "error");
+          setStatus(t("Could not save this QR code. Check your Firestore rules and account permissions.","Não foi possível guardar este QR Code. Verifica as regras do Firestore e as permissões da conta."), "error");
         } finally { createButton.disabled = false; }
       });
       cancelEdit.addEventListener("click", resetForm);
       $("[data-copy-short-link]").addEventListener("click", async () => {
         const value = $("[data-dynamic-short-url]").textContent;
-        try { await navigator.clipboard.writeText(value); setStatus("Short link copied.", "success"); }
-        catch { setStatus("Could not copy the short link.", "error"); }
+        try { await navigator.clipboard.writeText(value); setStatus(t("Short link copied.","Ligação curta copiada."), "success"); }
+        catch { setStatus(t("Could not copy the short link.","Não foi possível copiar a ligação curta."), "error"); }
       });
       $("[data-download-dynamic]")?.addEventListener("click", downloadPng);
     } catch (error) {
       signedOut.hidden = false;
-      setStatus("The dynamic QR service could not load. Check the connection and reload the page.", "error");
+      setStatus(t("The dynamic QR service could not load. Check the connection and reload the page.","O serviço de QR dinâmico não foi carregado. Verifica a ligação e atualiza a página."), "error");
     }
   }
 
