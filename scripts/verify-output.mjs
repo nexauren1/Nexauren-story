@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const site = "https://nexaurenstory.com";
@@ -9,6 +9,21 @@ const redirects = await readFile("dist/_redirects", "utf8");
 const toolsPage = await readFile("dist/tools/index.html", "utf8");
 const categoryPages = new Map();
 const errors = [];
+const htmlFiles = [];
+async function collectHtml(folder) {
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) await collectHtml(path);
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".html")) htmlFiles.push(path);
+  }
+}
+await collectHtml("dist");
+for (const file of htmlFiles) {
+  const html = await readFile(file, "utf8");
+  if (!html.includes("G-9026ZTZKZ7")) errors.push("Google Analytics ausente: " + file);
+  if (!html.includes('src="/language-sync.js"')) errors.push("Sincronização de idioma ausente: " + file);
+  if (!html.includes('href="/site-enhancements.css"')) errors.push("Estilos globais ausentes: " + file);
+}
 
 const homePage = await readFile("dist/index.html", "utf8");
 const notFoundPage = await readFile("dist/404.html", "utf8");
@@ -187,6 +202,7 @@ if (errors.length) {
   for (const error of [...new Set(errors)]) console.error(" - " + error);
   process.exit(1);
 }
+console.log("Google Analytics e sincronização de idioma verificados em", htmlFiles.length, "páginas HTML.");
 console.log("Pesquisa bilingue verificada: " + searchCards + " ferramentas no diretório.");
 console.log("BreadcrumbList e Organization schema válidos em " + (active.categories.length + active.tools.length + 1) + " páginas de navegação.");
 console.log("Ferramentas verificadas: " + active.tools.length + " páginas dedicadas, com presença no diretório, categoria e sitemap.");
