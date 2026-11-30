@@ -6,7 +6,7 @@
   const isPortuguese = () => document.documentElement.lang.toLowerCase().startsWith("pt") || location.pathname === "/pt" || location.pathname.startsWith("/pt/");
   const hasAstroLanguageControl = !!document.querySelector("[data-language-select]");
   try {
-    if (!hasAstroLanguageControl) localStorage.setItem("nexauren:portal-language", locale);
+    if (!hasAstroLanguageControl && !path.startsWith("/r/")) localStorage.setItem("nexauren:portal-language", locale);
   } catch {}
 
   const categories = ["image","pdf","text","audio","converters","generators","calculators","developer","colors","dates","qr"];
