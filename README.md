@@ -112,14 +112,27 @@ Requires Node.js 24.12.0 or newer.
 
 Set the PUBLIC_FIREBASE_* variables in .env using the Firebase Web app configuration.
 
-## Cloudflare Workers
-- Framework preset: Astro
-- Build command: npm run build
-- Build output directory: dist
-- Node.js version: 24.12.0 or newer
-- Add all PUBLIC_FIREBASE_* variables under Workers Builds → Settings → Build → Variables and secrets.
-- Production branch: main
-- A successful build does not replace testing the deployed domain and tool pages.
+## Cloudflare Workers (Workers Builds)
+
+The site is deployed as a static-asset Worker named `nexauren-story`.
+
+Configure the connected Worker in **Workers Builds → Settings → Build**:
+- Root directory: repository root (`.`).
+- Build command: `npm run build`.
+- Deploy command: `npx wrangler deploy`.
+- Production branch: `main`.
+- Node.js version: `24.12.0` or newer.
+- Add the `PUBLIC_FIREBASE_*` variables under **Workers Builds → Settings → Variables and Secrets**.
+
+The file `wrangler.jsonc` declares the Worker name and serves the Astro build output from `./dist`. Wrangler is installed locally in this repository; do not rely on an interactive `npx` install. The CI validates the Wrangler configuration with a dry run after building the site.
+
+To deploy manually from a session authenticated with Cloudflare:
+```sh
+npm install
+npm run deploy:worker
+```
+
+A successful GitHub build is not proof of a successful production deployment. Check the Cloudflare Worker build result and test the public domain after each release.
 
 ## Routes
 - / — bilingual home page (English default, Portuguese available)

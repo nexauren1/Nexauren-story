@@ -26,6 +26,8 @@ jobs:
       - run: npm run check:qr
       - run: npm run check:apps
       - run: npm run build
+      - name: Validate Cloudflare Worker configuration
+        run: npm run validate:worker
       - name: Ensure analytics and language controls are injected on every page
         run: npm run inject:site
       - name: Verify generated SEO files and all tool routes
