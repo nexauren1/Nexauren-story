@@ -145,7 +145,11 @@
 
     function updateKind() {
       const kind = toolId === "wifi-qr-code-generator" ? "wifi" : $("#qr-kind")?.value || "url";
-      $$("[data-qr-kind]").forEach((section) => { section.hidden = section.dataset.qrKind !== kind; });
+      $("[data-qr-kind]").forEach((section) => {
+        const active = section.dataset.qrKind === kind;
+        section.hidden = !active;
+        section.querySelectorAll("input,textarea,select").forEach((field) => { field.disabled = !active; });
+      });
     }
 
     $("#qr-kind")?.addEventListener("change", updateKind);
@@ -159,6 +163,7 @@
       }
     });
     updateKind();
+    form?.addEventListener("reset", () => window.setTimeout(updateKind, 0));
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -233,35 +238,41 @@
       setStatus("QR code found. Check the content before opening any link.", "success");
     }
 
-    function decodePixels(width, height) {
-      if (!window.jsQR || !context || !width || !height) return null;
-      const max = 1400;
-      const scale = Math.min(1, max / Math.max(width, height));
-      canvas.width = Math.max(1, Math.round(width * scale));
-      canvas.height = Math.max(1, Math.round(height * scale));
-      context.drawImage(video?.srcObject && video.readyState >= 2 ? video : canvas.sourceImage, 0, 0, canvas.width, canvas.height);
-      const data = context.getImageData(0, 0, canvas.width, canvas.height);
-      return window.jsQR(data.data, data.width, data.height, { inversionAttempts: "attemptBoth" });
-    }
-
     async function scanFile(file) {
       if (!file || !file.type.startsWith("image/")) throw new Error("Choose a PNG, JPG or WebP image.");
       if (file.size > 18 * 1024 * 1024) throw new Error("The image must be smaller than 18 MB.");
       setStatus("Reading the image…", "busy");
-      let bitmap;
+      if (!window.jsQR) throw new Error("The QR scanner could not load. Check your connection and refresh the page.");
+      let bitmap = null;
+      let objectUrl = "";
       try {
-        bitmap = await createImageBitmap(file);
+        let drawable;
+        if (typeof createImageBitmap === "function") {
+          bitmap = await createImageBitmap(file);
+          drawable = bitmap;
+        } else {
+          objectUrl = URL.createObjectURL(file);
+          drawable = await new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error("The selected image could not be opened."));
+            image.src = objectUrl;
+          });
+        }
         const max = 1600;
-        const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const width = drawable.width || drawable.naturalWidth;
+        const height = drawable.height || drawable.naturalHeight;
+        const scale = Math.min(1, max / Math.max(width, height));
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
         const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
         const code = window.jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
         if (!code) throw new Error("No QR code was found. Try a clearer, higher-resolution image.");
         showResult(code.data);
       } finally {
         bitmap?.close?.();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
       }
     }
 
@@ -310,6 +321,14 @@
     }
 
     cameraButton?.addEventListener("click", async () => {
+      if (!window.jsQR) {
+        setStatus("The QR scanner could not load. Check your connection and refresh the page.", "error");
+        return;
+      }
+      if (!context) {
+        setStatus("This browser cannot process camera images. Upload a QR image instead.", "error");
+        return;
+      }
       if (!navigator.mediaDevices?.getUserMedia) {
         setStatus("Camera access requires HTTPS and a browser that supports camera capture. Upload an image instead.", "error");
         return;
