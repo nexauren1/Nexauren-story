@@ -6,7 +6,7 @@ const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 const errors=[];
 const check=async(path)=>{try{await access(path);}catch{errors.push("Missing: "+path);}};
-for(const path of ["dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg","dist/data/activeTools.json","dist/site-static.css","dist/site-enhancements.css","dist/vendor/qrcode.min.js","dist/vendor/jsQR.min.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.min.js","dist/vendor/pdf.worker.min.js","dist/r/index.html"])await check(path);
+for(const path of ["dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg","dist/data/activeTools.json","dist/site-static.css","dist/site-enhancements.css","dist/vendor/qrcode.min.js","dist/vendor/jsQR.min.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.mjs","dist/vendor/pdf.worker.mjs","dist/r/index.html"])await check(path);
 
 for(const slug of ["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"]){
   for(const lang of ["","pt/"])await check(join("dist",lang,"tools",slug,"index.html"));
