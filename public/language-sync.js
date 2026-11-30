@@ -1,8 +1,9 @@
 (() => {
   "use strict";
   const path = location.pathname.replace(/\/+$/, "") || "/";
-  const isPortuguese = document.documentElement.lang.toLowerCase().startsWith("pt") || path === "/pt" || path.startsWith("/pt/");
-  const locale = isPortuguese ? "pt" : "en";
+  const initialPortuguese = document.documentElement.lang.toLowerCase().startsWith("pt") || path === "/pt" || path.startsWith("/pt/");
+  const locale = initialPortuguese ? "pt" : "en";
+  const isPortuguese = () => document.documentElement.lang.toLowerCase().startsWith("pt") || location.pathname === "/pt" || location.pathname.startsWith("/pt/");
   const hasAstroLanguageControl = !!document.querySelector("[data-language-select]");
   try {
     if (!hasAstroLanguageControl) localStorage.setItem("nexauren:portal-language", locale);
@@ -13,7 +14,7 @@
   const qrSlugs = ["dynamic-qr-code-generator-free","qr-code-generator","wifi-qr-code-generator","qr-code-scanner","uid-generator"];
 
   function localizeHref(anchor) {
-    if (!isPortuguese || !anchor || anchor.target || anchor.hasAttribute("download")) return;
+    if (!isPortuguese() || !anchor || anchor.target || anchor.hasAttribute("download")) return;
     let url;
     try { url = new URL(anchor.href, location.href); } catch { return; }
     if (url.origin !== location.origin || url.pathname.startsWith("/pt/")) return;
