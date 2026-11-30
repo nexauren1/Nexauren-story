@@ -13,7 +13,7 @@ Portal de ferramentas online gratuitas e conteúdo tecnológico, com conta pesso
 
 ## Public tools
 
-O catálogo público tem **78 ferramentas activas**, distribuídas por dez categorias. Cada ferramenta tem uma página dedicada e operações próprias; os cartões só são publicados depois de existir um motor de processamento.
+O catálogo público tem **83 ferramentas activas**, distribuídas por dez categorias. Cada ferramenta tem uma página dedicada e operações próprias; os cartões só são publicados depois de existir um motor de processamento.
 
 ### Image — 11 tools
 - Resize image; crop image; image watermark; rotate and flip image.
@@ -23,14 +23,14 @@ O catálogo público tem **78 ferramentas activas**, distribuídas por dez categ
 - PDF optimiser; merge PDFs; split PDFs; rotate PDFs; PDF inspection.
 - Page count; metadata viewer; extract page ranges; remove pages; reorder pages; rotate pages; duplicate pages; clear metadata.
 
-### Text — 22 tools
+### Text — 21 tools
 - Text toolbox; text case converter; find and replace; word counter; character counter; password and UUID generators.
 - Uppercase; lowercase; title case; clean spaces and lines; sort lines; remove duplicate lines; reverse lines; URL slug; Base64 encode/decode; URL encode/decode; JSON formatter/minifier; CSV to JSON.
 
 ### Converters — 5 tools
 - HTML escape/unescape; JSON to CSV; text to binary; binary to text.
 
-### Generators — 3 tools
+### Generators — 5 tools
 - SHA-256 hash; random number; Lorem text.
 
 ### Calculators — 2 tools
@@ -43,6 +43,10 @@ O catálogo público tem **78 ferramentas activas**, distribuídas por dez categ
 - Contrast checking; HEX to RGB; RGB to HEX.
 
 ### Date and time — 4 tools
+
+### QR Codes — 4 tools
+- Free dynamic QR codes with editable destinations; static QR generation for URLs, text, Wi-Fi, email, phone, SMS and contacts.
+- Wi-Fi QR generation; QR scanning from camera or uploaded image.
 - Date difference; weekday finder; days in month; ISO week.
 
 ### Audio — 9 tools
@@ -51,7 +55,8 @@ O catálogo público tem **78 ferramentas activas**, distribuídas por dez categ
 The image, PDF, audio and text operations run in the browser. Tool descriptions state format and output limitations; file processing does not upload source files to Nexauren servers.
 
 ## Languages
-- English is the default language for first-time visitors; Portuguese is the secondary language.
+- English and Portuguese have separate, crawlable URLs for the new QR and UID tools, with reciprocal hreflang annotations.
+- Legacy Astro pages still use the existing language selector while they are migrated.
 - The language selector is available in the desktop header and mobile menu.
 - The selected language is saved in the browser and applied across navigation, tool pages, descriptions, controls, account screens and legal information.
 - The official blog is hosted separately on Blogger; the portal sends blog visitors to the Blogger site.
@@ -61,6 +66,7 @@ The image, PDF, audio and text operations run in the browser. Tool descriptions 
 - src/data/activeTools.json is the source of truth for public tool and category cards.
 - Every public tool must have a dedicated Astro page at the exact path declared in that file.
 - The wider src/data/toolCatalog.json is retained for future development, but its entries are not advertised as live tools until they have a dedicated, tested page.
+- New QR/UID pages are plain static HTML with shared CSS and browser JavaScript; they do not require Astro at runtime. Legacy routes remain Astro while the site is migrated incrementally.
 - npm run check:catalog validates IDs, categories and the presence of each dedicated page.
 - The public catalogue searches in Portuguese and English, ignores accents, supports multi-word queries and common task aliases, and keeps search/category filters in shareable URL parameters.
 - Press `/` on the catalogue page to focus search; use `Escape` to clear the current query.
@@ -100,7 +106,7 @@ Set the PUBLIC_FIREBASE_* variables in .env using the Firebase Web app configura
 - / — bilingual home page (English default, Portuguese available)
 - /tools — searchable public catalogue with category filters
 - /tools/image, /tools/pdf, /tools/text, /tools/audio, /tools/converters, /tools/generators, /tools/calculators, /tools/developer, /tools/colors, /tools/dates — category pages
-- 78 dedicated tool pages across ten categories
+- 83 dedicated tool pages across eleven categories
 - /account — account, favorites and activity
 - /apps — Android app catalogue
 - Blog externo: https://www.nexaurenstory.com/ (Blogger on the www subdomain; legacy /blog routes redirect there)
