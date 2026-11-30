@@ -25,6 +25,12 @@ assert.equal(matchesToolSearch("merge pdf", getTool("pdf-merger"), dictionary), 
 assert.equal(matchesToolSearch("juntar PDFs", getTool("pdf-merger"), dictionary), true);
 assert.equal(matchesToolSearch("trim audio", getTool("audio-cutter"), dictionary), true);
 assert.equal(matchesToolSearch("cortar audio", getTool("audio-cutter"), dictionary), true);
+assert.equal(matchesToolSearch("dynamic qr code generator free", getTool("dynamic-qr-code-generator-free"), dictionary), true);
+assert.equal(matchesToolSearch("editable qr code", getTool("dynamic-qr-code-generator-free"), dictionary), true);
+assert.equal(matchesToolSearch("wifi qr", getTool("wifi-qr-code-generator"), dictionary), true);
+assert.equal(matchesToolSearch("scan qr code", getTool("qr-code-scanner"), dictionary), true);
+assert.equal(matchesToolSearch("uid ulid nanoid", getTool("uid-generator"), dictionary), true);
+assert.equal(matchesToolSearch("uuid generator", getTool("uuid-generator"), dictionary), true);
 
 for (const tool of catalog.tools) {
   const values = getTool(tool.id);
