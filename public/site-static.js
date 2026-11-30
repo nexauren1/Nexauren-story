@@ -11,7 +11,8 @@
       const menu = $("[data-static-mobile-menu]");
       const isOpen = menu?.classList.toggle("is-open") ?? false;
       toggle.setAttribute("aria-expanded", String(isOpen));
-      toggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+      const portuguese = document.documentElement.lang === "pt-PT";
+      toggle.setAttribute("aria-label", isOpen ? (portuguese ? "Fechar menu" : "Close menu") : (portuguese ? "Abrir menu" : "Open menu"));
       return;
     }
     const mobileLink = target.closest("[data-static-mobile-menu] a");
