@@ -9,7 +9,7 @@ const pt=document.documentElement.lang.toLowerCase().startsWith("pt");
 const tr=(english,portuguese)=>pt?portuguese:english;
 const textInput=$("[data-main-input]");
 let currentText="",currentBlob=null,currentUrl="",busy=false;
-const param=k=>$('[data-param="'+k+'"]')?.value?.trim()||"";
+const param=k=>{const field=$('[data-param="'+k+'"]');if(!field)return "";if(field.type==="checkbox")return field.checked?"true":"";return String(field.value??"").trim();};
 const sizeLabel=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
 const showError=msg=>{error.textContent=msg;error.hidden=false;};
 function progress(value,label){$("[data-progress-value]").textContent=value+"%";$("[data-progress-bar]").style.width=value+"%";$("[data-progress-label]").textContent=label|| (pt?"A processar…":"Processing…");$("[data-result-badge]").textContent=value>=100?(pt?"Concluído":"Complete"):(pt?"A processar":"Working");main.classList.toggle("engine-busy",value>0&&value<100);}
@@ -63,7 +63,16 @@ async function textOperation(v){
  case "random-number-generator":{const min=Number(a||0),max=Number(b||100),count=Math.max(1,Math.min(100,Number(c)||10));if(!Number.isFinite(min)||!Number.isFinite(max)||max<min)throw new Error(pt?"Define um intervalo válido.":"Enter a valid range.");const rnd=crypto.getRandomValues(new Uint32Array(count));return Array.from(rnd,x=>String(Math.floor(x/4294967296*(max-min+1))+min)).join("\n");}
  case "text-toolbox":return tr("WORDS: ","PALAVRAS: ")+(v.trim()?v.trim().split(/\s+/u).length:0)+"\n"+tr("CHARACTERS: ","CARACTERES: ")+v.length+"\n"+tr("LINES: ","LINHAS: ")+(v?lines.length:0)+"\n"+tr("CLEAN TEXT:\n","TEXTO LIMPO:\n")+lines.map(x=>x.replace(/[ \t]+/g," ").trim()).filter(Boolean).join("\n")+"\n"+tr("UNIQUE LINES: ","LINHAS ÚNICAS: ")+[...new Set(lines.map(x=>x.trim()).filter(Boolean))].length;
  case "text-case-converter":{const words=v.trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean),mode=(a||"camelCase").toLowerCase();if(mode==="camelcase")return words.map((x,i)=>i?x[0].toUpperCase()+x.slice(1).toLowerCase():x.toLowerCase()).join("");if(mode==="pascalcase")return words.map(x=>x[0].toUpperCase()+x.slice(1).toLowerCase()).join("");if(mode==="snake_case")return words.map(x=>x.toLowerCase()).join("_");if(mode==="kebab-case")return words.map(x=>x.toLowerCase()).join("-");if(mode==="constant_case")return words.map(x=>x.toUpperCase()).join("_");if(mode==="dot.case")return words.map(x=>x.toLowerCase()).join(".");if(mode==="sentence")return words.map(x=>x.toLowerCase()).join(" ").replace(/^\p{L}/u,x=>x.toUpperCase());throw new Error(tr("Choose camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case or sentence.","Escolhe camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case ou sentence."));}
- case "text-find-replace":{if(!a)throw new Error(tr("Enter the text to find.","Introduz o texto a localizar."));const count=v.split(a).length-1;return v.split(a).join(b)+"\n\n"+tr("Replacements: ","Substituições: ")+count;}
+ case "text-find-replace":{
+  if(!a)throw new Error(tr("Enter the text to find.","Introduz o texto a localizar."));
+  const caseSensitive=param("c")==="true",wholeWord=param("d")==="true",firstOnly=param("e")==="true";
+  const escaped=a.split("").map(character=>"\\^$.*+?()[]{}|".includes(character)?"\\"+character:character).join("");
+  const pattern=wholeWord?"(^|[^\\p{L}\\p{N}_])("+escaped+")(?=$|[^\\p{L}\\p{N}_])":escaped;
+  const flags=(caseSensitive?"":"i")+(firstOnly?"u":"gu");
+  let count=0;
+  const replaced=v.replace(new RegExp(pattern,flags),(...matches)=>{count+=1;return wholeWord?matches[1]+b:b;});
+  return replaced+"\n\n"+tr("Replacements: ","Substituições: ")+count;
+ }
  case "text-word-counter":return tr("WORDS  ","PALAVRAS  ")+(v.trim()?v.trim().split(/\s+/u).length:0)+"\n"+tr("CHARACTERS  ","CARACTERES  ")+v.length+"\n"+tr("WITHOUT SPACES  ","SEM ESPAÇOS  ")+v.replace(/\s/g,"").length+"\n"+tr("LINES  ","LINHAS  ")+(v?lines.length:0)+"\n"+tr("PARAGRAPHS  ","PARÁGRAFOS  ")+(v.trim()?v.trim().split(/\n\s*\n/).length:0);
  case "text-character-counter":return tr("Characters: ","Caracteres: ")+v.length+"\n"+tr("Without spaces: ","Sem espaços: ")+v.replace(/\s/g,"").length+"\n"+tr("UTF-8 bytes: ","Bytes UTF-8: ")+enc.encode(v).length;
  case "text-uppercase":return v.toLocaleUpperCase();
@@ -100,21 +109,28 @@ async function textOperation(v){
 function calculator(v){
  const a=Number(param("a").replace(",",".")),b=Number(param("b").replace(",",".")),c=Number(param("c").replace(",",".")),fmt=n=>Number.isFinite(n)?new Intl.NumberFormat(pt?"pt-PT":"en-GB",{maximumFractionDigits:6}).format(n):"—";
  switch(id){
- case "percentage-calculator":return fmt(a*b/100)+" ("+fmt(b)+"% "+tr("of ","de ")+fmt(a)+")";
- case "unit-converter":{const factors={"km-mi":.621371,"mi-km":1.60934,"kg-lb":2.20462,"lb-kg":.453592,"m-ft":3.28084,"ft-m":.3048};const u=param("b")||"km-mi";if(u==="c-f")return fmt(a*1.8+32)+" °F";if(u==="f-c")return fmt((a-32)/1.8)+" °C";if(u==="c-k")return fmt(a+273.15)+" K";if(!Number.isFinite(a)||factors[u]===undefined)throw new Error(tr("Choose km-mi, mi-km, kg-lb, lb-kg, m-ft, ft-m, c-f, f-c or c-k.","Escolhe km-mi, mi-km, kg-lb, lb-kg, m-ft, ft-m, c-f, f-c ou c-k."));return fmt(a*factors[u]);}
+ case "percentage-calculator":if(param("a")===""||param("b")==="")throw new Error(tr("Enter both the value and percentage.","Introduz o valor e a percentagem."));if(!Number.isFinite(a)||!Number.isFinite(b))throw new Error(tr("Enter valid numbers.","Introduz números válidos."));return fmt(a*b/100)+" ("+fmt(b)+"% "+tr("of ","de ")+fmt(a)+")";
+ case "unit-converter":{const factors={"km-mi":.621371,"mi-km":1.60934,"kg-lb":2.20462,"lb-kg":.453592,"m-ft":3.28084,"ft-m":.3048};const u=param("b")||"km-mi";if(param("a")===""||!Number.isFinite(a))throw new Error(tr("Enter a valid value to convert.","Introduz um valor válido para converter."));if(u==="c-f")return fmt(a*1.8+32)+" °F";if(u==="f-c")return fmt((a-32)/1.8)+" °C";if(u==="c-k")return fmt(a+273.15)+" K";if(factors[u]===undefined)throw new Error(tr("Choose a supported conversion.","Escolhe uma conversão disponível."));return fmt(a*factors[u]);}
  default:throw new Error(tr("Unknown calculation.","Cálculo desconhecido."));
  }
 }
 function colorOperation(v){
  if(id==="rgb-to-hex")return rgbHex(param("a"),param("b"),param("c"));
  if(id==="hex-to-rgb"){const rgb=rgbChannels(v);return "rgb("+rgb.join(", ")+")\n"+tr("Red: ","Vermelho: ")+rgb[0]+"\n"+tr("Green: ","Verde: ")+rgb[1]+"\n"+tr("Blue: ","Azul: ")+rgb[2];}
- if(id==="contrast-checker"){const first=luminance(rgbChannels(v)),second=luminance(rgbChannels(param("a"))),ratio=(Math.max(first,second)+.05)/(Math.min(first,second)+.05);return tr("Contrast ratio: ","Rácio de contraste: ")+ratio.toFixed(2)+":1\nWCAG AA "+tr("normal text: ","texto normal: ")+(ratio>=4.5?tr("Pass","Aprovado"):tr("Fail","Reprovado"))+"\nWCAG AAA "+tr("normal text: ","texto normal: ")+(ratio>=7?tr("Pass","Aprovado"):tr("Fail","Reprovado"));}
+ if(id==="contrast-checker"){
+  const first=luminance(rgbChannels(param("a"))),second=luminance(rgbChannels(param("b")));
+  const ratio=(Math.max(first,second)+.05)/(Math.min(first,second)+.05);
+  const pass=value=>value?tr("Pass","Aprovado"):tr("Fail","Reprovado");
+  return tr("Contrast ratio: ","Rácio de contraste: ")+ratio.toFixed(2)+":1\nWCAG AA — "+tr("normal text (4.5:1): ","texto normal (4,5:1): ")+pass(ratio>=4.5)+"\nWCAG AA — "+tr("large text (3:1): ","texto grande (3:1): ")+pass(ratio>=3)+"\nWCAG AAA — "+tr("normal text (7:1): ","texto normal (7:1): ")+pass(ratio>=7)+"\nWCAG AAA — "+tr("large text (4.5:1): ","texto grande (4,5:1): ")+pass(ratio>=4.5);
+ }
  throw new Error(tr("Unknown colour operation.","Operação de cor desconhecida."));
 }
 function dateOperation(v){
- const firstValue=id==="date-difference"?(param("b")||v):v,secondValue=id==="date-difference"?param("a"):(param("a")||param("b"));const first=new Date(firstValue||new Date().toISOString().slice(0,10)),second=new Date(secondValue);if(Number.isNaN(first.getTime()))throw new Error(tr("Enter a valid date.","Introduz uma data válida."));
+ const firstValue=param("a")||v,secondValue=param("b")||"";
+ const first=new Date(firstValue||new Date().toISOString().slice(0,10)),second=new Date(secondValue);
+ if(id!=="timestamp-converter"&&Number.isNaN(first.getTime()))throw new Error(tr("Enter a valid date.","Introduz uma data válida."));
  switch(id){
- case "timestamp-converter":{const n=Number(v.trim());if(!Number.isFinite(n))throw new Error("Enter a Unix timestamp in seconds or milliseconds.");const d=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(d.getTime()))throw new Error("Timestamp out of range.");return "ISO: "+d.toISOString()+"\nLocal: "+d.toLocaleString()+"\nUnix (s): "+Math.floor(d.getTime()/1000);}
+ case "timestamp-converter":{const n=Number(param("a")||v.trim());if(!Number.isFinite(n))throw new Error(tr("Enter a Unix timestamp in seconds or milliseconds.","Introduz um timestamp Unix em segundos ou milissegundos."));const date=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(date.getTime()))throw new Error(tr("Timestamp out of range.","Timestamp fora do intervalo válido."));return "ISO: "+date.toISOString()+"\n"+tr("Local: ","Local: ")+date.toLocaleString()+"\nUnix (s): "+Math.floor(date.getTime()/1000);}
  case "date-difference":if(Number.isNaN(second.getTime()))throw new Error(tr("Enter the second date.","Introduz a segunda data."));{const days=Math.abs(first-second)/86400000;return tr("Days: ","Dias: ")+Math.floor(days)+"\n"+tr("Weeks: ","Semanas: ")+(days/7).toFixed(2);}
  case "weekday-finder":return first.toLocaleDateString(pt?"pt-PT":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  case "days-in-month":return tr("Days: ","Dias: ")+new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
@@ -132,26 +148,57 @@ async function imageOperation(file){
   const w=img.naturalWidth,h=img.naturalHeight;
   if(id==="image-info")return {text:tr("Name: ","Nome: ")+file.name+"\n"+tr("Format: ","Formato: ")+(file.type||"unknown")+"\n"+tr("Dimensions: ","Dimensões: ")+w+" × "+h+" px\n"+tr("Size: ","Tamanho: ")+sizeLabel(file.size)};
   let width=w,height=h,sx=0,sy=0,sw=w,sh=h;
-  if(id==="image-resizer"){const mw=Math.max(1,Number(param("a"))||w),mh=Math.max(1,Number(param("b"))||h),ratio=Math.min(1,mw/w,mh/h);width=Math.round(w*ratio);height=Math.round(h*ratio);}
-  if(id==="image-cropper"){width=Math.max(1,Math.min(w,Number(param("a"))||Math.round(w*.75)));height=Math.max(1,Math.min(h,Number(param("b"))||Math.round(h*.75)));sx=Math.floor((w-width)/2);sy=Math.floor((h-height)/2);}
+  if(id==="image-resizer"||id==="image-compressor"){
+   const mw=Math.max(1,Number(param(id==="image-compressor"?"b":"a"))||w);
+   const mh=Math.max(1,Number(param(id==="image-compressor"?"c":"b"))||h);
+   const ratio=Math.min(1,mw/w,mh/h);
+   width=Math.max(1,Math.round(w*ratio));height=Math.max(1,Math.round(h*ratio));
+  }
+  if(id==="image-cropper"){
+   const ratioValue=param("c");
+   if(ratioValue&&ratioValue!=="custom"){
+    const [ratioWidth,ratioHeight]=ratioValue.split(":").map(Number);
+    const targetRatio=ratioWidth/ratioHeight,sourceRatio=w/h;
+    if(sourceRatio>targetRatio){sh=h;sw=Math.max(1,Math.round(h*targetRatio));sx=Math.floor((w-sw)/2);}
+    else{sw=w;sh=Math.max(1,Math.round(w/targetRatio));sy=Math.floor((h-sh)/2);}
+    width=sw;height=sh;
+   }else{
+    width=Math.max(1,Math.min(w,Number(param("a"))||Math.round(w*.75)));
+    height=Math.max(1,Math.min(h,Number(param("b"))||Math.round(h*.75)));
+    sw=width;sh=height;sx=Math.floor((w-width)/2);sy=Math.floor((h-height)/2);
+   }
+  }
   const angle=id==="image-rotate"?(Number(param("a"))||90):0;
-  if(Math.abs(angle)%180===90){const tmp=width;width=height;height=tmp;}
-  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d");if(!ctx)throw new Error(tr("Canvas is unavailable.","O canvas não está disponível."));
+  if(Math.abs(angle)%180===90){const temporary=width;width=height;height=temporary;}
+  const mime=id==="image-convert"||id==="image-compressor"?($("[data-format]")?.value||"image/webp"):(file.type==="image/png"?"image/png":"image/webp");
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext("2d");
+  if(!ctx)throw new Error(tr("Canvas is unavailable.","O canvas não está disponível."));
+  if(mime==="image/jpeg"){ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,width,height);}
   if(id==="image-grayscale")ctx.filter="grayscale(1)";
   if(id==="image-invert")ctx.filter="invert(1)";
   if(id==="image-rotate"){ctx.translate(width/2,height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);}
   else if(id==="image-flip"){
-    const direction=param("a")||"horizontal";
-    const flipX=direction==="horizontal"||direction==="both";
-    const flipY=direction==="vertical"||direction==="both";
-    ctx.translate(flipX?width:0,flipY?height:0);
-    ctx.scale(flipX?-1:1,flipY?-1:1);
-    ctx.drawImage(img,0,0,width,height);
+   const direction=param("a")||"horizontal";
+   const flipX=direction==="horizontal"||direction==="both",flipY=direction==="vertical"||direction==="both";
+   ctx.translate(flipX?width:0,flipY?height:0);ctx.scale(flipX?-1:1,flipY?-1:1);ctx.drawImage(img,0,0,width,height);
+  }else if(id==="image-cropper")ctx.drawImage(img,sx,sy,sw,sh,0,0,width,height);
+  else ctx.drawImage(img,0,0,width,height);
+  if(id==="image-watermark"){
+   const text=param("a")||"Nexauren",position=param("b")||"bottom-right",colour=param("c")||"#FFFFFF";
+   const opacity=Math.max(5,Math.min(100,Number(param("d"))||82))/100;
+   const sizePercent=Math.max(2,Math.min(15,Number(param("e"))||5));
+   const margin=Math.max(12,Math.round(Math.min(width,height)*.025));
+   ctx.filter="none";ctx.globalAlpha=opacity;
+   ctx.font="bold "+Math.max(12,Math.round(Math.min(width,height)*sizePercent/100))+"px sans-serif";
+   ctx.lineWidth=Math.max(1,Math.round(width/500));ctx.strokeStyle="rgba(0,0,0,.6)";ctx.fillStyle=colour;
+   const horizontal=position.endsWith("left")?"left":position.endsWith("right")?"right":"center";
+   const vertical=position.startsWith("top")?"top":position.startsWith("middle")||position==="center"?"middle":"bottom";
+   ctx.textAlign=horizontal;ctx.textBaseline=vertical;
+   const x=horizontal==="left"?margin:horizontal==="right"?width-margin:width/2;
+   const y=vertical==="top"?margin:vertical==="bottom"?height-margin:height/2;
+   ctx.strokeText(text,x,y,Math.max(40,width-margin*2));ctx.fillText(text,x,y,Math.max(40,width-margin*2));ctx.globalAlpha=1;
   }
-  else if(id==="image-cropper"){ctx.drawImage(img,sx,sy,sw===w?width:sw,sh===h?height:sh,0,0,width,height);}
-  else {ctx.drawImage(img,0,0,width,height);}
-  if(id==="image-watermark"){const text=param("a")||(pt?"Nexauren":"Nexauren");ctx.filter="none";ctx.fillStyle="rgba(255,255,255,.82)";ctx.strokeStyle="rgba(20,50,70,.45)";ctx.lineWidth=Math.max(1,width/450);ctx.font="bold "+Math.max(18,width/24)+"px sans-serif";ctx.textAlign="right";ctx.textBaseline="bottom";ctx.strokeText(text,width-22,height-22);ctx.fillText(text,width-22,height-22);}
-  const mime=id==="image-convert"?($("[data-format]")?.value||"image/webp"):(file.type==="image/png"&&id!=="image-compressor"?"image/png":"image/webp");
   const quality=id==="image-compressor"?Math.max(.1,Math.min(1,(Number(param("a"))||80)/100)):.86;
   const blob=await canvasBlob(canvas,mime,quality),ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
   return {text:tr("Image processed: ","Imagem processada: ")+width+" × "+height+" px\n"+tr("Format: ","Formato: ")+mime.replace("image/","").toUpperCase()+"\n"+tr("Original: ","Original: ")+sizeLabel(file.size)+"\n"+tr("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren."+ext};
@@ -285,7 +332,17 @@ async function pdfOperation(files){
   selected.forEach(page=>reordered.addPage(page));
   out=reordered;
  }else if(["pdf-split","pdf-splitter","pdf-remove-pages"].includes(id)){
-  const indices=parseRanges(param("a")||"1-"+total,total);
+  let indices;
+  if(id==="pdf-splitter"){
+   const shortcut=param("b")||"custom";
+   if(shortcut==="all")indices=Array.from({length:total},(_,index)=>index);
+   else if(shortcut==="even")indices=Array.from({length:total},(_,index)=>index).filter(index=>(index+1)%2===0);
+   else if(shortcut==="odd")indices=Array.from({length:total},(_,index)=>index).filter(index=>(index+1)%2===1);
+   else if(shortcut==="first")indices=[0];
+   else if(shortcut==="last")indices=[total-1];
+   else indices=parseRanges(param("a")||"1-"+total,total);
+  }else indices=parseRanges(param("a")||"1-"+total,total);
+  if(!indices.length)throw new Error(tr("No pages matched the selected option.","Nenhuma página corresponde à opção seleccionada."));
   if(id==="pdf-remove-pages"){if(indices.length>=total)throw new Error(tr("You cannot remove every page.","Não podes remover todas as páginas."));for(const index of [...indices].sort((a,b)=>b-a))doc.removePage(index);}
   else {const newDoc=await PDFDocument.create();const selected=await newDoc.copyPages(doc,indices);selected.forEach(page=>newDoc.addPage(page));out=newDoc;}
  }else if(id==="pdf-rotate"||id==="pdf-rotator"){pages.forEach(p=>p.setRotation(degrees((p.getRotation().angle+90)%360)));}
@@ -331,7 +388,7 @@ async function run(){
   if(kind==="image")output=await imageOperation(files[0]);
   else if(kind==="pdf")output=await pdfOperation(files);
   else if(kind==="audio")output=await audioOperation(files[0]);
-  else {const v=textInput?.value||"";if(!v.trim()&& !["uuid-generator","password-generator","random-number-generator","lorem-generator","rgb-to-hex","percentage-calculator","unit-converter","date-difference"].includes(id))throw new Error(pt?"Preenche primeiro os dados de entrada.":"Enter the input data first.");if(kind==="calculators")output={text:calculator(v)};else if(kind==="colors")output={text:colorOperation(v)};else if(kind==="dates")output={text:dateOperation(v)};else output={text:await textOperation(v)};}
+  else {const v=textInput?.value||"";if(!v.trim()&& !["uuid-generator","password-generator","random-number-generator","lorem-generator","rgb-to-hex","percentage-calculator","unit-converter","date-difference","contrast-checker","weekday-finder","days-in-month","iso-week","timestamp-converter"].includes(id))throw new Error(pt?"Preenche primeiro os dados de entrada.":"Enter the input data first.");if(kind==="calculators")output={text:calculator(v)};else if(kind==="colors")output={text:colorOperation(v)};else if(kind==="dates")output={text:dateOperation(v)};else output={text:await textOperation(v)};}
   progress(100,pt?"Concluído no teu dispositivo.":"Completed on your device.");
   result(output.text||"",output.blob||null,output.name||"nexauren-result");
   if(window.NexaurenAccount?.recordActivity)window.NexaurenAccount.recordActivity({id,title:document.querySelector("h1")?.textContent||id,kind:"tool",href:location.pathname});
