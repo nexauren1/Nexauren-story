@@ -144,6 +144,7 @@
     const preview = $("[data-qr-preview]");
     const generateButton = $("[data-generate-qr]");
     let currentPayload = "";
+    let currentSvg = "";
     const downloadPngButton = $("[data-download-png]");
     const downloadSvgButton = $("[data-download-svg]");
     const copyPayloadButton = $("[data-copy-payload]");
@@ -168,6 +169,7 @@
         delete preview.dataset.foreground;
         delete preview.dataset.background;
       }
+      currentSvg = "";
       const caption = $("[data-qr-caption]", preview);
       if (caption) caption.textContent = t("Waiting for content", "À espera de conteúdo");
     }
@@ -272,7 +274,12 @@
       try {
         const payload = buildPayload();
         await renderQr(payload, preview);
+        const svg = await window.QRCode.toString(payload, {
+          type: "svg", errorCorrectionLevel: "H", margin: 3,
+          color: { dark: preview.dataset.foreground || "#101B35", light: preview.dataset.background || "#FFFFFF" }
+        });
         currentPayload = payload;
+        currentSvg = svg;
         setActionsEnabled(true);
         $("[data-qr-caption]", preview).textContent = t("QR code ready to download","Código QR pronto para descarregar");
         setStatus(t("QR code created in this browser. Your content has not been uploaded.","Código QR criado no navegador. O teu conteúdo não foi enviado para um servidor."), "success");
@@ -297,18 +304,10 @@
       }
     });
 
-    downloadSvgButton?.addEventListener("click", async () => {
-      if (!currentPayload) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
-      try {
-        const svg = await window.QRCode.toString(currentPayload, {
-          type: "svg", errorCorrectionLevel: "H", margin: 3,
-          color: { dark: preview.dataset.foreground || "#101B35", light: preview.dataset.background || "#FFFFFF" }
-        });
-        downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "nexauren-qr-code.svg");
-        setStatus(t("SVG download started.","A transferência SVG começou."), "success");
-      } catch {
-        setStatus(t("SVG export failed. Try the PNG download.","A exportação SVG falhou. Experimenta descarregar PNG."), "error");
-      }
+    downloadSvgButton?.addEventListener("click", () => {
+      if (!currentPayload || !currentSvg) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
+      downloadBlob(new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" }), "nexauren-qr-code.svg");
+      setStatus(t("SVG download started.","A transferência SVG começou."), "success");
     });
 
     copyPayloadButton?.addEventListener("click", async () => {
