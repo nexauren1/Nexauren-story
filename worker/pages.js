@@ -83,6 +83,17 @@ function paramHtml(id,lang){
   ],"custom");
   return out+'</div>';
  }
+ if(id==="pdf-rotator"){
+  out+=select("a",pt?"Ângulo de rotação":"Rotation angle",[
+   ["90",pt?"90° à direita":"90° clockwise"],["180","180°"],["270",pt?"90° à esquerda":"90° counter-clockwise"]
+  ],"90");
+  out+=field("b",pt?"Páginas (vazio = todas)":"Pages (blank = all)","text",'placeholder="1-3,5"',"");
+  return out+'</div>';
+ }
+ if(id==="pdf-info"){
+  out+='<label class="field-label"><span>'+(pt?"Formato do relatório":"Report format")+'</span><select data-report-format><option value="json">JSON</option><option value="csv">CSV</option></select></label>';
+  return out+'</div>';
+ }
  if(id==="text-case-converter"){
   out+=select("a",pt?"Formato de saída":"Output format",[
    ["camelCase","camelCase"],["PascalCase","PascalCase"],["snake_case","snake_case"],
@@ -149,17 +160,18 @@ function paramHtml(id,lang){
  };
  const needA=Object.hasOwn(A,id);
  const needB=["image-resizer","audio-cutter","random-number-generator","percentage-calculator","date-difference"].includes(id);
- const needC=id==="random-number-generator";
+ const needC=["random-number-generator","image-resizer"].includes(id);
  if(id==="pdf-compressor"){
   out+=field("a",pt?"Qualidade JPEG (40–90)":"JPEG quality (40–90)","number",'min="40" max="90" step="5"',"65");
   out+=field("b",pt?"Resolução (0,8–2×)":"Resolution (0.8–2×)","number",'min="0.8" max="2" step="0.1"',"1.4");
  }
  if(needA){
   const type=["date-difference","weekday-finder","days-in-month","iso-week"].includes(id)?"date":id==="timestamp-converter"?"number":id==="audio-cutter"||id==="audio-volume"||id==="audio-speed"||id==="percentage-calculator"||id==="random-number-generator"||id==="password-generator"||id==="lorem-generator"||id==="image-rotate"||id==="image-resizer"||id==="pdf-duplicate-page"?"number":"text";
-  out+=field("a",A[id],type,type==="number"?'step="any"':"",id==="percentage-calculator"||id==="random-number-generator"||id==="audio-speed"||id==="image-resizer"?"1":"");
+  out+=field("a",A[id],type,type==="number"?'step="any"':"",id==="percentage-calculator"||id==="random-number-generator"||id==="audio-speed"?"1":id==="image-resizer"?"1920":"");
  }
  if(needB)out+=field("b",B[id],id==="date-difference"?"date":"number",id==="date-difference"?"":'step="any"',"");
- if(needC)out+=field("c",pt?"Quantidade":"Count","number",'min="1" max="100" step="1"',"10");
+ if(id==="image-resizer")out+=field("c",pt?"Qualidade (40–100)":"Quality (40–100)","number",'min="40" max="100" step="5"',"80");
+ else if(needC)out+=field("c",pt?"Quantidade":"Count","number",'min="1" max="100" step="1"',"10");
  return out+'</div>';
 }
 function toolPage(t,lang){
