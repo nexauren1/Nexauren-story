@@ -19,8 +19,15 @@ const ptHome=await readFile("dist/pt/index.html","utf8").catch(()=> "");
 if(!home.includes("Hello. What would you like to"))errors.push("English homepage is not visitor-first.");
 if(!ptHome.includes("Olá. O que gostarias de"))errors.push("Portuguese homepage is not visitor-first.");
 if(!home.includes('href="/nexauren-symbol.svg"')||!ptHome.includes('href="/nexauren-symbol.svg"'))errors.push("Homepage is missing the canonical Nexauren symbol.");
+for(const slug of ["about","contact","privacy","terms","cookies","faq","story","app-development","legal-notice"]){
+  for(const [path,lang] of [["/"+slug,"en"],["/pt/"+slug,"pt"]]){
+    const html=renderSitePage(path,lang,active,translations);
+    if(typeof html!=="string"||!html.includes("<!doctype html>"))errors.push("Information page did not render: "+path);
+  }
+}
 const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=> "");
 for(const tool of active.tools)if(!sitemap.includes("nexaurenstory.com"+tool.path+"/"))errors.push("Sitemap missing "+tool.path);
+for(const slug of ["about","contact","privacy","terms","cookies","faq","story","app-development","legal-notice"])for(const prefix of ["","pt/"])if(!sitemap.includes("https://nexaurenstory.com/"+prefix+slug+"/"))errors.push("Sitemap missing information page /"+prefix+slug+"/");
 
 for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/pt/apps","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"],["/contact","en"],["/pt/privacy","pt"]]){
   const html=renderSitePage(path,lang,active,translations);
