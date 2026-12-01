@@ -130,7 +130,7 @@ function dateOperation(v){
  const first=new Date(firstValue||new Date().toISOString().slice(0,10)),second=new Date(secondValue);
  if(id!=="timestamp-converter"&&Number.isNaN(first.getTime()))throw new Error(tr("Enter a valid date.","Introduz uma data válida."));
  switch(id){
- case "timestamp-converter":{const n=Number(param("a")||v.trim());if(!Number.isFinite(n))throw new Error(tr("Enter a Unix timestamp in seconds or milliseconds.","Introduz um timestamp Unix em segundos ou milissegundos."));const date=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(date.getTime()))throw new Error(tr("Timestamp out of range.","Timestamp fora do intervalo válido."));return "ISO: "+date.toISOString()+"\n"+tr("Local: ","Local: ")+date.toLocaleString()+"\nUnix (s): "+Math.floor(date.getTime()/1000);}
+ case "timestamp-converter":{const raw=param("a")||v.trim();if(!raw)throw new Error(tr("Enter a Unix timestamp in seconds or milliseconds.","Introduz um timestamp Unix em segundos ou milissegundos."));const n=Number(raw);if(!Number.isFinite(n))throw new Error(tr("Enter a valid Unix timestamp.","Introduz um timestamp Unix válido."));const date=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(date.getTime()))throw new Error(tr("Timestamp out of range.","Timestamp fora do intervalo válido."));return "ISO: "+date.toISOString()+"\n"+tr("Local: ","Local: ")+date.toLocaleString()+"\nUnix (s): "+Math.floor(date.getTime()/1000);}
  case "date-difference":if(Number.isNaN(second.getTime()))throw new Error(tr("Enter the second date.","Introduz a segunda data."));{const days=Math.abs(first-second)/86400000;return tr("Days: ","Dias: ")+Math.floor(days)+"\n"+tr("Weeks: ","Semanas: ")+(days/7).toFixed(2);}
  case "weekday-finder":return first.toLocaleDateString(pt?"pt-PT":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  case "days-in-month":return tr("Days: ","Dias: ")+new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
@@ -170,7 +170,7 @@ async function imageOperation(file){
   }
   const angle=id==="image-rotate"?(Number(param("a"))||90):0;
   if(Math.abs(angle)%180===90){const temporary=width;width=height;height=temporary;}
-  const mime=id==="image-convert"||id==="image-compressor"?($("[data-format]")?.value||"image/webp"):(file.type==="image/png"?"image/png":"image/webp");
+  const mime=kind==="image"&&!["image-info","image-base64"].includes(id)?($("[data-format]")?.value||"image/webp"):(file.type==="image/png"?"image/png":"image/webp");
   const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext("2d");
   if(!ctx)throw new Error(tr("Canvas is unavailable.","O canvas não está disponível."));
@@ -397,6 +397,19 @@ async function run(){
 }
 form?.addEventListener("submit",event=>{event.preventDefault();run();});
 fileInput?.addEventListener("change",()=>{const files=[...fileInput.files];if(fileName)fileName.textContent=files.length?files.map(f=>f.name+" ("+sizeLabel(f.size)+")").join(", "):(pt?"Seleciona ou arrasta o ficheiro":"Choose or drop your file");result("",null);error.hidden=true;});
-copy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(currentText);copy.textContent=pt?"Copiado":"Copied";setTimeout(()=>copy.textContent=pt?"Copiar resultado":"Copy result",1100);}catch{showError(pt?"Não foi possível copiar.":"Could not copy the result.");}});
+copy?.addEventListener("click",async()=>{
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(currentText);
+  else{
+   const field=document.createElement("textarea");field.value=currentText;field.setAttribute("readonly","");
+   field.style.position="fixed";field.style.opacity="0";field.style.left="-9999px";
+   document.body.append(field);field.select();
+   const copied=document.execCommand("copy");field.remove();
+   if(!copied)throw new Error("Copy command unavailable");
+  }
+  copy.textContent=pt?"Copiado":"Copied";
+  setTimeout(()=>copy.textContent=pt?"Copiar resultado":"Copy result",1100);
+ }catch{showError(pt?"Não foi possível copiar.":"Could not copy the result.");}
+});
 $("[data-reset]")?.addEventListener("click",()=>{form.reset();if(fileName)fileName.textContent=pt?"Seleciona ou arrasta o ficheiro":"Choose or drop your file";result("",null);error.hidden=true;progress(0,pt?"Pronto para começar":"Ready to start");});
 })();
