@@ -33,6 +33,45 @@ if(!pagesSource.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js
 if(!buildSource.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"))throw new Error("Static pages are missing the AdSense site code injection.");
 for(const feature of ["indexedDBLocalPersistence","browserLocalPersistence","getApps()","getRedirectResult","auth/account-exists-with-different-credential"])if(!dynamicQrSource.includes(feature))throw new Error("Missing dynamic QR authentication feature: "+feature);
 for(const feature of ["ensureQrEngine","ensureQrScanner","/vendor/qrcode.min.js","/vendor/jsQR.js"])if(!qrToolsSource.includes(feature))throw new Error("Missing local QR engine loader: "+feature);
+if(!qrToolsSource.includes("setActionsEnabled(true)")||!qrToolsSource.includes("setActionsEnabled(false)"))throw new Error("QR generator download and copy actions are not enabled/cleared with the preview state.");
+if(!qrToolsSource.includes("downloadBlob(dataUrlToBlob(image.src)")||!qrToolsSource.includes("setActionsEnabled(true)"))throw new Error("Static QR PNG export is not using the mobile-safe download helper.");
+if(!qrDynamicSource.includes("downloadDataUrl(lastPng")||!qrDynamicSource.includes("downloadDataUrl(image.src"))throw new Error("Dynamic QR downloads are not using the shared safe export path.");
+if(!engineSource.includes('if(id==="contrast-checker")')||!engineSource.includes('rgbChannels(param("b"))'))throw new Error("Contrast checker does not read both colour controls.");
+if(!engineSource.includes('shortcut==="even"')||!engineSource.includes('shortcut==="odd"')||!engineSource.includes('shortcut==="last"'))throw new Error("PDF splitter shortcuts are not implemented.");
+if(!engineSource.includes('id==="image-compressor"')||!engineSource.includes('id==="image-watermark"'))throw new Error("Image compressor or watermark processing is missing.");
+if(!engineSource.includes("document.execCommand(\"copy\")"))throw new Error("Text result copy fallback is missing.");
+if(!engineSource.includes('uploadPanel.addEventListener("drop"')||!engineSource.includes('new DataTransfer()'))throw new Error("File upload panels are missing drag-and-drop support.");
+const uploadStyles=await readFile("public/site-static.css","utf8");
+if(!uploadStyles.includes(".upload-panel.is-dragging"))throw new Error("File upload panels are missing drag-over feedback.");
+
+const generatedTool=(id)=>{const tool=active.tools.find(item=>item.id===id);if(!tool)throw new Error("Unknown test tool: "+id);return renderSitePage(tool.path,"en",active,translations);};
+const contrastPage=generatedTool("contrast-checker");
+if(!contrastPage.includes('type="color"')||contrastPage.includes("data-main-input"))throw new Error("Contrast checker should expose two colour inputs instead of a text area.");
+const cropPage=generatedTool("image-cropper");
+if(!cropPage.includes('data-param="c"')||!cropPage.includes('data-format'))throw new Error("Image cropper is missing aspect-ratio or export-format controls.");
+const compressorPage=generatedTool("image-compressor");
+if(!compressorPage.includes('data-param="b"')||!compressorPage.includes('data-param="c"')||!compressorPage.includes('data-format'))throw new Error("Image compressor is missing dimensions or output-format controls.");
+const watermarkPage=generatedTool("image-watermark");
+for(const key of ["a","b","c","d","e"])if(!watermarkPage.includes('data-param="'+key+'"'))throw new Error("Image watermark is missing the "+key+" control.");
+if(!watermarkPage.includes('data-format'))throw new Error("Image watermark is missing output-format control.");
+const pdfSplitterPage=generatedTool("pdf-splitter");
+for(const shortcut of ['value="all"','value="even"','value="odd"','value="first"','value="last"'])if(!pdfSplitterPage.includes(shortcut))throw new Error("PDF splitter is missing shortcut "+shortcut+".");
+const replacePage=generatedTool("text-find-replace");
+for(const key of ["c","d","e"])if(!replacePage.includes('data-param="'+key+'" type="checkbox"'))throw new Error("Find and replace is missing option "+key+".");
+const unitPage=generatedTool("unit-converter");
+if(!unitPage.includes('data-param="b"')||!unitPage.includes("Kilometres → Miles"))throw new Error("Unit converter is missing its supported conversion selector.");
+const datePage=generatedTool("date-difference");
+if(!datePage.includes('data-param="a" type="date"')||!datePage.includes('data-param="b" type="date"'))throw new Error("Date difference is missing its two date inputs.");
+const resizePage=generatedTool("image-resizer");
+if(!resizePage.includes('data-param="a"')||!resizePage.includes('data-param="b"')||!resizePage.includes('data-param="c"')||!resizePage.includes('data-format'))throw new Error("Image resizer is missing dimension, quality or format controls.");
+const rotatePage=generatedTool("pdf-rotator");
+for(const angle of ['value="90"','value="180"','value="270"'])if(!rotatePage.includes(angle))throw new Error("PDF rotator is missing angle "+angle+".");
+if(!rotatePage.includes('data-param="b"'))throw new Error("PDF rotator is missing its page-range control.");
+const pdfInfoPage=generatedTool("pdf-info");
+if(!pdfInfoPage.includes('data-report-format')||!engineSource.includes('text/csv;charset=utf-8')||!engineSource.includes('application/json;charset=utf-8'))throw new Error("PDF information reports are missing JSON/CSV export.");
+if(!engineSource.includes('Calendar months:'))throw new Error("Date difference is missing calendar-month output.");
+
+
 if(!engineSource.includes('if(id==="pdf-compressor")return compressPdf(files[0])'))throw new Error("PDF compressor is listed without an implementation.");
 if(!engineSource.includes("async function compressPdf(file)"))throw new Error("PDF compression routine is missing.");
 for(const dependency of ["qrcode/lib/browser.js","jsqr/dist/jsQR.js","pdf-lib/dist/pdf-lib.min.js","pdfjs-dist/build/pdf.mjs","pdfjs-dist/build/pdf.worker.mjs"])if(!buildSource.includes("node_modules/"+dependency))throw new Error("Browser vendor dependency is not copied by the build: "+dependency);

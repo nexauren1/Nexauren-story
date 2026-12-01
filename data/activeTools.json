@@ -127,7 +127,7 @@
     {
       "id": "image-resizer",
       "name": "Compressor e redimensionador de imagens",
-      "description": "Comprime imagens JPG, PNG e WebP, ajusta dimensões e proporções e controla a qualidade antes de exportar.",
+      "description": "Comprime e redimensiona imagens JPG, PNG e WebP, ajusta dimensões máximas, preserva a proporção, controla a qualidade e escolhe o formato de exportação.",
       "category": "image",
       "path": "/tools/image-resizer",
       "icon": "↔",
@@ -136,7 +136,7 @@
     {
       "id": "image-cropper",
       "name": "Cortar imagem",
-      "description": "Recorta por coordenadas ou proporções rápidas (1:1, 4:5, 16:9 e 3:2), com pré-visualização e exportação PNG, JPG ou WebP.",
+      "description": "Recorta o centro da imagem ou aplica proporções rápidas (1:1, 4:5, 16:9 e 3:2). Permite escolher o formato PNG, JPG ou WebP.",
       "category": "image",
       "path": "/tools/image-cropper",
       "icon": "⌗",
@@ -181,7 +181,7 @@
     {
       "id": "text-toolbox",
       "name": "Caixa de ferramentas de texto",
-      "description": "Analisa palavras, caracteres, linhas e tempo de leitura. Inclui 14 operações de formatação, limpeza, ordenação, pesquisa e análise.",
+      "description": "Conta palavras, caracteres e linhas, limpa espaços repetidos e linhas vazias e indica o número de linhas únicas.",
       "category": "text",
       "path": "/tools/text-toolbox",
       "icon": "T",
@@ -190,7 +190,7 @@
     {
       "id": "audio-cutter",
       "name": "Cortar áudio",
-      "description": "Corta intervalos com pré-visualização, fades de entrada e saída, controlo de volume e exportação WAV.",
+      "description": "Corta um intervalo do ficheiro de áudio e exporta o resultado em WAV PCM.",
       "category": "audio",
       "path": "/tools/audio-cutter",
       "icon": "◖",
@@ -199,7 +199,7 @@
     {
       "id": "audio-normalizer",
       "name": "Normalizar volume",
-      "description": "Analisa o pico real, define o nível de saída, limita a amplificação e exporta em estéreo ou mono.",
+      "description": "Ajusta automaticamente o pico do áudio para um nível de saída consistente, limita a amplificação e preserva os canais de origem.",
       "category": "audio",
       "path": "/tools/audio-normalizer",
       "icon": "≋",
@@ -784,7 +784,7 @@
     {
       "id": "date-difference",
       "name": "Diferença entre datas",
-      "description": "Calcula dias, semanas e meses entre datas.",
+      "description": "Calcula dias, semanas e meses de calendário entre duas datas.",
       "category": "dates",
       "path": "/tools/date-difference",
       "icon": "Δ",

@@ -62,25 +62,52 @@
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = filename;
+    anchor.style.position = "fixed";
+    anchor.style.left = "-9999px";
     document.body.append(anchor);
     anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+    window.setTimeout(() => {
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }, 30000);
   }
 
-  function copyText(value) {
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(",", 2);
+    if (parts.length !== 2 || !parts[0].startsWith("data:")) {
+      throw new Error("The generated image is not a valid data URL.");
+    }
+    const mime = (parts[0].match(/^data:([^;]+)/) || [])[1] || "application/octet-stream";
+    const binary = parts[0].includes(";base64")
+      ? atob(parts[1])
+      : decodeURIComponent(parts[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return new Blob([bytes], { type: mime });
+  }
+
+  async function copyText(value) {
     if (navigator.clipboard?.writeText) {
-      return navigator.clipboard.writeText(value);
+      try {
+        await navigator.clipboard.writeText(value);
+        return;
+      } catch {
+        // Fall back when clipboard permissions are denied by the browser.
+      }
     }
     const field = document.createElement("textarea");
     field.value = value;
+    field.setAttribute("readonly", "");
     field.style.position = "fixed";
     field.style.opacity = "0";
+    field.style.left = "-9999px";
     document.body.append(field);
     field.select();
     const copied = document.execCommand("copy");
     field.remove();
-    return copied ? Promise.resolve() : Promise.reject(new Error("Copy is unavailable"));
+    if (!copied) throw new Error("Copy is unavailable");
   }
 
   async function renderQr(payload, preview) {
@@ -124,6 +151,35 @@
     const preview = $("[data-qr-preview]");
     const generateButton = $("[data-generate-qr]");
     let currentPayload = "";
+    let currentSvg = "";
+    const downloadPngButton = $("[data-download-png]");
+    const downloadSvgButton = $("[data-download-svg]");
+    const copyPayloadButton = $("[data-copy-payload]");
+
+    function setActionsEnabled(enabled) {
+      [downloadPngButton, downloadSvgButton, copyPayloadButton]
+        .filter(Boolean)
+        .forEach((button) => { button.disabled = !enabled; });
+    }
+
+    function clearPreview() {
+      const image = $("[data-qr-image]", preview);
+      const placeholder = $("[data-qr-placeholder]", preview);
+      if (image) {
+        image.removeAttribute("src");
+        image.classList.remove("is-ready");
+      }
+      if (placeholder) placeholder.hidden = false;
+      if (preview) {
+        delete preview.dataset.payload;
+        delete preview.dataset.png;
+        delete preview.dataset.foreground;
+        delete preview.dataset.background;
+      }
+      currentSvg = "";
+      const caption = $("[data-qr-caption]", preview);
+      if (caption) caption.textContent = t("Waiting for content", "À espera de conteúdo");
+    }
 
     function buildPayload() {
       const get = (id) => $("#" + id)?.value?.trim() || "";
@@ -207,49 +263,61 @@
       }
     });
     updateKind();
-    form?.addEventListener("reset", () => window.setTimeout(updateKind, 0));
+    setActionsEnabled(false);
+    form?.addEventListener("reset", () => window.setTimeout(() => {
+      currentPayload = "";
+      setActionsEnabled(false);
+      clearPreview();
+      updateKind();
+    }, 0));
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       generateButton.disabled = true;
+      currentPayload = "";
+      setActionsEnabled(false);
+      clearPreview();
       setStatus(t("Preparing your QR code…","A preparar o teu código QR…"), "busy");
       try {
-        currentPayload = buildPayload();
-        await renderQr(currentPayload, preview);
+        const payload = buildPayload();
+        await renderQr(payload, preview);
+        const svg = await window.QRCode.toString(payload, {
+          type: "svg", errorCorrectionLevel: "H", margin: 3,
+          color: { dark: preview.dataset.foreground || "#101B35", light: preview.dataset.background || "#FFFFFF" }
+        });
+        currentPayload = payload;
+        currentSvg = svg;
+        setActionsEnabled(true);
         $("[data-qr-caption]", preview).textContent = t("QR code ready to download","Código QR pronto para descarregar");
         setStatus(t("QR code created in this browser. Your content has not been uploaded.","Código QR criado no navegador. O teu conteúdo não foi enviado para um servidor."), "success");
       } catch (error) {
+        currentPayload = "";
+        setActionsEnabled(false);
+        clearPreview();
         setStatus(error instanceof Error ? error.message : t("The QR code could not be created.","Não foi possível criar o código QR."), "error");
       } finally {
         generateButton.disabled = false;
       }
     });
 
-    $("[data-download-png]")?.addEventListener("click", () => {
+    downloadPngButton?.addEventListener("click", () => {
       const image = $("[data-qr-image]", preview);
       if (!currentPayload || !image?.src) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
-      const anchor = document.createElement("a");
-      anchor.href = image.src;
-      anchor.download = "nexauren-qr-code.png";
-      anchor.click();
-      setStatus(t("PNG download started.","A transferência PNG começou."), "success");
-    });
-
-    $("[data-download-svg]")?.addEventListener("click", async () => {
-      if (!currentPayload) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
       try {
-        const svg = await window.QRCode.toString(currentPayload, {
-          type: "svg", errorCorrectionLevel: "H", margin: 3,
-          color: { dark: preview.dataset.foreground || "#101B35", light: preview.dataset.background || "#FFFFFF" }
-        });
-        downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "nexauren-qr-code.svg");
-        setStatus(t("SVG download started.","A transferência SVG começou."), "success");
+        downloadBlob(dataUrlToBlob(image.src), "nexauren-qr-code.png");
+        setStatus(t("PNG download started.","A transferência PNG começou."), "success");
       } catch {
-        setStatus(t("SVG export failed. Try the PNG download.","A exportação SVG falhou. Experimenta descarregar PNG."), "error");
+        setStatus(t("PNG export failed. Generate the QR code again and retry.","A exportação PNG falhou. Gera novamente o QR Code e tenta outra vez."), "error");
       }
     });
 
-    $("[data-copy-payload]")?.addEventListener("click", async () => {
+    downloadSvgButton?.addEventListener("click", () => {
+      if (!currentPayload || !currentSvg) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
+      downloadBlob(new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" }), "nexauren-qr-code.svg");
+      setStatus(t("SVG download started.","A transferência SVG começou."), "success");
+    });
+
+    copyPayloadButton?.addEventListener("click", async () => {
       if (!currentPayload) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
       try { await copyText(currentPayload); setStatus(t("QR content copied.","Conteúdo do QR copiado."), "success"); }
       catch { setStatus(t("The content could not be copied.","Não foi possível copiar o conteúdo."), "error"); }
@@ -268,6 +336,7 @@
     const stopButton = $("[data-stop-camera]");
     let stream = null;
     let animationId = 0;
+    let lastScanAt = 0;
     let lastResult = "";
 
     function showResult(value) {
@@ -340,26 +409,34 @@
       if (stopButton) stopButton.hidden = true;
     }
 
-    async function scanFrame() {
+    function scanFrame(timestamp = 0) {
       if (!stream || !video || video.readyState < 2) {
+        lastScanAt = 0;
         animationId = requestAnimationFrame(scanFrame);
         return;
       }
-      try {
-        const width = video.videoWidth;
-        const height = video.videoHeight;
-        canvas.width = width;
-        canvas.height = height;
-        context.drawImage(video, 0, 0, width, height);
-        const pixels = context.getImageData(0, 0, width, height);
-        const code = window.jsQR(pixels.data, width, height, { inversionAttempts: "attemptBoth" });
-        if (code) {
-          showResult(code.data);
-          stopCamera();
-          return;
+      // Throttle decoding and downscale camera frames to avoid excessive mobile CPU use.
+      if (timestamp - lastScanAt >= 140) {
+        lastScanAt = timestamp;
+        try {
+          const sourceWidth = video.videoWidth;
+          const sourceHeight = video.videoHeight;
+          const scale = Math.min(1, 1280 / Math.max(sourceWidth, sourceHeight));
+          const width = Math.max(1, Math.round(sourceWidth * scale));
+          const height = Math.max(1, Math.round(sourceHeight * scale));
+          canvas.width = width;
+          canvas.height = height;
+          context.drawImage(video, 0, 0, width, height);
+          const pixels = context.getImageData(0, 0, width, height);
+          const code = window.jsQR(pixels.data, width, height, { inversionAttempts: "attemptBoth" });
+          if (code) {
+            showResult(code.data);
+            stopCamera();
+            return;
+          }
+        } catch {
+          // Keep the scanner active; the user can stop it with the visible button.
         }
-      } catch {
-        // Keep the scanner active; the user can stop it with the visible button.
       }
       animationId = requestAnimationFrame(scanFrame);
     }
@@ -387,6 +464,7 @@
         cameraButton.disabled = true;
         stopButton.hidden = false;
         setStatus(t("Camera active. Point it at a QR code.","Câmara ativa. Aponta-a para um QR Code."), "busy");
+        lastScanAt = 0;
         animationId = requestAnimationFrame(scanFrame);
       } catch (error) {
         stopCamera();
