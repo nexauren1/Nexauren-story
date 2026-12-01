@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getAuth, onAuthStateChanged, setPersistence,
+  getAuth, onAuthStateChanged, setPersistence, getIdToken,
   indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signInWithPopup, signInWithRedirect, linkWithPopup, linkWithRedirect,
@@ -416,6 +416,7 @@ function renderVerificationRequired(user) {
     try {
       await reload(user);
       if (user.emailVerified) {
+        await getIdToken(user, true);
         authMessage = t("Email verified. Your account is ready.", "E-mail confirmado. A tua conta está pronta.");
         authMessageIsError = false;
         await handleAuthState(user);
