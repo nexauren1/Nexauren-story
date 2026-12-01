@@ -10,7 +10,7 @@ const STATIC_TOOL_PAGES = new Set([
   "uid-generator",
   "wifi-qr-code-generator"
 ]);
-const INFORMATION_PAGES = new Set(["about","contact","privacy","terms","cookies","faq","story","app-development"]);
+const INFORMATION_PAGES = new Set(["about","contact","privacy","terms","cookies","faq","story","app-development","legal-notice"]);
 let siteDataCache;
 
 function json(data,status=200,extra={}) {
@@ -109,7 +109,8 @@ function addSecurityHeaders(response,request) {
 function routeForWorker(pathname){
   const normalized=normalizePath(pathname);
   const local=normalized==="/pt" ? "/" : normalized.startsWith("/pt/") ? normalized.slice(3)||"/" : normalized;
-  if(["/tools","/apps","/account"].includes(local)||INFORMATION_PAGES.has(local.slice(1))&&local==="/"+local.slice(1))return true;
+  const informationSlug=local.startsWith("/")?local.slice(1):local;
+  if(["/tools","/apps","/account"].includes(local)||INFORMATION_PAGES.has(informationSlug))return true;
   if(local.startsWith("/tools/")){
     const slug=local.split("/")[2]||"";
     return !STATIC_TOOL_PAGES.has(slug);
