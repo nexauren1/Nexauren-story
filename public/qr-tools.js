@@ -62,10 +62,30 @@
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = filename;
+    anchor.style.position = "fixed";
+    anchor.style.left = "-9999px";
     document.body.append(anchor);
     anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+    window.setTimeout(() => {
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }, 30000);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(",", 2);
+    if (parts.length !== 2 || !parts[0].startsWith("data:")) {
+      throw new Error("The generated image is not a valid data URL.");
+    }
+    const mime = (parts[0].match(/^data:([^;]+)/) || [])[1] || "application/octet-stream";
+    const binary = parts[0].includes(";base64")
+      ? atob(parts[1])
+      : decodeURIComponent(parts[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return new Blob([bytes], { type: mime });
   }
 
   function copyText(value) {
@@ -124,6 +144,33 @@
     const preview = $("[data-qr-preview]");
     const generateButton = $("[data-generate-qr]");
     let currentPayload = "";
+    const downloadPngButton = $("[data-download-png]");
+    const downloadSvgButton = $("[data-download-svg]");
+    const copyPayloadButton = $("[data-copy-payload]");
+
+    function setActionsEnabled(enabled) {
+      [downloadPngButton, downloadSvgButton, copyPayloadButton]
+        .filter(Boolean)
+        .forEach((button) => { button.disabled = !enabled; });
+    }
+
+    function clearPreview() {
+      const image = $("[data-qr-image]", preview);
+      const placeholder = $("[data-qr-placeholder]", preview);
+      if (image) {
+        image.removeAttribute("src");
+        image.classList.remove("is-ready");
+      }
+      if (placeholder) placeholder.hidden = false;
+      if (preview) {
+        delete preview.dataset.payload;
+        delete preview.dataset.png;
+        delete preview.dataset.foreground;
+        delete preview.dataset.background;
+      }
+      const caption = $("[data-qr-caption]", preview);
+      if (caption) caption.textContent = t("Waiting for content", "À espera de conteúdo");
+    }
 
     function buildPayload() {
       const get = (id) => $("#" + id)?.value?.trim() || "";
@@ -207,35 +254,50 @@
       }
     });
     updateKind();
-    form?.addEventListener("reset", () => window.setTimeout(updateKind, 0));
+    setActionsEnabled(false);
+    form?.addEventListener("reset", () => window.setTimeout(() => {
+      currentPayload = "";
+      setActionsEnabled(false);
+      clearPreview();
+      updateKind();
+    }, 0));
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       generateButton.disabled = true;
+      currentPayload = "";
+      setActionsEnabled(false);
+      clearPreview();
       setStatus(t("Preparing your QR code…","A preparar o teu código QR…"), "busy");
       try {
-        currentPayload = buildPayload();
-        await renderQr(currentPayload, preview);
+        const payload = buildPayload();
+        await renderQr(payload, preview);
+        currentPayload = payload;
+        setActionsEnabled(true);
         $("[data-qr-caption]", preview).textContent = t("QR code ready to download","Código QR pronto para descarregar");
         setStatus(t("QR code created in this browser. Your content has not been uploaded.","Código QR criado no navegador. O teu conteúdo não foi enviado para um servidor."), "success");
       } catch (error) {
+        currentPayload = "";
+        setActionsEnabled(false);
+        clearPreview();
         setStatus(error instanceof Error ? error.message : t("The QR code could not be created.","Não foi possível criar o código QR."), "error");
       } finally {
         generateButton.disabled = false;
       }
     });
 
-    $("[data-download-png]")?.addEventListener("click", () => {
+    downloadPngButton?.addEventListener("click", () => {
       const image = $("[data-qr-image]", preview);
       if (!currentPayload || !image?.src) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
-      const anchor = document.createElement("a");
-      anchor.href = image.src;
-      anchor.download = "nexauren-qr-code.png";
-      anchor.click();
-      setStatus(t("PNG download started.","A transferência PNG começou."), "success");
+      try {
+        downloadBlob(dataUrlToBlob(image.src), "nexauren-qr-code.png");
+        setStatus(t("PNG download started.","A transferência PNG começou."), "success");
+      } catch {
+        setStatus(t("PNG export failed. Generate the QR code again and retry.","A exportação PNG falhou. Gera novamente o QR Code e tenta outra vez."), "error");
+      }
     });
 
-    $("[data-download-svg]")?.addEventListener("click", async () => {
+    downloadSvgButton?.addEventListener("click", async () => {
       if (!currentPayload) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
       try {
         const svg = await window.QRCode.toString(currentPayload, {
@@ -249,7 +311,7 @@
       }
     });
 
-    $("[data-copy-payload]")?.addEventListener("click", async () => {
+    copyPayloadButton?.addEventListener("click", async () => {
       if (!currentPayload) return setStatus(t("Generate a QR code first.","Gera primeiro um código QR."), "error");
       try { await copyText(currentPayload); setStatus(t("QR content copied.","Conteúdo do QR copiado."), "success"); }
       catch { setStatus(t("The content could not be copied.","Não foi possível copiar o conteúdo."), "error"); }
