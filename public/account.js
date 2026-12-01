@@ -4,7 +4,7 @@ import {
   indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signInWithPopup, signInWithRedirect, linkWithPopup, linkWithRedirect,
-  getRedirectResult, GoogleAuthProvider, sendPasswordResetEmail, signOut
+  getRedirectResult, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification, reload, signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc, getDocs, collection, query,
@@ -65,6 +65,10 @@ function readableError(error) {
     "auth/unauthorized-domain": t("This domain is not authorised in Firebase Authentication.", "Este domínio não está autorizado no Firebase Authentication."),
     "auth/operation-not-allowed": t("This sign-in method is not enabled in Firebase.", "Este método de autenticação não está activo no Firebase."),
     "auth/network-request-failed": t("Connection failed. Check your internet connection.", "Falha de ligação. Verifica a Internet."),
+    "auth/web-storage-unsupported": t("This browser cannot complete secure Google sign-in. Open Nexauren in Chrome or another supported browser.", "Este navegador não consegue concluir o acesso seguro com Google. Abre a Nexauren no Chrome ou noutro navegador compatível."),
+    "auth/cancelled-popup-request": t("Another sign-in window is already open. Close it and try again.", "Já existe outra janela de acesso aberta. Fecha-a e tenta novamente."),
+    "auth/auth-domain-config-required": t("Google sign-in is not configured correctly for this site. Check Firebase Authentication settings.", "O acesso Google não está configurado correctamente para este site. Verifica as definições do Firebase Authentication."),
+    "auth/invalid-api-key": t("Firebase rejected the site API key. Check the project configuration.", "O Firebase rejeitou a chave API do site. Verifica a configuração do projecto."),
     "permission-denied": t("Your session is active, but Firestore rules denied access to account data.", "A sessão está activa, mas as regras do Firestore bloquearam o acesso aos dados da conta."),
     "unavailable": t("Your session is active, but the data service is temporarily unavailable.", "A sessão está activa, mas o serviço de dados está temporariamente indisponível."),
     "failed-precondition": t("Your session is active, but Firestore needs configuration before it can load this data.", "A sessão está activa, mas o Firestore precisa de configuração para carregar estes dados.")
@@ -157,7 +161,7 @@ async function toggleFavorite(button) {
   const id = button.dataset.favoriteId;
   if (!id) return;
 
-  if (!currentUser) {
+  if (!currentUser || (currentUser.providerData.some(provider => provider.providerId === "password") && !currentUser.emailVerified)) {
     setMessage(t(
       "Sign in to synchronise favourites across your devices.",
       "Inicia sessão para sincronizar os favoritos entre dispositivos."
@@ -185,7 +189,7 @@ async function toggleFavorite(button) {
 }
 
 async function recordActivity(item) {
-  if (!currentUser) return;
+  if (!currentUser || (currentUser.providerData.some(provider => provider.providerId === "password") && !currentUser.emailVerified)) return;
   try {
     await addDoc(collection(db, "users", currentUser.uid, "toolHistory"), {
       id: item.id || "page",
@@ -201,7 +205,7 @@ async function recordActivity(item) {
 
 window.NexaurenAccount = {
   recordActivity,
-  isSignedIn: () => Boolean(auth.currentUser)
+  isSignedIn: () => Boolean(auth.currentUser && (!auth.currentUser.providerData.some(provider => provider.providerId === "password") || auth.currentUser.emailVerified))
 };
 
 function messageMarkup() {
@@ -300,11 +304,22 @@ function renderSignedOut() {
     try {
       await persistenceReady;
       if (mode === "register") {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        await sendEmailVerification(credential.user);
+        authMessage = t("Confirmation email sent. Open the link before using account features.", "E-mail de confirmação enviado. Abre o link antes de utilizar as funções da conta.");
+        authMessageIsError = false;
+        renderVerificationRequired(credential.user);
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        await reload(credential.user);
+        if (credential.user.providerData.some(provider => provider.providerId === "password") && !credential.user.emailVerified) {
+          authMessage = t("This email address is not verified yet. Confirm it to unlock your account.", "Este endereço ainda não foi confirmado. Confirma-o para desbloquear a tua conta.");
+          authMessageIsError = false;
+          renderVerificationRequired(credential.user);
+        } else {
+          setMessage(t("Session confirmed. Loading your account…", "Sessão confirmada. A carregar a tua conta…"));
+        }
       }
-      setMessage(t("Session confirmed. Loading your account…", "Sessão confirmada. A carregar a tua conta…"));
     } catch (error) {
       setMessage(readableError(error), true);
     } finally {
@@ -357,6 +372,76 @@ function renderSignedOut() {
       setMessage(t("A password reset link has been sent.", "Foi enviado um link para recuperar a palavra-passe."));
     } catch (error) {
       setMessage(readableError(error), true);
+    }
+  });
+}
+
+function renderVerificationRequired(user) {
+  if (!root || !user) return;
+  root.innerHTML =
+    '<section class="verification-card">' +
+      '<span class="verification-icon">✉</span>' +
+      '<span class="eyebrow">' + t("ONE LAST STEP", "SÓ FALTA UM PASSO") + '</span>' +
+      '<h2>' + t("Verify your email address.", "Confirma o teu endereço de e-mail.") + '</h2>' +
+      '<p>' + t("We sent a confirmation link to", "Enviámos um link de confirmação para") + ' <b>' + escapeHtml(user.email || "") + '</b>. ' +
+        t("Open that message and follow the link. Account features stay locked until the address is verified.", "Abre a mensagem e segue o link. As funções da conta ficam bloqueadas até o endereço ser confirmado.") + '</p>' +
+      '<div class="verification-actions">' +
+        '<button type="button" class="auth-submit" data-verification-check>' + t("I have verified my email", "Já confirmei o meu e-mail") + ' ↗</button>' +
+        '<button type="button" class="verification-resend" data-verification-resend>' + t("Resend confirmation email", "Reenviar e-mail de confirmação") + '</button>' +
+        '<button type="button" class="text-button" data-verification-signout>' + t("Use another account", "Utilizar outra conta") + '</button>' +
+      '</div>' +
+      '<p class="auth-message" data-auth-message role="status"' + (authMessage ? "" : " hidden") + '>' + escapeHtml(authMessage) + '</p>' +
+      '<p class="auth-footnote">' + t("Check your spam or junk folder too. Google sign-in accounts do not need this extra step.", "Verifica também a pasta de spam ou lixo. As contas ligadas ao Google não precisam deste passo adicional.") + '</p>' +
+    '</section>';
+
+  root.querySelector("[data-verification-resend]")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = t("Sending…", "A enviar…");
+    try {
+      await sendEmailVerification(user);
+      setMessage(t("A new confirmation link has been sent. Check your inbox and spam folder.", "Foi enviado um novo link de confirmação. Verifica a caixa de entrada e o spam."));
+    } catch (error) {
+      setMessage(readableError(error), true);
+    } finally {
+      button.disabled = false;
+      button.textContent = t("Resend confirmation email", "Reenviar e-mail de confirmação");
+    }
+  });
+
+  root.querySelector("[data-verification-check]")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = t("Checking…", "A verificar…");
+    try {
+      await reload(user);
+      if (user.emailVerified) {
+        authMessage = t("Email verified. Your account is ready.", "E-mail confirmado. A tua conta está pronta.");
+        authMessageIsError = false;
+        await handleAuthState(user);
+      } else {
+        setMessage(t("The address is not verified yet. Open the link in your email, then check again.", "O endereço ainda não foi confirmado. Abre o link recebido por e-mail e verifica novamente."));
+      }
+    } catch (error) {
+      setMessage(readableError(error), true);
+    } finally {
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = t("I have verified my email", "Já confirmei o meu e-mail");
+      }
+    }
+  });
+
+  root.querySelector("[data-verification-signout]")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await signOut(auth);
+      authMessage = "";
+      authMessageIsError = false;
+    } catch (error) {
+      setMessage(readableError(error), true);
+      button.disabled = false;
     }
   });
 }
@@ -452,6 +537,15 @@ async function handleAuthState(user) {
     favorites = [];
     activity = [];
     if (root) renderSignedOut();
+    updateFavoriteButtons();
+    return;
+  }
+
+  const needsEmailVerification = user.providerData.some(provider => provider.providerId === "password") && !user.emailVerified;
+  if (needsEmailVerification) {
+    favorites = [];
+    activity = [];
+    if (root) renderVerificationRequired(user);
     updateFavoriteButtons();
     return;
   }
