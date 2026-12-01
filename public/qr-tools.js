@@ -330,6 +330,7 @@
     const stopButton = $("[data-stop-camera]");
     let stream = null;
     let animationId = 0;
+    let lastScanAt = 0;
     let lastResult = "";
 
     function showResult(value) {
@@ -402,26 +403,34 @@
       if (stopButton) stopButton.hidden = true;
     }
 
-    async function scanFrame() {
+    function scanFrame(timestamp = 0) {
       if (!stream || !video || video.readyState < 2) {
+        lastScanAt = 0;
         animationId = requestAnimationFrame(scanFrame);
         return;
       }
-      try {
-        const width = video.videoWidth;
-        const height = video.videoHeight;
-        canvas.width = width;
-        canvas.height = height;
-        context.drawImage(video, 0, 0, width, height);
-        const pixels = context.getImageData(0, 0, width, height);
-        const code = window.jsQR(pixels.data, width, height, { inversionAttempts: "attemptBoth" });
-        if (code) {
-          showResult(code.data);
-          stopCamera();
-          return;
+      // Throttle decoding and downscale camera frames to avoid excessive mobile CPU use.
+      if (timestamp - lastScanAt >= 140) {
+        lastScanAt = timestamp;
+        try {
+          const sourceWidth = video.videoWidth;
+          const sourceHeight = video.videoHeight;
+          const scale = Math.min(1, 1280 / Math.max(sourceWidth, sourceHeight));
+          const width = Math.max(1, Math.round(sourceWidth * scale));
+          const height = Math.max(1, Math.round(sourceHeight * scale));
+          canvas.width = width;
+          canvas.height = height;
+          context.drawImage(video, 0, 0, width, height);
+          const pixels = context.getImageData(0, 0, width, height);
+          const code = window.jsQR(pixels.data, width, height, { inversionAttempts: "attemptBoth" });
+          if (code) {
+            showResult(code.data);
+            stopCamera();
+            return;
+          }
+        } catch {
+          // Keep the scanner active; the user can stop it with the visible button.
         }
-      } catch {
-        // Keep the scanner active; the user can stop it with the visible button.
       }
       animationId = requestAnimationFrame(scanFrame);
     }
