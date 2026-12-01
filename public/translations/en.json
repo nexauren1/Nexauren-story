@@ -1855,5 +1855,9 @@
   "Recuperar palavra-passe": "Reset password",
   "Esqueceu-se da palavra-passe?": "Forgot your password?",
   "Conta palavras, caracteres e linhas, limpa espaços repetidos e linhas vazias e indica o número de linhas únicas.": "Counts words, characters and lines, cleans repeated spaces and blank lines, and reports the number of unique lines.",
-  "Recorta o centro da imagem ou aplica proporções rápidas (1:1, 4:5, 16:9 e 3:2). Permite escolher o formato PNG, JPG ou WebP.": "Crops the centre of an image or applies quick aspect ratios (1:1, 4:5, 16:9 and 3:2). Choose PNG, JPG or WebP for export."
+  "Recorta o centro da imagem ou aplica proporções rápidas (1:1, 4:5, 16:9 e 3:2). Permite escolher o formato PNG, JPG ou WebP.": "Crops the centre of an image or applies quick aspect ratios (1:1, 4:5, 16:9 and 3:2). Choose PNG, JPG or WebP for export.",
+  "Comprime e redimensiona imagens JPG, PNG e WebP, ajusta dimensões máximas, preserva a proporção, controla a qualidade e escolhe o formato de exportação.": "Compresses and resizes JPG, PNG and WebP images, sets maximum dimensions, preserves aspect ratio, controls quality and chooses the export format.",
+  "Corta um intervalo do ficheiro de áudio e exporta o resultado em WAV PCM.": "Cuts a selected section of an audio file and exports the result as WAV PCM.",
+  "Ajusta automaticamente o pico do áudio para um nível de saída consistente, limita a amplificação e preserva os canais de origem.": "Automatically adjusts the audio peak to a consistent output level, limits amplification and preserves the source channel count.",
+  "Calcula dias, semanas e meses de calendário entre duas datas.": "Calculates days, weeks and calendar months between two dates."
 }
