@@ -40,6 +40,10 @@ if(!engineSource.includes('if(id==="contrast-checker")')||!engineSource.includes
 if(!engineSource.includes('shortcut==="even"')||!engineSource.includes('shortcut==="odd"')||!engineSource.includes('shortcut==="last"'))throw new Error("PDF splitter shortcuts are not implemented.");
 if(!engineSource.includes('id==="image-compressor"')||!engineSource.includes('id==="image-watermark"'))throw new Error("Image compressor or watermark processing is missing.");
 if(!engineSource.includes("document.execCommand(\"copy\")"))throw new Error("Text result copy fallback is missing.");
+if(!engineSource.includes('uploadPanel.addEventListener("drop"')||!engineSource.includes('new DataTransfer()'))throw new Error("File upload panels are missing drag-and-drop support.");
+const uploadStyles=await readFile("public/site-static.css","utf8");
+if(!uploadStyles.includes(".upload-panel.is-dragging"))throw new Error("File upload panels are missing drag-over feedback.");
+
 const generatedTool=(id)=>{const tool=active.tools.find(item=>item.id===id);if(!tool)throw new Error("Unknown test tool: "+id);return renderSitePage(tool.path,"en",active,translations);};
 const contrastPage=generatedTool("contrast-checker");
 if(!contrastPage.includes('type="color"')||contrastPage.includes("data-main-input"))throw new Error("Contrast checker should expose two colour inputs instead of a text area.");
