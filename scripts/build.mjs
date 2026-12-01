@@ -49,7 +49,7 @@ for(const slug of apps){
   routes.add("/apps/"+slug+"/");
   routes.add("/pt/apps/"+slug+"/");
 }
-for(const slug of ["about","contact","privacy","terms","cookies","faq","story","app-development"]){
+for(const slug of ["about","contact","privacy","terms","cookies","faq","story","app-development","legal-notice"]){
   routes.add("/"+slug+"/");
   routes.add("/pt/"+slug+"/");
 }
@@ -74,7 +74,7 @@ async function walk(folder){
       .replaceAll("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js","/vendor/jsQR.min.js");
 
     if(isPortuguese){
-      const localizedRoutes=[["/about","/pt/about/"],["/contact","/pt/contact/"],["/privacy","/pt/privacy/"],["/terms","/pt/terms/"],["/account","/pt/account/"]];
+      const localizedRoutes=[["/about","/pt/about/"],["/contact","/pt/contact/"],["/privacy","/pt/privacy/"],["/terms","/pt/terms/"],["/account","/pt/account/"],["/legal-notice","/pt/legal-notice/"]];
       for(const [from,to] of localizedRoutes){
         html=html.replaceAll('href="'+from+'"','href="'+to+'"').replaceAll('href="'+from+'/"','href="'+to+'"');
       }
