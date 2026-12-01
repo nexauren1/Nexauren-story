@@ -413,7 +413,55 @@ async function run(){
  finally{busy=false;button.disabled=false;}
 }
 form?.addEventListener("submit",event=>{event.preventDefault();run();});
-fileInput?.addEventListener("change",()=>{const files=[...fileInput.files];if(fileName)fileName.textContent=files.length?files.map(f=>f.name+" ("+sizeLabel(f.size)+")").join(", "):(pt?"Seleciona ou arrasta o ficheiro":"Choose or drop your file");result("",null);error.hidden=true;});
+function updateSelectedFiles(){
+ const files=[...(fileInput?.files||[])];
+ if(fileName)fileName.textContent=files.length?files.map(file=>file.name+" ("+sizeLabel(file.size)+")").join(", "):(pt?"Seleciona ou arrasta o ficheiro":"Choose or drop your file");
+ result("",null);
+ error.hidden=true;
+}
+fileInput?.addEventListener("change",updateSelectedFiles);
+const uploadPanel=fileInput?.closest(".upload-panel");
+if(uploadPanel&&fileInput){
+ const validDroppedFiles=files=>files.filter(file=>{
+  if(kind==="image")return file.type.startsWith("image/");
+  if(kind==="pdf")return file.type==="application/pdf"||/\\.pdf$/i.test(file.name);
+  if(kind==="audio")return file.type.startsWith("audio/")||/\\.(wav|mp3|m4a|ogg|aac|flac|opus)$/i.test(file.name);
+  return true;
+ });
+ ["dragenter","dragover"].forEach(type=>uploadPanel.addEventListener(type,event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  uploadPanel.classList.add("is-dragging");
+ }));
+ ["dragleave","dragend"].forEach(type=>uploadPanel.addEventListener(type,event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  if(!uploadPanel.contains(event.relatedTarget))uploadPanel.classList.remove("is-dragging");
+ }));
+ uploadPanel.addEventListener("drop",event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  uploadPanel.classList.remove("is-dragging");
+  const dropped=validDroppedFiles([...(event.dataTransfer?.files||[])]);
+  const selected=fileInput.multiple?dropped:dropped.slice(0,1);
+  if(!selected.length){
+   showError(tr("Choose a supported file for this tool.","Escolhe um ficheiro compatível com esta ferramenta."));
+   return;
+  }
+  if(selected.some(file=>file.size>60*1048576)){
+   showError(tr("Each file must be no larger than 60 MB.","Cada ficheiro deve ter no máximo 60 MB."));
+   return;
+  }
+  try{
+   const transfer=new DataTransfer();
+   selected.forEach(file=>transfer.items.add(file));
+   fileInput.files=transfer.files;
+   fileInput.dispatchEvent(new Event("change",{bubbles:true}));
+  }catch{
+   showError(tr("This browser could not accept the dropped files. Use the Choose file button instead.","Este navegador não aceitou os ficheiros arrastados. Usa o botão Escolher ficheiro."));
+  }
+ });
+}
 copy?.addEventListener("click",async()=>{
  try{
   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(currentText);
