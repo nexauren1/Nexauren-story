@@ -20,6 +20,7 @@ const qrToolsSource=await readFile("public/qr-tools.js","utf8");
 const engineSource=await readFile("public/tools-engine.js","utf8");
 const buildSource=await readFile("scripts/build.mjs","utf8");
 const workerSource=await readFile("worker.js","utf8");
+const pagesSource=await readFile("worker/pages.js","utf8");
 const qrDynamicSource=await readFile("public/qr-dynamic.js","utf8");
 const appsSource=await readFile("public/apps.js","utf8");
 const rulesSource=await readFile("firestore.rules","utf8");
@@ -28,7 +29,7 @@ for(const source of [accountSource,qrDynamicSource,appsSource])if(!source.includ
 for(const feature of ['url.pathname.startsWith("/__/auth/")','url.pathname.startsWith("/__/firebase/")','FIREBASE_PROJECT+".firebaseapp.com"'])if(!workerSource.includes(feature))throw new Error("Missing same-origin Firebase Auth proxy feature: "+feature);
 if(!workerSource.includes('redirect:"manual"'))throw new Error("Firebase Auth proxy must preserve upstream redirect responses.");
 if(!rulesSource.includes("request.auth.token.email_verified == true")||!rulesSource.includes("isVerifiedUser()"))throw new Error("Firestore rules do not require verified email for private account data.");
-if(!workerSource.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"))throw new Error("Worker-rendered pages are missing the AdSense site code.");
+if(!pagesSource.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"))throw new Error("Worker-rendered pages are missing the AdSense site code.");
 if(!buildSource.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"))throw new Error("Static pages are missing the AdSense site code injection.");
 for(const feature of ["indexedDBLocalPersistence","browserLocalPersistence","getApps()","getRedirectResult","auth/account-exists-with-different-credential"])if(!dynamicQrSource.includes(feature))throw new Error("Missing dynamic QR authentication feature: "+feature);
 for(const feature of ["ensureQrEngine","ensureQrScanner","/vendor/qrcode.min.js","/vendor/jsQR.js"])if(!qrToolsSource.includes(feature))throw new Error("Missing local QR engine loader: "+feature);
@@ -42,8 +43,8 @@ for(const path of javascriptFiles){
  if(check.status!==0)throw new Error("JavaScript syntax check failed for "+path+"\\n"+(check.stderr||check.stdout||""));
 }
 const accountStyles=await readFile("public/site-enhancements.css","utf8");
-for(const feature of [".auth-layout",".auth-showcase",".auth-submit",".verification-card",".info-section",".faq-item",".request-panel"])if(!accountStyles.includes(feature))throw new Error("Missing account UI style: "+feature);
-for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/pt/apps","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"],["/faq","en"],["/pt/faq","pt"],["/story","en"],["/pt/story","pt"],["/privacy","en"],["/pt/privacy","pt"],["/cookies","en"],["/pt/cookies","pt"],["/terms","en"],["/pt/terms","pt"],["/app-development","en"],["/pt/app-development","pt"]]){
+for(const feature of [".auth-layout",".auth-showcase",".auth-submit",".verification-card",".info-section",".faq-item",".request-panel",".story-age-card",".story-chapter"])if(!accountStyles.includes(feature))throw new Error("Missing account UI style: "+feature);
+for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/pt/apps","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"],["/faq","en"],["/pt/faq","pt"],["/story","en"],["/pt/story","pt"],["/privacy","en"],["/pt/privacy","pt"],["/cookies","en"],["/pt/cookies","pt"],["/terms","en"],["/pt/terms","pt"],["/app-development","en"],["/pt/app-development","pt"],["/legal-notice","en"],["/pt/legal-notice","pt"],["/contact","en"],["/pt/contact","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
  if(typeof html!=="string"||!html.includes("<!doctype html>"))throw new Error("Worker page renderer failed for "+path);
 }
