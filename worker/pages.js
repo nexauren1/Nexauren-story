@@ -43,29 +43,132 @@ function categoryPage(cat,lang){
 function kindOf(t){if(["image","pdf","audio"].includes(t.category))return t.category;if(t.category==="calculators")return "calculators";if(t.category==="colors")return "colors";if(t.category==="dates"||t.id==="timestamp-converter")return "dates";return "text";}
 function paramHtml(id,lang){
  const pt=lang==="pt";
- const A={"text-case-converter":pt?"Formato (camelCase, snake_case…)":"Format (camelCase, snake_case…)","text-find-replace":pt?"Texto a localizar":"Text to find","pdf-split":pt?"Intervalos de páginas (ex.: 1-3,5)":"Page ranges (e.g. 1-3,5)","pdf-splitter":pt?"Intervalos de páginas":"Page ranges","pdf-remove-pages":pt?"Páginas a remover":"Pages to remove","pdf-reorder-pages":pt?"Nova ordem (ex.: 3,1,2)":"New order (e.g. 3,1,2)","pdf-duplicate-page":pt?"Número da página":"Page number","image-rotate":pt?"Ângulo em graus":"Angle in degrees","image-cropper":pt?"Largura do corte (px)":"Crop width (px)","image-resizer":pt?"Largura máxima (px)":"Maximum width (px)","image-compressor":pt?"Qualidade (1–100)":"Quality (1–100)","image-watermark":pt?"Texto da marca de água":"Watermark text","audio-cutter":pt?"Início em segundos":"Start in seconds","audio-volume":pt?"Ganho em dB":"Gain in dB","audio-speed":pt?"Velocidade (0,5–2)":"Speed (0.5–2)","password-generator":pt?"Comprimento":"Length","random-number-generator":pt?"Valor mínimo":"Minimum value","percentage-calculator":pt?"Valor":"Value","unit-converter":pt?"Valor":"Value","date-difference":pt?"Segunda data":"Second date","lorem-generator":pt?"Número de palavras":"Word count","regex-tester":pt?"Expressão regular":"Regular expression","contrast-checker":pt?"Segunda cor HEX":"Second HEX colour","rgb-to-hex":pt?"Canal vermelho (R)":"Red channel (R)"};
- const B={"text-find-replace":pt?"Substituir por":"Replace with","pdf-split":pt?"Páginas (opcional)":"Pages (optional)","pdf-splitter":pt?"Páginas (opcional)":"Pages (optional)","image-cropper":pt?"Altura do corte (px)":"Crop height (px)","image-resizer":pt?"Altura máxima (px)":"Maximum height (px)","audio-cutter":pt?"Fim em segundos (0 = fim)":"End in seconds (0 = end)","random-number-generator":pt?"Valor máximo":"Maximum value","unit-converter":pt?"Conversão (ex.: km-mi)":"Conversion (e.g. km-mi)","percentage-calculator":pt?"Percentagem (%)":"Percentage (%)","date-difference":pt?"Primeira data":"First date","contrast-checker":pt?"Primeira cor HEX":"First HEX colour","rgb-to-hex":pt?"Canal verde (G)":"Green channel (G)"};
- const needA=["text-case-converter","text-find-replace","pdf-split","pdf-splitter","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","image-rotate","image-cropper","image-resizer","image-compressor","image-watermark","audio-cutter","audio-volume","audio-speed","password-generator","random-number-generator","percentage-calculator","unit-converter","date-difference","lorem-generator","regex-tester","contrast-checker","rgb-to-hex"].includes(id);
- const needB=["text-find-replace","pdf-split","pdf-splitter","image-cropper","image-resizer","audio-cutter","random-number-generator","unit-converter","percentage-calculator","date-difference","contrast-checker","rgb-to-hex"].includes(id);
- const needC=["random-number-generator","rgb-to-hex"].includes(id);
- const isPdfCompressor=id==="pdf-compressor";
+ const field=(key,label,type="text",attrs="",value="")=>'<label class="field-label"><span>'+esc(label)+'</span><input data-param="'+key+'" type="'+type+'" '+attrs+(value!==""?' value="'+esc(value)+'"':"")+'></label>';
+ const select=(key,label,options,selected)=>'<label class="field-label"><span>'+esc(label)+'</span><select data-param="'+key+'">'+options.map(([value,text])=>'<option value="'+esc(value)+'"'+(value===selected?' selected':"")+'>'+esc(text)+'</option>').join("")+'</select></label>';
+ const checkbox=(key,label)=>'<label class="field-label option-check"><span><input data-param="'+key+'" type="checkbox"> '+esc(label)+'</span></label>';
  let out='<div class="parameter-grid">';
- if(isPdfCompressor){
-  out+='<label class="field-label"><span>'+ (pt?"Qualidade JPEG (40–90)":"JPEG quality (40–90)") +'</span><input data-param="a" type="number" min="40" max="90" step="5" value="65"></label>';
-  out+='<label class="field-label"><span>'+ (pt?"Resolução (0,8–2×)":"Resolution (0.8–2×)") +'</span><input data-param="b" type="number" min="0.8" max="2" step="0.1" value="1.4"></label>';
+ if(id==="image-compressor"){
+  out+=field("a",pt?"Qualidade (40–100)":"Quality (40–100)","number",'min="40" max="100" step="5"',"80");
+  out+=field("b",pt?"Largura máxima (px)":"Maximum width (px)","number",'min="1" max="12000" step="1"',"1920");
+  out+=field("c",pt?"Altura máxima (px)":"Maximum height (px)","number",'min="1" max="12000" step="1"',"1920");
+  return out+'</div>';
  }
- if(needA)out+='<label class="field-label"><span>'+esc(A[id]||(pt?"Opção":"Option"))+'</span><input data-param="a" type="'+(id==="date-difference"?"date":"text")+'"></label>';
- if(needB)out+='<label class="field-label"><span>'+esc(B[id]||(pt?"Segundo valor":"Second value"))+'</span><input data-param="b" type="'+(id==="date-difference"?"date":"text")+'"></label>';
- if(needC)out+='<label class="field-label"><span>'+(id==="rgb-to-hex"?(pt?"Canal azul (B)":"Blue channel (B)"):(pt?"Terceiro valor":"Third value"))+'</span><input data-param="c"></label>';
+ if(id==="image-cropper"){
+  out+=select("c",pt?"Proporção de recorte":"Crop aspect ratio",[["custom",pt?"Personalizada":"Custom"],["1:1","1:1"],["4:5","4:5"],["16:9","16:9"],["3:2","3:2"]],"custom");
+  out+=field("a",pt?"Largura personalizada (px)":"Custom width (px)","number",'min="1" step="1"',"");
+  out+=field("b",pt?"Altura personalizada (px)":"Custom height (px)","number",'min="1" step="1'',"");
+  return out+'</div>';
+ }
+ if(id==="image-watermark"){
+  out+=field("a",pt?"Texto da marca de água":"Watermark text","text",'maxlength="120"',"Nexauren");
+  out+=select("b",pt?"Posição":"Position",[
+   ["top-left",pt?"Superior esquerda":"Top left"],["top-center",pt?"Superior centro":"Top centre"],["top-right",pt?"Superior direita":"Top right"],
+   ["middle-left",pt?"Meio esquerda":"Middle left"],["center",pt?"Centro":"Centre"],["middle-right",pt?"Meio direita":"Middle right"],
+   ["bottom-left",pt?"Inferior esquerda":"Bottom left"],["bottom-center",pt?"Inferior centro":"Bottom centre"],["bottom-right",pt?"Inferior direita":"Bottom right"]
+  ],"bottom-right");
+  out+=field("c",pt?"Cor":"Colour","color",'',"#FFFFFF");
+  out+=field("d",pt?"Opacidade (%)":"Opacity (%)","number",'min="5" max="100" step="5"',"82");
+  out+=field("e",pt?"Tamanho do texto (%)":"Text size (%)","number",'min="2" max="15" step="1"',"5");
+  return out+'</div>';
+ }
+ if(id==="pdf-splitter"){
+  out+=field("a",pt?"Intervalos (ex.: 1-3,5)":"Page ranges (e.g. 1-3,5)");
+  out+=select("b",pt?"Atalho de páginas":"Page shortcut",[
+   ["custom",pt?"Intervalos personalizados":"Custom ranges"],
+   ["all",pt?"Todas as páginas":"All pages"],
+   ["even",pt?"Páginas pares":"Even pages"],
+   ["odd",pt?"Páginas ímpares":"Odd pages"],
+   ["first",pt?"Primeira página":"First page"],
+   ["last",pt?"Última página":"Last page"]
+  ],"custom");
+  return out+'</div>';
+ }
+ if(id==="text-case-converter"){
+  out+=select("a",pt?"Formato de saída":"Output format",[
+   ["camelCase","camelCase"],["PascalCase","PascalCase"],["snake_case","snake_case"],
+   ["kebab-case","kebab-case"],["CONSTANT_CASE","CONSTANT_CASE"],["dot.case","dot.case"],["sentence","sentence"]
+  ],"camelCase");
+  return out+'</div>';
+ }
+ if(id==="text-find-replace"){
+  out+=field("a",pt?"Texto a localizar":"Text to find");
+  out+=field("b",pt?"Substituir por":"Replace with");
+  out+=checkbox("c",pt?"Distinguir maiúsculas e minúsculas":"Match case");
+  out+=checkbox("d",pt?"Apenas palavras completas":"Whole words only");
+  out+=checkbox("e",pt?"Substituir apenas a primeira ocorrência":"Replace first match only");
+  return out+'</div>';
+ }
+ if(id==="unit-converter"){
+  out+=field("a",pt?"Valor":"Value","number",'step="any" required',"1");
+  out+=select("b",pt?"Converter de / para":"Convert from / to",[
+   ["km-mi","Kilometres → Miles"],["mi-km","Miles → Kilometres"],["kg-lb","Kilograms → Pounds"],["lb-kg","Pounds → Kilograms"],
+   ["m-ft","Metres → Feet"],["ft-m","Feet → Metres"],["c-f","°C → °F"],["f-c","°F → °C"],["c-k","°C → Kelvin"]
+  ],"km-mi");
+  return out+'</div>';
+ }
+ if(id==="contrast-checker"){
+  out+=field("a",pt?"Primeira cor":"First colour","color",'',"#101B35");
+  out+=field("b",pt?"Segunda cor":"Second colour","color",'',"#FFFFFF");
+  return out+'</div>';
+ }
+ if(id==="rgb-to-hex"){
+  out+=field("a",pt?"Canal vermelho (0–255)":"Red channel (0–255)","number",'min="0" max="255" step="1" required',"0");
+  out+=field("b",pt?"Canal verde (0–255)":"Green channel (0–255)","number",'min="0" max="255" step="1" required',"0");
+  out+=field("c",pt?"Canal azul (0–255)":"Blue channel (0–255)","number",'min="0" max="255" step="1" required',"0");
+  return out+'</div>';
+ }
+ const A={
+  "pdf-split":pt?"Intervalos de páginas (ex.: 1-3,5)":"Page ranges (e.g. 1-3,5)",
+  "pdf-remove-pages":pt?"Páginas a remover":"Pages to remove",
+  "pdf-reorder-pages":pt?"Nova ordem (ex.: 3,1,2)":"New order (e.g. 3,1,2)",
+  "pdf-duplicate-page":pt?"Número da página":"Page number",
+  "image-rotate":pt?"Ângulo em graus":"Angle in degrees",
+  "image-resizer":pt?"Largura máxima (px)":"Maximum width (px)",
+  "audio-cutter":pt?"Início em segundos":"Start in seconds",
+  "audio-volume":pt?"Ganho em dB":"Gain in dB",
+  "audio-speed":pt?"Velocidade (0,5–2)":"Speed (0.5–2)",
+  "password-generator":pt?"Comprimento":"Length",
+  "random-number-generator":pt?"Valor mínimo":"Minimum value",
+  "percentage-calculator":pt?"Valor":"Value",
+  "date-difference":pt?"Primeira data":"First date",
+  "lorem-generator":pt?"Número de palavras":"Word count",
+  "regex-tester":pt?"Expressão regular":"Regular expression",
+  "weekday-finder":pt?"Data":"Date",
+  "days-in-month":pt?"Data do mês":"Date in month",
+  "iso-week":pt?"Data":"Date",
+  "timestamp-converter":pt?"Timestamp Unix (segundos ou milissegundos)":"Unix timestamp (seconds or milliseconds)"
+ };
+ const B={
+  "pdf-split":pt?"Intervalos adicionais (opcional)":"Additional ranges (optional)",
+  "pdf-remove-pages":pt?"":"", "pdf-reorder-pages":"",
+  "image-resizer":pt?"Altura máxima (px)":"Maximum height (px)",
+  "audio-cutter":pt?"Fim em segundos (0 = fim)":"End in seconds (0 = end)",
+  "random-number-generator":pt?"Valor máximo":"Maximum value",
+  "percentage-calculator":pt?"Percentagem (%)":"Percentage (%)",
+  "date-difference":pt?"Segunda data":"Second date"
+ };
+ const needA=Object.hasOwn(A,id);
+ const needB=["pdf-split","image-resizer","audio-cutter","random-number-generator","percentage-calculator","date-difference"].includes(id);
+ const needC=id==="random-number-generator";
+ if(id==="pdf-compressor"){
+  out+=field("a",pt?"Qualidade JPEG (40–90)":"JPEG quality (40–90)","number",'min="40" max="90" step="5"',"65");
+  out+=field("b",pt?"Resolução (0,8–2×)":"Resolution (0.8–2×)","number",'min="0.8" max="2" step="0.1"',"1.4");
+ }
+ if(needA){
+  const type=["date-difference","weekday-finder","days-in-month","iso-week"].includes(id)?"date":id==="timestamp-converter"?"number":id==="audio-cutter"||id==="audio-volume"||id==="audio-speed"||id==="percentage-calculator"||id==="random-number-generator"||id==="password-generator"||id==="lorem-generator"||id==="image-rotate"||id==="image-resizer"||id==="pdf-duplicate-page"?"number":"text";
+  out+=field("a",A[id],type,type==="number"?'step="any"':"",id==="percentage-calculator"||id==="random-number-generator"||id==="audio-speed"||id==="image-resizer"?"1":"");
+ }
+ if(needB)out+=field("b",B[id],"number",'step="any"',"");
+ if(needC)out+=field("c",pt?"Quantidade":"Count","number",'min="1" max="100" step="1"',"10");
  return out+'</div>';
 }
 function toolPage(t,lang){
  const pt=lang==="pt",kind=kindOf(t),name=toolName(t,lang),desc=toolDesc(t,lang),fileTool=["image","pdf","audio"].includes(kind),multi=t.id==="pdf-merger"||t.id==="pdf-merge",route=(pt?"/pt":"")+t.path+"/";
  const labels=pt?{home:"Início",tools:"Ferramentas",workspace:"Área de trabalho",drop:"Seleciona ou arrasta o ficheiro",input:"Entrada",run:"Executar ferramenta",result:"Resultado",copy:"Copiar resultado",reset:"Reiniciar",local:"Processamento local",help:"Os dados e ficheiros são processados no teu dispositivo.",empty:"O resultado aparecerá aqui depois da execução.",favorite:"Guardar nos favoritos",ready:"Pronto para começar",output:"Descarregar resultado"}:{home:"Home",tools:"Tools",workspace:"Workspace",drop:"Choose or drop your file here",input:"Input",run:"Run tool",result:"Result",copy:"Copy result",reset:"Reset",local:"Local processing",help:"Your data and files are processed on your device.",empty:"Your result will appear here after processing.",favorite:"Save to favourites",ready:"Ready to start",output:"Download result"};
  const canonical=SITE+route;
- const noMainInput=["uuid-generator","password-generator","random-number-generator","lorem-generator","rgb-to-hex","percentage-calculator","unit-converter","date-difference"].includes(t.id);
+ const noMainInput=["uuid-generator","password-generator","random-number-generator","lorem-generator","rgb-to-hex","percentage-calculator","unit-converter","date-difference","contrast-checker","weekday-finder","days-in-month","iso-week","timestamp-converter"].includes(t.id);
  let input=fileTool?'<label class="upload-panel"><input data-file type="file" accept="'+(kind==="image"?"image/*":kind==="pdf"?".pdf,application/pdf":"audio/*,.wav,.mp3,.m4a,.ogg")+'" '+(multi?"multiple":"")+'><span class="upload-icon">'+(kind==="pdf"?"PDF":kind==="audio"?"♫":"◈")+'</span><b data-file-name>'+labels.drop+'</b><small data-file-help>'+(multi?(pt?"Seleciona dois ou mais PDFs.":"Select two or more PDFs."):labels.help)+'</small><span class="upload-button">'+(pt?"Escolher ficheiro":"Choose file")+'</span></label>':(noMainInput?"":'<label class="field-label text-entry"><span>'+labels.input+'</span><textarea data-main-input rows="9" placeholder="'+(pt?"Escreve ou cola aqui o conteúdo…":"Type or paste your content here…")+'" spellcheck="false"></textarea></label>');
- return head(name+" | Nexauren",desc,canonical,lang,SITE+t.path+"/",SITE+"/pt"+t.path+"/")+'<body>'+header(lang,"tools",pt?t.path+"/":"/pt"+t.path+"/")+'<main id="main" class="page-main tool-page" data-tool-id="'+t.id+'" data-tool-kind="'+kind+'"><nav class="breadcrumbs"><a href="'+prefix(lang)+'/">'+labels.home+'</a><span>›</span><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+labels.tools+'</a><span>›</span><a href="'+(pt?"/pt/tools/":"/tools/")+t.category+'/">'+esc(catName(cats.find(c=>c.id===t.category),lang))+'</a><span>›</span><span>'+esc(name)+'</span></nav><header class="tool-page-heading"><div><span class="eyebrow">NEXAUREN / '+esc(catName(cats.find(c=>c.id===t.category),lang).toUpperCase())+'</span><h1>'+esc(name)+'</h1><p>'+esc(desc)+'</p></div><div class="heading-actions"><span class="status-pill"><i></i>'+labels.ready+'</span><button class="favorite-button" type="button" data-favorite data-favorite-id="'+t.id+'" data-favorite-title="'+esc(name)+'" data-favorite-href="'+route+'" aria-pressed="false">☆ <span>'+labels.favorite+'</span></button></div></header><div class="tool-layout"><section class="tool-panel"><div class="panel-heading"><div><span class="eyebrow">'+labels.workspace.toUpperCase()+'</span><h2>'+labels.workspace+'</h2></div><span class="local-pill">● '+labels.local+'</span></div><form data-tool-form>'+input+(fileTool?paramHtml(t.id,lang):paramHtml(t.id,lang))+(t.id==="image-convert"?'<label class="field-label"><span>'+(pt?"Formato de saída":"Output format")+'</span><select data-format><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>':"")+'<div class="engine-progress"><div class="progress-meta"><span data-progress-label>'+labels.ready+'</span><b data-progress-value>0%</b></div><div class="progress-track"><span data-progress-bar></span></div></div><button class="primary-button run-button" type="submit"><span data-run-label>'+labels.run+'</span><b>↗</b></button><p class="privacy-note">◈ '+labels.help+'</p></form></section><section class="tool-panel result-panel"><div class="panel-heading"><div><span class="eyebrow">NEXAUREN ENGINE</span><h2>'+labels.result+'</h2></div><span class="result-badge" data-result-badge>'+labels.ready+'</span></div><div class="result-empty" data-result-empty><span class="result-orbit">✦</span><p>'+labels.empty+'</p></div><pre class="tool-output" data-tool-output hidden></pre><div class="download-row" data-download-row hidden><div><b>'+labels.output+'</b><small data-download-name></small></div><a class="download-button" data-download href="#" download>'+labels.output+' ↓</a></div><div class="result-actions"><button type="button" class="secondary-button" data-copy disabled>'+labels.copy+'</button><button type="button" class="secondary-button" data-reset>'+labels.reset+'</button></div><p class="tool-error" data-tool-error hidden role="alert"></p></section></div><section class="trust-strip"><span>✓ '+labels.local+'</span><span>✓ '+(pt?"Sem instalação":"No installation")+'</span><span>✓ '+(pt?"Privacidade no dispositivo":"Device-first privacy")+'</span></section></main>'+footer(lang).replace("</body>",'<script src="/tools-engine.js" defer></script></body>');
+ return head(name+" | Nexauren",desc,canonical,lang,SITE+t.path+"/",SITE+"/pt"+t.path+"/")+'<body>'+header(lang,"tools",pt?t.path+"/":"/pt"+t.path+"/")+'<main id="main" class="page-main tool-page" data-tool-id="'+t.id+'" data-tool-kind="'+kind+'"><nav class="breadcrumbs"><a href="'+prefix(lang)+'/">'+labels.home+'</a><span>›</span><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+labels.tools+'</a><span>›</span><a href="'+(pt?"/pt/tools/":"/tools/")+t.category+'/">'+esc(catName(cats.find(c=>c.id===t.category),lang))+'</a><span>›</span><span>'+esc(name)+'</span></nav><header class="tool-page-heading"><div><span class="eyebrow">NEXAUREN / '+esc(catName(cats.find(c=>c.id===t.category),lang).toUpperCase())+'</span><h1>'+esc(name)+'</h1><p>'+esc(desc)+'</p></div><div class="heading-actions"><span class="status-pill"><i></i>'+labels.ready+'</span><button class="favorite-button" type="button" data-favorite data-favorite-id="'+t.id+'" data-favorite-title="'+esc(name)+'" data-favorite-href="'+route+'" aria-pressed="false">☆ <span>'+labels.favorite+'</span></button></div></header><div class="tool-layout"><section class="tool-panel"><div class="panel-heading"><div><span class="eyebrow">'+labels.workspace.toUpperCase()+'</span><h2>'+labels.workspace+'</h2></div><span class="local-pill">● '+labels.local+'</span></div><form data-tool-form>'+input+(fileTool?paramHtml(t.id,lang):paramHtml(t.id,lang))+(["image-convert","image-compressor"].includes(t.id)?'<label class="field-label"><span>'+(pt?"Formato de saída":"Output format")+'</span><select data-format><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>':"")+'<div class="engine-progress"><div class="progress-meta"><span data-progress-label>'+labels.ready+'</span><b data-progress-value>0%</b></div><div class="progress-track"><span data-progress-bar></span></div></div><button class="primary-button run-button" type="submit"><span data-run-label>'+labels.run+'</span><b>↗</b></button><p class="privacy-note">◈ '+labels.help+'</p></form></section><section class="tool-panel result-panel"><div class="panel-heading"><div><span class="eyebrow">NEXAUREN ENGINE</span><h2>'+labels.result+'</h2></div><span class="result-badge" data-result-badge>'+labels.ready+'</span></div><div class="result-empty" data-result-empty><span class="result-orbit">✦</span><p>'+labels.empty+'</p></div><pre class="tool-output" data-tool-output hidden></pre><div class="download-row" data-download-row hidden><div><b>'+labels.output+'</b><small data-download-name></small></div><a class="download-button" data-download href="#" download>'+labels.output+' ↓</a></div><div class="result-actions"><button type="button" class="secondary-button" data-copy disabled>'+labels.copy+'</button><button type="button" class="secondary-button" data-reset>'+labels.reset+'</button></div><p class="tool-error" data-tool-error hidden role="alert"></p></section></div><section class="trust-strip"><span>✓ '+labels.local+'</span><span>✓ '+(pt?"Sem instalação":"No installation")+'</span><span>✓ '+(pt?"Privacidade no dispositivo":"Device-first privacy")+'</span></section></main>'+footer(lang).replace("</body>",'<script src="/tools-engine.js" defer></script></body>');
 }
 const apps=[
  {slug:"image-tools",code:"IT",name:"Image Tools: Edit & Resize",desc:"Edit, resize, crop, compress and convert images on Android.",pt:"Edita, redimensiona, recorta, comprime e converte imagens no Android."},
