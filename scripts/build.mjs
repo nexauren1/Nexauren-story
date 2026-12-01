@@ -97,6 +97,9 @@ async function walk(folder){
     if(!html.includes('type="module" src="/account.js"')&&!html.includes('src="/apps.js"')&&!html.includes('src="/qr-tools.js"')&&!html.includes('src="/qr-dynamic.js"')){
       html=html.replace("</body>",'<script type="module" src="/account.js"></script>\n</body>');
     }
+    if(!html.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js")){
+      html=html.replace("</head>",'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2381605116846917" crossorigin="anonymous"></script>\\n</head>');
+    }
     await writeFile(path,html,"utf8");
   }
 }
