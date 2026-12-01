@@ -19,7 +19,7 @@ const dynamicQrSource=await readFile("public/qr-dynamic.js","utf8");
 const qrToolsSource=await readFile("public/qr-tools.js","utf8");
 const engineSource=await readFile("public/tools-engine.js","utf8");
 const buildSource=await readFile("scripts/build.mjs","utf8");
-for(const feature of ["linkWithPopup","linkWithRedirect","Connect Google","indexedDBLocalPersistence"])if(!accountSource.includes(feature))throw new Error("Missing Google account linking feature: "+feature);
+for(const feature of ["linkWithPopup","linkWithRedirect","Connect Google","indexedDBLocalPersistence","sendEmailVerification","renderVerificationRequired","needsEmailVerification"])if(!accountSource.includes(feature))throw new Error("Missing Google account linking feature: "+feature);
 for(const feature of ["indexedDBLocalPersistence","browserLocalPersistence","getApps()","getRedirectResult","auth/account-exists-with-different-credential"])if(!dynamicQrSource.includes(feature))throw new Error("Missing dynamic QR authentication feature: "+feature);
 for(const feature of ["ensureQrEngine","ensureQrScanner","/vendor/qrcode.min.js","/vendor/jsQR.js"])if(!qrToolsSource.includes(feature))throw new Error("Missing local QR engine loader: "+feature);
 if(!engineSource.includes('if(id==="pdf-compressor")return compressPdf(files[0])'))throw new Error("PDF compressor is listed without an implementation.");
@@ -32,8 +32,8 @@ for(const path of javascriptFiles){
  if(check.status!==0)throw new Error("JavaScript syntax check failed for "+path+"\\n"+(check.stderr||check.stdout||""));
 }
 const accountStyles=await readFile("public/site-enhancements.css","utf8");
-for(const feature of [".auth-layout",".auth-showcase",".auth-submit"])if(!accountStyles.includes(feature))throw new Error("Missing account UI style: "+feature);
-for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/pt/apps","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"]]){
+for(const feature of [".auth-layout",".auth-showcase",".auth-submit",".verification-card",".info-section",".faq-item",".request-panel"])if(!accountStyles.includes(feature))throw new Error("Missing account UI style: "+feature);
+for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/pt/apps","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"],["/faq","en"],["/pt/faq","pt"],["/story","en"],["/pt/story","pt"],["/privacy","en"],["/pt/privacy","pt"],["/cookies","en"],["/pt/cookies","pt"],["/terms","en"],["/pt/terms","pt"],["/app-development","en"],["/pt/app-development","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
  if(typeof html!=="string"||!html.includes("<!doctype html>"))throw new Error("Worker page renderer failed for "+path);
 }
