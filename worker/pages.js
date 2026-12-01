@@ -56,7 +56,7 @@ function paramHtml(id,lang){
  if(id==="image-cropper"){
   out+=select("c",pt?"Proporção de recorte":"Crop aspect ratio",[["custom",pt?"Personalizada":"Custom"],["1:1","1:1"],["4:5","4:5"],["16:9","16:9"],["3:2","3:2"]],"custom");
   out+=field("a",pt?"Largura personalizada (px)":"Custom width (px)","number",'min="1" step="1"',"");
-  out+=field("b",pt?"Altura personalizada (px)":"Custom height (px)","number",'min="1" step="1'',"");
+  out+=field("b",pt?"Altura personalizada (px)":"Custom height (px)","number",'min="1" step="1',"");
   return out+'</div>';
  }
  if(id==="image-watermark"){
