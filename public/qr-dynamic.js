@@ -10,6 +10,28 @@
     statusNode.dataset.state = state;
     statusNode.setAttribute("role", state === "error" ? "alert" : "status");
   };
+
+  async function copyText(value) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return;
+      } catch {
+        // Fall back to a temporary text field when the Clipboard API is unavailable.
+      }
+    }
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    field.style.left = "-9999px";
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (!copied) throw new Error("Copy is unavailable in this browser.");
+  }
   const config = {
     apiKey: "AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw",
     authDomain: "nexaurenstory.com",
@@ -255,7 +277,7 @@
       copyLink.type = "button";
       copyLink.textContent = t("Copy short link","Copiar ligação curta");
       copyLink.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(location.origin + "/r/" + item.id); setStatus(t("Short link copied.","Ligação curta copiada."), "success"); }
+        try { await copyText(location.origin + "/r/" + item.id); setStatus(t("Short link copied.","Ligação curta copiada."), "success"); }
         catch { setStatus(t("The link could not be copied.","Não foi possível copiar a ligação."), "error"); }
       });
       const toggle = document.createElement("button");
@@ -402,7 +424,7 @@
       cancelEdit.addEventListener("click", resetForm);
       $("[data-copy-short-link]").addEventListener("click", async () => {
         const value = $("[data-dynamic-short-url]").textContent;
-        try { await navigator.clipboard.writeText(value); setStatus(t("Short link copied.","Ligação curta copiada."), "success"); }
+        try { await copyText(value); setStatus(t("Short link copied.","Ligação curta copiada."), "success"); }
         catch { setStatus(t("Could not copy the short link.","Não foi possível copiar a ligação curta."), "error"); }
       });
       $("[data-download-dynamic]")?.addEventListener("click", downloadPng);
