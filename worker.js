@@ -141,8 +141,18 @@ export default {
     if(url.pathname.startsWith("/__/auth/")||url.pathname.startsWith("/__/firebase/")){
       const upstreamUrl=new URL(url.pathname+url.search,"https://"+FIREBASE_PROJECT+".firebaseapp.com");
       const upstreamRequest=new Request(upstreamUrl,request);
-      const upstreamResponse=await fetch(upstreamRequest);
+      const upstreamResponse=await fetch(upstreamRequest,{redirect:"manual"});
       const headers=new Headers(upstreamResponse.headers);
+      const location=headers.get("location");
+      if(location){
+        const redirectUrl=new URL(location,upstreamUrl);
+        if(redirectUrl.origin==="https://"+FIREBASE_PROJECT+".firebaseapp.com"&&
+          (redirectUrl.pathname.startsWith("/__/auth/")||redirectUrl.pathname.startsWith("/__/firebase/"))){
+          redirectUrl.protocol="https:";
+          redirectUrl.host=url.host;
+          headers.set("location",redirectUrl.toString());
+        }
+      }
       headers.set("cache-control","no-store");
       headers.set("x-content-type-options","nosniff");
       return new Response(upstreamResponse.body,{
