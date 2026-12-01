@@ -893,3 +893,44 @@ body{
   .request-submit{grid-column:auto;width:100%}
   .info-section p,.info-lead{font-size:13px}
 }
+
+
+/* Account email verification state. */
+.verification-card{
+  max-width:620px;margin:22px auto;padding:clamp(24px,4vw,38px);
+  border:1px solid #C8D8F2;border-radius:24px;background:#fff;
+  box-shadow:0 18px 48px rgba(24,75,148,.10);text-align:center;
+}
+.verification-icon{
+  display:grid;width:62px;height:62px;margin:0 auto 18px;place-items:center;
+  border-radius:19px;color:#fff;background:linear-gradient(135deg,#0D56D9 0 70%,#D92D46 70% 100%);
+  font-size:27px;box-shadow:0 12px 26px rgba(13,86,217,.2);
+}
+.verification-card h2{margin:10px 0;color:#123B75;font-size:clamp(24px,4vw,32px)}
+.verification-card>p:not(.auth-message):not(.auth-footnote){color:#566D89;font-size:13px;line-height:1.85}
+.verification-card>p b{color:#0D56D9;overflow-wrap:anywhere}
+.verification-actions{display:grid;gap:10px;margin:22px auto 12px;max-width:360px}
+.verification-actions .auth-submit{margin:0!important}
+.verification-resend{
+  min-height:44px;border:1px solid #D92D46;border-radius:11px;color:#B91F38;
+  background:#FFF3F5;font-size:11px;font-weight:900;
+}
+.verification-actions .text-button{margin:5px auto!important}
+.nx-home-service{
+  display:flex;align-items:center;justify-content:space-between;gap:22px;
+  margin:38px 0 0;padding:clamp(22px,4vw,36px);
+  border:1px solid #C8D8F2;border-radius:23px;
+  background:linear-gradient(110deg,#EAF2FF 0%,#fff 68%,#FFF0F3 100%);
+  box-shadow:0 14px 36px rgba(24,75,148,.08);
+}
+.nx-home-service h2{margin:7px 0;color:#123B75;font-size:clamp(22px,3vw,30px)}
+.nx-home-service p{max-width:690px;margin:0;color:#526A87;font-size:13px;line-height:1.8}
+.nx-home-service>a{
+  display:inline-flex;min-height:46px;flex:0 0 auto;align-items:center;justify-content:center;
+  padding:0 17px;border-radius:11px;color:#fff;background:linear-gradient(105deg,#0D56D9,#176DE5 76%,#D92D46);
+  box-shadow:0 9px 22px rgba(13,86,217,.2);font-size:11px;font-weight:900;
+}
+@media(max-width:680px){
+  .nx-home-service{align-items:stretch;flex-direction:column}
+  .nx-home-service>a{width:100%}
+}
