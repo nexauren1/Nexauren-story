@@ -2,7 +2,7 @@ import { renderSitePage } from "./worker/pages.js";
 
 const FIREBASE_PROJECT = "nexauren-story-e8327";
 const FIREBASE_API_KEY = "AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw";
-const VERSION = "2.3.0";
+const VERSION = "2.4.0";
 const STATIC_TOOL_PAGES = new Set([
   "dynamic-qr-code-generator-free",
   "qr-code-generator",
