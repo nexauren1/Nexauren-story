@@ -43,11 +43,21 @@ for(const path of javascriptFiles){
  if(check.status!==0)throw new Error("JavaScript syntax check failed for "+path+"\\n"+(check.stderr||check.stdout||""));
 }
 const accountStyles=await readFile("public/site-enhancements.css","utf8");
-for(const feature of [".auth-layout",".auth-showcase",".auth-submit",".verification-card",".info-section",".faq-item",".request-panel",".story-age-card",".story-chapter"])if(!accountStyles.includes(feature))throw new Error("Missing account UI style: "+feature);
+for(const feature of [".auth-layout",".auth-showcase",".auth-submit",".verification-card",".info-section",".faq-item",".request-panel",".story-founder-card",".story-chapter",".service-quick-actions",".service-value-grid",".service-share"])if(!accountStyles.includes(feature))throw new Error("Missing account UI style: "+feature);
 for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/pt/apps","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"],["/faq","en"],["/pt/faq","pt"],["/story","en"],["/pt/story","pt"],["/privacy","en"],["/pt/privacy","pt"],["/cookies","en"],["/pt/cookies","pt"],["/terms","en"],["/pt/terms","pt"],["/app-development","en"],["/pt/app-development","pt"],["/legal-notice","en"],["/pt/legal-notice","pt"],["/contact","en"],["/pt/contact","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
  if(typeof html!=="string"||!html.includes("<!doctype html>"))throw new Error("Worker page renderer failed for "+path);
 }
+for(const privateDetail of ["15 anos","15 years old","15-year-old","Quinze anos","Fifteen years old"])if(pagesSource.toLowerCase().includes(privateDetail.toLowerCase()))throw new Error("Public pages still expose a creator age detail: "+privateDetail);
+if(!pagesSource.includes('name="twitter:card"')||!pagesSource.includes('hreflang="x-default"'))throw new Error("Worker pages are missing social or language SEO metadata.");
+for(const [path,lang] of [["/app-development","en"],["/pt/app-development","pt"]]){
+ const html=renderSitePage(path,lang,active,translations);
+ for(const feature of ['application/ld+json','FAQPage','id="project-enquiry"','data-share-copy','wa.me','facebook.com/sharer'])if(!html.includes(feature))throw new Error("App development page is missing SEO or engagement feature "+feature+" for "+path);
+}
+const storyPt=renderSitePage("/pt/story","pt",active,translations);
+if(!storyPt.includes("story-founder-card")||storyPt.includes("15 anos")||storyPt.includes("Quinze anos"))throw new Error("Founder story should not disclose a personal age.");
+const homePt=await readFile("public/pt/index.html","utf8");
+if(!homePt.includes("receber uma proposta escrita")||homePt.includes("representante legal"))throw new Error("Portuguese home service CTA is not customer-focused.");
 for(const cat of active.categories)for(const [path,lang] of [["/tools/"+cat.id,"en"],["/pt/tools/"+cat.id,"pt"]]){
  if(!renderSitePage(path,lang,active,translations))throw new Error("Worker category route failed: "+path);
 }
