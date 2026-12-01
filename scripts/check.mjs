@@ -58,6 +58,15 @@ const unitPage=generatedTool("unit-converter");
 if(!unitPage.includes('data-param="b"')||!unitPage.includes("Kilometres → Miles"))throw new Error("Unit converter is missing its supported conversion selector.");
 const datePage=generatedTool("date-difference");
 if(!datePage.includes('data-param="a" type="date"')||!datePage.includes('data-param="b" type="date"'))throw new Error("Date difference is missing its two date inputs.");
+const resizePage=generatedTool("image-resizer");
+if(!resizePage.includes('data-param="a"')||!resizePage.includes('data-param="b"')||!resizePage.includes('data-param="c"')||!resizePage.includes('data-format'))throw new Error("Image resizer is missing dimension, quality or format controls.");
+const rotatePage=generatedTool("pdf-rotator");
+for(const angle of ['value="90"','value="180"','value="270"'])if(!rotatePage.includes(angle))throw new Error("PDF rotator is missing angle "+angle+".");
+if(!rotatePage.includes('data-param="b"'))throw new Error("PDF rotator is missing its page-range control.");
+const pdfInfoPage=generatedTool("pdf-info");
+if(!pdfInfoPage.includes('data-report-format')||!engineSource.includes('text/csv;charset=utf-8')||!engineSource.includes('application/json;charset=utf-8'))throw new Error("PDF information reports are missing JSON/CSV export.");
+if(!engineSource.includes('Calendar months:'))throw new Error("Date difference is missing calendar-month output.");
+
 
 if(!engineSource.includes('if(id==="pdf-compressor")return compressPdf(files[0])'))throw new Error("PDF compressor is listed without an implementation.");
 if(!engineSource.includes("async function compressPdf(file)"))throw new Error("PDF compression routine is missing.");
