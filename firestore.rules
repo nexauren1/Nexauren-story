@@ -24,10 +24,10 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, create, update, delete: if isVerifiedUser() && request.auth.uid == userId;
       match /favorites/{favoriteId} {
-        allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow read, create, update, delete: if isVerifiedUser() && request.auth.uid == userId;
       }
       match /toolHistory/{entryId} {
-        allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow read, create, update, delete: if isVerifiedUser() && request.auth.uid == userId;
       }
     }
 
