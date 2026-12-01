@@ -128,12 +128,48 @@
     }
   }
 
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(",", 2);
+    if (parts.length !== 2 || !parts[0].startsWith("data:")) {
+      throw new Error("The generated image is not a valid data URL.");
+    }
+    const mime = (parts[0].match(/^data:([^;]+)/) || [])[1] || "application/octet-stream";
+    const binary = parts[0].includes(";base64") ? atob(parts[1]) : decodeURIComponent(parts[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return new Blob([bytes], { type: mime });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.style.position = "fixed";
+    anchor.style.left = "-9999px";
+    document.body.append(anchor);
+    anchor.click();
+    window.setTimeout(() => {
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }, 30000);
+  }
+
+  function downloadDataUrl(dataUrl, filename) {
+    if (!dataUrl) {
+      setStatus(t("The QR image is not ready to download.","A imagem QR ainda não está pronta para descarregar."), "error");
+      return;
+    }
+    try {
+      downloadBlob(dataUrlToBlob(dataUrl), filename);
+    } catch {
+      setStatus(t("The QR image could not be exported. Generate it again and retry.","Não foi possível exportar a imagem QR. Gera-a novamente e tenta outra vez."), "error");
+    }
+  }
+
   function downloadPng() {
     if (!lastPng) return setStatus(t("Create a dynamic QR code first.","Gera primeiro um QR Code dinâmico."), "error");
-    const link = document.createElement("a");
-    link.href = lastPng;
-    link.download = "nexauren-dynamic-qr.png";
-    link.click();
+    downloadDataUrl(lastPng, "nexauren-dynamic-qr.png");
   }
 
   async function createPreview(shortUrl) {
@@ -241,10 +277,7 @@
       download.type = "button";
       download.textContent = t("Download QR","Descarregar QR");
       download.addEventListener("click", () => {
-        const anchor = document.createElement("a");
-        anchor.href = image.src;
-        anchor.download = "nexauren-dynamic-qr-" + item.id + ".png";
-        anchor.click();
+        downloadDataUrl(image.src, "nexauren-dynamic-qr-" + item.id + ".png");
       });
       actions.append(edit, copyLink, toggle, download);
       card.append(image, copy, actions);
