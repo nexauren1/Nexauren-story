@@ -88,19 +88,26 @@
     return new Blob([bytes], { type: mime });
   }
 
-  function copyText(value) {
+  async function copyText(value) {
     if (navigator.clipboard?.writeText) {
-      return navigator.clipboard.writeText(value);
+      try {
+        await navigator.clipboard.writeText(value);
+        return;
+      } catch {
+        // Fall back when clipboard permissions are denied by the browser.
+      }
     }
     const field = document.createElement("textarea");
     field.value = value;
+    field.setAttribute("readonly", "");
     field.style.position = "fixed";
     field.style.opacity = "0";
+    field.style.left = "-9999px";
     document.body.append(field);
     field.select();
     const copied = document.execCommand("copy");
     field.remove();
-    return copied ? Promise.resolve() : Promise.reject(new Error("Copy is unavailable"));
+    if (!copied) throw new Error("Copy is unavailable");
   }
 
   async function renderQr(payload, preview) {
@@ -457,6 +464,7 @@
         cameraButton.disabled = true;
         stopButton.hidden = false;
         setStatus(t("Camera active. Point it at a QR code.","Câmara ativa. Aponta-a para um QR Code."), "busy");
+        lastScanAt = 0;
         animationId = requestAnimationFrame(scanFrame);
       } catch (error) {
         stopCamera();
