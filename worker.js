@@ -10,7 +10,7 @@ const STATIC_TOOL_PAGES = new Set([
   "uid-generator",
   "wifi-qr-code-generator"
 ]);
-const INFORMATION_PAGES = new Set(["about","contact","privacy","terms"]);
+const INFORMATION_PAGES = new Set(["about","contact","privacy","terms","cookies","faq","story","app-development"]);
 let siteDataCache;
 
 function json(data,status=200,extra={}) {
