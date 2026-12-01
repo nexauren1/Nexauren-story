@@ -49,7 +49,7 @@ for(const slug of apps){
   routes.add("/apps/"+slug+"/");
   routes.add("/pt/apps/"+slug+"/");
 }
-for(const slug of ["about","contact","privacy","terms"]){
+for(const slug of ["about","contact","privacy","terms","cookies","faq","story","app-development"]){
   routes.add("/"+slug+"/");
   routes.add("/pt/"+slug+"/");
 }
