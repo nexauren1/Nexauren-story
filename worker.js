@@ -2,7 +2,7 @@ import { renderSitePage } from "./worker/pages.js";
 
 const FIREBASE_PROJECT = "nexauren-story-e8327";
 const FIREBASE_API_KEY = "AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw";
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 const STATIC_TOOL_PAGES = new Set([
   "dynamic-qr-code-generator-free",
   "qr-code-generator",
@@ -135,6 +135,22 @@ function unavailablePage(request){
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
+
+    // Firebase Authentication helper endpoints are proxied on the site's own
+    // origin so redirect sign-in does not depend on third-party storage.
+    if(url.pathname.startsWith("/__/auth/")||url.pathname.startsWith("/__/firebase/")){
+      const upstreamUrl=new URL(url.pathname+url.search,"https://"+FIREBASE_PROJECT+".firebaseapp.com");
+      const upstreamRequest=new Request(upstreamUrl,request);
+      const upstreamResponse=await fetch(upstreamRequest);
+      const headers=new Headers(upstreamResponse.headers);
+      headers.set("cache-control","no-store");
+      headers.set("x-content-type-options","nosniff");
+      return new Response(upstreamResponse.body,{
+        status:upstreamResponse.status,
+        statusText:upstreamResponse.statusText,
+        headers
+      });
+    }
     if(request.method==="OPTIONS") {
       const origin=request.headers.get("origin");
       if(origin&&origin!==url.origin)return json({error:"origin_not_allowed"},403);
