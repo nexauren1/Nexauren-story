@@ -12,7 +12,7 @@
   };
   const config = {
     apiKey: "AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw",
-    authDomain: "nexauren-story-e8327.firebaseapp.com",
+    authDomain: "nexaurenstory.com",
     projectId: "nexauren-story-e8327",
     storageBucket: "nexauren-story-e8327.firebasestorage.app",
     messagingSenderId: "311732324848",
