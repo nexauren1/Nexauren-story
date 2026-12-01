@@ -131,7 +131,7 @@ function dateOperation(v){
  if(id!=="timestamp-converter"&&Number.isNaN(first.getTime()))throw new Error(tr("Enter a valid date.","Introduz uma data válida."));
  switch(id){
  case "timestamp-converter":{const raw=param("a")||v.trim();if(!raw)throw new Error(tr("Enter a Unix timestamp in seconds or milliseconds.","Introduz um timestamp Unix em segundos ou milissegundos."));const n=Number(raw);if(!Number.isFinite(n))throw new Error(tr("Enter a valid Unix timestamp.","Introduz um timestamp Unix válido."));const date=new Date(Math.abs(n)<1e12?n*1000:n);if(Number.isNaN(date.getTime()))throw new Error(tr("Timestamp out of range.","Timestamp fora do intervalo válido."));return "ISO: "+date.toISOString()+"\n"+tr("Local: ","Local: ")+date.toLocaleString()+"\nUnix (s): "+Math.floor(date.getTime()/1000);}
- case "date-difference":if(Number.isNaN(second.getTime()))throw new Error(tr("Enter the second date.","Introduz a segunda data."));{const days=Math.abs(first-second)/86400000;return tr("Days: ","Dias: ")+Math.floor(days)+"\n"+tr("Weeks: ","Semanas: ")+(days/7).toFixed(2);}
+ case "date-difference":if(Number.isNaN(second.getTime()))throw new Error(tr("Enter the second date.","Introduz a segunda data."));{const days=Math.abs(first-second)/86400000,start=first<=second?first:second,end=first<=second?second:first;let months=(end.getFullYear()-start.getFullYear())*12+end.getMonth()-start.getMonth();if(end.getDate()<start.getDate())months-=1;return tr("Days: ","Dias: ")+Math.floor(days)+"\n"+tr("Weeks: ","Semanas: ")+(days/7).toFixed(2)+"\n"+tr("Calendar months: ","Meses de calendário: ")+Math.max(0,months);}
  case "weekday-finder":return first.toLocaleDateString(pt?"pt-PT":"en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  case "days-in-month":return tr("Days: ","Dias: ")+new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
  case "iso-week":{const copy=new Date(Date.UTC(first.getFullYear(),first.getMonth(),first.getDate()));copy.setUTCDate(copy.getUTCDate()+4-(copy.getUTCDay()||7));const start=new Date(Date.UTC(copy.getUTCFullYear(),0,1));return tr("ISO week: ","Semana ISO: ")+Math.ceil((((copy-start)/86400000)+1)/7);}
@@ -199,7 +199,7 @@ async function imageOperation(file){
    const y=vertical==="top"?margin:vertical==="bottom"?height-margin:height/2;
    ctx.strokeText(text,x,y,Math.max(40,width-margin*2));ctx.fillText(text,x,y,Math.max(40,width-margin*2));ctx.globalAlpha=1;
   }
-  const quality=id==="image-compressor"?Math.max(.1,Math.min(1,(Number(param("a"))||80)/100)):.86;
+  const quality=["image-compressor","image-resizer"].includes(id)?Math.max(.1,Math.min(1,(Number(param(id==="image-compressor"?"a":"c"))||80)/100)):.86;
   const blob=await canvasBlob(canvas,mime,quality),ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
   return {text:tr("Image processed: ","Imagem processada: ")+width+" × "+height+" px\n"+tr("Format: ","Formato: ")+mime.replace("image/","").toUpperCase()+"\n"+tr("Original: ","Original: ")+sizeLabel(file.size)+"\n"+tr("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren."+ext};
  }finally{URL.revokeObjectURL(url);}
@@ -323,7 +323,19 @@ async function pdfOperation(files){
  }
  const file=files[0],doc=await PDFDocument.load(await file.arrayBuffer()),pages=doc.getPages(),total=pages.length;
  if(id==="pdf-page-count")return {text:tr("Pages: ","Páginas: ")+total+"\n"+tr("Size: ","Tamanho: ")+sizeLabel(file.size)+"\n"+tr("Title: ","Título: ")+(doc.getTitle()||"—")+"\n"+tr("Author: ","Autor: ")+(doc.getAuthor()||"—")};
- if(id==="pdf-info"||id==="pdf-metadata")return {text:JSON.stringify({pageCount:total,title:doc.getTitle(),author:doc.getAuthor(),subject:doc.getSubject(),creator:doc.getCreator(),producer:doc.getProducer(),keywords:doc.getKeywords(),dimensions:pages.map(p=>p.getSize())},null,2)};
+ if(id==="pdf-info"){
+  const report={pageCount:total,title:doc.getTitle(),author:doc.getAuthor(),subject:doc.getSubject(),creator:doc.getCreator(),producer:doc.getProducer(),keywords:doc.getKeywords(),dimensions:pages.map(page=>page.getSize())};
+  const format=$("[data-report-format]")?.value||"json";
+  const json=JSON.stringify(report,null,2);
+  const headers=["page","width","height","title","author","subject","creator","producer","keywords"];
+  const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+  const csv=[headers.map(quote).join(","),...pages.map((page,index)=>{const size=page.getSize();return [index+1,size.width,size.height,report.title,report.author,report.subject,report.creator,report.producer,(report.keywords||[]).join(";")].map(quote).join(",");})].join("\r\n");
+  const content=format==="csv"?csv:json;
+  const mime=format==="csv"?"text/csv;charset=utf-8":"application/json;charset=utf-8";
+  const extension=format==="csv"?"csv":"json";
+  return {text:content,blob:new Blob([content],{type:mime}),name:file.name.replace(/\.pdf$/i,"")+"-report."+extension};
+ }
+ if(id==="pdf-metadata")return {text:JSON.stringify({pageCount:total,title:doc.getTitle(),author:doc.getAuthor(),subject:doc.getSubject(),creator:doc.getCreator(),producer:doc.getProducer(),keywords:doc.getKeywords(),dimensions:pages.map(page=>page.getSize())},null,2)};
  let out=doc;
  if(id==="pdf-reorder-pages"){
   const indices=parsePageSequence(param("a")||Array.from({length:total},(_,index)=>String(index+1)).join(","),total);
@@ -345,7 +357,12 @@ async function pdfOperation(files){
   if(!indices.length)throw new Error(tr("No pages matched the selected option.","Nenhuma página corresponde à opção seleccionada."));
   if(id==="pdf-remove-pages"){if(indices.length>=total)throw new Error(tr("You cannot remove every page.","Não podes remover todas as páginas."));for(const index of [...indices].sort((a,b)=>b-a))doc.removePage(index);}
   else {const newDoc=await PDFDocument.create();const selected=await newDoc.copyPages(doc,indices);selected.forEach(page=>newDoc.addPage(page));out=newDoc;}
- }else if(id==="pdf-rotate"||id==="pdf-rotator"){pages.forEach(p=>p.setRotation(degrees((p.getRotation().angle+90)%360)));}
+ }else if(id==="pdf-rotate"){pages.forEach(page=>page.setRotation(degrees((page.getRotation().angle+90)%360)));}
+ else if(id==="pdf-rotator"){
+  const angle=Math.max(90,Math.min(270,Number(param("a"))||90));
+  const indices=param("b")?parseRanges(param("b"),total):Array.from({length:total},(_,index)=>index);
+  indices.forEach(index=>{const page=pages[index];page.setRotation(degrees((page.getRotation().angle+angle)%360));});
+ }
  else if(id==="pdf-duplicate-page"){const index=Math.max(1,Number(param("a"))||1)-1;if(index>=total)throw new Error(tr("Page does not exist.","A página indicada não existe."));const copied=await doc.copyPages(doc,[index]);doc.insertPage(index+1,copied[0]);}
  else if(id==="pdf-clean-metadata"){doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);doc.setCreator("");doc.setProducer("");}
  const bytes=await out.save({useObjectStreams:true});
