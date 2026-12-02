@@ -106,6 +106,11 @@ async function completeUpload(request,env) {
   try {actualUrl=new URL(file.url);} catch {fail(422,"invalid_uploaded_image_url");}
   if(actualUrl.protocol!=="https:"||actualUrl.hostname!==expectedHost)fail(422,"imagekit_asset_host_mismatch");
   if(String(file.fileType||"").toLowerCase()!=="image")fail(415,"uploaded_file_is_not_an_image");
+  const expectedFolder=purpose==="avatar"
+    ? "/nexauren-discover/"+profile.id+"/profile"
+    : "/nexauren-discover/"+profile.id+"/discoveries/"+String(body.discovery_id||"");
+  const actualFolder=String(file.filePath||"").replace(/\\/[^/]*$/,"")||"/";
+  if(actualFolder!==expectedFolder)fail(403,"imagekit_asset_folder_mismatch");
   const mime=String(file.mime||file.mimeType||"").toLowerCase();
   const size=Number(file.size);
   const limit=purpose==="avatar"?2*1024*1024:5*1024*1024;
