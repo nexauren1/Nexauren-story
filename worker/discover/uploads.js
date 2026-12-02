@@ -58,6 +58,8 @@ async function authorizeUpload(request,env) {
     const item=await db.prepare("SELECT id FROM discoveries WHERE id=? AND creator_id=? AND status IN ('draft','changes_requested') LIMIT 1")
       .bind(ownerId,profile.id).first();
     if(!item)fail(404,"editable_discovery_not_found");
+    const currentMedia=await db.prepare("SELECT COUNT(*) AS total FROM discovery_media WHERE owner_type='discovery' AND owner_id=?").bind(ownerId).first();
+    if(Number(currentMedia?.total||0)>=8)fail(422,"too_many_images");
   }
 
   const privateKey=env.IMAGEKIT_PRIVATE_KEY;
@@ -131,6 +133,9 @@ async function completeUpload(request,env) {
   if(!item)fail(404,"editable_discovery_not_found");
   const count=await db.prepare("SELECT COUNT(*) AS total FROM discovery_media WHERE owner_type='discovery' AND owner_id=?").bind(discoveryId).first();
   if(Number(count?.total||0)>=8)fail(422,"too_many_images");
+  if(role==="cover"||role==="logo") {
+    await db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role IN ('cover','logo')").bind(discoveryId).run();
+  }
   const mediaId=crypto.randomUUID();
   await db.prepare(`INSERT INTO discovery_media
     (id,owner_type,owner_id,media_role,source_type,asset_url,storage_file_id,mime_type,byte_size,alt_text,position,moderation_status)
