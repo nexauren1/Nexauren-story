@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +58,7 @@ import com.nexauren.discoveradmin.data.AdminSession
 import com.nexauren.discoveradmin.data.DiscoverAdminApi
 import com.nexauren.discoveradmin.data.ReviewItem
 import com.nexauren.discoveradmin.data.SecureTokenStore
+import com.nexauren.discoveradmin.data.WorkspaceItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -92,25 +94,33 @@ private fun NexaurenAdminApp() {
     var session by remember { mutableStateOf<AdminSession?>(null) }
     var overview by remember { mutableStateOf<AdminOverview?>(null) }
     var queue by remember { mutableStateOf<List<ReviewItem>>(emptyList()) }
+    var workspaceItems by remember { mutableStateOf<List<WorkspaceItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var isWorking by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    var selectedTab by remember { mutableStateOf("overview") }
+    var selectedTab by remember { mutableStateOf("Overview") }
     var decisionTarget by remember { mutableStateOf<ReviewItem?>(null) }
     var decisionType by remember { mutableStateOf("reject") }
     var decisionNote by remember { mutableStateOf("") }
 
-    suspend fun refreshDashboard(token: String) {
+    suspend fun refreshSection(token: String, section: String) {
         isLoading = true
         try {
-            val result = withContext(Dispatchers.IO) {
-                Pair(api.getOverview(token), api.getReviewQueue(token))
+            if (section == "Overview" || section == "Review") {
+                val result = withContext(Dispatchers.IO) {
+                    Pair(api.getOverview(token), api.getReviewQueue(token))
+                }
+                overview = result.first
+                queue = result.second
+            } else {
+                workspaceItems = withContext(Dispatchers.IO) {
+                    api.getWorkspaceItems(token, section)
+                }
             }
-            overview = result.first
-            queue = result.second
             error = ""
         } catch (e: Exception) {
             error = readableError(e.message.orEmpty())
+            workspaceItems = emptyList()
         } finally {
             isLoading = false
         }
@@ -122,8 +132,8 @@ private fun NexaurenAdminApp() {
         if (restored == null) isLoading = false
     }
 
-    LaunchedEffect(session?.idToken) {
-        session?.let { refreshDashboard(it.idToken) }
+    LaunchedEffect(session?.idToken, selectedTab) {
+        session?.let { refreshSection(it.idToken, selectedTab) }
     }
 
     MaterialTheme(
@@ -142,11 +152,7 @@ private fun NexaurenAdminApp() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFF101D35), Midnight, Color(0xFF0A1725))
-                        )
-                    )
+                    .background(Brush.linearGradient(listOf(Color(0xFF101D35), Midnight, Color(0xFF0A1725))))
             ) {
                 when {
                     isLoading && session == null -> LoadingScreen()
@@ -158,8 +164,7 @@ private fun NexaurenAdminApp() {
                                 isWorking = true
                                 error = ""
                                 try {
-                                    val signedIn = authRepository.signIn(email, password)
-                                    session = signedIn
+                                    session = authRepository.signIn(email, password)
                                 } catch (e: Exception) {
                                     error = readableError(e.message.orEmpty())
                                 } finally {
@@ -172,24 +177,46 @@ private fun NexaurenAdminApp() {
                         email = session?.email.orEmpty(),
                         overview = overview,
                         queue = queue,
+                        workspaceItems = workspaceItems,
                         selectedTab = selectedTab,
                         isLoading = isLoading,
                         isWorking = isWorking,
                         error = error,
                         onTab = { selectedTab = it },
                         onRefresh = {
-                            session?.let { current ->
-                                scope.launch { refreshDashboard(current.idToken) }
+                            session?.let { current -> scope.launch { refreshSection(current.idToken, selectedTab) } }
+                        },
+                        onWorkspaceAction = { item ->
+                            val current = session
+                            if (current != null) {
+                                scope.launch {
+                                    isWorking = true
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            when (selectedTab) {
+                                                "Discoveries" -> api.setFeatured(current.idToken, item.id, item.status != "featured")
+                                                "Creators" -> api.verifyCreator(current.idToken, item.id, if (item.status == "verified") "unverified" else "verified")
+                                                "Users" -> api.setUserStatus(current.idToken, item.id, if (item.status == "suspended") "active" else "suspended")
+                                                "Categories" -> api.setCategoryActive(current.idToken, item.id, item.status != "active")
+                                                "Reports" -> api.updateReport(current.idToken, item.id, "resolved", "Resolved in Nexauren Discover Admin.")
+                                                "Rights" -> api.updateRightsRequest(current.idToken, item.id, "action_taken", "Reviewed in Nexauren Discover Admin.")
+                                            }
+                                        }
+                                        refreshSection(current.idToken, selectedTab)
+                                    } catch (e: Exception) {
+                                        error = readableError(e.message.orEmpty())
+                                    } finally {
+                                        isWorking = false
+                                    }
+                                }
                             }
                         },
                         onApprove = { item ->
                             scope.launch {
                                 isWorking = true
                                 try {
-                                    withContext(Dispatchers.IO) {
-                                        api.decide(session!!.idToken, item.id, "approve")
-                                    }
-                                    refreshDashboard(session!!.idToken)
+                                    withContext(Dispatchers.IO) { api.decide(session!!.idToken, item.id, "approve") }
+                                    refreshSection(session!!.idToken, selectedTab)
                                 } catch (e: Exception) {
                                     error = readableError(e.message.orEmpty())
                                 } finally {
@@ -212,8 +239,9 @@ private fun NexaurenAdminApp() {
                             session = null
                             overview = null
                             queue = emptyList()
+                            workspaceItems = emptyList()
                             error = ""
-                            selectedTab = "overview"
+                            selectedTab = "Overview"
                             isLoading = false
                         }
                     )
@@ -229,11 +257,7 @@ private fun NexaurenAdminApp() {
             onDismissRequest = { decisionTarget = null },
             containerColor = Panel,
             title = {
-                Text(
-                    if (isReject) "Reject submission" else "Request changes",
-                    color = Ink,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(if (isReject) "Reject submission" else "Request changes", color = Ink, fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -262,15 +286,10 @@ private fun NexaurenAdminApp() {
                             isWorking = true
                             try {
                                 withContext(Dispatchers.IO) {
-                                    api.decide(
-                                        session!!.idToken,
-                                        target.id,
-                                        decisionType,
-                                        decisionNote.trim()
-                                    )
+                                    api.decide(session!!.idToken, target.id, decisionType, decisionNote.trim())
                                 }
                                 decisionTarget = null
-                                refreshDashboard(session!!.idToken)
+                                refreshSection(session!!.idToken, selectedTab)
                             } catch (e: Exception) {
                                 error = readableError(e.message.orEmpty())
                             } finally {
@@ -279,9 +298,7 @@ private fun NexaurenAdminApp() {
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = if (isReject) Red else Blue)
-                ) {
-                    Text(if (isReject) "Reject" else "Send request")
-                }
+                ) { Text(if (isReject) "Reject" else "Send request") }
             },
             dismissButton = {
                 TextButton(onClick = { decisionTarget = null }) { Text("Cancel", color = Muted) }
@@ -373,20 +390,23 @@ private fun AdminDashboard(
     email: String,
     overview: AdminOverview?,
     queue: List<ReviewItem>,
+    workspaceItems: List<WorkspaceItem>,
     selectedTab: String,
     isLoading: Boolean,
     isWorking: Boolean,
     error: String,
     onTab: (String) -> Unit,
     onRefresh: () -> Unit,
+    onWorkspaceAction: (WorkspaceItem) -> Unit,
     onApprove: (ReviewItem) -> Unit,
     onRequestChanges: (ReviewItem) -> Unit,
     onReject: (ReviewItem) -> Unit,
     onSignOut: () -> Unit
 ) {
+    val tabs = listOf("Overview", "Review", "Discoveries", "Creators", "Users", "Categories", "Reports", "Rights", "Settings", "Analytics", "Audit")
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 15.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -401,11 +421,14 @@ private fun AdminDashboard(
             TextButton(onClick = onSignOut) { Text("Sign out", color = Muted, fontSize = 11.sp) }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 18.dp)) {
-            TabPill("Overview", selectedTab == "overview") { onTab("overview") }
-            TabPill("Review queue", selectedTab == "review") { onTab("review") }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onRefresh) { Text("Refresh ↻", color = Blue, fontSize = 11.sp) }
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+        ) {
+            items(tabs, key = { it }) { tab ->
+                TabPill(tab, selectedTab == tab) { onTab(tab) }
+            }
+            item { TextButton(onClick = onRefresh) { Text("↻", color = Blue, fontSize = 18.sp) } }
         }
 
         if (error.isNotBlank()) {
@@ -418,15 +441,12 @@ private fun AdminDashboard(
             }
         }
 
-        if (isLoading && overview == null) {
+        if (isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Blue)
             }
-        } else if (selectedTab == "overview") {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+        } else if (selectedTab == "Overview") {
+            LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 item {
                     Text("Platform overview", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text("A live view of the Discover workspace.", color = Muted, fontSize = 12.sp)
@@ -440,32 +460,104 @@ private fun AdminDashboard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Needs review", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        TextButton(onClick = { onTab("review") }) { Text("View queue →", color = Blue, fontSize = 11.sp) }
+                        TextButton(onClick = { onTab("Review") }) { Text("View queue →", color = Blue, fontSize = 11.sp) }
                     }
                 }
-                if (queue.isEmpty()) {
-                    item { EmptyPanel("All clear", "There are no submissions waiting for review.") }
-                } else {
-                    items(queue.take(4), key = { it.id }) { item ->
-                        ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
-                    }
+                if (queue.isEmpty()) item { EmptyPanel("All clear", "There are no submissions waiting for review.") }
+                else items(queue.take(4), key = { it.id }) { item ->
+                    ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
-        } else {
+        } else if (selectedTab == "Review") {
             Column(modifier = Modifier.fillMaxSize()) {
                 Text("Submission review", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 Text("${queue.size} item(s) in the current queue", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
-                if (queue.isEmpty()) {
-                    EmptyPanel("No pending submissions", "New creator submissions will appear here.")
-                } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(queue, key = { it.id }) { item ->
-                            ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
+                if (queue.isEmpty()) EmptyPanel("No pending submissions", "New creator submissions will appear here.")
+                else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(queue, key = { it.id }) { item ->
+                        ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
+                    }
+                }
+            }
+        } else {
+            WorkspaceList(
+                section = selectedTab,
+                items = workspaceItems,
+                disabled = isWorking,
+                onAction = onWorkspaceAction
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorkspaceList(
+    section: String,
+    items: List<WorkspaceItem>,
+    disabled: Boolean,
+    onAction: (WorkspaceItem) -> Unit
+) {
+    val actionLabel = when (section) {
+        "Discoveries" -> "Feature / unfeature"
+        "Creators" -> "Verify / unverify"
+        "Users" -> "Suspend / reactivate"
+        "Categories" -> "Activate / deactivate"
+        "Reports" -> "Resolve report"
+        "Rights" -> "Mark action taken"
+        else -> ""
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(section, color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(
+            when (section) {
+                "Discoveries" -> "Manage published and unpublished entries."
+                "Creators" -> "Review public creator profiles and verification."
+                "Users" -> "Manage account access. Restricted to owner and administrators."
+                "Categories" -> "Organise the discovery directory."
+                "Reports" -> "Review reports submitted by visitors."
+                "Rights" -> "Process copyright, trademark and removal requests."
+                "Settings" -> "Platform configuration and SEO defaults."
+                "Analytics" -> "Available platform and publishing metrics."
+                "Audit" -> "Recent administrative actions."
+                else -> "Platform management."
+            },
+            color = Muted,
+            fontSize = 12.sp
+        )
+        Spacer(Modifier.height(14.dp))
+        if (items.isEmpty()) {
+            EmptyPanel("No records to show", "Nothing is available here yet, or your role does not have access to this section.")
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(items, key = { it.id }) { item ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(17.dp),
+                        colors = CardDefaults.cardColors(containerColor = Panel)
+                    ) {
+                        Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(item.title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                if (item.status.isNotBlank()) {
+                                    Text(item.status.replace('_', ' ').uppercase(), color = Teal, fontSize = 9.sp)
+                                }
+                            }
+                            if (item.subtitle.isNotBlank()) Text(item.subtitle, color = Muted, fontSize = 11.sp)
+                            if (item.detail.isNotBlank()) Text(item.detail.take(260), color = Color(0xFFBDCAE0), fontSize = 10.sp, lineHeight = 15.sp)
+                            if (actionLabel.isNotBlank()) {
+                                OutlinedButton(
+                                    onClick = { onAction(item) },
+                                    enabled = !disabled,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) { Text(actionLabel, fontSize = 10.sp) }
+                            }
                         }
                     }
                 }
+                item { Spacer(Modifier.height(25.dp)) }
             }
         }
     }
