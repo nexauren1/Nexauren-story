@@ -197,6 +197,7 @@ private fun NexaurenAdminApp() {
                                                 "Discoveries" -> api.setFeatured(current.idToken, item.id, item.status != "featured")
                                                 "Creators" -> api.verifyCreator(current.idToken, item.id, if (item.status == "verified") "unverified" else "verified")
                                                 "Users" -> api.setUserStatus(current.idToken, item.id, if (item.status == "suspended") "active" else "suspended")
+                                                "Admins" -> api.deactivateAdmin(current.idToken, item.id)
                                                 "Categories" -> api.setCategoryActive(current.idToken, item.id, item.status != "active")
                                                 "Reports" -> api.updateReport(current.idToken, item.id, "resolved", "Resolved in Nexauren Discover Admin.")
                                                 "Rights" -> api.updateRightsRequest(current.idToken, item.id, "action_taken", "Reviewed in Nexauren Discover Admin.")
@@ -403,7 +404,7 @@ private fun AdminDashboard(
     onReject: (ReviewItem) -> Unit,
     onSignOut: () -> Unit
 ) {
-    val tabs = listOf("Overview", "Review", "Discoveries", "Creators", "Users", "Categories", "Reports", "Rights", "Settings", "Analytics", "Audit")
+    val tabs = listOf("Overview", "Review", "Discoveries", "Creators", "Users", "Categories", "Reports", "Rights", "Settings", "Analytics", "Audit", "Admins")
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 15.dp),
@@ -506,6 +507,7 @@ private fun WorkspaceList(
         "Categories" -> "Activate / deactivate"
         "Reports" -> "Resolve report"
         "Rights" -> "Mark action taken"
+        "Admins" -> "Deactivate admin access"
         else -> ""
     }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -521,6 +523,7 @@ private fun WorkspaceList(
                 "Settings" -> "Platform configuration and SEO defaults."
                 "Analytics" -> "Available platform and publishing metrics."
                 "Audit" -> "Recent administrative actions."
+                "Admins" -> "Owner-only access control for the administrative team."
                 else -> "Platform management."
             },
             color = Muted,
