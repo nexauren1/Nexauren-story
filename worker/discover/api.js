@@ -479,7 +479,10 @@ async function replaceMedia(db, discoveryId, input, replaceCover = false) {
     return { id:crypto.randomUUID(), role, url, altText, position:index };
   });
   if (replaceCover && !media.some(item=>item.role==="cover"||item.role==="logo")) fail(422, "cover_image_required");
-  const stored = await db.prepare("SELECT COUNT(*) AS total FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND source_type='imagekit'").bind(discoveryId).first();
+  const stored = await db.prepare(`SELECT COUNT(*) AS total FROM discovery_media
+    WHERE owner_type='discovery' AND owner_id=? AND source_type='imagekit'
+      AND (?=0 OR media_role NOT IN ('cover','logo'))`)
+    .bind(discoveryId,replaceCover?1:0).first();
   if (media.length + Number(stored?.total||0) > 8) fail(422, "too_many_images");
   const deleteSql = replaceCover
     ? "DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND (source_type='external_url' OR media_role IN ('cover','logo'))"
