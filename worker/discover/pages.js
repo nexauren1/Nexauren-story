@@ -41,6 +41,7 @@ export function renderDiscoverPage(pathname="/discover/") {
     <a href="/discover/creators/" data-nav="creators">${isPortuguese?"Criadores":"Creators"}</a>
   </nav>
   <div class="discover-header-actions">
+    <button class="discover-language" id="discover-theme" type="button" aria-label="Toggle colour theme">☼</button>
     <button class="discover-language" id="discover-language" type="button">${isPortuguese?"PT · EN":"EN · PT"}</button>
     <a class="discover-button discover-button-small" href="/discover/studio/">${isPortuguese?"Área do criador":"Creator Studio"}</a>
   </div>
