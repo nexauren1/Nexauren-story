@@ -107,6 +107,8 @@ export async function verifyFirebaseIdToken(token, projectId = FIREBASE_PROJECT_
     claims.exp <= now ||
     !Number.isFinite(claims.iat) ||
     claims.iat > now + 60 ||
+    !Number.isFinite(claims.auth_time) ||
+    claims.auth_time > now + 60 ||
     (claims.nbf !== undefined && claims.nbf > now + 60)
   ) {
     throw new DiscoverAuthError(401, "invalid_token_claims");
