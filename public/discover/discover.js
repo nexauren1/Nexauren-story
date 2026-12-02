@@ -260,7 +260,7 @@ function profileForm(profile=null){
   field("country_code",t("Country code (optional)","Código do país (opcional)"),profile?.country_code||"",{max:2,placeholder:"MZ"})+
   field("region",t("Region or city (optional)","Região ou cidade (opcional)"),profile?.region||"",{max:80})+
   field("social_links",t("Social links","Redes sociais"),Object.entries(socialLinks).map(([k,v])=>k+" | "+v).join("\n"),{full:true,help:t("One link per line: platform | https://address. Example: instagram | https://…","Um link por linha: plataforma | https://endereço. Exemplo: instagram | https://…")})+
-  field("expertise",t("Areas of work","Áreas de trabalho"),(profile?.expertise||[]).join(", "),{full:true,help:t("Separate up to 8 areas with commas.","Separa até 8 áreas com vírgulas.")})+
+  field("expertise",t("Areas of work","Áreas de trabalho"),(profile?.expertise||(()=>{try{return JSON.parse(profile.expertise_json||"[]")}catch{return []}})()).join(", "),{full:true,help:t("Separate up to 8 areas with commas.","Separa até 8 áreas com vírgulas.")})+
   selectField("profile_language",t("Profile language","Idioma do perfil"),["en","pt"],profile?.profile_language||language)+
   selectField("visibility",t("Profile visibility","Visibilidade do perfil"),["public","private"],profile?.visibility||"public")+
   '</div><div id="profile-message"></div><div class="discover-form-actions"><span class="discover-small-note">'+t("Your email address and sign-in details will never appear publicly.","O teu e-mail e os dados de início de sessão nunca serão públicos.")+'</span><button class="discover-button" type="submit">'+t("Save creator profile","Guardar perfil de criador")+'</button></div></form></section></div>';
