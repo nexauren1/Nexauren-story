@@ -152,7 +152,27 @@ async function discoveryPage(slug){
       '<aside class="discover-aside"><h3>'+t("Explore this creation","Explora esta criação")+'</h3><p>'+esc(d.short_description)+'</p>'+
       (d.pricing_model!=="not_applicable"?'<p><strong>'+esc(d.pricing_model.replaceAll("_"," "))+'</strong> '+(d.price_amount_minor!=null?esc(currencyLabel(d.price_amount_minor,d.price_currency)):"")+'</p>':"")+
       '<div class="discover-detail-actions">'+(d.primary_url?'<a class="discover-button" href="'+esc(d.primary_url)+'" target="_blank" rel="noopener noreferrer">'+t("Visit official link","Visitar link oficial")+' ↗</a>':"")+links+'</div>'+
-      '<p class="discover-small-note">'+t("Links open external websites. Nexauren Discover does not process the purchase or delivery of this item.","Os links abrem websites externos. A Nexauren Discover não processa a compra nem a entrega deste item.")+'</p></aside></div>';
+      '<p class="discover-small-note">'+t("Links open external websites. Nexauren Discover does not process the purchase or delivery of this item.","Os links abrem websites externos. A Nexauren Discover não processa a compra nem a entrega deste item.")+'</p>'+
+      '<button class="discover-button discover-button-quiet" id="report-discovery" type="button">'+t("Report this discovery","Denunciar esta descoberta")+'</button>'+
+      '<form id="discovery-report-form" hidden style="margin-top:15px">'+
+      '<div class="discover-field"><label>'+t("Reason","Motivo")+'</label><select name="reason"><option value="spam">Spam</option><option value="misleading">'+t("Misleading","Enganoso")+'</option><option value="impersonation">'+t("Impersonation","Falsidade de identidade")+'</option><option value="harmful">'+t("Harmful content","Conteúdo prejudicial")+'</option><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="broken_link">'+t("Broken link","Link quebrado")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
+      '<div class="discover-field"><label>'+t("Details (optional)","Detalhes (opcional)")+'</label><textarea name="details" maxlength="1200"></textarea></div>'+
+      '<div id="report-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Send report","Enviar denúncia")+'</button></form></aside></div>';
+    const reportButton=document.querySelector("#report-discovery");
+    const reportForm=document.querySelector("#discovery-report-form");
+    reportButton?.addEventListener("click",()=>{reportForm.hidden=!reportForm.hidden;});
+    reportForm?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const data=new FormData(event.currentTarget);
+      const message=document.querySelector("#report-message");
+      try{
+        message.innerHTML=messageHtml(t("Sending report…","A enviar denúncia…"),"success");
+        await api("/public/discoveries/"+encodeURIComponent(slug)+"/report",{method:"POST",body:{reason:data.get("reason"),details:data.get("details")}});
+        message.innerHTML=messageHtml(t("Thank you. Your report has been received for review.","Obrigado. A tua denúncia foi recebida para análise."),"success");
+        reportForm.reset();
+        reportButton.disabled=true;
+      }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
+    });
   }catch(error){root.innerHTML='<div class="discover-empty"><strong>'+t("Discovery not found","Descoberta não encontrada")+'</strong>'+t("This item may have been removed or is not public.","Este item pode ter sido removido ou ainda não está público.")+'</div>';}
 }
 async function creatorPage(handle){
@@ -516,6 +536,34 @@ async function startStudio(){
     }else await renderStudio();
   }catch(error){root.innerHTML=messageHtml(t("Creator tools are temporarily unavailable.","As ferramentas do criador estão temporariamente indisponíveis."));}
 }
+function rightsRequestPage(){
+  root.innerHTML=pageHeading(t("Rights and removal request","Pedido de direitos e remoção"),t("Use this form to report a copyright, trademark or privacy concern about content on Nexauren Discover. Provide accurate details so the team can review your request.","Usa este formulário para comunicar uma preocupação relativa a direitos de autor, marca ou privacidade sobre conteúdo na Nexauren Discover. Fornece detalhes corretos para que a equipa possa analisar o pedido."))+
+    '<section class="discover-panel"><form id="rights-request-form"><div class="discover-form-grid">'+
+    field("claimant_name",t("Full name or organisation","Nome completo ou organização"),"",{required:true,max:120})+
+    field("claimant_email",t("Contact email","E-mail de contacto"),"",{required:true,max:254})+
+    '<div class="discover-field"><label>'+t("Request type","Tipo de pedido")+'</label><select name="claim_type"><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="trademark">'+t("Trademark","Marca registada")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
+    field("target_url",t("URL of the content","URL do conteúdo"),"",{required:true,max:2048,full:true,placeholder:"https://"})+
+    textareaField("description",t("Describe your request","Descreve o teu pedido"),"",{required:true,max:4000,full:true})+
+    textareaField("evidence_urls",t("Evidence links (optional, one per line)","Links de prova (opcional, um por linha)"),"",{max:2000,full:true,help:t("Provide public HTTPS links to relevant evidence. Do not send passwords or sensitive personal documents.","Fornece links HTTPS públicos para provas relevantes. Não envies palavras-passe ou documentos pessoais sensíveis.")})+
+    '</div><div id="rights-request-message"></div><div class="discover-form-actions"><span class="discover-small-note">'+t("Submitting a request does not guarantee removal. The team will review the information.","O envio de um pedido não garante a remoção. A equipa irá analisar as informações.")+'</span><button class="discover-button" type="submit">'+t("Submit request","Enviar pedido")+'</button></div></form></section>';
+  document.querySelector("#rights-request-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const message=document.querySelector("#rights-request-message");
+    try{
+      const evidence=String(data.get("evidence_urls")||"").split("\\n").map(v=>v.trim()).filter(Boolean);
+      message.innerHTML=messageHtml(t("Submitting request…","A enviar pedido…"),"success");
+      const result=await api("/public/rights-requests",{method:"POST",body:{
+        claimant_name:data.get("claimant_name"),claimant_email:data.get("claimant_email"),
+        claim_type:data.get("claim_type"),target_url:data.get("target_url"),
+        description:data.get("description"),evidence_urls:evidence
+      }});
+      message.innerHTML=messageHtml(t("Your request was received. Reference: ","O teu pedido foi recebido. Referência: ")+result.request.id,"success");
+      event.currentTarget.reset();
+    }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
+  });
+}
+
 function creatorDirectory(){
   root.innerHTML=pageHeading(t("Meet the creators","Conhece os criadores"),t("Discover the people, teams and businesses behind the work.","Descobre as pessoas, equipas e negócios por trás dos projetos."))+'<div id="creator-directory" class="discover-empty">…</div>';
   api("/public/creators?limit=40").then(({creators})=>{
@@ -533,6 +581,7 @@ function route(){
   if(routePath==="/discover/explore"){explorePage();return;}
   if(routePath==="/discover/creators"){creatorDirectory();return;}
   if(routePath==="/discover/studio"){startStudio();return;}
+  if(routePath==="/discover/rights"){rightsRequestPage();return;}
   if(routePath.startsWith("/discover/creators/")){
     creatorPage(decodeURIComponent(routePath.split("/")[3]||""));return;
   }
