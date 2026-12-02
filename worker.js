@@ -168,7 +168,7 @@ async function discoverPageMetadata(env,pathname) {
       WHERE handle=? AND visibility='public'
         AND EXISTS (SELECT 1 FROM discoveries d WHERE d.creator_id=creator_profiles.id AND d.status='published' AND d.visibility='public')
       LIMIT 1`).bind(creatorMatch[1]).first();
-    if(!creator)return {};
+    if(!creator)return {notFound:true};
     const rows=await db.prepare(`SELECT d.slug,d.title,d.tagline,d.short_description,d.item_type,
       (SELECT asset_url FROM discovery_media m WHERE m.owner_type='discovery' AND m.owner_id=d.id
         AND m.media_role IN ('cover','logo') AND m.moderation_status='approved'
@@ -211,7 +211,7 @@ async function discoverPageMetadata(env,pathname) {
       FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id
       WHERE d.slug=? AND d.status='published' AND d.visibility='public' AND cp.visibility='public' LIMIT 1`)
       .bind(discoveryMatch[1]).first();
-    if(!item)return {};
+    if(!item)return {notFound:true};
     const title=(item.seo_title||item.title)+" | Nexauren Discover";
     const description=(item.seo_description||item.short_description||item.tagline).slice(0,250);
     const categories=await db.prepare(`SELECT c.name_en,c.name_pt FROM discovery_categories dc
@@ -265,12 +265,12 @@ async function discoverSitemapResponse(env,request) {
     ];
     for(const item of items.results||[]) {
       for(const prefix of ["","/pt"]) {
-        urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/${discoverEscapeXml(item.slug)}/</loc>${item.published_at?`<lastmod>${discoverEscapeXml(item.published_at)}</lastmod>`:""}</url>`);
+        urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/${discoverEscapeXml(item.slug)}/</loc>${item.published_at?`<lastmod>${discoverEscapeXml(String(item.published_at).slice(0,10))}</lastmod>`:""}</url>`);
       }
     }
     for(const creator of creators.results||[]) {
       for(const prefix of ["","/pt"]) {
-        urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/creators/${discoverEscapeXml(creator.handle)}/</loc>${creator.updated_at?`<lastmod>${discoverEscapeXml(creator.updated_at)}</lastmod>`:""}</url>`);
+        urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/creators/${discoverEscapeXml(creator.handle)}/</loc>${creator.updated_at?`<lastmod>${discoverEscapeXml(String(creator.updated_at).slice(0,10))}</lastmod>`:""}</url>`);
       }
     }
     const xml=`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`;
@@ -280,13 +280,13 @@ async function discoverSitemapResponse(env,request) {
   }
 }
 
-function discoverHtmlResponse(html,request,indexable=false){
+function discoverHtmlResponse(html,request,indexable=false,status=200){
   const base=htmlResponse(html,request);
   const headers=new Headers(base.headers);
   if(indexable)headers.delete("x-robots-tag");
   else headers.set("x-robots-tag","noindex, nofollow, noarchive");
   headers.set("cache-control","no-store");
-  return new Response(base.body,{status:base.status,statusText:base.statusText,headers});
+  return new Response(base.body,{status,statusText:base.statusText,headers});
 }
 
 function unavailablePage(request){
@@ -368,7 +368,15 @@ export default {
       return await discoverSitemapResponse(env,request);
     }
     if(normalized==="/discover"||normalized.startsWith("/discover/")||normalized==="/pt/discover"||normalized.startsWith("/pt/discover/")){
-      const metadata=await discoverPageMetadata(env,normalized);
+      let metadata={};
+      try { metadata=await discoverPageMetadata(env,normalized); } catch { metadata={}; }
+      if(metadata.notFound){
+        const language=normalized.startsWith("/pt/")?"pt":"en";
+        const title=language==="pt"?"Conteúdo não encontrado | Nexauren Discover":"Content not found | Nexauren Discover";
+        const description=language==="pt"?"Esta descoberta ou perfil não está disponível.":"This discovery or creator profile is not available.";
+        const initialHtml=`<section class="discover-empty"><strong>${title}</strong>${description}</section>`;
+        return discoverHtmlResponse(renderDiscoverPage(normalized,{title,description,initialHtml}),request,false,404);
+      }
       return discoverHtmlResponse(renderDiscoverPage(normalized,metadata),request,metadata.indexable===true);
     }
 
