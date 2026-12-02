@@ -14,6 +14,7 @@
   const androidCard = document.querySelector("[data-android-fact]");
 
   function setStatus(message, available = false) {
+    if (!status) return;
     status.textContent = message;
     status.classList.toggle("is-available", available);
   }
@@ -40,7 +41,33 @@
     }
   }
 
+  const releaseDefaults = {
+    "image-tools": {
+      version: "1.22.0",
+      android: "Android 10+",
+      url: "https://github.com/nexauren1/Image-Tools/releases/download/v1.22.0/image-tools-universal-release.apk"
+    }
+  };
+
   async function loadPublishedApp() {
+    const fallback = releaseDefaults[appId];
+    if (fallback) {
+      const directApk = safeDirectApk(fallback.url);
+      if (version) version.textContent = fallback.version;
+      if (android) android.textContent = fallback.android;
+      if (versionCard) versionCard.hidden = false;
+      if (androidCard) androidCard.hidden = false;
+      if (download && directApk) {
+        download.href = directApk;
+        download.classList.add("is-visible");
+        download.hidden = false;
+        download.setAttribute("rel", "nofollow noopener noreferrer");
+        download.setAttribute("aria-label", t("Download Image Tools APK version 1.22.0", "Descarregar o APK do Image Tools versão 1.22.0"));
+      }
+      setStatus(t("Official download available", "Download oficial disponível"), Boolean(directApk));
+      return;
+    }
+
     try {
       const versionNumber = "13.4.0";
       const base = "https://www.gstatic.com/firebasejs/" + versionNumber + "/";
@@ -66,13 +93,13 @@
 
       const data = snapshot.data();
       const directApk = data.status === "published" ? safeDirectApk(data.downloadUrl) : "";
-      if (typeof data.latestVersion === "string" && data.latestVersion.trim()) {
+      if (typeof data.latestVersion === "string" && data.latestVersion.trim() && version) {
         version.textContent = data.latestVersion.trim();
-        versionCard.hidden = false;
+        if (versionCard) versionCard.hidden = false;
       }
-      if (typeof data.minimumAndroid === "string" && data.minimumAndroid.trim() && data.minimumAndroid !== "Android") {
+      if (typeof data.minimumAndroid === "string" && data.minimumAndroid.trim() && data.minimumAndroid !== "Android" && android) {
         android.textContent = data.minimumAndroid.trim();
-        androidCard.hidden = false;
+        if (androidCard) androidCard.hidden = false;
       }
 
       if (!directApk) {
@@ -80,11 +107,13 @@
         return;
       }
 
-      download.href = directApk;
-      download.classList.add("is-visible");
-      download.hidden = false;
-      download.setAttribute("rel", "nofollow noopener noreferrer");
-      download.setAttribute("aria-label", t("Download APK directly from Nexauren", "Descarregar APK diretamente da Nexauren"));
+      if (download) {
+        download.href = directApk;
+        download.classList.add("is-visible");
+        download.hidden = false;
+        download.setAttribute("rel", "nofollow noopener noreferrer");
+        download.setAttribute("aria-label", t("Download APK directly from Nexauren", "Descarregar APK diretamente da Nexauren"));
+      }
       setStatus(t("Available in the official Nexauren Store", "Disponível na Nexauren Store oficial"), true);
     } catch {
       setStatus(t("Store availability could not be checked. Visit the Nexauren Store for the latest status.", "Não foi possível verificar a disponibilidade. Visita a Nexauren Store para consultar o estado atualizado."));
