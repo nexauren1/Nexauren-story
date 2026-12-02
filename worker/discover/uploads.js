@@ -109,7 +109,7 @@ async function completeUpload(request,env) {
   const expectedFolder=purpose==="avatar"
     ? "/nexauren-discover/"+profile.id+"/profile"
     : "/nexauren-discover/"+profile.id+"/discoveries/"+String(body.discovery_id||"");
-  const actualFolder=String(file.filePath||"").replace(/\\/[^/]*$/,"")||"/";
+  const actualFolder=String(file.filePath||"").replace(/\/[^/]*$/,"")||"/";
   if(actualFolder!==expectedFolder)fail(403,"imagekit_asset_folder_mismatch");
   const mime=String(file.mime||file.mimeType||"").toLowerCase();
   const size=Number(file.size);
