@@ -194,7 +194,11 @@ private fun NexaurenAdminApp() {
                                     try {
                                         withContext(Dispatchers.IO) {
                                             when (selectedTab) {
-                                                "Discoveries" -> api.setFeatured(current.idToken, item.id, item.status != "featured")
+                                                "Discoveries" -> when (item.status) {
+                                                    "approved" -> api.decide(current.idToken, item.id, "publish")
+                                                    "published" -> api.setFeatured(current.idToken, item.id, !item.detail.contains("featured=true"))
+                                                    else -> throw IllegalStateException("Only approved discoveries can be published. Published entries can be featured or unfeatured.")
+                                                }
                                                 "Creators" -> api.verifyCreator(current.idToken, item.id, if (item.status == "verified") "unverified" else "verified")
                                                 "Users" -> api.setUserStatus(current.idToken, item.id, if (item.status == "suspended") "active" else "suspended")
                                                 "Admins" -> api.deactivateAdmin(current.idToken, item.id)
@@ -501,7 +505,7 @@ private fun WorkspaceList(
     onAction: (WorkspaceItem) -> Unit
 ) {
     val actionLabel = when (section) {
-        "Discoveries" -> "Feature / unfeature"
+        "Discoveries" -> if (items.all { it.status != "approved" && it.status != "published" }) "" else "Publish approved / feature published"
         "Creators" -> "Verify / unverify"
         "Users" -> "Suspend / reactivate"
         "Categories" -> "Activate / deactivate"
