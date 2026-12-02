@@ -516,6 +516,38 @@ function hasRequiredValue(value, type) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function validateSchemaField(field,value) {
+  if (field.required && !hasRequiredValue(value,field.type)) return "required";
+  if (value === undefined || value === null || value === "") return null;
+  if (field.type === "select" && Array.isArray(field.options) && !field.options.includes(value)) return "invalid_option";
+  if (field.type === "multi-select") {
+    if (!Array.isArray(value)) return "expected_list";
+    if (field.required && value.length < 1) return "required";
+    if (value.length > 20) return "too_many_values";
+    if (Array.isArray(field.options) && value.some(item => !field.options.includes(item))) return "invalid_option";
+  }
+  if (field.type === "url") {
+    if (!isHttpsUrl(value)) return "invalid_https_url";
+  }
+  if (field.type === "url-list") {
+    if (!Array.isArray(value) || value.length > 20) return "invalid_url_list";
+    if (value.some(item => !isHttpsUrl(item))) return "invalid_https_url";
+  }
+  if (field.type === "number") {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "invalid_number";
+    if (field.min !== undefined && number < field.min) return "below_minimum";
+    if (field.max !== undefined && number > field.max) return "above_maximum";
+  }
+  if (["text-list","link-list","key-value-list"].includes(field.type)) {
+    if (!Array.isArray(value)) return "expected_list";
+    if (value.length > 20) return "too_many_values";
+    if (field.type === "link-list" && Array.isArray(field.options) && value.some(item => !field.options.includes(item))) return "invalid_option";
+  }
+  if (typeof value === "string" && field.maxLength && value.length > field.maxLength) return "too_long";
+  return null;
+}
+
 async function submitDiscovery(db, env, request, user, id, body) {
   const creator = await ensureCreator(db,user.id);
   const item = await db.prepare("SELECT * FROM discoveries WHERE id=? AND creator_id=? LIMIT 1").bind(id,creator.id).first();
@@ -526,6 +558,7 @@ async function submitDiscovery(db, env, request, user, id, body) {
   if (item.tagline.length < 5) errors.push({field:"tagline",issue:"too_short"});
   if (item.short_description.length < 20) errors.push({field:"short_description",issue:"too_short"});
   if (item.description_markdown.length < 80) errors.push({field:"description_markdown",issue:"too_short"});
+  if (!isHttpsUrl(item.primary_url)) errors.push({field:"primary_url",issue:"valid_https_url_required"});
   const categoryCount = await db.prepare("SELECT COUNT(*) AS total FROM discovery_categories WHERE discovery_id=?").bind(id).first();
   const tagCount = await db.prepare("SELECT COUNT(*) AS total FROM discovery_tags WHERE discovery_id=?").bind(id).first();
   const coverCount = await db.prepare("SELECT COUNT(*) AS total FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role IN ('cover','logo')").bind(id).first();
@@ -541,9 +574,8 @@ async function submitDiscovery(db, env, request, user, id, body) {
     const details = parseJson(item.details_json,{});
     for (const section of typeSchema.sections || []) {
       for (const field of section.fields || []) {
-        if (field.required && !hasRequiredValue(details[field.key],field.type)) {
-          errors.push({field:field.key,issue:"required"});
-        }
+        const issue=validateSchemaField(field,details[field.key]);
+        if (issue) errors.push({field:field.key,issue});
       }
     }
   }
