@@ -410,13 +410,14 @@ async function getOwnedDiscovery(db,user,id) {
   const creator=await ensureCreator(db,user.id);
   const item=await db.prepare("SELECT * FROM discoveries WHERE id=? AND creator_id=? LIMIT 1").bind(id,creator.id).first();
   if(!item)return null;
-  const [categories,tags,media,links]=await Promise.all([
+  const [categories,tags,media,links,history]=await Promise.all([
     db.prepare("SELECT category_id AS id,is_primary FROM discovery_categories WHERE discovery_id=? ORDER BY is_primary DESC").bind(id).all(),
     db.prepare("SELECT t.slug,t.name_en FROM discovery_tags dt JOIN discover_tags t ON t.id=dt.tag_id WHERE dt.discovery_id=?").bind(id).all(),
     db.prepare("SELECT id,media_role AS role,source_type,asset_url AS url,storage_file_id AS file_id,mime_type,byte_size,alt_text,position FROM discovery_media WHERE owner_type='discovery' AND owner_id=? ORDER BY position").bind(id).all(),
-    db.prepare("SELECT link_type AS type,label,url,position FROM discovery_links WHERE discovery_id=? ORDER BY position").bind(id).all()
+    db.prepare("SELECT link_type AS type,label,url,position FROM discovery_links WHERE discovery_id=? ORDER BY position").bind(id).all(),
+    db.prepare("SELECT decision,from_status,to_status,creator_message,created_at FROM moderation_events WHERE discovery_id=? AND creator_message<>'' ORDER BY created_at DESC LIMIT 10").bind(id).all()
   ]);
-  return {...item,details:parseJson(item.details_json,{}),categories:resultRows(categories),tags:resultRows(tags),media:resultRows(media),links:resultRows(links)};
+  return {...item,details:parseJson(item.details_json,{}),categories:resultRows(categories),tags:resultRows(tags),media:resultRows(media),links:resultRows(links),moderation_history:resultRows(history)};
 }
 
 async function updateDiscoveryDraft(db, user, id, body) {
