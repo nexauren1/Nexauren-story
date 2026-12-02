@@ -106,6 +106,37 @@ async function requireDb(env) {
   return env.DISCOVER_DB;
 }
 
+async function sha256Hex(value) {
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+
+async function enforceRateLimit(db,request,scope,maxRequests,windowSeconds,actorId="") {
+  const address=request.headers.get("CF-Connecting-IP")||"unknown";
+  const keyHash=await sha256Hex(scope+"|"+address+"|"+actorId);
+  const bucketStart=Math.floor(Date.now()/(windowSeconds*1000))*windowSeconds;
+  const row=await db.prepare(`INSERT INTO discover_rate_limits(key_hash,bucket_start,hit_count)
+    VALUES (?,?,1)
+    ON CONFLICT(key_hash) DO UPDATE SET
+      bucket_start=excluded.bucket_start,
+      hit_count=CASE WHEN discover_rate_limits.bucket_start=excluded.bucket_start
+        THEN discover_rate_limits.hit_count+1 ELSE 1 END,
+      updated_at=CURRENT_TIMESTAMP
+    RETURNING hit_count`).bind(keyHash,bucketStart).first();
+  if(Number(row?.hit_count||0)>maxRequests)fail(429,"rate_limit_exceeded",{retryAfterSeconds:windowSeconds});
+}
+
+async function getDiscoverSetting(db,key,fallback={}) {
+  const row=await db.prepare("SELECT value_json FROM discover_settings WHERE setting_key=? LIMIT 1").bind(key).first();
+  return row?parseJson(row.value_json,fallback):fallback;
+}
+
+async function optionalDiscoverUser(request,env,db) {
+  if(!request.headers.get("authorization"))return null;
+  return requireDiscoverUser(request,env);
+}
+
+
 async function loadAssetJson(env, requestUrl, path) {
   if (!env.ASSETS) fail(503, "asset_configuration_missing");
   const assetUrl = new URL(path, requestUrl);
@@ -558,6 +589,12 @@ function validateSchemaField(field,value) {
 
 async function submitDiscovery(db, env, request, user, id, body) {
   const creator = await ensureCreator(db,user.id);
+  await enforceRateLimit(db,request,"creator-submit",10,86400,user.id);
+  const submissionSettings=await getDiscoverSetting(db,"site.submissions",{accepting_submissions:true,max_discoveries_per_creator_per_day:10});
+  if(submissionSettings.accepting_submissions===false)fail(403,"submissions_closed");
+  const dailyLimit=Math.max(1,Math.min(50,Number(submissionSettings.max_discoveries_per_creator_per_day)||10));
+  const dailyCount=await db.prepare("SELECT COUNT(*) AS total FROM discoveries WHERE creator_id=? AND submitted_at>=datetime('now','-1 day')").bind(creator.id).first();
+  if(Number(dailyCount?.total||0)>=dailyLimit)fail(429,"creator_daily_submission_limit",{maxPerDay:dailyLimit});
   const item = await db.prepare("SELECT * FROM discoveries WHERE id=? AND creator_id=? LIMIT 1").bind(id,creator.id).first();
   if (!item) fail(404,"discovery_not_found");
   if (!["draft","changes_requested"].includes(item.status)) fail(409,"discovery_not_submittable");
@@ -700,6 +737,45 @@ async function decideDiscovery(db,user,membership,id,body) {
 }
 
 async function handlePublicRoutes(request,env,url,db,path) {
+  if (request.method === "POST" && path === "/public/rights-requests") {
+    await enforceRateLimit(db,request,"rights-request",2,86400);
+    const body=await readJson(request);
+    const name=cleanText(body.claimant_name,120,true);
+    const email=cleanText(body.claimant_email,254,true).toLowerCase();
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))fail(422,"invalid_claimant_email");
+    const claimType=body.claim_type;
+    if(!["copyright","trademark","privacy","other"].includes(claimType))fail(422,"invalid_claim_type");
+    const targetUrl=isHttpsUrl(body.target_url);
+    if(!targetUrl)fail(422,"invalid_target_url");
+    const description=cleanText(body.description,4000,true);
+    const evidence=Array.isArray(body.evidence_urls)?body.evidence_urls.slice(0,10):[];
+    if(evidence.some(value=>!isHttpsUrl(value)))fail(422,"invalid_evidence_url");
+    const requestId=crypto.randomUUID();
+    await db.prepare(`INSERT INTO rights_requests
+      (id,claimant_name,claimant_email,claim_type,target_url,description,evidence_urls_json)
+      VALUES (?,?,?,?,?,?,?)`)
+      .bind(requestId,name,email,claimType,targetUrl,description,JSON.stringify(evidence)).run();
+    return response({request:{id:requestId,status:"received"}},201);
+  }
+  const publicReportMatch=path.match(/^\\/public\\/discoveries\\/([a-z0-9-]+)\\/report$/);
+  if(request.method==="POST"&&publicReportMatch) {
+    await enforceRateLimit(db,request,"content-report",5,3600);
+    const item=await db.prepare("SELECT id FROM discoveries WHERE slug=? AND status='published' AND visibility='public' LIMIT 1")
+      .bind(publicReportMatch[1]).first();
+    if(!item)fail(404,"discovery_not_found");
+    const body=await readJson(request);
+    const allowed=["spam","misleading","impersonation","harmful","copyright","broken_link","privacy","other"];
+    if(!allowed.includes(body.reason))fail(422,"invalid_report_reason");
+    const details=cleanText(body.details||"",1200);
+    const reporter=await optionalDiscoverUser(request,env,db);
+    const reportId=crypto.randomUUID();
+    await db.prepare(`INSERT INTO content_reports
+      (id,reporter_user_id,target_type,target_id,reason,details)
+      VALUES (?,?,'discovery',?,?,?)`)
+      .bind(reportId,reporter?.id||null,item.id,body.reason,details).run();
+    return response({report:{id:reportId,status:"open"}},201);
+  }
+
   if (request.method === "GET" && path === "/public/categories") {
     const result = await db.prepare(`SELECT id,slug,name_en,name_pt,description_en,description_pt,icon,sort_order
       FROM discover_categories WHERE is_active=1 ORDER BY sort_order,name_en`).all();
@@ -1046,6 +1122,10 @@ async function handleAdminRoutes(request,env,url,db,path) {
     requirePermission(membership,"read");
     return response({overview:await getAdminOverview(db)});
   }
+  if(request.method==="GET"&&path==="/admin/role") {
+    requirePermission(membership,"read");
+    return response({role:membership.role,permissions:parseJson(membership.permissions_json,[])});
+  }
   if(request.method==="GET"&&path==="/admin/analytics") {
     requirePermission(membership,"analytics");
     return response({analytics:await getAdminAnalytics(db)});
@@ -1139,7 +1219,7 @@ async function handleAdminRoutes(request,env,url,db,path) {
   const decisionMatch=path.match(/^\/admin\/discoveries\/([a-f0-9-]+)\/decision$/i);
   if(request.method==="POST"&&decisionMatch) {
     const body=await readJson(request);
-    if(["request_changes","reject","remove"].includes(body.decision)) {
+    if(membership.role==="moderator") {
       requirePermission(membership,"moderation");
     } else {
       requirePermission(membership,"content");
