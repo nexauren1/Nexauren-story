@@ -38,7 +38,7 @@ async function loadFirebaseJwks() {
   }
 
   const cacheControl = response.headers.get("cache-control") || "";
-  const maxAge = Number(cacheControl.match(/max-age=(\\d+)/i)?.[1] || 3600);
+  const maxAge = Number(cacheControl.match(/max-age=(\d+)/i)?.[1] || 3600);
   jwksCache = {
     keys: payload.keys,
     expiresAt: now + Math.min(Math.max(maxAge, 300), 86400) * 1000
@@ -117,7 +117,7 @@ export async function verifyFirebaseIdToken(token, projectId = FIREBASE_PROJECT_
 
 export async function requireDiscoverUser(request, env) {
   const authorization = request.headers.get("authorization") || "";
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) throw new DiscoverAuthError(401, "authentication_required");
 
   const claims = await verifyFirebaseIdToken(match[1]);
