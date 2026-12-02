@@ -330,7 +330,7 @@ function renderSchemaField(field,details={}){
   }else if(field.type==="date"){
     control='<input type="date" name="detail-'+esc(key)+'" value="'+esc(value)+'" '+required+'>';
   }else{
-    control='<input type="text" name="detail-'+esc(key)+'" value="'+esc(Array.isArray(value)?value.join(", "):value)+'" '+required+' '+(field.maxLength?'maxlength="'+field.maxLength+'"':"")+'>';
+    control='<input type="'+(field.type==="url"?"url":"text")+'" name="detail-'+esc(key)+'" value="'+esc(Array.isArray(value)?value.join(", "):value)+'" '+required+' '+(field.maxLength?'maxlength="'+field.maxLength+'"':"")+'>';
   }
   return '<div class="discover-field"><label>'+esc(label)+(field.required?" *":"")+'</label>'+control+'</div>';
 }
@@ -385,7 +385,7 @@ async function discoveryEditor(id){
     field("tagline",t("Short tagline","Frase curta"),d.tagline,{required:true,max:100})+
     textareaField("short_description",t("Short description","Descrição curta"),d.short_description,{required:true,max:280,full:true})+
     textareaField("description_markdown",t("Full description","Descrição completa"),d.description_markdown,{required:true,max:8000,full:true,help:t("Explain what it is, who it helps, its main features and what makes it useful.","Explica o que é, quem ajuda, as principais características e a sua utilidade.")})+
-    field("primary_url",t("Main official link","Link oficial principal"),d.primary_url||"",{full:true,placeholder:"https://",max:2048})+
+    field("primary_url",t("Main official link","Link oficial principal"),d.primary_url||"",{full:true,required:true,placeholder:"https://",max:2048})+
     '<div class="discover-field"><label>'+t("Content language","Idioma do conteúdo")+'</label><select name="language_code">'+["en","pt","multi","other"].map(v=>'<option value="'+v+'" '+(d.language_code===v?"selected":"")+'>'+v.toUpperCase()+'</option>').join("")+'</select></div>'+
     '<div class="discover-field"><label>'+t("Pricing model","Modelo de preço")+'</label><select name="pricing_model">'+["not_applicable","free","freemium","one_time","subscription","quote","varies"].map(v=>'<option value="'+v+'" '+(d.pricing_model===v?"selected":"")+'>'+esc(v.replaceAll("_"," "))+'</option>').join("")+'</select></div>'+
     '<div class="discover-field"><label>'+t("Price (optional)","Preço (opcional)")+'</label><input type="number" name="price_amount" min="0" step="0.01" value="'+esc(d.price_amount_minor==null?"":Number(d.price_amount_minor)/100)+'"></div>'+
