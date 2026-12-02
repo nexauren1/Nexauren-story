@@ -1,4 +1,5 @@
 import { DiscoverAuthError, requireDiscoverUser } from "./auth.js";
+import { handleDiscoverUploadRoutes } from "./uploads.js";
 
 const ITEM_TYPES = new Set([
   "software","website","physical_product","digital_product","music_audio",
@@ -756,6 +757,11 @@ export async function handleDiscoverApi(request,env) {
 
     const publicResponse = await handlePublicRoutes(request,env,url,db,path);
     if (publicResponse) return publicResponse;
+
+    if (path.startsWith("/me/uploads/")) {
+      const uploadResponse = await handleDiscoverUploadRoutes(request,env,path);
+      if (uploadResponse) return uploadResponse;
+    }
 
     if (path === "/me" || path.startsWith("/me/")) {
       const creatorResponse = await handleCreatorRoutes(request,env,url,db,path);
