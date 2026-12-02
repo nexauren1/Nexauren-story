@@ -1,9 +1,11 @@
 package com.nexauren.discoveradmin.data
 
 import com.nexauren.discoveradmin.BuildConfig
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 data class AdminOverview(
     val pendingReview: Int,
@@ -24,6 +26,14 @@ data class ReviewItem(
     val creatorName: String,
     val creatorHandle: String,
     val coverUrl: String?
+)
+
+data class WorkspaceItem(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val status: String,
+    val detail: String = ""
 )
 
 class DiscoverAdminApi {
@@ -61,6 +71,66 @@ class DiscoverAdminApi {
         }
     }
 
+    fun getWorkspaceItems(idToken: String, section: String): List<WorkspaceItem> {
+        val (path, key) = when (section) {
+            "Discoveries" -> "/api/v1/discover/admin/discoveries?status=all&limit=50" to "items"
+            "Creators" -> "/api/v1/discover/admin/creators" to "creators"
+            "Users" -> "/api/v1/discover/admin/users" to "users"
+            "Categories" -> "/api/v1/discover/admin/categories" to "categories"
+            "Reports" -> "/api/v1/discover/admin/reports?status=all" to "reports"
+            "Rights" -> "/api/v1/discover/admin/rights-requests?status=all" to "requests"
+            "Settings" -> "/api/v1/discover/admin/settings" to "settings"
+            "Audit" -> "/api/v1/discover/admin/audit?page=1" to "items"
+            else -> "/api/v1/discover/admin/discoveries?status=all&limit=50" to "items"
+        }
+        val result = request(path, idToken, "GET", null)
+        val array = result.optJSONArray(key) ?: JSONArray()
+        return (0 until array.length()).map { index ->
+            val item = array.getJSONObject(index)
+            val id = item.optString("id").ifBlank {
+                item.optString("key").ifBlank { item.optString("setting_key") }
+            }
+            val title = item.optString("title").ifBlank {
+                item.optString("public_name").ifBlank {
+                    item.optString("name_en").ifBlank {
+                        item.optString("claimant_name").ifBlank {
+                            item.optString("action").ifBlank { item.optString("key", "Item") }
+                        }
+                    }
+                }
+            }
+            val subtitle = listOf(
+                item.optString("email"),
+                item.optString("creator_name"),
+                item.optString("short_description"),
+                item.optString("reason"),
+                item.optString("target_url")
+            ).firstOrNull { it.isNotBlank() }.orEmpty()
+            val status = listOf(
+                item.optString("status"),
+                item.optString("account_status"),
+                item.optString("verification_status"),
+                item.optString("is_active")
+            ).firstOrNull { it.isNotBlank() }.orEmpty()
+            WorkspaceItem(
+                id = id,
+                title = title,
+                subtitle = subtitle,
+                status = status,
+                detail = when (section) {
+                    "Discoveries" -> item.optString("item_type")
+                    "Categories" -> item.optString("slug")
+                    "Creators" -> item.optString("handle")
+                    "Reports" -> item.optString("target_type") + " · " + item.optString("reason")
+                    "Rights" -> item.optString("claim_type") + " · " + item.optString("target_url")
+                    "Audit" -> item.optString("target_type") + " · " + item.optString("outcome")
+                    "Settings" -> item.optString("value_json")
+                    else -> item.optString("display_name")
+                }
+            )
+        }
+    }
+
     fun decide(idToken: String, itemId: String, decision: String, creatorMessage: String = "") {
         val body = JSONObject()
             .put("decision", decision)
@@ -73,6 +143,62 @@ class DiscoverAdminApi {
             body
         )
     }
+
+    fun setUserStatus(idToken: String, userId: String, status: String) {
+        request(
+            "/api/v1/discover/admin/users/${encode(userId)}/status",
+            idToken,
+            "POST",
+            JSONObject().put("status", status)
+        )
+    }
+
+    fun setCategoryActive(idToken: String, categoryId: String, active: Boolean) {
+        request(
+            "/api/v1/discover/admin/categories/${encode(categoryId)}",
+            idToken,
+            "PATCH",
+            JSONObject().put("is_active", active)
+        )
+    }
+
+    fun verifyCreator(idToken: String, creatorId: String, status: String) {
+        request(
+            "/api/v1/discover/admin/creators/${encode(creatorId)}/verification",
+            idToken,
+            "POST",
+            JSONObject().put("status", status)
+        )
+    }
+
+    fun updateReport(idToken: String, reportId: String, status: String, note: String = "") {
+        request(
+            "/api/v1/discover/admin/reports/${encode(reportId)}/decision",
+            idToken,
+            "POST",
+            JSONObject().put("status", status).put("resolution_note", note)
+        )
+    }
+
+    fun updateRightsRequest(idToken: String, requestId: String, status: String, note: String = "") {
+        request(
+            "/api/v1/discover/admin/rights-requests/${encode(requestId)}/decision",
+            idToken,
+            "POST",
+            JSONObject().put("status", status).put("resolution_note", note)
+        )
+    }
+
+    fun setFeatured(idToken: String, discoveryId: String, featured: Boolean) {
+        request(
+            "/api/v1/discover/admin/discoveries/${encode(discoveryId)}/featured",
+            idToken,
+            "POST",
+            JSONObject().put("is_featured", featured)
+        )
+    }
+
+    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 
     private fun request(path: String, token: String, method: String, body: JSONObject?): JSONObject {
         val connection = URL(baseUrl + path).openConnection() as HttpURLConnection
