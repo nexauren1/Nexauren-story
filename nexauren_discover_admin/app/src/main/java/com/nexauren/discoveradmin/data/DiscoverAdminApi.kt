@@ -81,9 +81,26 @@ class DiscoverAdminApi {
             "Rights" -> "/api/v1/discover/admin/rights-requests?status=all" to "requests"
             "Settings" -> "/api/v1/discover/admin/settings" to "settings"
             "Audit" -> "/api/v1/discover/admin/audit?page=1" to "items"
+            "Analytics" -> "/api/v1/discover/admin/analytics" to "analytics"
             else -> "/api/v1/discover/admin/discoveries?status=all&limit=50" to "items"
         }
         val result = request(path, idToken, "GET", null)
+        if (section == "Analytics") {
+            val analytics = result.optJSONObject("analytics") ?: JSONObject()
+            val totals = analytics.optJSONObject("totals") ?: JSONObject()
+            val metricItems = mutableListOf<WorkspaceItem>()
+            val totalKeys = totals.keys()
+            while (totalKeys.hasNext()) {
+                val metric = totalKeys.next()
+                metricItems += WorkspaceItem(metric, metric.replace('_', ' ').replaceFirstChar { it.uppercase() }, totals.optString(metric), "metric")
+            }
+            val byStatus = analytics.optJSONArray("discoveries_by_status") ?: JSONArray()
+            for (index in 0 until byStatus.length()) {
+                val row = byStatus.getJSONObject(index)
+                metricItems += WorkspaceItem("status-${index}", row.optString("status"), row.optString("total"), "status")
+            }
+            return metricItems
+        }
         val array = result.optJSONArray(key) ?: JSONArray()
         return (0 until array.length()).map { index ->
             val item = array.getJSONObject(index)
@@ -106,12 +123,13 @@ class DiscoverAdminApi {
                 item.optString("reason"),
                 item.optString("target_url")
             ).firstOrNull { it.isNotBlank() }.orEmpty()
-            val status = listOf(
-                item.optString("status"),
-                item.optString("account_status"),
-                item.optString("verification_status"),
-                item.optString("is_active")
-            ).firstOrNull { it.isNotBlank() }.orEmpty()
+            val status = when {
+                item.has("account_status") -> item.optString("account_status")
+                item.has("verification_status") -> item.optString("verification_status")
+                item.has("is_active") -> if (item.optInt("is_active") == 1) "active" else "inactive"
+                item.has("is_featured") -> if (item.optInt("is_featured") == 1) "featured" else "not featured"
+                else -> item.optString("status")
+            }
             WorkspaceItem(
                 id = id,
                 title = title,
