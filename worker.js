@@ -165,7 +165,9 @@ async function discoverPageMetadata(env,pathname) {
   if(creatorMatch) {
     const creator=await db.prepare(`SELECT id,handle,account_kind,public_name,headline,biography,avatar_url,
       website_url,country_code,visibility,updated_at FROM creator_profiles
-      WHERE handle=? AND visibility='public' LIMIT 1`).bind(creatorMatch[1]).first();
+      WHERE handle=? AND visibility='public'
+        AND EXISTS (SELECT 1 FROM discoveries d WHERE d.creator_id=creator_profiles.id AND d.status='published' AND d.visibility='public')
+      LIMIT 1`).bind(creatorMatch[1]).first();
     if(!creator)return {};
     const rows=await db.prepare(`SELECT d.slug,d.title,d.tagline,d.short_description,d.item_type,
       (SELECT asset_url FROM discovery_media m WHERE m.owner_type='discovery' AND m.owner_id=d.id
@@ -251,9 +253,16 @@ async function discoverSitemapResponse(env,request) {
     if(settings.public_indexing_enabled!==true)return new Response("Not found",{status:404});
     const [items,creators]=await Promise.all([
       db.prepare("SELECT slug,published_at FROM discoveries WHERE status='published' AND visibility='public' ORDER BY published_at DESC").all(),
-      db.prepare("SELECT handle,updated_at FROM creator_profiles WHERE visibility='public' ORDER BY updated_at DESC").all()
+      db.prepare(`SELECT cp.handle,cp.updated_at FROM creator_profiles cp WHERE cp.visibility='public'
+        AND EXISTS (SELECT 1 FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public')
+        ORDER BY cp.updated_at DESC`).all()
     ]);
-    const urls=[];
+    const urls=[
+      "<url><loc>https://nexaurenstory.com/discover/</loc></url>",
+      "<url><loc>https://nexaurenstory.com/pt/discover/</loc></url>",
+      "<url><loc>https://nexaurenstory.com/discover/creators/</loc></url>",
+      "<url><loc>https://nexaurenstory.com/pt/discover/creators/</loc></url>"
+    ];
     for(const item of items.results||[]) {
       for(const prefix of ["","/pt"]) {
         urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/${discoverEscapeXml(item.slug)}/</loc>${item.published_at?`<lastmod>${discoverEscapeXml(item.published_at)}</lastmod>`:""}</url>`);
