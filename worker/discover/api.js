@@ -978,6 +978,7 @@ async function getSettings(db) {
 async function updateSetting(db,user,key,value) {
   const allowed=new Set(["site.identity","site.languages","site.seo","site.indexing","site.submissions","media.policy"]);
   if(!allowed.has(key))fail(422,"setting_not_editable");
+  if(value===undefined)fail(422,"setting_value_required");
   const serialized=JSON.stringify(value);
   if(serialized.length>12000)fail(413,"setting_value_too_large");
   await db.prepare(`INSERT INTO discover_settings(setting_key,value_json,updated_by,updated_at)
@@ -1035,7 +1036,7 @@ async function handleAdminRoutes(request,env,url,db,path) {
     requirePermission(membership,"categories");
     return response({category:await createAdminCategory(db,user,await readJson(request))},201);
   }
-  const categoryMatch=path.match(/^\/admin\/categories\/([a-f0-9-]+)$/i);
+  const categoryMatch=path.match(/^\/admin\/categories\/([a-z0-9-]{1,80})$/i);
   if(request.method==="PATCH"&&categoryMatch) {
     requirePermission(membership,"categories");
     return response({category:await updateAdminCategory(db,user,categoryMatch[1],await readJson(request))});
@@ -1044,7 +1045,7 @@ async function handleAdminRoutes(request,env,url,db,path) {
     requirePermission(membership,"read");
     return response({creators:await listAdminCreators(db,url)});
   }
-  const creatorVerify=path.match(/^\/admin\/creators\/([a-f0-9-]+)\/verification$/i);
+  const creatorVerify=path.match(/^\/admin\/creators\/([A-Za-z0-9_-]{1,128})\/verification$/i);
   if(request.method==="POST"&&creatorVerify) {
     requirePermission(membership,"users");
     return response({creator:await setCreatorVerification(db,user,creatorVerify[1],await readJson(request))});
@@ -1053,7 +1054,7 @@ async function handleAdminRoutes(request,env,url,db,path) {
     requirePermission(membership,"users");
     return response({users:await listAdminUsers(db,url)});
   }
-  const userStatus=path.match(/^\/admin\/users\/([a-f0-9-]+)\/status$/i);
+  const userStatus=path.match(/^\/admin\/users\/([A-Za-z0-9_-]{1,128})\/status$/i);
   if(request.method==="POST"&&userStatus) {
     requirePermission(membership,"users");
     return response({user:await setUserStatus(db,user,userStatus[1],await readJson(request))});
@@ -1108,8 +1109,10 @@ async function handleAdminRoutes(request,env,url,db,path) {
   const decisionMatch=path.match(/^\/admin\/discoveries\/([a-f0-9-]+)\/decision$/i);
   if(request.method==="POST"&&decisionMatch) {
     const body=await readJson(request);
-    if(["request_changes","approve","publish","reject","archive","remove"].includes(body.decision)) {
+    if(["request_changes","reject","remove"].includes(body.decision)) {
       requirePermission(membership,"moderation");
+    } else {
+      requirePermission(membership,"content");
     }
     return response({discovery:await decideDiscovery(db,user,membership,decisionMatch[1],body)});
   }
