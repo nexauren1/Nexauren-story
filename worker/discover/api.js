@@ -1106,6 +1106,38 @@ async function getAdminAnalytics(db) {
   ]);
   return {totals:totals||{},discoveries_by_status:resultRows(submissions),daily:resultRows(views)};
 }
+async function listAdminMembers(db) {
+  const result=await db.prepare(`SELECT am.user_id,am.role,am.permissions_json,am.is_active,
+    am.granted_at,am.updated_at,u.email,u.display_name
+    FROM admin_memberships am JOIN discover_users u ON u.id=am.user_id
+    ORDER BY CASE am.role WHEN 'owner' THEN 0 WHEN 'administrator' THEN 1 WHEN 'moderator' THEN 2 WHEN 'editor' THEN 3 ELSE 4 END,u.email`).all();
+  return resultRows(result).map(row=>({...row,permissions:parseJson(row.permissions_json,[])}));
+}
+async function setAdminMemberRole(db,actor,targetId,body) {
+  const role=body.role;
+  if(!["administrator","editor","moderator","analyst"].includes(role))fail(422,"invalid_admin_role");
+  if(targetId===actor.id)fail(409,"cannot_change_own_admin_role");
+  const target=await db.prepare("SELECT id FROM discover_users WHERE id=? AND account_status='active'").bind(targetId).first();
+  if(!target)fail(404,"active_user_not_found");
+  const existing=await db.prepare("SELECT role FROM admin_memberships WHERE user_id=?").bind(targetId).first();
+  if(existing?.role==="owner")fail(409,"owner_role_cannot_be_changed");
+  await db.prepare(`INSERT INTO admin_memberships(user_id,role,permissions_json,is_active,granted_by,granted_at,updated_at)
+    VALUES (?,?, '[]',1,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id) DO UPDATE SET role=excluded.role,is_active=1,granted_by=excluded.granted_by,updated_at=CURRENT_TIMESTAMP`)
+    .bind(targetId,role,actor.id).run();
+  await auditAdmin(db,actor,"discover.admin.role","admin_membership",targetId,{from:existing?.role||null,to:role});
+  return {user_id:targetId,role,is_active:true};
+}
+async function deactivateAdminMember(db,actor,targetId) {
+  if(targetId===actor.id)fail(409,"cannot_deactivate_own_admin_membership");
+  const existing=await db.prepare("SELECT role FROM admin_memberships WHERE user_id=?").bind(targetId).first();
+  if(!existing)fail(404,"admin_membership_not_found");
+  if(existing.role==="owner")fail(409,"owner_membership_cannot_be_deactivated");
+  await db.prepare("UPDATE admin_memberships SET is_active=0,updated_at=CURRENT_TIMESTAMP WHERE user_id=?").bind(targetId).run();
+  await auditAdmin(db,actor,"discover.admin.deactivate","admin_membership",targetId,{role:existing.role});
+  return {user_id:targetId,is_active:false};
+}
+
 async function listAdminAudit(db,url) {
   const page=Math.max(1,Math.min(10000,Number(url.searchParams.get("page")||1)));
   const result=await db.prepare(`SELECT a.id,a.action,a.target_type,a.target_id,a.outcome,a.metadata_json,a.created_at,
@@ -1118,6 +1150,19 @@ async function handleAdminRoutes(request,env,url,db,path) {
   const user=await requireDiscoverUser(request,env);
   const membership=await requireAdmin(db,user);
 
+  if(request.method==="GET"&&path==="/admin/members") {
+    if(membership.role!=="owner")fail(403,"owner_access_required");
+    return response({members:await listAdminMembers(db)});
+  }
+  const adminMemberMatch=path.match(/^\/admin\/members\/([A-Za-z0-9_-]{1,128})$/);
+  if(request.method==="PUT"&&adminMemberMatch) {
+    if(membership.role!=="owner")fail(403,"owner_access_required");
+    return response({member:await setAdminMemberRole(db,user,adminMemberMatch[1],await readJson(request))});
+  }
+  if(request.method==="DELETE"&&adminMemberMatch) {
+    if(membership.role!=="owner")fail(403,"owner_access_required");
+    return response({member:await deactivateAdminMember(db,user,adminMemberMatch[1])});
+  }
   if(request.method==="GET"&&path==="/admin/overview") {
     requirePermission(membership,"read");
     return response({overview:await getAdminOverview(db)});
