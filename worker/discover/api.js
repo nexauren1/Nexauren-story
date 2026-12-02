@@ -930,6 +930,24 @@ async function updateRightsRequest(db,user,id,body) {
   await auditAdmin(db,user,"discover.rights.update","rights_request",id,{status});
   return {id,status};
 }
+async function listAdminDiscoveries(db,url) {
+  const status=url.searchParams.get("status")||"all";
+  const query=(url.searchParams.get("q")||"").trim().slice(0,100);
+  const page=Math.max(1,Math.min(10000,Number(url.searchParams.get("page")||1)));
+  const limit=Math.max(1,Math.min(50,Number(url.searchParams.get("limit")||20)));
+  if(status!=="all"&&!["draft","pending_review","changes_requested","approved","published","rejected","archived","removed"].includes(status))fail(400,"invalid_discovery_status");
+  let sql=`SELECT d.id,d.slug,d.item_type,d.title,d.tagline,d.short_description,d.status,d.visibility,
+    d.is_featured,d.featured_rank,d.created_at,d.updated_at,d.published_at,
+    cp.handle AS creator_handle,cp.public_name AS creator_name
+    FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id WHERE 1=1`;
+  const params=[];
+  if(status!=="all"){sql+=" AND d.status=?";params.push(status);}
+  if(query){const p="%"+query+"%";sql+=" AND (d.title LIKE ? OR d.short_description LIKE ? OR cp.public_name LIKE ?)";params.push(p,p,p);}
+  sql+=" ORDER BY d.updated_at DESC LIMIT ? OFFSET ?";
+  params.push(limit,(page-1)*limit);
+  return {items:resultRows(await db.prepare(sql).bind(...params).all()),page,limit};
+}
+
 async function getAdminDiscovery(db,id) {
   const item=await db.prepare(`SELECT d.*,cp.handle AS creator_handle,cp.public_name AS creator_name,
     cp.user_id AS creator_user_id,du.email AS creator_email
@@ -1081,6 +1099,10 @@ async function handleAdminRoutes(request,env,url,db,path) {
   if(request.method==="POST"&&rightsMatch) {
     requirePermission(membership,"rights");
     return response({request:await updateRightsRequest(db,user,rightsMatch[1],await readJson(request))});
+  }
+  if(request.method==="GET"&&path==="/admin/discoveries") {
+    requirePermission(membership,"read");
+    return response(await listAdminDiscoveries(db,url));
   }
   const featuredMatch=path.match(/^\/admin\/discoveries\/([a-f0-9-]+)\/featured$/i);
   if(request.method==="POST"&&featuredMatch) {
