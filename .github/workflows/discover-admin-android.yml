@@ -1,0 +1,48 @@
+name: Build Nexauren Discover Admin (Kotlin)
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - "nexauren_discover_admin/**"
+      - ".github/workflows/discover-admin-android.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "nexauren_discover_admin/**"
+      - ".github/workflows/discover-admin-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nexauren_discover_admin
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.13"
+
+      - name: Compile and assemble debug APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexauren-discover-admin-debug
+          path: nexauren_discover_admin/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
