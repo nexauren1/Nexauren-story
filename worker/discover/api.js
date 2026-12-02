@@ -757,7 +757,7 @@ async function handlePublicRoutes(request,env,url,db,path) {
       .bind(requestId,name,email,claimType,targetUrl,description,JSON.stringify(evidence)).run();
     return response({request:{id:requestId,status:"received"}},201);
   }
-  const publicReportMatch=path.match(/^\\/public\\/discoveries\\/([a-z0-9-]+)\\/report$/);
+  const publicReportMatch=path.match(/^\/public\/discoveries\/([a-z0-9-]+)\/report$/);
   if(request.method==="POST"&&publicReportMatch) {
     await enforceRateLimit(db,request,"content-report",5,3600);
     const item=await db.prepare("SELECT id FROM discoveries WHERE slug=? AND status='published' AND visibility='public' LIMIT 1")
