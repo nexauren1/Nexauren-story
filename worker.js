@@ -1,5 +1,6 @@
 import { renderSitePage } from "./worker/pages.js";
 import { handleDiscoverApi } from "./worker/discover/api.js";
+import { renderDiscoverPage } from "./worker/discover/pages.js";
 
 const FIREBASE_PROJECT = "nexauren-story-e8327";
 const FIREBASE_API_KEY = "AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw";
@@ -127,6 +128,14 @@ function htmlResponse(html,request,status=200){
   }}),request);
 }
 
+function discoverHtmlResponse(html,request){
+  const base=htmlResponse(html,request);
+  const headers=new Headers(base.headers);
+  headers.set("x-robots-tag","noindex, nofollow, noarchive");
+  headers.set("cache-control","no-store");
+  return new Response(base.body,{status:base.status,statusText:base.statusText,headers});
+}
+
 function unavailablePage(request){
   const pt=new URL(request.url).pathname.startsWith("/pt/");
   const message=pt?"Não foi possível carregar esta página neste momento.":"This page could not be loaded right now.";
@@ -201,6 +210,10 @@ export default {
 
     const normalized=normalizePath(url.pathname);
     if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
+
+    if(normalized==="/discover"||normalized.startsWith("/discover/")||normalized==="/pt/discover"||normalized.startsWith("/pt/discover/")){
+      return discoverHtmlResponse(renderDiscoverPage(normalized),request);
+    }
 
     if(normalized==="/r"||normalized.startsWith("/r/")){
       const resolverUrl=new URL("/r/index.html",url.origin);
