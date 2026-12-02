@@ -93,7 +93,7 @@ if(!engineSource.includes('if(id==="pdf-compressor")return compressPdf(files[0])
 if(!engineSource.includes("async function compressPdf(file)"))throw new Error("PDF compression routine is missing.");
 for(const dependency of ["qrcode/lib/browser.js","jsqr/dist/jsQR.js","pdf-lib/dist/pdf-lib.min.js","pdfjs-dist/build/pdf.mjs","pdfjs-dist/build/pdf.worker.mjs"])if(!buildSource.includes("node_modules/"+dependency))throw new Error("Browser vendor dependency is not copied by the build: "+dependency);
 
-const javascriptFiles=["public/account.js","public/qr-dynamic.js","public/qr-tools.js","public/site-static.js","public/tools-engine.js","public/store-catalog.js","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","worker/discover/uploads.js","worker/discover/pages.js","scripts/build.mjs"];
+const javascriptFiles=["public/discover/discover.js","public/account.js","public/qr-dynamic.js","public/qr-tools.js","public/site-static.js","public/tools-engine.js","public/store-catalog.js","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","worker/discover/uploads.js","worker/discover/pages.js","scripts/build.mjs"];
 for(const path of javascriptFiles){
  const check=spawnSync(process.execPath,["--check",path],{encoding:"utf8"});
  if(check.status!==0)throw new Error("JavaScript syntax check failed for "+path+"\\n"+(check.stderr||check.stdout||""));
