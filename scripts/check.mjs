@@ -29,7 +29,7 @@ const translations=JSON.parse(await readFile("public/translations/en.json","utf8
 if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+active.tools.length);
 const ids=new Set();
 for(const tool of active.tools){if(ids.has(tool.id))throw new Error("Duplicate tool id "+tool.id);ids.add(tool.id);if(!tool.path.startsWith("/tools/"))throw new Error("Invalid tool path "+tool.path);}
-for(const path of ["public/index.html","public/pt/index.html","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/tools-engine.js","public/account.js","public/store-catalog.js","scripts/build.mjs","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","wrangler.jsonc"])await readFile(path);
+for(const path of ["public/index.html","public/pt/index.html","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/tools-engine.js","public/account.js","public/store-catalog.js","scripts/build.mjs","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","worker/discover/uploads.js","wrangler.jsonc"])await readFile(path);
 for(const dependency of ["esbuild","qrcode","jsqr","pdf-lib","pdfjs-dist"])if(!pkg.devDependencies?.[dependency])throw new Error("Missing local browser engine dependency: "+dependency);
 const accountSource=await readFile("public/account.js","utf8");
 const dynamicQrSource=await readFile("public/qr-dynamic.js","utf8");
@@ -93,7 +93,7 @@ if(!engineSource.includes('if(id==="pdf-compressor")return compressPdf(files[0])
 if(!engineSource.includes("async function compressPdf(file)"))throw new Error("PDF compression routine is missing.");
 for(const dependency of ["qrcode/lib/browser.js","jsqr/dist/jsQR.js","pdf-lib/dist/pdf-lib.min.js","pdfjs-dist/build/pdf.mjs","pdfjs-dist/build/pdf.worker.mjs"])if(!buildSource.includes("node_modules/"+dependency))throw new Error("Browser vendor dependency is not copied by the build: "+dependency);
 
-const javascriptFiles=["public/account.js","public/qr-dynamic.js","public/qr-tools.js","public/site-static.js","public/tools-engine.js","public/store-catalog.js","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","scripts/build.mjs"];
+const javascriptFiles=["public/account.js","public/qr-dynamic.js","public/qr-tools.js","public/site-static.js","public/tools-engine.js","public/store-catalog.js","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","worker/discover/uploads.js","scripts/build.mjs"];
 for(const path of javascriptFiles){
  const check=spawnSync(process.execPath,["--check",path],{encoding:"utf8"});
  if(check.status!==0)throw new Error("JavaScript syntax check failed for "+path+"\\n"+(check.stderr||check.stdout||""));
