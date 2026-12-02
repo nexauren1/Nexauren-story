@@ -30,6 +30,7 @@ let categories=[];
 let formSchemas=null;
 let currentDiscovery=null;
 let originalCoverUrl="";
+let originalGalleryUrls="";
 let authMode="signin";
 
 async function api(path,{method="GET",body=null,authenticated=false}={}) {
@@ -225,6 +226,7 @@ function verifyScreen(){
 }
 function profileForm(profile=null){
   const editing=Boolean(profile);
+  const socialLinks=profile?.social_links_json?(()=>{try{return JSON.parse(profile.social_links_json)}catch{return {}}})():{};
   root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Nex Creator profile","Perfil Nex Creator")+'</h1><p>'+t("Introduce the person, team or business behind your work.","Apresenta a pessoa, equipa ou negócio por trás do teu trabalho.")+'</p></div></div>'+
   '<section class="discover-panel"><form id="creator-profile-form"><div class="discover-form-grid">'+
   field("public_name",t("Public name","Nome público"),profile?.public_name||"",{required:true,max:80,help:t("Your name, studio, team or business name.","O teu nome, estúdio, equipa ou negócio.")})+
@@ -237,6 +239,7 @@ function profileForm(profile=null){
   field("website_url",t("Website or portfolio","Website ou portefólio"),profile?.website_url||"",{max:2048,full:true,placeholder:"https://"})+
   field("country_code",t("Country code (optional)","Código do país (opcional)"),profile?.country_code||"",{max:2,placeholder:"MZ"})+
   field("region",t("Region or city (optional)","Região ou cidade (opcional)"),profile?.region||"",{max:80})+
+  field("social_links",t("Social links","Redes sociais"),Object.entries(socialLinks).map(([k,v])=>k+" | "+v).join("\n"),{full:true,help:t("One link per line: platform | https://address. Example: instagram | https://…","Um link por linha: plataforma | https://endereço. Exemplo: instagram | https://…")})+
   field("expertise",t("Areas of work","Áreas de trabalho"),(profile?.expertise||[]).join(", "),{full:true,help:t("Separate up to 8 areas with commas.","Separa até 8 áreas com vírgulas.")})+
   selectField("profile_language",t("Profile language","Idioma do perfil"),["en","pt"],profile?.profile_language||language)+
   selectField("visibility",t("Profile visibility","Visibilidade do perfil"),["public","private"],profile?.visibility||"public")+
@@ -250,7 +253,8 @@ function profileForm(profile=null){
       account_kind:form.get("account_kind"),headline:form.get("headline"),biography:form.get("biography"),
       avatar_url:form.get("avatar_url")||null,website_url:form.get("website_url")||null,
       country_code:form.get("country_code")||null,region:form.get("region"),
-      expertise,profile_language:form.get("profile_language"),visibility:form.get("visibility")
+      expertise,profile_language:form.get("profile_language"),visibility:form.get("visibility"),
+      social_links:Object.fromEntries(String(form.get("social_links")||"").split("\n").map(line=>line.split("|").map(v=>v.trim())).filter(parts=>parts.length>=2&&parts[1]).map(parts=>[parts[0].toLowerCase(),parts[1]]))
     };
     try{
       const message=document.querySelector("#profile-message");message.innerHTML=messageHtml(t("Saving…","A guardar…"),"success");
@@ -339,6 +343,7 @@ async function discoveryEditor(id){
     ]);
     currentDiscovery=d;categories=catData.categories||[];
     originalCoverUrl=(d.media||[]).find(m=>m.role==="cover"||m.role==="logo")?.url||"";
+    originalGalleryUrls=(d.media||[]).filter(m=>m.role==="gallery"&&m.source_type==="external_url").map(m=>m.url).join("\n");
     const typeSchema=formSchemas.types[d.item_type];
     const shared=formSchemas.shared.filter(f=>!["creator_rights_confirmation"].includes(f.key));
     const renderShared=f=>{
@@ -356,8 +361,10 @@ async function discoveryEditor(id){
       }
       if(f.key==="cover"){
         return '<div class="discover-field full"><label>'+esc(label)+' *</label><input name="cover_url" type="url" value="'+esc(val)+'" placeholder="https://…">'+
-          '<div class="discover-upload-row"><input id="discovery-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span class="discover-small-note">'+t("Or upload: JPG/PNG/WebP/AVIF · maximum 5 MiB per image · up to 8 images.","Ou envia: JPG/PNG/WebP/AVIF · máximo 5 MiB por imagem · até 8 imagens.")+'</span></div>'+
-          '<div id="cover-upload-message"></div>'+(val?'<img class="discover-preview-image" src="'+esc(val)+'" alt="">':"")+'</div>';
+          '<div class="discover-upload-row"><input id="discovery-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span class="discover-small-note">'+t("Cover upload: JPG/PNG/WebP/AVIF · maximum 5 MiB.","Upload de capa: JPG/PNG/WebP/AVIF · máximo 5 MiB.")+'</span></div>'+
+          '<div id="cover-upload-message"></div>'+(val?'<img class="discover-preview-image" src="'+esc(val)+'" alt="">':"")+'</div>'+
+        '<div class="discover-field full"><label>'+t("Gallery images","Imagens da galeria")+'</label><div class="discover-upload-row"><input id="discovery-gallery-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><span class="discover-small-note">'+t("Up to 8 images in total, including the cover. Each image up to 5 MiB.","Até 8 imagens no total, incluindo a capa. Cada imagem até 5 MiB.")+'</span></div><div id="gallery-upload-message"></div><div id="gallery-preview" class="discover-upload-row">'+(d.media||[]).filter(m=>m.role==="gallery").map(m=>'<img class="discover-preview-image" src="'+esc(m.url)+'" alt="">').join("")+'</div></div>'+
+        '<div class="discover-field full"><label>'+t("Additional gallery image URLs (one per line)","Links adicionais da galeria (um por linha)")+'</label><textarea name="gallery_urls">'+esc(originalGalleryUrls)+'</textarea><small>'+t("Use direct HTTPS image URLs. Uploaded images and linked images can be mixed.","Usa links HTTPS diretos para imagens. Podes misturar imagens enviadas e imagens por link.")+'</small></div>';
       }
       if(f.key==="price_amount_minor"){
         return field("price_amount",label,val,{});
@@ -391,6 +398,13 @@ async function discoveryEditor(id){
     '<div id="editor-message"></div><div class="discover-form-actions"><button type="button" class="discover-button discover-button-quiet" id="back-to-studio">'+t("Back to studio","Voltar à área do criador")+'</button><div><button type="button" class="discover-button discover-button-secondary" id="save-draft">'+t("Save draft","Guardar rascunho")+'</button> <button type="submit" class="discover-button">'+t("Submit for review","Enviar para revisão")+' →</button></div></div></form></section></div>';
     document.querySelector("#back-to-studio").addEventListener("click",()=>{location.href=prefix+"/studio/";});
     document.querySelector("#discovery-cover-file").addEventListener("change",event=>uploadImage(event.target.files?.[0],{purpose:"discovery_media",role:"cover",discoveryId:id}));
+    document.querySelector("#discovery-gallery-files").addEventListener("change",async event=>{
+      const files=[...(event.target.files||[])];
+      const remaining=Math.max(0,8-(currentDiscovery.media||[]).length);
+      if(files.length>remaining){document.querySelector("#gallery-upload-message").innerHTML=messageHtml(t("There are not enough image slots remaining.","Não há espaço para tantas imagens."));return;}
+      for(const file of files)await uploadImage(file,{purpose:"discovery_media",role:"gallery",discoveryId:id});
+      event.target.value="";
+    });
     document.querySelector("#save-draft").addEventListener("click",()=>saveDiscovery(id,false));
     document.querySelector("#discovery-editor-form").addEventListener("submit",event=>{event.preventDefault();saveDiscovery(id,true);});
   }catch(error){root.innerHTML='<div class="discover-empty"><strong>'+t("Could not open this draft","Não foi possível abrir este rascunho")+'</strong>'+esc(friendlyError(error))+'</div>';}
@@ -428,8 +442,15 @@ async function saveDiscovery(id,submit){
     categories:categoriesSelected.map((id,index)=>({id,is_primary:index===0})),tags,links
   };
   const coverUrl=String(fd.get("cover_url")||"").trim();
-  if(coverUrl!==originalCoverUrl && coverUrl){
-    body.media=[{role:"cover",url:coverUrl,alt_text:String(fd.get("title")||"")}];
+  const galleryUrls=String(fd.get("gallery_urls")||"").split("\n").map(v=>v.trim()).filter(Boolean);
+  const galleryChanged=galleryUrls.join("\n")!==originalGalleryUrls;
+  const coverChanged=coverUrl!==originalCoverUrl;
+  if(coverChanged||galleryChanged){
+    const media=[];
+    if(coverUrl&&(coverChanged||(currentDiscovery.media||[]).some(m=>(m.role==="cover"||m.role==="logo")&&m.source_type==="external_url")))media.push({role:"cover",url:coverUrl,alt_text:String(fd.get("title")||"")});
+    galleryUrls.forEach(url=>media.push({role:"gallery",url,alt_text:String(fd.get("title")||"")}));
+    body.media=media;
+    body.replace_cover=coverChanged;
   }
   try{
     const msg=document.querySelector("#editor-message");
@@ -441,6 +462,7 @@ async function saveDiscovery(id,submit){
     }else{
       msg.innerHTML=messageHtml(t("Draft saved. You can continue editing at any time.","Rascunho guardado. Podes continuar a editar quando quiseres."),"success");
       originalCoverUrl=coverUrl||originalCoverUrl;
+      originalGalleryUrls=String(fd.get("gallery_urls")||"").split("\n").map(v=>v.trim()).filter(Boolean).join("\n");
       currentDiscovery=await api("/me/discoveries/"+encodeURIComponent(id),{authenticated:true}).then(r=>r.discovery);
     }
   }catch(error){
@@ -471,11 +493,17 @@ async function uploadImage(file,{purpose,role,discoveryId=null}){
     if(purpose==="avatar"){
       message.innerHTML=messageHtml(t("Photo uploaded and saved.","Foto enviada e guardada."),"success");
       await renderStudio();
-    }else{
+    }else if(role==="cover"){
       const input=document.querySelector('[name="cover_url"]');
       if(input)input.value=completed.media.url;
       originalCoverUrl=completed.media.url;
+      currentDiscovery.media=(currentDiscovery.media||[]).filter(m=>m.role!=="cover"&&m.role!=="logo").concat([{...completed.media,role:"cover",source_type:"imagekit"}]);
       message.innerHTML=messageHtml(t("Cover uploaded and attached to this draft.","Capa enviada e associada ao rascunho."),"success");
+    }else{
+      currentDiscovery.media=(currentDiscovery.media||[]).concat([{...completed.media,role:"gallery",source_type:"imagekit"}]);
+      const preview=document.querySelector("#gallery-preview");
+      if(preview)preview.insertAdjacentHTML("beforeend",'<img class="discover-preview-image" src="'+esc(completed.media.url)+'" alt="">');
+      message.innerHTML=messageHtml(t("Gallery image uploaded and attached.","Imagem da galeria enviada e associada."),"success");
     }
   }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
 }
