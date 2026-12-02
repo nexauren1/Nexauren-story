@@ -106,7 +106,7 @@ class DiscoverAdminApi {
         return (0 until array.length()).map { index ->
             val item = array.getJSONObject(index)
             val id = item.optString("id").ifBlank {
-                item.optString("key").ifBlank { item.optString("setting_key") }
+                item.optString("key").ifBlank { item.optString("setting_key").ifBlank { item.optString("user_id") } }
             }
             val title = item.optString("title").ifBlank {
                 item.optString("public_name").ifBlank {
