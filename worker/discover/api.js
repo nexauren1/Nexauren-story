@@ -1253,7 +1253,7 @@ async function handleAdminRoutes(request,env,url,db,path) {
   }
   const settingMatch=path.match(/^\/admin\/settings\/([a-z0-9.-]+)$/);
   if(request.method==="PUT"&&settingMatch) {
-    requirePermission(membership,"settings");
+    requirePermission(membership,settingMatch[1]==="site.seo"?"seo":"settings");
     const body=await readJson(request);
     return response({setting:await updateSetting(db,user,settingMatch[1],body.value)});
   }
