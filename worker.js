@@ -1,4 +1,5 @@
 import { renderSitePage } from "./worker/pages.js";
+import { handleDiscoverApi } from "./worker/discover/api.js";
 
 const FIREBASE_PROJECT = "nexauren-story-e8327";
 const FIREBASE_API_KEY = "AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw";
@@ -167,8 +168,8 @@ export default {
       if(origin&&origin!==url.origin)return json({error:"origin_not_allowed"},403);
       return new Response(null,{status:204,headers:{
         "access-control-allow-origin":url.origin,
-        "access-control-allow-methods":"GET, HEAD, OPTIONS",
-        "access-control-allow-headers":"content-type",
+        "access-control-allow-methods":url.pathname.startsWith("/api/v1/discover/")?"GET, HEAD, POST, PATCH, OPTIONS":"GET, HEAD, OPTIONS",
+        "access-control-allow-headers":url.pathname.startsWith("/api/v1/discover/")?"authorization, content-type":"content-type",
         "access-control-max-age":"600",
         "vary":"Origin"
       }});
@@ -177,6 +178,7 @@ export default {
     if(url.pathname.startsWith("/api/")) {
       const origin=request.headers.get("origin");
       if(origin&&origin!==url.origin)return json({error:"origin_not_allowed"},403);
+      if(url.pathname.startsWith("/api/v1/discover/"))return addSecurityHeaders(await handleDiscoverApi(request,env),request);
       if(request.method!=="GET"&&request.method!=="HEAD")return json({error:"method_not_allowed"},405,{"allow":"GET, HEAD, OPTIONS"});
       if(url.pathname==="/api/v1/health")return json({
         ok:true,
