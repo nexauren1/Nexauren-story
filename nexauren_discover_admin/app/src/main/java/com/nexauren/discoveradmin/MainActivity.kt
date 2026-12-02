@@ -1,0 +1,633 @@
+package com.nexauren.discoveradmin
+
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nexauren.discoveradmin.data.AdminAuthRepository
+import com.nexauren.discoveradmin.data.AdminOverview
+import com.nexauren.discoveradmin.data.AdminSession
+import com.nexauren.discoveradmin.data.DiscoverAdminApi
+import com.nexauren.discoveradmin.data.ReviewItem
+import com.nexauren.discoveradmin.data.SecureTokenStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val Midnight = Color(0xFF09101D)
+private val Panel = Color(0xFF121D30)
+private val Ink = Color(0xFFEAF1FF)
+private val Muted = Color(0xFF9BAEC9)
+private val Blue = Color(0xFF7AA4FF)
+private val Teal = Color(0xFF64D6D8)
+private val Green = Color(0xFF72D7B0)
+private val Red = Color(0xFFFF899B)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.setFlags(
+            WindowManager.LayoutParams.FLAG_SECURE,
+            WindowManager.LayoutParams.FLAG_SECURE
+        )
+        setContent { NexaurenAdminApp() }
+    }
+}
+
+@Composable
+private fun NexaurenAdminApp() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val tokenStore = remember { SecureTokenStore(context.applicationContext) }
+    val authRepository = remember { AdminAuthRepository(tokenStore) }
+    val api = remember { DiscoverAdminApi() }
+    val scope = rememberCoroutineScope()
+
+    var session by remember { mutableStateOf<AdminSession?>(null) }
+    var overview by remember { mutableStateOf<AdminOverview?>(null) }
+    var queue by remember { mutableStateOf<List<ReviewItem>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
+    var isWorking by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    var selectedTab by remember { mutableStateOf("overview") }
+    var decisionTarget by remember { mutableStateOf<ReviewItem?>(null) }
+    var decisionType by remember { mutableStateOf("reject") }
+    var decisionNote by remember { mutableStateOf("") }
+
+    suspend fun refreshDashboard(token: String) {
+        isLoading = true
+        try {
+            val result = withContext(Dispatchers.IO) {
+                Pair(api.getOverview(token), api.getReviewQueue(token))
+            }
+            overview = result.first
+            queue = result.second
+            error = ""
+        } catch (e: Exception) {
+            error = readableError(e.message.orEmpty())
+        } finally {
+            isLoading = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val restored = authRepository.restoreSession()
+        session = restored
+        if (restored == null) isLoading = false
+    }
+
+    LaunchedEffect(session?.idToken) {
+        session?.let { refreshDashboard(it.idToken) }
+    }
+
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Blue,
+            secondary = Teal,
+            background = Midnight,
+            surface = Panel,
+            onPrimary = Midnight,
+            onBackground = Ink,
+            onSurface = Ink,
+            error = Red
+        )
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Midnight) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF101D35), Midnight, Color(0xFF0A1725))
+                        )
+                    )
+            ) {
+                when {
+                    isLoading && session == null -> LoadingScreen()
+                    session == null -> LoginScreen(
+                        isWorking = isWorking,
+                        error = error,
+                        onSignIn = { email, password ->
+                            scope.launch {
+                                isWorking = true
+                                error = ""
+                                try {
+                                    val signedIn = authRepository.signIn(email, password)
+                                    session = signedIn
+                                } catch (e: Exception) {
+                                    error = readableError(e.message.orEmpty())
+                                } finally {
+                                    isWorking = false
+                                }
+                            }
+                        }
+                    )
+                    else -> AdminDashboard(
+                        email = session?.email.orEmpty(),
+                        overview = overview,
+                        queue = queue,
+                        selectedTab = selectedTab,
+                        isLoading = isLoading,
+                        isWorking = isWorking,
+                        error = error,
+                        onTab = { selectedTab = it },
+                        onRefresh = {
+                            session?.let { current ->
+                                scope.launch { refreshDashboard(current.idToken) }
+                            }
+                        },
+                        onApprove = { item ->
+                            scope.launch {
+                                isWorking = true
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        api.decide(session!!.idToken, item.id, "approve")
+                                    }
+                                    refreshDashboard(session!!.idToken)
+                                } catch (e: Exception) {
+                                    error = readableError(e.message.orEmpty())
+                                } finally {
+                                    isWorking = false
+                                }
+                            }
+                        },
+                        onRequestChanges = { item ->
+                            decisionTarget = item
+                            decisionType = "request_changes"
+                            decisionNote = ""
+                        },
+                        onReject = { item ->
+                            decisionTarget = item
+                            decisionType = "reject"
+                            decisionNote = ""
+                        },
+                        onSignOut = {
+                            authRepository.signOut()
+                            session = null
+                            overview = null
+                            queue = emptyList()
+                            error = ""
+                            selectedTab = "overview"
+                            isLoading = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    if (decisionTarget != null) {
+        val target = decisionTarget!!
+        val isReject = decisionType == "reject"
+        AlertDialog(
+            onDismissRequest = { decisionTarget = null },
+            containerColor = Panel,
+            title = {
+                Text(
+                    if (isReject) "Reject submission" else "Request changes",
+                    color = Ink,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(target.title, color = Ink, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (isReject) "This decision will reject the submission. Explain the reason to the creator."
+                        else "Describe the changes the creator needs to make before resubmitting.",
+                        color = Muted,
+                        fontSize = 13.sp
+                    )
+                    OutlinedTextField(
+                        value = decisionNote,
+                        onValueChange = { decisionNote = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3,
+                        placeholder = { Text("Message visible to the creator") },
+                        colors = darkFieldColors()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = decisionNote.trim().isNotEmpty() && !isWorking,
+                    onClick = {
+                        scope.launch {
+                            isWorking = true
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    api.decide(
+                                        session!!.idToken,
+                                        target.id,
+                                        decisionType,
+                                        decisionNote.trim()
+                                    )
+                                }
+                                decisionTarget = null
+                                refreshDashboard(session!!.idToken)
+                            } catch (e: Exception) {
+                                error = readableError(e.message.orEmpty())
+                            } finally {
+                                isWorking = false
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = if (isReject) Red else Blue)
+                ) {
+                    Text(if (isReject) "Reject" else "Send request")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { decisionTarget = null }) { Text("Cancel", color = Muted) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun LoginScreen(
+    isWorking: Boolean,
+    error: String,
+    onSignIn: (String, String) -> Unit
+) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    Box(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = Panel),
+            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(26.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BrandMark()
+                    Spacer(Modifier.width(13.dp))
+                    Column {
+                        Text("NEXAUREN", fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp, color = Ink)
+                        Text("DISCOVER  ·  ADMIN", fontSize = 10.sp, letterSpacing = 2.sp, color = Blue)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Control the discovery platform.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text(
+                    "Secure administration for submissions, creators and platform operations.",
+                    color = Muted,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp
+                )
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Admin email") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    colors = darkFieldColors()
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Password") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    colors = darkFieldColors()
+                )
+                if (error.isNotBlank()) Text(error, color = Red, fontSize = 12.sp, lineHeight = 18.sp)
+                Button(
+                    onClick = { onSignIn(email, password) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    enabled = !isWorking && email.isNotBlank() && password.isNotBlank(),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    if (isWorking) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text("Sign in securely", fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "Access is restricted to accounts authorised by the platform owner.",
+                    color = Muted,
+                    fontSize = 10.sp,
+                    lineHeight = 16.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdminDashboard(
+    email: String,
+    overview: AdminOverview?,
+    queue: List<ReviewItem>,
+    selectedTab: String,
+    isLoading: Boolean,
+    isWorking: Boolean,
+    error: String,
+    onTab: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onApprove: (ReviewItem) -> Unit,
+    onRequestChanges: (ReviewItem) -> Unit,
+    onReject: (ReviewItem) -> Unit,
+    onSignOut: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BrandMark(size = 38)
+                Spacer(Modifier.width(11.dp))
+                Column {
+                    Text("DISCOVER ADMIN", fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp, color = Ink, fontSize = 12.sp)
+                    Text(email, color = Muted, fontSize = 10.sp)
+                }
+            }
+            TextButton(onClick = onSignOut) { Text("Sign out", color = Muted, fontSize = 11.sp) }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 18.dp)) {
+            TabPill("Overview", selectedTab == "overview") { onTab("overview") }
+            TabPill("Review queue", selectedTab == "review") { onTab("review") }
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onRefresh) { Text("Refresh ↻", color = Blue, fontSize = 11.sp) }
+        }
+
+        if (error.isNotBlank()) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF3A1F2A)),
+                shape = RoundedCornerShape(13.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+            ) {
+                Text(error, color = Color(0xFFFFB3BE), fontSize = 12.sp, modifier = Modifier.padding(13.dp))
+            }
+        }
+
+        if (isLoading && overview == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Blue)
+            }
+        } else if (selectedTab == "overview") {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item {
+                    Text("Platform overview", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("A live view of the Discover workspace.", color = Muted, fontSize = 12.sp)
+                    Spacer(Modifier.height(17.dp))
+                    overview?.let { StatsGrid(it) }
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Needs review", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { onTab("review") }) { Text("View queue →", color = Blue, fontSize = 11.sp) }
+                    }
+                }
+                if (queue.isEmpty()) {
+                    item { EmptyPanel("All clear", "There are no submissions waiting for review.") }
+                } else {
+                    items(queue.take(4), key = { it.id }) { item ->
+                        ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
+                    }
+                }
+                item { Spacer(Modifier.height(24.dp)) }
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Text("Submission review", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text("${queue.size} item(s) in the current queue", color = Muted, fontSize = 12.sp)
+                Spacer(Modifier.height(14.dp))
+                if (queue.isEmpty()) {
+                    EmptyPanel("No pending submissions", "New creator submissions will appear here.")
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(queue, key = { it.id }) { item ->
+                            ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsGrid(data: AdminOverview) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard("Pending review", data.pendingReview.toString(), Blue, Modifier.weight(1f))
+            StatCard("Published", data.publishedDiscoveries.toString(), Teal, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard("Creators", data.creators.toString(), Green, Modifier.weight(1f))
+            StatCard("Open reports", data.openReports.toString(), Red, Modifier.weight(1f))
+        }
+        StatCard("Rights requests", data.openRightsRequests.toString(), Color(0xFFC1A0FF), Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun StatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel)
+    ) {
+        Column(modifier = Modifier.padding(17.dp)) {
+            Box(Modifier.size(7.dp).background(accent, CircleShape))
+            Spacer(Modifier.height(13.dp))
+            Text(value, color = Ink, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Muted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun ReviewCard(
+    item: ReviewItem,
+    disabled: Boolean,
+    onApprove: (ReviewItem) -> Unit,
+    onRequestChanges: (ReviewItem) -> Unit,
+    onReject: (ReviewItem) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel)
+    ) {
+        Column(modifier = Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(item.itemType.replace('_', ' ').uppercase(), color = Blue, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                Text("PENDING", color = Teal, fontSize = 9.sp, letterSpacing = 1.sp)
+            }
+            Text(item.title, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(item.tagline, color = Color(0xFFD1DDF1), fontSize = 12.sp)
+            Text(item.shortDescription, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+            Text("By ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { onApprove(item) },
+                    enabled = !disabled,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(11.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C775F))
+                ) { Text("Approve", fontSize = 11.sp) }
+                OutlinedButton(
+                    onClick = { onRequestChanges(item) },
+                    enabled = !disabled,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(11.dp)
+                ) { Text("Changes", fontSize = 11.sp) }
+                OutlinedButton(
+                    onClick = { onReject(item) },
+                    enabled = !disabled,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(11.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
+                ) { Text("Reject", fontSize = 11.sp) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyPanel(title: String, body: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(25.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("✓", color = Green, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(title, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(body, color = Muted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun TabPill(label: String, selected: Boolean, onClick: () -> Unit) {
+    if (selected) {
+        Button(onClick = onClick, shape = RoundedCornerShape(12.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+            Text(label, fontSize = 11.sp)
+        }
+    } else {
+        OutlinedButton(onClick = onClick, shape = RoundedCornerShape(12.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+            Text(label, fontSize = 11.sp, color = Muted)
+        }
+    }
+}
+
+@Composable
+private fun BrandMark(size: Int = 44) {
+    Box(
+        modifier = Modifier
+            .size(size.dp)
+            .background(
+                Brush.linearGradient(listOf(Blue, Teal)),
+                RoundedCornerShape(14.dp)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("N", color = Midnight, fontSize = (size * 0.55).sp, fontWeight = FontWeight.Black)
+    }
+}
+
+@Composable
+private fun darkFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = Blue,
+    unfocusedBorderColor = Color(0xFF344660),
+    focusedLabelColor = Blue,
+    unfocusedLabelColor = Muted,
+    focusedTextColor = Ink,
+    unfocusedTextColor = Ink,
+    cursorColor = Blue
+)
+
+@Composable
+private fun LoadingScreen() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            CircularProgressIndicator(color = Blue)
+            Spacer(Modifier.height(14.dp))
+            Text("Securing admin session…", color = Muted, fontSize = 12.sp)
+        }
+    }
+}
+
+private fun readableError(raw: String): String = when {
+    raw.contains("INVALID_LOGIN_CREDENTIALS") || raw.contains("EMAIL_NOT_FOUND") || raw.contains("INVALID_PASSWORD") ->
+        "The email or password is incorrect."
+    raw.contains("admin_access_required") -> "This account is not authorised to access Discover Admin."
+    raw.contains("verified_email_required") -> "Verify this account's email address before signing in."
+    raw.contains("USER_DISABLED") -> "This account has been disabled."
+    raw.contains("TOO_MANY_ATTEMPTS") -> "Too many attempts. Wait a while and try again."
+    raw.contains("database_unavailable") -> "The Discover database is temporarily unavailable."
+    raw.isBlank() -> "Something went wrong. Try again."
+    else -> raw.replace('_', ' ').take(220)
+}
