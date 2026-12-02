@@ -33,6 +33,7 @@ for(const [source,name] of [
 
 await mkdir(join(dist,"data"),{recursive:true});
 await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
+await cp("data/discover",join(dist,"data","discover"),{recursive:true});
 
 const apps=["image-tools","pdf-max","qr-studio","archiver","music-player"];
 const customTools=["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"];
