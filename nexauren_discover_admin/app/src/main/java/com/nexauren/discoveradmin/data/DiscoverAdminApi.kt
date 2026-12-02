@@ -124,11 +124,12 @@ class DiscoverAdminApi {
                 item.optString("reason"),
                 item.optString("target_url")
             ).firstOrNull { it.isNotBlank() }.orEmpty()
-            val status = when {
-                item.has("account_status") -> item.optString("account_status")
-                item.has("verification_status") -> item.optString("verification_status")
-                item.has("is_active") -> if (item.optInt("is_active") == 1) "active" else "inactive"
-                item.has("is_featured") -> if (item.optInt("is_featured") == 1) "featured" else "not featured"
+            val status = when (section) {
+                "Users" -> item.optString("account_status")
+                "Creators" -> item.optString("verification_status")
+                "Categories" -> if (item.optInt("is_active") == 1) "active" else "inactive"
+                "Discoveries" -> item.optString("status")
+                "Admins" -> item.optString("role") + if (item.optInt("is_active") == 1) " · active" else " · inactive"
                 else -> item.optString("status")
             }
             WorkspaceItem(
@@ -137,13 +138,13 @@ class DiscoverAdminApi {
                 subtitle = subtitle,
                 status = status,
                 detail = when (section) {
-                    "Discoveries" -> item.optString("item_type")
+                    "Discoveries" -> item.optString("item_type") + " | featured=" + (item.optInt("is_featured") == 1)
                     "Categories" -> item.optString("slug")
                     "Creators" -> item.optString("handle")
                     "Reports" -> item.optString("target_type") + " · " + item.optString("reason")
                     "Rights" -> item.optString("claim_type") + " · " + item.optString("target_url")
                     "Audit" -> item.optString("target_type") + " · " + item.optString("outcome")
-                    "Settings" -> item.optString("value_json")
+                    "Settings" -> item.optJSONObject("value")?.toString() ?: item.optString("value_json")
                     else -> item.optString("display_name")
                 }
             )
