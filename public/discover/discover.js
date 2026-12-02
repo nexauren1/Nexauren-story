@@ -540,6 +540,19 @@ function route(){
   if(slug&&slug!=="studio"&&slug!=="explore"&&slug!=="creators"){discoveryPage(decodeURIComponent(slug));return;}
   baseHome();
 }
+const savedTheme=localStorage.getItem("nexauren-discover-theme");
+const initialTheme=savedTheme|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+document.documentElement.dataset.theme=initialTheme;
+const themeButton=document.querySelector("#discover-theme");
+if(themeButton){
+  themeButton.textContent=initialTheme==="light"?"☾":"☼";
+  themeButton.addEventListener("click",()=>{
+    const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+    document.documentElement.dataset.theme=next;
+    localStorage.setItem("nexauren-discover-theme",next);
+    themeButton.textContent=next==="light"?"☾":"☼";
+  });
+}
 document.querySelector("#discover-language")?.addEventListener("click",()=>{
   sessionStorage.setItem("discover-language-picked","true");
   const next=isPT?location.pathname.replace(/^\/pt/,""):"/pt"+location.pathname;
