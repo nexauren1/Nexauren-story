@@ -742,7 +742,7 @@ async function handlePublicRoutes(request,env,url,db,path) {
     const body=await readJson(request);
     const name=cleanText(body.claimant_name,120,true);
     const email=cleanText(body.claimant_email,254,true).toLowerCase();
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))fail(422,"invalid_claimant_email");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(422,"invalid_claimant_email");
     const claimType=body.claim_type;
     if(!["copyright","trademark","privacy","other"].includes(claimType))fail(422,"invalid_claim_type");
     const targetUrl=isHttpsUrl(body.target_url);
