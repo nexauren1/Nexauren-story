@@ -400,6 +400,7 @@ async function discoveryEditor(id){
     };
     const typeSections=(typeSchema.sections||[]).map(section=>'<div class="discover-form-section"><h3>'+esc(pick(section.title))+'</h3><div class="discover-form-grid">'+(section.fields||[]).map(f=>renderSchemaField(f,d.details||{})).join("")+'</div></div>').join("");
     root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Discovery editor","Editor de descoberta")+'</h1><p>'+t("Complete the details, save a draft and submit it when ready.","Preenche os detalhes, guarda como rascunho e envia quando estiver pronto.")+'</p></div><span class="discover-status">'+esc(d.status.replaceAll("_"," "))+'</span></div>'+
+    (d.moderation_history?.[0]?.creator_message?'<div class="discover-info-panel"><h2>'+t("Feedback from Nexauren Review","Observações da revisão Nexauren")+'</h2><p class="discover-prose">'+esc(d.moderation_history[0].creator_message)+'</p><small>'+esc(d.moderation_history[0].created_at||"")+'</small></div>':"")+
     '<section class="discover-panel"><form id="discovery-editor-form"><div class="discover-form-grid">'+
     field("title",t("Name or title","Nome ou título"),d.title,{required:true,max:80})+
     field("tagline",t("Short tagline","Frase curta"),d.tagline,{required:true,max:100})+
