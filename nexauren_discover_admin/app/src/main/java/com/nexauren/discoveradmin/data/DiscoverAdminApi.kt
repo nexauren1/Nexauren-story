@@ -82,6 +82,7 @@ class DiscoverAdminApi {
             "Settings" -> "/api/v1/discover/admin/settings" to "settings"
             "Audit" -> "/api/v1/discover/admin/audit?page=1" to "items"
             "Analytics" -> "/api/v1/discover/admin/analytics" to "analytics"
+            "Admins" -> "/api/v1/discover/admin/members" to "members"
             else -> "/api/v1/discover/admin/discoveries?status=all&limit=50" to "items"
         }
         val result = request(path, idToken, "GET", null)
@@ -160,6 +161,10 @@ class DiscoverAdminApi {
             "POST",
             body
         )
+    }
+
+    fun deactivateAdmin(idToken: String, userId: String) {
+        request("/api/v1/discover/admin/members/${encode(userId)}", idToken, "DELETE", null)
     }
 
     fun setUserStatus(idToken: String, userId: String, status: String) {
