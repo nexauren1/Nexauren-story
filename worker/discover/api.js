@@ -428,7 +428,7 @@ async function updateDiscoveryDraft(db, user, id, body) {
 
   if (Array.isArray(body.categories)) await replaceCategories(db,id,body.categories);
   if (Array.isArray(body.tags)) await replaceTags(db,id,body.tags);
-  if (Array.isArray(body.media)) await replaceMedia(db,id,body.media);
+  if (Array.isArray(body.media)) await replaceMedia(db,id,body.media,body.replace_cover===true);
   if (Array.isArray(body.links)) await replaceLinks(db,id,body.links);
 
   return db.prepare("SELECT id,slug,item_type,title,tagline,short_description,status,updated_at FROM discoveries WHERE id = ?").bind(id).first();
@@ -468,7 +468,7 @@ async function replaceTags(db, discoveryId, input) {
   await db.batch(statements);
 }
 
-async function replaceMedia(db, discoveryId, input) {
+async function replaceMedia(db, discoveryId, input, replaceCover = false) {
   if (input.length > 8) fail(422, "too_many_images");
   const media = input.map((item,index)=>{
     const role = item.role || (index===0?"cover":"gallery");
@@ -478,9 +478,14 @@ async function replaceMedia(db, discoveryId, input) {
     const altText = cleanText(item.alt_text || "", 240);
     return { id:crypto.randomUUID(), role, url, altText, position:index };
   });
-  if (media.length && !media.some(item=>item.role==="cover"||item.role==="logo")) fail(422, "cover_image_required");
+  if (replaceCover && !media.some(item=>item.role==="cover"||item.role==="logo")) fail(422, "cover_image_required");
+  const stored = await db.prepare("SELECT COUNT(*) AS total FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND source_type='imagekit'").bind(discoveryId).first();
+  if (media.length + Number(stored?.total||0) > 8) fail(422, "too_many_images");
+  const deleteSql = replaceCover
+    ? "DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND (source_type='external_url' OR media_role IN ('cover','logo'))"
+    : "DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND source_type='external_url'";
   const statements = [
-    db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=?").bind(discoveryId),
+    db.prepare(deleteSql).bind(discoveryId),
     ...media.map(item=>db.prepare(`INSERT INTO discovery_media
       (id,owner_type,owner_id,media_role,source_type,asset_url,alt_text,position,moderation_status)
       VALUES (?,'discovery',? ,?,'external_url',?,?,?,'pending')`)
