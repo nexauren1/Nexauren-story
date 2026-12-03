@@ -65,7 +65,7 @@ function cardHtml(item){
 }
 const categoryIcons={"technology-apps":"⌘","music-audio":"♫","art-design":"✳","books-writing":"▤","video-film":"▶","products-businesses":"◇","education-projects":"✦","games-entertainment":"✧"};
 function categoryHtml(category){
-  return '<a class="discover-category" href="'+prefix+'/explore/?category='+encodeURIComponent(category.slug)+'">'+
+  return '<a class="discover-category" href="'+prefix+'/categories/'+encodeURIComponent(category.slug)+'/">'+
     '<span class="discover-category-icon">'+(categoryIcons[category.id]||"✧")+'</span><span><strong>'+esc(isPT?category.name_pt:category.name_en)+'</strong>'+
     '<small>'+esc(isPT?category.description_pt:category.description_en)+'</small></span></a>';
 }
@@ -135,29 +135,93 @@ async function loadExploreResults(){
   const data=await api("/public/discoveries?"+params.toString());
   document.querySelector("#explore-results").innerHTML=cardGrid(data.items||[]);
 }
+async function categoryPage(slug){
+  root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
+  try{
+    const [catData,listData]=await Promise.all([
+      api("/public/categories"),
+      api("/public/discoveries?category="+encodeURIComponent(slug)+"&sort=featured&limit=40")
+    ]);
+    const category=(catData.categories||[]).find(item=>item.slug===slug);
+    if(!category)throw new Error("category_not_found");
+    const name=isPT?category.name_pt:category.name_en;
+    const description=isPT?category.description_pt:category.description_en;
+    root.innerHTML='<section class="discover-category-page"><a class="discover-text-link" href="'+prefix+'/">← '+t("All categories","Todas as categorias")+'</a>'+
+      '<header class="discover-category-hero"><span class="discover-category-icon">'+esc(category.icon||"✦")+'</span><div><span class="discover-eyebrow">'+t("Category","Categoria")+'</span><h1>'+esc(name)+'</h1><p>'+esc(description)+'</p></div></header>'+
+      '<section class="discover-section"><div class="discover-section-head"><div><h2>'+t("Discoveries in this category","Descobertas nesta categoria")+'</h2><p>'+Number((listData.items||[]).length)+' '+t("results","resultados")+'</p></div></div>'+
+      cardGrid(listData.items||[])+'</section></section>';
+  }catch(error){
+    root.innerHTML='<div class="discover-empty"><strong>'+t("Category not found","Categoria não encontrada")+'</strong>'+t("This category may no longer be available.","Esta categoria pode já não estar disponível.")+'</div>';
+  }
+}
 async function discoveryPage(slug){
   root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
   try{
     const {discovery:d}=await api("/public/discoveries/"+encodeURIComponent(slug));
-    const cover=d.cover_url?'<img class="discover-detail-cover" src="'+esc(d.cover_url)+'" alt="">':"";
     const categoryNames=(d.categories||[]).map(c=>isPT?c.name_pt:c.name_en).join(" · ");
-    const links=(d.links||[]).map(l=>'<a class="discover-button discover-button-secondary" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+' ↗</a>').join("");
-    const details=Object.entries(d.details||{}).filter(([,v])=>v!==null&&v!==""&&!(Array.isArray(v)&&!v.length)).map(([k,v])=>'<p><strong>'+esc(k.replaceAll("_"," "))+'</strong><br>'+esc(Array.isArray(v)?v.join(", "):v)+'</p>').join("");
-    root.innerHTML='<div class="discover-layout"><div class="discover-main-column">'+cover+
-      '<div class="discover-card-meta" style="margin-top:22px"><span class="discover-chip">'+esc(d.item_type.replaceAll("_"," "))+'</span><span>'+esc(categoryNames)+'</span></div>'+
-      '<h1 class="discover-detail-title">'+esc(d.title)+'</h1><div class="discover-detail-summary">'+esc(d.tagline)+'</div>'+
-      '<div class="discover-creator-line"><span class="discover-avatar">'+esc((d.creator_name||"N").slice(0,1))+'</span><span>'+t("Created by","Criado por")+' <a class="discover-text-link" href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/">'+esc(d.creator_name)+'</a></span></div>'+
-      '<div class="discover-prose">'+esc(d.description_markdown)+'</div>'+
-      '<div class="discover-info-panel"><h2>'+t("Details","Detalhes")+'</h2>'+details+'</div></div>'+
-      '<aside class="discover-aside"><h3>'+t("Explore this creation","Explora esta criação")+'</h3><p>'+esc(d.short_description)+'</p>'+
-      (d.pricing_model!=="not_applicable"?'<p><strong>'+esc(d.pricing_model.replaceAll("_"," "))+'</strong> '+(d.price_amount_minor!=null?esc(currencyLabel(d.price_amount_minor,d.price_currency)):"")+'</p>':"")+
-      '<div class="discover-detail-actions">'+(d.primary_url?'<a class="discover-button" href="'+esc(d.primary_url)+'" target="_blank" rel="noopener noreferrer">'+t("Visit official link","Visitar link oficial")+' ↗</a>':"")+links+'</div>'+
-      '<p class="discover-small-note">'+t("Links open external websites. Nexauren Discover does not process the purchase or delivery of this item.","Os links abrem websites externos. A Nexauren Discover não processa a compra nem a entrega deste item.")+'</p>'+
-      '<button class="discover-button discover-button-quiet" id="report-discovery" type="button">'+t("Report this discovery","Denunciar esta descoberta")+'</button>'+
-      '<form id="discovery-report-form" hidden style="margin-top:15px">'+
-      '<div class="discover-field"><label>'+t("Reason","Motivo")+'</label><select name="reason"><option value="spam">Spam</option><option value="misleading">'+t("Misleading","Enganoso")+'</option><option value="impersonation">'+t("Impersonation","Falsidade de identidade")+'</option><option value="harmful">'+t("Harmful content","Conteúdo prejudicial")+'</option><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="broken_link">'+t("Broken link","Link quebrado")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
-      '<div class="discover-field"><label>'+t("Details (optional)","Detalhes (opcional)")+'</label><textarea name="details" maxlength="1200"></textarea></div>'+
-      '<div id="report-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Send report","Enviar denúncia")+'</button></form></aside></div>';
+    const actionLabel=String(d.details?.primary_action_label||t("Open link","Abrir link")).trim();
+    const gallery=(d.media||[]).filter(m=>m.media_role==="gallery");
+    const galleryHtml=gallery.map(m=>'<figure class="discover-store-shot"><img loading="lazy" src="'+esc(m.asset_url)+'" alt="'+esc(m.alt_text||d.title)+'"></figure>').join("");
+    const labels={
+      platforms:t("Platforms","Plataformas"),
+      application_category:t("App category","Categoria da aplicação"),
+      version:t("Version","Versão"),
+      minimum_requirements:t("Minimum requirements","Requisitos mínimos"),
+      tool_purpose:t("Purpose","Finalidade"),
+      supported_devices:t("Supported devices","Dispositivos compatíveis"),
+      access_model:t("Access","Acesso"),
+      artist_name:t("Artist","Artista"),
+      release_type:t("Release type","Tipo de lançamento"),
+      genre:t("Genre","Género"),
+      author:t("Author","Autor"),
+      publisher:t("Publisher","Editora"),
+      product_kind:t("Product type","Tipo de produto"),
+      brand:t("Brand","Marca"),
+      model:t("Model","Modelo"),
+      project_type:t("Project type","Tipo de projeto"),
+      target_audience:t("Target audience","Público-alvo"),
+      learning_objectives:t("Learning objectives","Objetivos de aprendizagem"),
+      player_mode:t("Player mode","Modo de jogo"),
+      age_rating:t("Age rating","Classificação etária"),
+      art_form:t("Art form","Forma artística"),
+      artist:t("Artist","Artista"),
+      medium_style:t("Medium or style","Técnica ou estilo")
+    };
+    const detailItems=Object.entries(d.details||{}).filter(([key,value])=>
+      key!=="primary_action_label"&&value!==null&&value!==""&&
+      !(Array.isArray(value)&&!value.length)
+    ).map(([key,value])=>{
+      const label=labels[key]||key.replaceAll("_"," ").replace(/\b\w/g,char=>char.toUpperCase());
+      const text=Array.isArray(value)?value.join(", "):typeof value==="boolean"?(value?t("Yes","Sim"):t("No","Não")):String(value);
+      return '<div class="discover-store-detail"><dt>'+esc(label)+'</dt><dd>'+esc(text)+'</dd></div>';
+    }).join("");
+    const description=String(d.description_markdown||"").split(/\n{2,}/)
+      .filter(Boolean).map(paragraph=>'<p>'+esc(paragraph).replace(/\n/g,"<br>")+'</p>').join("");
+    const cover=d.cover_url
+      ?'<div class="discover-store-icon"><img src="'+esc(d.cover_url)+'" alt="'+esc(d.title)+'"></div>'
+      :'<div class="discover-store-icon discover-store-icon-placeholder">'+esc((d.title||"N").slice(0,1).toUpperCase())+'</div>';
+    const priceLabel=d.pricing_model==="free"?t("Free","Gratuito"):
+      d.pricing_model==="freemium"?t("Free · optional purchases","Gratuito · compras opcionais"):
+      d.pricing_model==="not_applicable"?"":String(d.pricing_model||"").replaceAll("_"," ");
+    const primary=d.primary_url
+      ?'<a class="discover-store-primary" href="'+esc(d.primary_url)+'" target="_blank" rel="noopener noreferrer">'+esc(actionLabel)+' <span>↗</span></a>'
+      :"";
+    const otherLinks=(d.links||[]).map(link=>'<a class="discover-button discover-button-secondary" href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.label)+' ↗</a>').join("");
+    const detailsHtml=detailItems
+      ?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Information and features","Informações e características")+'</h2></div></div><dl class="discover-store-details">'+detailItems+'</dl></section>'
+      :"";
+    root.innerHTML='<article class="discover-store-page"><header class="discover-store-hero">'+cover+
+      '<div class="discover-store-heading"><div class="discover-card-meta"><span class="discover-chip">'+esc(d.item_type.replaceAll("_"," "))+'</span><span>'+esc(categoryNames)+'</span></div>'+
+      '<h1 class="discover-detail-title">'+esc(d.title)+'</h1><p class="discover-store-tagline">'+esc(d.tagline)+'</p>'+
+      '<p class="discover-store-creator">'+t("Created by","Criado por")+' <a class="discover-text-link" href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/">'+esc(d.creator_name)+'</a></p>'+
+      '<div class="discover-store-meta">'+(priceLabel?'<span>'+esc(priceLabel)+'</span>':"")+(d.language_code?'<span>'+esc(d.language_code.toUpperCase())+'</span>':"")+'</div></div></header>'+
+      '<div class="discover-store-actions">'+primary+otherLinks+'</div>'+
+      (galleryHtml?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Screenshots and gallery","Capturas de ecrã e galeria")+'</h2><p>'+t("Images from this creation","Imagens desta criação")+'</p></div></div><div class="discover-store-gallery">'+galleryHtml+'</div></section>':"")+
+      '<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("About this creation","Acerca desta criação")+'</h2></div></div><p class="discover-store-short-description">'+esc(d.short_description)+'</p><div class="discover-store-description">'+description+'</div></section>'+
+      detailsHtml+
+      '<section class="discover-store-report"><button class="discover-button discover-button-quiet" id="report-discovery" type="button">'+t("Report this discovery","Denunciar esta descoberta")+'</button>'+
+      '<form id="discovery-report-form" hidden><div class="discover-field"><label>'+t("Reason","Motivo")+'</label><select name="reason"><option value="spam">Spam</option><option value="misleading">'+t("Misleading","Enganoso")+'</option><option value="impersonation">'+t("Impersonation","Falsidade de identidade")+'</option><option value="harmful">'+t("Harmful content","Conteúdo prejudicial")+'</option><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="broken_link">'+t("Broken link","Link quebrado")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
+      '<div class="discover-field"><label>'+t("Details (optional)","Detalhes (opcional)")+'</label><textarea name="details" maxlength="1200"></textarea></div><div id="report-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Send report","Enviar denúncia")+'</button></form></section></article>';
     const reportButton=document.querySelector("#report-discovery");
     const reportForm=document.querySelector("#discovery-report-form");
     reportButton?.addEventListener("click",()=>{reportForm.hidden=!reportForm.hidden;});
@@ -173,7 +237,9 @@ async function discoveryPage(slug){
         reportButton.disabled=true;
       }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
     });
-  }catch(error){root.innerHTML='<div class="discover-empty"><strong>'+t("Discovery not found","Descoberta não encontrada")+'</strong>'+t("This item may have been removed or is not public.","Este item pode ter sido removido ou ainda não está público.")+'</div>';}
+  }catch(error){
+    root.innerHTML='<div class="discover-empty"><strong>'+t("Discovery not found","Descoberta não encontrada")+'</strong>'+t("This item may have been removed or is not public.","Este item pode ter sido removido ou ainda não está público.")+'</div>';
+  }
 }
 async function creatorPage(handle){
   try{
@@ -370,6 +436,7 @@ async function discoveryEditor(id){
       const val=f.key==="categories"?(d.categories||[]).map(c=>c.id):
         f.key==="tags"?(d.tags||[]).map(tag=>tag.name_en):
         f.key==="cover"?originalCoverUrl:
+        f.key==="primary_action_label"?(d.details?.primary_action_label||""):
         f.key==="price_amount_minor"?(d.price_amount_minor==null?"":Number(d.price_amount_minor)/100):
         d[f.key]??"";
       const label=pick(f.label)||f.key;
@@ -385,6 +452,9 @@ async function discoveryEditor(id){
           '<div id="cover-upload-message"></div>'+(val?'<img class="discover-preview-image" src="'+esc(val)+'" alt="">':"")+'</div>'+
         '<div class="discover-field full"><label>'+t("Gallery images","Imagens da galeria")+'</label><div class="discover-upload-row"><input id="discovery-gallery-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><span class="discover-small-note">'+t("Up to 8 images in total, including the cover. Each image up to 5 MiB.","Até 8 imagens no total, incluindo a capa. Cada imagem até 5 MiB.")+'</span></div><div id="gallery-upload-message"></div><div id="gallery-preview" class="discover-upload-row">'+(d.media||[]).filter(m=>m.role==="gallery").map(m=>'<img class="discover-preview-image" src="'+esc(m.url)+'" alt="">').join("")+'</div></div>'+
         '<div class="discover-field full"><label>'+t("Additional gallery image URLs (one per line)","Links adicionais da galeria (um por linha)")+'</label><textarea name="gallery_urls">'+esc(originalGalleryUrls)+'</textarea><small>'+t("Use direct HTTPS image URLs. Uploaded images and linked images can be mixed.","Usa links HTTPS diretos para imagens. Podes misturar imagens enviadas e imagens por link.")+'</small></div>';
+      }
+      if(f.key==="primary_action_label"){
+        return field(f.key,label,val,{full:true,max:f.maxLength,help:pick(f.help)});
       }
       if(f.key==="price_amount_minor"){
         return field("price_amount",label,val,{});
@@ -411,7 +481,7 @@ async function discoveryEditor(id){
     '<div class="discover-field"><label>'+t("Pricing model","Modelo de preço")+'</label><select name="pricing_model">'+["not_applicable","free","freemium","one_time","subscription","quote","varies"].map(v=>'<option value="'+v+'" '+(d.pricing_model===v?"selected":"")+'>'+esc(v.replaceAll("_"," "))+'</option>').join("")+'</select></div>'+
     '<div class="discover-field"><label>'+t("Price (optional)","Preço (opcional)")+'</label><input type="number" name="price_amount" min="0" step="0.01" value="'+esc(d.price_amount_minor==null?"":Number(d.price_amount_minor)/100)+'"></div>'+
     '<div class="discover-field"><label>'+t("Currency","Moeda")+'</label><input name="price_currency" maxlength="3" value="'+esc(d.price_currency||"USD")+'"></div>'+
-    shared.filter(f=>["categories","tags","cover"].includes(f.key)).map(renderShared).join("")+
+    shared.filter(f=>["categories","tags","cover","primary_action_label"].includes(f.key)).map(renderShared).join("")+
     '</div>'+typeSections+
     '<div class="discover-form-section"><h3>'+t("Additional destination links","Links adicionais")+'</h3><div class="discover-form-grid">'+
     '<div class="discover-field full"><label>'+t("Extra links","Links extra")+'</label><textarea name="extra_links" placeholder="'+t("One per line: label | https://address | link type","Um por linha: nome | https://endereço | tipo de link")+'">'+esc((d.links||[]).map(l=>l.label+" | "+l.url+" | "+l.type).join("\n"))+'</textarea><small>'+t("Examples: Demo | https://… | demo","Exemplo: Demonstração | https://… | demo")+'</small></div></div></div>'+
@@ -446,6 +516,7 @@ function getFormValues(){
   for(const fieldDef of Object.values(formSchemas.types[currentDiscovery.item_type].sections||[]).flatMap(s=>s.fields||[])){
     if(fieldDef.type==="checkbox")details[fieldDef.key]=Boolean(form.querySelector('[name="detail-'+CSS.escape(fieldDef.key)+'"]')?.checked);
   }
+  details.primary_action_label=String(fd.get("primary_action_label")||"").trim();
   const categoriesSelected=[...form.querySelectorAll('input[name="category"]:checked')].map(el=>el.value);
   const tags=String(fd.get("tags")||"").split(",").map(v=>v.trim()).filter(Boolean).slice(0,5);
   const links=String(fd.get("extra_links")||"").split("\n").map(line=>line.split("|").map(v=>v.trim())).filter(parts=>parts.length>=2&&parts[1]).map(parts=>({label:parts[0]||parts[2]||"Link",url:parts[1],type:parts[2]||"other"}));
@@ -580,6 +651,9 @@ function route(){
   }
   const routePath=pathname.startsWith("/pt/")?pathname.slice(3):pathname;
   if(routePath==="/discover/explore"){explorePage();return;}
+  if(routePath.startsWith("/discover/categories/")){
+    categoryPage(decodeURIComponent(routePath.split("/")[3]||""));return;
+  }
   if(routePath==="/discover/creators"){creatorDirectory();return;}
   if(routePath==="/discover/studio"){startStudio();return;}
   if(routePath==="/discover/rights"){rightsRequestPage();return;}
