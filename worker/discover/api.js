@@ -501,7 +501,7 @@ async function replaceTags(db, discoveryId, input) {
 }
 
 async function replaceMedia(db, discoveryId, input, replaceCover = false) {
-  if (input.length > 8) fail(422, "too_many_images");
+  if (input.length > 3) fail(422, "too_many_images");
   const media = input.map((item,index)=>{
     const role = item.role || (index===0?"cover":"gallery");
     if (!MEDIA_ROLES.has(role)) fail(422, "invalid_media_role");
