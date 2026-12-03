@@ -37,7 +37,7 @@ await cp("data/discover",join(dist,"data","discover"),{recursive:true});
 
 const apps=["image-tools","pdf-max","qr-studio","archiver","music-player"];
 const customTools=["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"];
-const routes=new Set(["/","/pt/","/tools/","/pt/tools/","/apps/","/pt/apps/","/account/","/pt/account/"]);
+const routes=new Set(["/","/pt/","/tools/","/pt/tools/","/apps/","/pt/apps/","/account/","/pt/account/","/discover/","/pt/discover/"]);
 for(const category of active.categories){
   routes.add("/tools/"+category.id+"/");
   routes.add("/pt/tools/"+category.id+"/");

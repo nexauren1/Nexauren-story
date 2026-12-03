@@ -20,10 +20,10 @@ jobs:
     if: ${{ inputs.confirm_remote_database == 'APPLY' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out main
+      - name: Check out the selected migration branch
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

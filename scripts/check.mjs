@@ -11,6 +11,8 @@ if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.
 const discoverBinding=wrangler.d1_databases?.find(db=>db.binding==="DISCOVER_DB"&&db.database_name==="nexauren-discover"&&db.database_id==="0f463701-ec25-4415-87f2-f575bedf73d7");
 if(!discoverBinding||discoverBinding.migrations_dir!=="migrations/discover")throw new Error("Nexauren Discover D1 binding or migration directory is incomplete.");
 const discoverSql=await readFile("migrations/discover/0001_initial_discover_schema.sql","utf8");
+const discoverReviewsMigration=await readFile("migrations/discover/0007_discovery_reviews.sql","utf8");
+const discoverMediaExpansion=await readFile("migrations/discover/0008_media_policy_expand.sql","utf8");
 const discoverCategories=JSON.parse(await readFile("data/discover/categories.json","utf8"));
 const discoverForms=JSON.parse(await readFile("data/discover/form-schemas.json","utf8"));
 const discoverMediaPolicy=JSON.parse(await readFile("data/discover/media-policy.json","utf8"));
@@ -22,10 +24,12 @@ for(const category of discoverCategories.categories)if(!category.name?.en||!cate
 for(const type of ["software","website","physical_product","digital_product","music_audio","book_writing","video_film","business_service","education_project","game","art_design","other"]){
  if(!discoverForms.types?.[type])throw new Error("Discover submission form is missing type "+type);
 }
-if(discoverForms.version!==1||!Array.isArray(discoverForms.shared)||!discoverForms.shared.some(field=>field.key==="creator_rights_confirmation"))throw new Error("Discover shared form fields or rights confirmation are incomplete.");
-if(discoverMediaPolicy.storage!=="imagekit"||discoverMediaPolicy.limits?.creatorAvatarBytes!==1048576||discoverMediaPolicy.limits?.listingImageBytes!==1048576||discoverMediaPolicy.limits?.listingImageCount!==3)throw new Error("Discover image upload policy must enforce 1 MiB per image and three images total.");
+if(discoverForms.version!==1||!Array.isArray(discoverForms.shared)||!discoverForms.shared.some(field=>field.key==="creator_rights_confirmation")||!discoverForms.shared.some(field=>field.key==="primary_action_label"))throw new Error("Discover shared fields, editable action text or rights confirmation are incomplete.");
+if(!discoverReviewsMigration.includes("CREATE TABLE IF NOT EXISTS discovery_reviews")||!discoverReviewsMigration.includes("UNIQUE(discovery_id,user_id)")||!discoverReviewsMigration.includes("rating BETWEEN 1 AND 5"))throw new Error("Discover ratings and reviews migration is incomplete.");
+if(discoverMediaPolicy.storage!=="imagekit"||discoverMediaPolicy.limits?.creatorAvatarBytes!==2097152||discoverMediaPolicy.limits?.listingImageBytes!==5242880||discoverMediaPolicy.limits?.listingImageCount!==8)throw new Error("Discover image upload policy must enforce a 2 MiB avatar, 5 MiB listing images and eight images per discovery.");
 const discoverMediaMigration=await readFile("migrations/discover/0006_imagekit_media_limits.sql","utf8");
-if(!discoverMediaMigration.includes("'$.avatar_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.image_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.max_discovery_images', 3"))throw new Error("Discover D1 media-policy migration is incomplete.");
+if(!discoverMediaMigration.includes("'$.avatar_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.image_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.max_discovery_images', 3"))throw new Error("Discover historical media-policy migration is incomplete.");
+if(!discoverMediaExpansion.includes("'$.avatar_max_bytes', 2097152")||!discoverMediaExpansion.includes("'$.image_max_bytes', 5242880")||!discoverMediaExpansion.includes("'$.max_discovery_images', 8"))throw new Error("Discover media-policy expansion migration is incomplete.");
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+active.tools.length);
@@ -37,9 +41,9 @@ const discoverUploadUi=await readFile("public/discover/discover.js","utf8");
 const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
 const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
 if(!discoverUploadUi.includes('form.append("checks", \'"file.size" <= \'+authData.uploadContext.maxBytes);'))throw new Error("ImageKit upload checks syntax is invalid.");
-if(!discoverUploadUi.includes("if(file.size>1024*1024)")||!discoverUploadUi.includes("Math.max(0,3-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 1 MB and three-image limits.");
-if((discoverUploadServer.match(/const limit=1024\*1024;/g)||[]).length!==2||!discoverUploadServer.includes(">=3"))throw new Error("Discover upload API does not enforce the 1 MB and three-image limits.");
-if(!discoverMediaApi.includes("if (input.length > 3)")||!discoverMediaApi.includes("> 3) fail(422, \"too_many_images\")"))throw new Error("Discover external media API does not enforce three total images.");
+if(!discoverUploadUi.includes('if(file.size>(purpose==="avatar"?2:5)*1024*1024)')||!discoverUploadUi.includes("Math.max(0,8-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 2 MiB avatar, 5 MiB image and eight-image limits.");
+if(!discoverUploadServer.includes("async function getMediaPolicy(db)")||!discoverUploadServer.includes("settings.avatar_max_bytes")||!discoverUploadServer.includes("settings.image_max_bytes")||!discoverUploadServer.includes("settings.max_discovery_images")||!discoverUploadServer.includes("mediaPolicy.maxDiscoveryImages"))throw new Error("Discover ImageKit upload API is not enforcing the D1 media policy.");
+if(!discoverMediaApi.includes("if (input.length > 8)")||!discoverMediaApi.includes("> 8) fail(422, \"too_many_images\""))throw new Error("Discover external media API does not enforce eight total images.");
 const accountSource=await readFile("public/account.js","utf8");
 const dynamicQrSource=await readFile("public/qr-dynamic.js","utf8");
 const qrToolsSource=await readFile("public/qr-tools.js","utf8");

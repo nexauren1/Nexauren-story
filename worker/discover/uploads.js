@@ -33,10 +33,26 @@ function safeFileName(value) {
   return file || "image";
 }
 
+async function getMediaPolicy(db) {
+  const row=await db.prepare("SELECT value_json FROM discover_settings WHERE setting_key='media.policy' LIMIT 1").first();
+  let settings={};
+  try {settings=JSON.parse(row?.value_json||"{}");} catch {}
+  const safeLimit=(value,fallback,maximum)=>{
+    const number=Number(value);
+    return Number.isSafeInteger(number)&&number>0?Math.min(number,maximum):fallback;
+  };
+  return {
+    avatarMaxBytes:safeLimit(settings.avatar_max_bytes,2*1024*1024,2*1024*1024),
+    listingImageMaxBytes:safeLimit(settings.image_max_bytes,5*1024*1024,5*1024*1024),
+    maxDiscoveryImages:safeLimit(settings.max_discovery_images,8,8)
+  };
+}
+
 async function authorizeUpload(request,env) {
   const user=await requireDiscoverUser(request,env);
   const db=env.DISCOVER_DB;
   const profile=await db.prepare("SELECT id FROM creator_profiles WHERE user_id=? LIMIT 1").bind(user.id).first();
+  const mediaPolicy=await getMediaPolicy(db);
   if(!profile)fail(409,"creator_profile_required");
   const body=await bodyJson(request);
   const purpose=body.purpose;
@@ -46,9 +62,9 @@ async function authorizeUpload(request,env) {
   const allowedMime=["image/jpeg","image/png","image/webp","image/avif"];
   if(!allowedMime.includes(mime))fail(415,"unsupported_image_type");
   if(!Number.isSafeInteger(size)||size<1)fail(422,"invalid_image_size");
-  const limit=1024*1024;
-  if(size>limit)fail(413,"image_too_large",{maxBytes:limit});
   if(!["avatar","discovery_media"].includes(purpose))fail(422,"invalid_upload_purpose");
+  const limit=purpose==="avatar"?mediaPolicy.avatarMaxBytes:mediaPolicy.listingImageMaxBytes;
+  if(size>limit)fail(413,"image_too_large",{maxBytes:limit});
   let ownerId=profile.id;
   if(purpose==="avatar") {
     if(role!=="avatar")fail(422,"invalid_media_role");
@@ -62,7 +78,7 @@ async function authorizeUpload(request,env) {
       WHERE owner_type='discovery' AND owner_id=?
         AND (?=0 OR media_role NOT IN ('cover','logo'))`)
       .bind(ownerId,role==="cover"||role==="logo"?1:0).first();
-    if(Number(currentMedia?.total||0)>=3)fail(422,"too_many_images");
+    if(Number(currentMedia?.total||0)>=mediaPolicy.maxDiscoveryImages)fail(422,"too_many_images");
   }
 
   const privateKey=env.IMAGEKIT_PRIVATE_KEY;
@@ -88,6 +104,7 @@ async function completeUpload(request,env) {
   const user=await requireDiscoverUser(request,env);
   const db=env.DISCOVER_DB;
   const profile=await db.prepare("SELECT id,avatar_url FROM creator_profiles WHERE user_id=? LIMIT 1").bind(user.id).first();
+  const mediaPolicy=await getMediaPolicy(db);
   if(!profile)fail(409,"creator_profile_required");
   const body=await bodyJson(request);
   const fileId=String(body.file_id||"");
@@ -118,7 +135,7 @@ async function completeUpload(request,env) {
   if(actualFolder!==expectedFolder)fail(403,"imagekit_asset_folder_mismatch");
   const mime=String(file.mime||file.mimeType||"").toLowerCase();
   const size=Number(file.size);
-  const limit=1024*1024;
+  const limit=purpose==="avatar"?mediaPolicy.avatarMaxBytes:mediaPolicy.listingImageMaxBytes;
   if(!Number.isSafeInteger(size)||size<1||size>limit)fail(413,"uploaded_image_exceeds_limit",{maxBytes:limit});
   if(!["image/jpeg","image/png","image/webp","image/avif"].includes(mime))fail(415,"unsupported_uploaded_image_type");
 
@@ -139,7 +156,7 @@ async function completeUpload(request,env) {
     WHERE owner_type='discovery' AND owner_id=?
       AND (?=0 OR media_role NOT IN ('cover','logo'))`)
     .bind(discoveryId,replacingCover?1:0).first();
-  if(Number(count?.total||0)>=3)fail(422,"too_many_images");
+  if(Number(count?.total||0)>=mediaPolicy.maxDiscoveryImages)fail(422,"too_many_images");
   if(role==="cover"||role==="logo") {
     await db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role IN ('cover','logo')").bind(discoveryId).run();
   }

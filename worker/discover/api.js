@@ -218,17 +218,39 @@ async function getPublicDiscovery(db, slug) {
       ORDER BY position`).bind(item.id).all()
   ]);
 
-  const details = await db.prepare(
-    "SELECT details_json, seo_title, seo_description FROM discoveries WHERE id = ?"
-  ).bind(item.id).first();
+  const [details, ratingSummary, ratingRows, reviewRows] = await Promise.all([
+    db.prepare("SELECT description_markdown, primary_url, details_json, seo_title, seo_description FROM discoveries WHERE id = ?").bind(item.id).first(),
+    db.prepare("SELECT COUNT(*) AS total, ROUND(AVG(rating),1) AS average FROM discovery_reviews WHERE discovery_id=? AND status='published'").bind(item.id).first(),
+    db.prepare("SELECT rating,COUNT(*) AS total FROM discovery_reviews WHERE discovery_id=? AND status='published' GROUP BY rating").bind(item.id).all(),
+    db.prepare(`SELECT r.id,r.rating,r.review_text,r.created_at,
+        COALESCE(cp.public_name,'Nex Creator') AS reviewer_name,
+        cp.handle AS reviewer_handle
+      FROM discovery_reviews r
+      JOIN discover_users u ON u.id=r.user_id
+      LEFT JOIN creator_profiles cp ON cp.user_id=u.id AND cp.visibility='public'
+      WHERE r.discovery_id=? AND r.status='published' AND r.review_text<>''
+      ORDER BY r.created_at DESC LIMIT 10`).bind(item.id).all()
+  ]);
+  const ratingDistribution = [5,4,3,2,1].map(rating => ({
+    rating,
+    count: resultRows(ratingRows).find(row=>Number(row.rating)===rating)?.total || 0
+  }));
   return {
     ...item,
+    description_markdown: details?.description_markdown || "",
+    primary_url: details?.primary_url || null,
     details: parseJson(details?.details_json, {}),
     seo: { title: details?.seo_title || item.title, description: details?.seo_description || item.short_description },
     categories: resultRows(categoriesResult),
     tags: resultRows(tagsResult),
     links: resultRows(linksResult),
-    media: resultRows(mediaResult)
+    media: resultRows(mediaResult),
+    ratings: {
+      count: Number(ratingSummary?.total || 0),
+      average: ratingSummary?.average == null ? null : Number(ratingSummary.average),
+      distribution: ratingDistribution
+    },
+    reviews: resultRows(reviewRows)
   };
 }
 
@@ -446,6 +468,9 @@ async function updateDiscoveryDraft(db, user, id, body) {
   if (currency && !/^[A-Z]{3}$/.test(currency)) fail(422, "invalid_currency");
   const details = body.details === undefined ? parseJson(current.details_json,{}) : body.details;
   if (!details || typeof details !== "object" || Array.isArray(details)) fail(422, "invalid_details");
+  if (details.primary_action_label !== undefined) {
+    details.primary_action_label = cleanText(details.primary_action_label, 40);
+  }
   const countryCode = body.country_code === undefined ? current.country_code :
     (body.country_code ? String(body.country_code).toUpperCase() : null);
   if (countryCode && !/^[A-Z]{2}$/.test(countryCode)) fail(422, "invalid_country_code");
@@ -501,7 +526,7 @@ async function replaceTags(db, discoveryId, input) {
 }
 
 async function replaceMedia(db, discoveryId, input, replaceCover = false) {
-  if (input.length > 3) fail(422, "too_many_images");
+  if (input.length > 8) fail(422, "too_many_images");
   const media = input.map((item,index)=>{
     const role = item.role || (index===0?"cover":"gallery");
     if (!MEDIA_ROLES.has(role)) fail(422, "invalid_media_role");
@@ -515,7 +540,7 @@ async function replaceMedia(db, discoveryId, input, replaceCover = false) {
     WHERE owner_type='discovery' AND owner_id=? AND source_type='imagekit'
       AND (?=0 OR media_role NOT IN ('cover','logo'))`)
     .bind(discoveryId,replaceCover?1:0).first();
-  if (media.length + Number(stored?.total||0) > 3) fail(422, "too_many_images");
+  if (media.length + Number(stored?.total||0) > 8) fail(422, "too_many_images");
   const deleteSql = replaceCover
     ? "DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND (source_type='external_url' OR media_role IN ('cover','logo'))"
     : "DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND source_type='external_url'";
@@ -758,6 +783,34 @@ async function handlePublicRoutes(request,env,url,db,path) {
       .bind(requestId,name,email,claimType,targetUrl,description,JSON.stringify(evidence)).run();
     return response({request:{id:requestId,status:"received"}},201);
   }
+  const publicReviewMatch=path.match(/^\/public\/discoveries\/([a-z0-9-]+)\/reviews$/);
+  if(request.method==="POST"&&publicReviewMatch) {
+    const user=await requireDiscoverUser(request,env);
+    await enforceRateLimit(db,request,"discovery-review",5,86400,user.id);
+    const item=await db.prepare("SELECT d.id,d.creator_id,cp.user_id AS creator_user_id FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id WHERE d.slug=? AND d.status='published' AND d.visibility='public' AND cp.visibility='public' LIMIT 1")
+      .bind(publicReviewMatch[1]).first();
+    if(!item)fail(404,"discovery_not_found");
+    if(item.creator_user_id===user.id)fail(403,"cannot_review_own_discovery");
+    const body=await readJson(request);
+    const rating=Number(body.rating);
+    if(!Number.isInteger(rating)||rating<1||rating>5)fail(422,"invalid_rating");
+    const reviewText=cleanText(body.review_text||"",1600);
+    if(reviewText&&reviewText.length<8)fail(422,"review_too_short");
+    const reviewId=crypto.randomUUID();
+    await db.prepare(`INSERT INTO discovery_reviews
+      (id,discovery_id,user_id,rating,review_text,status)
+      VALUES (?,?,?,?,?,'published')
+      ON CONFLICT(discovery_id,user_id) DO UPDATE SET
+        rating=excluded.rating,
+        review_text=excluded.review_text,
+        status='published',
+        updated_at=CURRENT_TIMESTAMP`)
+      .bind(reviewId,item.id,user.id,rating,reviewText).run();
+    const saved=await db.prepare("SELECT id FROM discovery_reviews WHERE discovery_id=? AND user_id=? LIMIT 1")
+      .bind(item.id,user.id).first();
+    return response({review:{id:saved?.id||reviewId,status:"published"}},201);
+  }
+
   const publicReportMatch=path.match(/^\/public\/discoveries\/([a-z0-9-]+)\/report$/);
   if(request.method==="POST"&&publicReportMatch) {
     await enforceRateLimit(db,request,"content-report",5,3600);

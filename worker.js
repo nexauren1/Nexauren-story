@@ -137,6 +137,48 @@ function discoverEscapeXml(value){
 function discoverParseJson(value,fallback={}) {
   try{return JSON.parse(value||"{}");}catch{return fallback;}
 }
+
+function discoverTextHtml(value){
+  return String(value??"").split(/\n{2,}/).map(paragraph=>
+    "<p>"+discoverEscapeHtml(paragraph).replace(/\n/g,"<br>")+"</p>"
+  ).join("");
+}
+function discoverDetailRows(details,language){
+  const labels={
+    platforms:language==="pt"?"Plataformas":"Platforms",
+    application_category:language==="pt"?"Categoria da aplicação":"App category",
+    version:language==="pt"?"Versão":"Version",
+    minimum_requirements:language==="pt"?"Requisitos mínimos":"Minimum requirements",
+    tool_purpose:language==="pt"?"Finalidade":"Purpose",
+    supported_devices:language==="pt"?"Dispositivos compatíveis":"Supported devices",
+    access_model:language==="pt"?"Acesso":"Access",
+    artist_name:language==="pt"?"Artista":"Artist",
+    release_type:language==="pt"?"Tipo de lançamento":"Release type",
+    genre:language==="pt"?"Género":"Genre",
+    author:language==="pt"?"Autor":"Author",
+    format:language==="pt"?"Formato":"Format",
+    publisher:language==="pt"?"Editora":"Publisher",
+    product_kind:language==="pt"?"Tipo de produto":"Product type",
+    brand:language==="pt"?"Marca":"Brand",
+    model:language==="pt"?"Modelo":"Model",
+    project_type:language==="pt"?"Tipo de projeto":"Project type",
+    target_audience:language==="pt"?"Público-alvo":"Target audience",
+    learning_objectives:language==="pt"?"Objetivos de aprendizagem":"Learning objectives",
+    player_mode:language==="pt"?"Modo de jogo":"Player mode",
+    age_rating:language==="pt"?"Classificação etária":"Age rating",
+    art_form:language==="pt"?"Forma artística":"Art form",
+    artist:language==="pt"?"Artista":"Artist",
+    medium_style:language==="pt"?"Técnica ou estilo":"Medium or style"
+  };
+  return Object.entries(details||{}).filter(([key,value])=>
+    key!=="primary_action_label"&&value!==null&&value!==""&&
+    !(Array.isArray(value)&&!value.length)&&typeof value!=="boolean"
+  ).map(([key,value])=>{
+    const label=labels[key]||key.replaceAll("_"," ").replace(/\b\w/g,char=>char.toUpperCase());
+    const text=Array.isArray(value)?value.join(", "):typeof value==="object"?JSON.stringify(value):String(value);
+    return '<div class="discover-store-detail"><dt>'+discoverEscapeHtml(label)+'</dt><dd>'+discoverEscapeHtml(text)+'</dd></div>';
+  }).join("");
+}
 async function discoverSeoConfig(db) {
   try {
     const row=await db.prepare("SELECT value_json FROM discover_settings WHERE setting_key='site.indexing' LIMIT 1").first();
@@ -160,6 +202,35 @@ async function discoverPageMetadata(env,pathname) {
   const lang=pathname.startsWith("/pt/")?"pt":"en";
   const alternates=discoverLanguageAlternates(pathname);
   const escape=discoverEscapeHtml;
+
+  const categoryMatch=basePath.match(/^\/discover\/categories\/([a-z0-9-]+)$/);
+  if(categoryMatch) {
+    const category=await db.prepare("SELECT id,slug,name_en,name_pt,description_en,description_pt,icon FROM discover_categories WHERE slug=? AND is_active=1 LIMIT 1")
+      .bind(categoryMatch[1]).first();
+    if(!category)return {notFound:true};
+    const rows=await db.prepare("SELECT d.slug,d.title,d.short_description,d.item_type,d.language_code,cp.public_name AS creator_name,(SELECT m.asset_url FROM discovery_media m WHERE m.owner_type='discovery' AND m.owner_id=d.id AND m.media_role IN ('cover','logo') AND m.moderation_status='approved' ORDER BY CASE m.media_role WHEN 'cover' THEN 0 ELSE 1 END,m.position LIMIT 1) AS cover_url FROM discovery_categories dc JOIN discoveries d ON d.id=dc.discovery_id JOIN creator_profiles cp ON cp.id=d.creator_id WHERE dc.category_id=? AND d.status='published' AND d.visibility='public' AND cp.visibility='public' ORDER BY d.is_featured DESC,d.published_at DESC LIMIT 40")
+      .bind(category.id).all();
+    const items=Array.isArray(rows?.results)?rows.results:[];
+    const name=lang==="pt"?category.name_pt:category.name_en;
+    const categoryDescription=lang==="pt"?category.description_pt:category.description_en;
+    const title=name+" | Nexauren Discover";
+    const description=(categoryDescription||"").slice(0,250);
+    const pagePrefix=lang==="pt"?"/pt":"";
+    const iconGlyphs={laptop:"⌘",headphones:"♫",palette:"✳","book-open":"▤",clapperboard:"▶",store:"◇","graduation-cap":"✦","gamepad-2":"✧"};
+    const cards=items.map(item=>{
+      const media=item.cover_url?'<img loading="lazy" src="'+escape(item.cover_url)+'" alt="">':'<div class="discover-card-placeholder">'+escape((item.title||"N").slice(0,1).toUpperCase())+'</div>';
+      return '<a class="discover-card" href="'+pagePrefix+'/discover/'+encodeURIComponent(item.slug)+'/"><div class="discover-card-media">'+media+'</div><div class="discover-card-body"><div class="discover-card-meta"><span class="discover-chip">'+escape(item.item_type.replaceAll("_"," "))+'</span></div><h3>'+escape(item.title)+'</h3><p>'+escape(item.short_description)+'</p><div class="discover-card-foot"><span>'+escape(item.creator_name||"")+'</span><span>'+(lang==="pt"?"Ver descoberta":"View discovery")+' ↗</span></div></div></a>';
+    }).join("");
+    const initialHtml='<section class="discover-category-page"><a class="discover-text-link" href="'+(lang==="pt"?"/pt":"")+'/discover/">← '+(lang==="pt"?"Todas as categorias":"All categories")+'</a><header class="discover-category-hero"><span class="discover-category-icon">'+escape(iconGlyphs[category.icon]||"✦")+'</span><div><span class="discover-eyebrow">'+(lang==="pt"?"Categoria":"Category")+'</span><h1>'+escape(name)+'</h1><p>'+escape(categoryDescription)+'</p></div></header><section class="discover-section"><div class="discover-section-head"><div><h2>'+(lang==="pt"?"Descobertas nesta categoria":"Discoveries in this category")+'</h2><p>'+items.length+' '+(lang==="pt"?"resultados":"results")+'</p></div></div><div class="discover-card-grid">'+(cards||'<div class="discover-empty">'+(lang==="pt"?"Ainda não existem descobertas publicadas nesta categoria.":"There are no published discoveries in this category yet.")+'</div>')+'</div></section></section>';
+    const pageUrl=lang==="pt"?alternates.pt+"/categories/"+category.slug+"/":alternates.en+"/categories/"+category.slug+"/";
+    return {
+      title,description,canonical:pageUrl,
+      alternateEn:alternates.en+"/categories/"+category.slug+"/",
+      alternatePt:alternates.pt+"/categories/"+category.slug+"/",
+      indexable:indexingEnabled,initialHtml,
+      jsonLd:{"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":description,"url":pageUrl,"numberOfItems":items.length}
+    };
+  }
 
   const creatorMatch=basePath.match(/^\/discover\/creators\/([a-z0-9-]+)$/);
   if(creatorMatch) {
@@ -214,16 +285,39 @@ async function discoverPageMetadata(env,pathname) {
     if(!item)return {notFound:true};
     const title=(item.seo_title||item.title)+" | Nexauren Discover";
     const description=(item.seo_description||item.short_description||item.tagline).slice(0,250);
-    const categories=await db.prepare(`SELECT c.name_en,c.name_pt FROM discovery_categories dc
-      JOIN discover_categories c ON c.id=dc.category_id
-      WHERE dc.discovery_id=? AND c.is_active=1 ORDER BY dc.is_primary DESC,c.sort_order`).bind(item.id).all();
-    const links=await db.prepare("SELECT link_type,label,url FROM discovery_links WHERE discovery_id=? ORDER BY position").bind(item.id).all();
+    const [categories,links,gallery,ratingSummary,ratingRows,reviewRows]=await Promise.all([
+      db.prepare("SELECT c.slug,c.name_en,c.name_pt FROM discovery_categories dc JOIN discover_categories c ON c.id=dc.category_id WHERE dc.discovery_id=? AND c.is_active=1 ORDER BY dc.is_primary DESC,c.sort_order").bind(item.id).all(),
+      db.prepare("SELECT link_type,label,url FROM discovery_links WHERE discovery_id=? ORDER BY position").bind(item.id).all(),
+      db.prepare("SELECT asset_url,alt_text,position FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role='gallery' AND moderation_status='approved' ORDER BY position").bind(item.id).all(),
+      db.prepare("SELECT COUNT(*) AS total,ROUND(AVG(rating),1) AS average FROM discovery_reviews WHERE discovery_id=? AND status='published'").bind(item.id).first(),
+      db.prepare("SELECT rating,COUNT(*) AS total FROM discovery_reviews WHERE discovery_id=? AND status='published' GROUP BY rating").bind(item.id).all(),
+      db.prepare("SELECT r.rating,r.review_text,r.created_at,COALESCE(cp.public_name,'Nex Creator') AS reviewer_name FROM discovery_reviews r JOIN discover_users u ON u.id=r.user_id LEFT JOIN creator_profiles cp ON cp.user_id=u.id AND cp.visibility='public' WHERE r.discovery_id=? AND r.status='published' AND r.review_text<>'' ORDER BY r.created_at DESC LIMIT 6").bind(item.id).all()
+    ]);
     const details=discoverParseJson(item.details_json,{});
-    const categoryNames=(categories.results||[]).map(c=>lang==="pt"?c.name_pt:c.name_en).join(" · ");
-    const detailHtml=Object.entries(details).filter(([,value])=>value!==null&&value!==""&&!(Array.isArray(value)&&!value.length))
-      .map(([key,value])=>`<p><strong>${escape(key.replaceAll("_"," "))}</strong><br>${escape(Array.isArray(value)?value.join(", "):value)}</p>`).join("");
-    const linkHtml=(links.results||[]).map(link=>`<a class="discover-button discover-button-secondary" href="${escape(link.url)}" rel="noopener noreferrer">${escape(link.label)} ↗</a>`).join("");
-    const initialHtml=`<article class="discover-layout"><div class="discover-main-column">${item.cover_url?`<img class="discover-detail-cover" src="${escape(item.cover_url)}" alt="">`:""}<div class="discover-card-meta"><span class="discover-chip">${escape(item.item_type.replaceAll("_"," "))}</span><span>${escape(categoryNames)}</span></div><h1 class="discover-detail-title">${escape(item.title)}</h1><p class="discover-detail-summary">${escape(item.tagline)}</p><p class="discover-creator-line">${lang==="pt"?"Criado por":"Created by"} <a class="discover-text-link" href="/discover/creators/${escape(item.creator_handle)}/">${escape(item.creator_name)}</a></p><div class="discover-prose">${escape(item.description_markdown)}</div><section class="discover-info-panel"><h2>${lang==="pt"?"Detalhes":"Details"}</h2>${detailHtml}</section></div><aside class="discover-aside"><h3>${lang==="pt"?"Explorar esta criação":"Explore this creation"}</h3><p>${escape(item.short_description)}</p>${item.primary_url?`<a class="discover-button" href="${escape(item.primary_url)}" rel="noopener noreferrer">${lang==="pt"?"Visitar link oficial":"Visit official link"} ↗</a>`:""}<div class="discover-detail-actions">${linkHtml}</div></aside></article>`;
+    const categoryNames=(categories.results||[]).map(c=>'<a class="discover-detail-category" href="'+(lang==="pt"?"/pt":"")+'/discover/categories/'+escape(c.slug)+'/">'+escape(lang==="pt"?c.name_pt:c.name_en)+'</a>').join("");
+    const detailHtml=discoverDetailRows(details,lang);
+    const descriptionHtml=discoverTextHtml(item.description_markdown);
+    const actionLabel=escape(details.primary_action_label||(lang==="pt"?"Abrir link":"Open link"));
+    const galleryHtml=(gallery.results||[]).map(image=>'<figure class="discover-store-shot"><img loading="lazy" src="'+escape(image.asset_url)+'" alt="'+escape(image.alt_text||item.title)+'"></figure>').join("");
+    const linkHtml=(links.results||[]).map(link=>'<a class="discover-button discover-button-secondary" href="'+escape(link.url)+'" target="_blank" rel="noopener noreferrer">'+escape(link.label)+' ↗</a>').join("");
+    const ratingTotal=Number(ratingSummary?.total||0);
+    const ratingAverage=ratingSummary?.average==null?null:Number(ratingSummary.average);
+    const ratingDistribution=[5,4,3,2,1].map(rating=>({rating,count:(ratingRows.results||[]).find(row=>Number(row.rating)===rating)?.total||0}));
+    const ratingBars=ratingDistribution.map(row=>{
+      const count=Number(row.count||0);
+      const percent=ratingTotal?Math.round(count/ratingTotal*100):0;
+      return '<div class="discover-rating-row"><span>'+row.rating+'</span><div class="discover-rating-track"><i style="width:'+percent+'%"></i></div><small>'+count+'</small></div>';
+    }).join("");
+    const reviewCards=(reviewRows.results||[]).map(review=>{
+      const date=escape(String(review.created_at||"").slice(0,10));
+      const stars="★".repeat(Number(review.rating))+"☆".repeat(5-Number(review.rating));
+      return '<article class="discover-review-card"><div class="discover-review-head"><strong>'+escape(review.reviewer_name)+'</strong><time>'+date+'</time></div><div class="discover-review-stars">'+stars+'</div><p>'+escape(review.review_text)+'</p></article>';
+    }).join("");
+    const ratingsHtml='<section class="discover-store-section discover-ratings-section"><div class="discover-section-head"><div><h2>'+(lang==="pt"?"Classificações e críticas":"Ratings and reviews")+'</h2><p>'+(lang==="pt"?"Opiniões de pessoas que conheceram esta descoberta":"Feedback from people who explored this discovery")+'</p></div></div><div class="discover-rating-overview"><div class="discover-rating-score"><strong>'+(ratingAverage==null?"—":ratingAverage.toFixed(1).replace(".",lang==="pt"?",":"."))+'</strong><span>'+(ratingAverage==null?(lang==="pt"?"Sem classificações":"No ratings yet"):"★".repeat(Math.round(ratingAverage)))+'</span><small>'+ratingTotal+' '+(lang==="pt"?"classificações":"ratings")+'</small></div><div class="discover-rating-bars">'+ratingBars+'</div></div><div class="discover-review-list">'+(reviewCards||'<div class="discover-review-empty">'+(lang==="pt"?"Ainda não há críticas escritas. Sê a primeira pessoa a partilhar uma opinião útil.":"No written reviews yet. Be the first to share useful feedback.")+'</div>')+'</div><a class="discover-text-link" href="'+(lang==="pt"?"/pt":"")+'/discover/studio/">'+(lang==="pt"?"Inicia sessão para classificar esta descoberta":"Sign in to rate this discovery")+' →</a></section>';
+    const coverHtml=item.cover_url?'<div class="discover-store-icon"><img src="'+escape(item.cover_url)+'" alt="'+escape(item.title)+'"></div>':'<div class="discover-store-icon discover-store-icon-placeholder">'+escape((item.title||"N").slice(0,1).toUpperCase())+'</div>';
+    const priceLabel=item.pricing_model==="free"?(lang==="pt"?"Gratuito":"Free"):item.pricing_model==="freemium"?(lang==="pt"?"Gratuito · compras opcionais":"Free · optional purchases"):item.pricing_model==="not_applicable"?"":item.pricing_model.replaceAll("_"," ");
+    const primaryButton=item.primary_url?'<a class="discover-store-primary" href="'+escape(item.primary_url)+'" target="_blank" rel="noopener noreferrer">'+actionLabel+' <span>↗</span></a>':"";
+    const initialHtml='<article class="discover-store-page"><header class="discover-store-hero">'+coverHtml+'<div class="discover-store-heading"><div class="discover-card-meta"><span class="discover-chip">'+escape(item.item_type.replaceAll("_"," "))+'</span><span>'+categoryNames+'</div><h1 class="discover-detail-title">'+escape(item.title)+'</h1><p class="discover-store-tagline">'+escape(item.tagline)+'</p><p class="discover-store-creator">'+(lang==="pt"?"Criado por":"Created by")+' <a class="discover-text-link" href="'+(lang==="pt"?"/pt":"")+'/discover/creators/'+escape(item.creator_handle)+'/">'+escape(item.creator_name)+'</a></p><div class="discover-store-meta">'+(priceLabel?'<span>'+escape(priceLabel)+'</span>':"")+(item.language_code?'<span>'+escape(item.language_code.toUpperCase())+'</span>':"")+'</div></div></header><div class="discover-store-actions">'+primaryButton+linkHtml+'</div>'+(galleryHtml?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+(lang==="pt"?"Capturas de ecrã e galeria":"Screenshots and gallery")+'</h2><p>'+(lang==="pt"?"Imagens desta criação":"Images from this creation")+'</p></div></div><div class="discover-store-gallery">'+galleryHtml+'</div></section>':"")+'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+(lang==="pt"?"Acerca desta criação":"About this creation")+'</h2></div></div><p class="discover-store-short-description">'+escape(item.short_description)+'</p><div class="discover-store-description">'+descriptionHtml+'</div></section>'+(detailHtml?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+(lang==="pt"?"Informações e características":"Information and features")+'</h2></div></div><dl class="discover-store-details">'+detailHtml+'</dl></section>':"")+ratingsHtml+'<section class="discover-store-report"><button class="discover-button discover-button-quiet" id="report-discovery" type="button">'+(lang==="pt"?"Denunciar esta descoberta":"Report this discovery")+'</button><form id="discovery-report-form" hidden><div class="discover-field"><label>'+(lang==="pt"?"Motivo":"Reason")+'</label><select name="reason"><option value="spam">Spam</option><option value="misleading">'+(lang==="pt"?"Enganoso":"Misleading")+'</option><option value="impersonation">'+(lang==="pt"?"Falsidade de identidade":"Impersonation")+'</option><option value="harmful">'+(lang==="pt"?"Conteúdo prejudicial":"Harmful content")+'</option><option value="copyright">'+(lang==="pt"?"Direitos de autor":"Copyright")+'</option><option value="broken_link">'+(lang==="pt"?"Link quebrado":"Broken link")+'</option><option value="privacy">'+(lang==="pt"?"Privacidade":"Privacy")+'</option><option value="other">'+(lang==="pt"?"Outro":"Other")+'</option></select></div><div class="discover-field"><label>'+(lang==="pt"?"Detalhes (opcional)":"Details (optional)")+'</label><textarea name="details" maxlength="1200"></textarea></div><div id="report-message"></div><button class="discover-button discover-button-small" type="submit">'+(lang==="pt"?"Enviar denúncia":"Send report")+'</button></form></section></article>';
     const pageUrl=lang==="pt"?alternates.pt+"/"+item.slug+"/":alternates.en+"/"+item.slug+"/";
     const schemaTypes={software:"SoftwareApplication",physical_product:"Product",digital_product:"Product",book_writing:"Book",music_audio:"MusicRecording",video_film:"VideoObject",game:"VideoGame",art_design:"VisualArtwork",website:"WebSite"};
     const schemaType=schemaTypes[item.item_type]||"CreativeWork";
@@ -251,11 +345,10 @@ async function discoverSitemapResponse(env,request) {
   try {
     const settings=await discoverSeoConfig(db);
     if(settings.public_indexing_enabled!==true)return new Response("Not found",{status:404});
-    const [items,creators]=await Promise.all([
+    const [items,creators,categories]=await Promise.all([
       db.prepare("SELECT slug,published_at FROM discoveries WHERE status='published' AND visibility='public' ORDER BY published_at DESC").all(),
-      db.prepare(`SELECT cp.handle,cp.updated_at FROM creator_profiles cp WHERE cp.visibility='public'
-        AND EXISTS (SELECT 1 FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public')
-        ORDER BY cp.updated_at DESC`).all()
+      db.prepare("SELECT cp.handle,cp.updated_at FROM creator_profiles cp WHERE cp.visibility='public' AND EXISTS (SELECT 1 FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public') ORDER BY cp.updated_at DESC").all(),
+      db.prepare("SELECT c.slug FROM discover_categories c WHERE c.is_active=1 AND EXISTS (SELECT 1 FROM discovery_categories dc JOIN discoveries d ON d.id=dc.discovery_id JOIN creator_profiles cp ON cp.id=d.creator_id WHERE dc.category_id=c.id AND d.status='published' AND d.visibility='public' AND cp.visibility='public') ORDER BY c.sort_order,c.name_en").all()
     ]);
     const urls=[
       "<url><loc>https://nexaurenstory.com/discover/</loc></url>",
@@ -263,6 +356,11 @@ async function discoverSitemapResponse(env,request) {
       "<url><loc>https://nexaurenstory.com/discover/creators/</loc></url>",
       "<url><loc>https://nexaurenstory.com/pt/discover/creators/</loc></url>"
     ];
+    for(const category of categories.results||[]) {
+      for(const prefix of ["","/pt"]) {
+        urls.push("<url><loc>https://nexaurenstory.com"+prefix+"/discover/categories/"+discoverEscapeXml(category.slug)+"/</loc></url>");
+      }
+    }
     for(const item of items.results||[]) {
       for(const prefix of ["","/pt"]) {
         urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/${discoverEscapeXml(item.slug)}/</loc>${item.published_at?`<lastmod>${discoverEscapeXml(String(item.published_at).slice(0,10))}</lastmod>`:""}</url>`);
@@ -363,6 +461,20 @@ export default {
 
     const normalized=normalizePath(url.pathname);
     if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
+
+    if(normalized==="/robots.txt"){
+      const robotsAsset=await env.ASSETS.fetch(new Request(new URL("/robots.txt",url.origin)));
+      if(!robotsAsset.ok)return addSecurityHeaders(robotsAsset,request);
+      let robotsText=await robotsAsset.text();
+      const indexing=env.DISCOVER_DB?await discoverSeoConfig(env.DISCOVER_DB):{public_indexing_enabled:false};
+      if(indexing.public_indexing_enabled===true&&!robotsText.includes("/discover/sitemap.xml")){
+        robotsText=robotsText.trimEnd()+"\nSitemap: https://nexaurenstory.com/discover/sitemap.xml\n";
+      }
+      return addSecurityHeaders(new Response(request.method==="HEAD"?null:robotsText,{status:robotsAsset.status,headers:{
+        "content-type":"text/plain; charset=utf-8",
+        "cache-control":"public, max-age=300"
+      }}),request);
+    }
 
     // Discover's browser assets live under /discover/, alongside dynamic page routes.
     // Serve these files from the static asset binding before the page router can match them.
