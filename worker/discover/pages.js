@@ -5,6 +5,7 @@ const htmlEscape = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 export function renderDiscoverPage(pathname="/discover/",meta={}) {
   const isPortuguese = pathname === "/pt/discover" || pathname.startsWith("/pt/discover/");
   const language = isPortuguese ? "pt" : "en";
+  const routePrefix = isPortuguese ? "/pt/discover" : "/discover";
   const canonical = meta.canonical || ("https://nexaurenstory.com" + pathname);
   const defaultTitle = isPortuguese ? "Nexauren Discover — Descobre novas ideias" : "Nexauren Discover — Explore new ideas";
   const defaultDescription = isPortuguese
@@ -51,9 +52,9 @@ ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ""}
     <span><strong>NEXAUREN</strong><small>DISCOVER</small></span>
   </a>
   <nav class="discover-nav" aria-label="Primary navigation">
-    <a href="/discover/" data-nav="home">${isPortuguese?"Início":"Home"}</a>
-    <a href="/discover/explore/" data-nav="explore">${isPortuguese?"Pesquisar":"Search"}</a>
-    <a href="/discover/studio/" data-nav="create">${isPortuguese?"Criar":"Create"}</a>
+    <a href="${routePrefix}/" data-nav="home">${isPortuguese?"Início":"Home"}</a>
+    <a href="${routePrefix}/explore/" data-nav="explore">${isPortuguese?"Pesquisar":"Search"}</a>
+    <a href="${routePrefix}/studio/" data-nav="create">${isPortuguese?"Criar":"Create"}</a>
   </nav>
   <div class="discover-header-actions">
     <button class="discover-language" id="discover-theme" type="button" aria-label="Toggle colour theme">☼</button>
