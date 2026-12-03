@@ -3,6 +3,7 @@ package com.nexauren.discoveradmin.data
 import com.nexauren.discoveradmin.BuildConfig
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -170,6 +171,37 @@ class DiscoverAdminApi {
             idToken,
             "PUT",
             JSONObject().put("role", role)
+        )
+    }
+
+    fun updateSetting(idToken: String, key: String, valueJson: String) {
+        val value = JSONTokener(valueJson).nextValue()
+        request(
+            "/api/v1/discover/admin/settings/${encode(key)}",
+            idToken,
+            "PUT",
+            JSONObject().put("value", value)
+        )
+    }
+
+    fun createCategory(
+        idToken: String,
+        nameEn: String,
+        namePt: String,
+        slug: String,
+        descriptionEn: String,
+        descriptionPt: String
+    ) {
+        request(
+            "/api/v1/discover/admin/categories",
+            idToken,
+            "POST",
+            JSONObject()
+                .put("name_en", nameEn)
+                .put("name_pt", namePt)
+                .put("slug", slug)
+                .put("description_en", descriptionEn)
+                .put("description_pt", descriptionPt)
         )
     }
 
