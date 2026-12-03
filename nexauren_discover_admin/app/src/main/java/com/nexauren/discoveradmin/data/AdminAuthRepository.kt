@@ -16,8 +16,8 @@ data class AdminSession(
 
 class AdminAuthRepository(private val tokenStore: SecureTokenStore) {
     suspend fun signIn(email: String, password: String): AdminSession = withContext(Dispatchers.IO) {
-        require(email.contains("@")) { "Enter a valid email address." }
-        require(password.isNotBlank()) { "Enter your password." }
+        require(email.contains("@")) { "Introduz um endereço de e-mail válido." }
+        require(password.isNotBlank()) { "Introduz a palavra-passe." }
 
         val body = JSONObject()
             .put("email", email.trim())
@@ -113,7 +113,7 @@ class AdminAuthRepository(private val tokenStore: SecureTokenStore) {
             val json = runCatching { JSONObject(text) }.getOrElse { JSONObject() }
             if (code !in 200..299) {
                 val message = json.optJSONObject("error")?.optString("message")
-                    ?: json.optString("message").ifBlank { "Authentication request failed ($code)." }
+                    ?: json.optString("message").ifBlank { "O pedido de autenticação falhou ($code)." }
                 throw IllegalStateException(message)
             }
             return json
