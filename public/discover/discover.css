@@ -201,3 +201,153 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 :root[data-theme="light"] .discover-status{background:rgba(50,91,157,.1);color:#365a91}
 :root[data-theme="light"] .discover-creator-line{color:#657793}
 :root[data-theme="light"] .discover-footer{border-color:var(--line);color:#6e7e97}
+
+
+/* Store-style discovery detail and category pages */
+.discover-store-page{width:min(100%,1000px);margin:0 auto;padding:10px 0 46px}
+.discover-store-hero{display:grid;grid-template-columns:116px minmax(0,1fr);gap:25px;align-items:center;padding:30px 0 24px;border-bottom:1px solid var(--line)}
+.discover-store-icon{width:116px;height:116px;border:1px solid var(--line);border-radius:25px;overflow:hidden;background:linear-gradient(145deg,#243c68,#151f35);display:grid;place-items:center;box-shadow:0 12px 34px rgba(0,0,0,.13)}
+.discover-store-icon img{width:100%;height:100%;object-fit:cover}
+.discover-store-icon-placeholder{font:700 48px "Space Grotesk";color:#a8c3ff}
+.discover-store-heading{min-width:0}
+.discover-store-heading .discover-card-meta{margin-bottom:8px}
+.discover-store-heading .discover-detail-title{font-size:clamp(29px,4.5vw,43px);margin:0 0 8px;overflow-wrap:anywhere}
+.discover-store-tagline{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.discover-store-creator{margin:11px 0 0;color:var(--muted);font-size:12px}
+.discover-store-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.discover-store-meta span{padding:6px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:11px;color:var(--muted)}
+.discover-store-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0 22px;border-bottom:1px solid var(--line)}
+.discover-store-primary{min-height:48px;min-width:190px;padding:13px 24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(110deg,#3979ef,#4d66e8);color:#fff;font-size:14px;font-weight:800;box-shadow:0 8px 22px rgba(55,108,220,.22);transition:transform .18s,filter .18s}
+.discover-store-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.discover-store-primary span{font-size:16px}
+.discover-store-actions .discover-button{min-height:44px}
+.discover-store-section{padding:24px 0 25px;border-bottom:1px solid var(--line)}
+.discover-store-section .discover-section-head{margin-bottom:15px}
+.discover-store-section .discover-section-head h2{font-size:22px}
+.discover-store-short-description{max-width:850px;color:var(--text);font-size:15px;line-height:1.75;margin:0 0 12px}
+.discover-store-description{max-width:850px;color:var(--muted);font-size:14px;line-height:1.85;overflow-wrap:anywhere}
+.discover-store-description p{margin:0 0 13px}
+.discover-store-description p:last-child{margin-bottom:0}
+.discover-store-gallery{display:flex;gap:13px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 12px;scroll-snap-type:x mandatory}
+.discover-store-shot{flex:0 0 auto;max-width:82%;margin:0;scroll-snap-align:start}
+.discover-store-shot img{display:block;height:330px;width:auto;max-width:100%;object-fit:contain;border-radius:17px;border:1px solid var(--line);background:var(--surface2);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.discover-store-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0}
+.discover-store-detail{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6}
+.discover-store-detail dt{color:var(--muted)}
+.discover-store-detail dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.discover-store-report{padding-top:22px}
+.discover-store-report form{max-width:560px;margin-top:14px}
+.discover-category-page{padding:22px 0 45px}
+.discover-category-hero{display:flex;gap:20px;align-items:center;padding:30px 0 16px}
+.discover-category-hero .discover-category-icon{width:68px;height:68px;flex:0 0 68px;font-size:27px}
+.discover-category-hero .discover-eyebrow{margin-bottom:10px}
+.discover-category-hero h1{font:700 clamp(30px,5vw,47px)/1.1 "Space Grotesk";letter-spacing:-.04em;margin:0 0 8px}
+.discover-category-hero p{max-width:720px;color:var(--muted);margin:0;line-height:1.7}
+:root[data-theme="light"] .discover-store-icon{background:linear-gradient(145deg,#edf3ff,#e5ecf7);box-shadow:0 12px 30px rgba(32,58,102,.1)}
+:root[data-theme="light"] .discover-store-primary{background:linear-gradient(110deg,#1769e8,#2854d9);color:#fff}
+:root[data-theme="light"] .discover-store-meta span{background:#f0f4fb;color:#52637d}
+:root[data-theme="light"] .discover-store-short-description{color:#26364e}
+:root[data-theme="light"] .discover-store-description{color:#52627b}
+:root[data-theme="light"] .discover-store-detail dd{color:#26364e}
+@media(max-width:620px){
+  .discover-store-page{padding-top:3px}
+  .discover-store-hero{grid-template-columns:82px minmax(0,1fr);gap:15px;padding:23px 0 18px;align-items:start}
+  .discover-store-icon{width:82px;height:82px;border-radius:20px}
+  .discover-store-icon-placeholder{font-size:34px}
+  .discover-store-heading .discover-detail-title{font-size:27px;margin:0 0 6px}
+  .discover-store-tagline{font-size:13px}
+  .discover-store-creator{font-size:11px;margin-top:8px}
+  .discover-store-heading .discover-card-meta{font-size:9px;gap:6px}
+  .discover-store-actions{display:grid;grid-template-columns:1fr;padding:15px 0 18px}
+  .discover-store-primary{width:100%;min-height:50px}
+  .discover-store-actions .discover-button{width:100%}
+  .discover-store-section{padding:20px 0}
+  .discover-store-section .discover-section-head h2{font-size:20px}
+  .discover-store-shot{max-width:84%}
+  .discover-store-shot img{height:255px;border-radius:14px}
+  .discover-store-details{grid-template-columns:1fr}
+  .discover-store-detail{grid-template-columns:minmax(105px,.7fr) minmax(0,1.3fr)}
+  .discover-category-hero{align-items:flex-start;gap:14px;padding:24px 0 8px}
+  .discover-category-hero .discover-category-icon{width:52px;height:52px;flex-basis:52px;border-radius:16px;font-size:22px}
+}
+
+
+/* Community rating and review components */
+.discover-ratings-section .discover-rating-overview{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;align-items:center;padding:18px 0 12px}
+.discover-rating-score{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.discover-rating-score strong{font:600 54px/1 "Space Grotesk";letter-spacing:-.06em;color:var(--text)}
+.discover-rating-score span{font-size:20px;letter-spacing:2px;color:#e8b34b;white-space:nowrap}
+.discover-rating-score small{font-size:11px;color:var(--muted)}
+.discover-rating-bars{display:grid;gap:7px}
+.discover-rating-row{display:grid;grid-template-columns:14px minmax(0,1fr) 30px;gap:10px;align-items:center;color:var(--muted);font-size:11px}
+.discover-rating-row small{text-align:right;font-size:10px}
+.discover-rating-track{height:9px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.discover-rating-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4a83f5,#5bccc8)}
+.discover-review-action{padding:12px 0 4px}
+.discover-review-form{max-width:660px;border:1px solid var(--line);background:var(--surface);border-radius:17px;padding:17px;margin:12px 0 18px}
+.discover-review-form[hidden]{display:none}
+.discover-star-picker{display:flex;gap:7px;align-items:center}
+.discover-star-choice{border:0;background:transparent;padding:2px 4px;font-size:30px;line-height:1;color:#8998ad;cursor:pointer}
+.discover-star-choice.selected{color:#e8b34b}
+.discover-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.discover-review-card{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:17px}
+.discover-review-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.discover-review-head strong{font-size:13px;color:var(--text)}
+.discover-review-head time{font-size:10px;color:var(--muted)}
+.discover-review-stars{color:#e8b34b;letter-spacing:1px;font-size:14px;margin-top:9px}
+.discover-review-card p{font-size:12px;line-height:1.75;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0 0}
+.discover-review-empty{color:var(--muted);font-size:12px;line-height:1.7;padding:13px 0}
+:root[data-theme="light"] .discover-rating-score strong{color:#17243a}
+:root[data-theme="light"] .discover-rating-track{background:#e9eef8}
+:root[data-theme="light"] .discover-review-form,
+:root[data-theme="light"] .discover-review-card{background:#fff}
+@media(max-width:620px){
+  .discover-ratings-section .discover-rating-overview{grid-template-columns:110px minmax(0,1fr);gap:14px}
+  .discover-rating-score strong{font-size:43px}
+  .discover-rating-score span{font-size:15px;letter-spacing:1px}
+  .discover-rating-row{grid-template-columns:12px minmax(0,1fr) 22px;gap:6px}
+  .discover-review-list{grid-template-columns:1fr}
+  .discover-review-card{padding:15px}
+  .discover-review-head{align-items:flex-start;flex-direction:column;gap:4px}
+}
+
+
+/* Storefront layout — Nexauren's own editorial catalogue identity */
+.discover-market-hero{position:relative;overflow:hidden;margin:28px 0 12px;padding:37px 32px 34px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(ellipse at 100% 0%,rgba(77,215,222,.12),transparent 42%),linear-gradient(120deg,rgba(35,75,139,.22),rgba(22,34,57,.36));}
+.discover-market-copy{max-width:760px;position:relative;z-index:1}
+.discover-market-copy h1{font:700 clamp(35px,5.3vw,57px)/1.04 "Space Grotesk";letter-spacing:-.05em;margin:16px 0 12px}
+.discover-market-copy>p{max-width:640px;color:var(--muted);font-size:14px;line-height:1.75;margin:0}
+.discover-market-copy .discover-search{max-width:630px;margin-top:22px}
+.discover-market-section{padding:22px 0 15px}
+.discover-category-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 11px;scroll-snap-type:x proximity;overscroll-behavior-inline:contain}
+.discover-category-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:12px;font-weight:650;scroll-snap-align:start;transition:background .18s,border-color .18s,transform .18s}
+.discover-category-chip span{font-size:16px;color:#8bb3ff}
+.discover-category-chip:hover{transform:translateY(-2px);border-color:rgba(117,168,255,.45);background:var(--surface2)}
+.discover-card-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(245px,285px);gap:14px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 14px;scroll-snap-type:x proximity}
+.discover-card-rail .discover-card{scroll-snap-align:start}
+.discover-card-rail .discover-card-media{height:158px}
+.discover-market-creator{margin:35px 0 28px;padding:25px 27px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(120deg,rgba(77,129,236,.12),rgba(78,201,202,.07));display:flex;align-items:center;justify-content:space-between;gap:22px}
+.discover-market-creator h2{font:600 23px/1.2 "Space Grotesk";letter-spacing:-.03em;margin:10px 0 8px;max-width:580px}
+.discover-market-creator p{color:var(--muted);font-size:12px;line-height:1.7;max-width:610px;margin:0}
+.discover-market-creator .discover-button{flex:0 0 auto}
+:root[data-theme="light"] .discover-market-hero{background:radial-gradient(ellipse at 100% 0%,rgba(77,175,202,.10),transparent 42%),linear-gradient(120deg,#edf3ff,#f7f9fd)}
+:root[data-theme="light"] .discover-category-chip{background:#fff;color:#253650}
+:root[data-theme="light"] .discover-market-creator{background:linear-gradient(120deg,#edf3ff,#f0fafa)}
+@media(max-width:620px){
+  .discover-market-hero{margin:15px 0 5px;padding:25px 18px 20px;border-radius:19px}
+  .discover-market-copy h1{font-size:37px;max-width:420px;margin:13px 0 10px}
+  .discover-market-copy>p{font-size:12px;line-height:1.7}
+  .discover-market-copy .discover-search{margin-top:17px}
+  .discover-market-section{padding:18px 0 12px}
+  .discover-market-section .discover-section-head{margin-bottom:13px}
+  .discover-market-section .discover-section-head h2{font-size:20px}
+  .discover-market-section .discover-section-head p{font-size:11px}
+  .discover-category-chip{padding:10px 13px;font-size:11px}
+  .discover-card-rail{grid-auto-columns:minmax(225px,78vw);gap:11px}
+  .discover-card-rail .discover-card-media{height:145px}
+  .discover-card-rail .discover-card-body{padding:14px}
+  .discover-card-rail .discover-card h3{font-size:16px;margin-top:10px}
+  .discover-market-creator{margin:24px 0 16px;padding:21px 18px;align-items:flex-start;flex-direction:column}
+  .discover-market-creator h2{font-size:21px}
+  .discover-market-creator .discover-button{width:100%}
+}
