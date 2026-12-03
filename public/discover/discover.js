@@ -27,7 +27,7 @@ document.addEventListener("error",event=>{
   const image=event.target;
   if(!(image instanceof HTMLImageElement))return;
   image.classList.add("discover-image-failed");
-  const frame=image.closest(".discover-card-media,.discover-store-icon,.discover-store-shot,.discover-creator-mini>a,.discover-avatar");
+  const frame=image.closest(".discover-card-media,.discover-store-icon,.discover-store-shot,.discover-creator-mini>a,.discover-store-creator-line>a:first-child,.discover-comment-author,.discover-creator-identity")||image.parentElement;
   if(frame)frame.classList.add("discover-image-fallback");
 },true);
 const pick=value=>typeof value==="object"&&value!==null?(value[language]||value.en||""):String(value??"");
