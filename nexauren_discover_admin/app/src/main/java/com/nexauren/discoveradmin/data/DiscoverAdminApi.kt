@@ -27,7 +27,10 @@ data class ReviewItem(
     val creatorName: String,
     val creatorHandle: String,
     val coverUrl: String?,
-    val submissionType: String = "new"
+    val submissionType: String = "new",
+    val previousTitle: String = "",
+    val previousTagline: String = "",
+    val previousShortDescription: String = ""
 )
 
 data class WorkspaceItem(
@@ -74,7 +77,10 @@ class DiscoverAdminApi {
                 creatorName = item.optString("creator_name"),
                 creatorHandle = item.optString("creator_handle"),
                 coverUrl = item.optString("cover_url").takeIf { it.isNotBlank() },
-                submissionType = item.optString("submission_type", "new")
+                submissionType = item.optString("submission_type", "new"),
+                previousTitle = item.optString("previous_title"),
+                previousTagline = item.optString("previous_tagline"),
+                previousShortDescription = item.optString("previous_short_description")
             )
         }
     }

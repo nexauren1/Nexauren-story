@@ -959,6 +959,15 @@ private fun ReviewCard(
                 Spacer(Modifier.weight(1f))
                 Text("PENDENTE", color = Teal, fontSize = 9.sp, letterSpacing = 1.sp)
             }
+            if (item.submissionType == "edit") {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("VERSÃO ACTUAL", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+                    Text(item.previousTitle, color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(item.previousTagline, color = Muted, fontSize = 10.sp)
+                    Text(item.previousShortDescription, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    Text("PROPOSTA DE ALTERAÇÃO", color = Teal, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+                }
+            }
             Text(item.title, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(item.tagline, color = Color(0xFFD1DDF1), fontSize = 12.sp)
             Text(item.shortDescription, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)

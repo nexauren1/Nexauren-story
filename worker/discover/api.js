@@ -572,7 +572,7 @@ async function submitPublishedEdit(db,env,request,user,id,body) {
     if(issue)errors.push({field:field.key,issue});
   }
   if(errors.length)fail(422,"submission_incomplete",{errors});
-  await db.prepare("UPDATE discovery_edit_submissions SET status='pending_review',submitted_at=CURRENT_TIMESTAMP,creator_message='',updated_at=CURRENT_TIMESTAMP WHERE id=?")
+  await db.prepare("UPDATE discovery_edit_submissions SET status='pending_review',submitted_at=CURRENT_TIMESTAMP,creator_message='',rights_confirmed_at=CURRENT_TIMESTAMP,rights_declaration_version='2026-12-02-v1',updated_at=CURRENT_TIMESTAMP WHERE id=?")
     .bind(edit.id).run();
   return {id,edit_id:edit.id,status:"pending_review",published_version_remains_live:true};
 }
@@ -723,8 +723,11 @@ async function submitDiscovery(db, env, request, user, id, body) {
   const submissionSettings=await getDiscoverSetting(db,"site.submissions",{accepting_submissions:true,max_discoveries_per_creator_per_day:10});
   if(submissionSettings.accepting_submissions===false)fail(403,"submissions_closed");
   const dailyLimit=Math.max(1,Math.min(50,Number(submissionSettings.max_discoveries_per_creator_per_day)||10));
-  const dailyCount=await db.prepare("SELECT COUNT(*) AS total FROM discoveries WHERE creator_id=? AND submitted_at>=datetime('now','-1 day')").bind(creator.id).first();
-  if(Number(dailyCount?.total||0)>=dailyLimit)fail(429,"creator_daily_submission_limit",{maxPerDay:dailyLimit});
+  const [dailyCount,dailyEdits]=await Promise.all([
+    db.prepare("SELECT COUNT(*) AS total FROM discoveries WHERE creator_id=? AND submitted_at>=datetime('now','-1 day')").bind(creator.id).first(),
+    db.prepare("SELECT COUNT(*) AS total FROM discovery_edit_submissions WHERE creator_user_id=? AND submitted_at>=datetime('now','-1 day')").bind(user.id).first()
+  ]);
+  if(Number(dailyCount?.total||0)+Number(dailyEdits?.total||0)>=dailyLimit)fail(429,"creator_daily_submission_limit",{maxPerDay:dailyLimit});
   const item = await db.prepare("SELECT * FROM discoveries WHERE id=? AND creator_id=? LIMIT 1").bind(id,creator.id).first();
   if (!item) fail(404,"discovery_not_found");
   if (!["draft","changes_requested"].includes(item.status)) fail(409,"discovery_not_submittable");
@@ -809,6 +812,7 @@ async function getReviewQueue(db,url) {
   const result = await db.prepare(`SELECT * FROM (
     SELECT d.id,d.slug,d.item_type,d.title,d.tagline,d.short_description,d.submitted_at,d.created_at,
       cp.handle AS creator_handle,cp.public_name AS creator_name,'new' AS submission_type,
+      NULL AS previous_title,NULL AS previous_tagline,NULL AS previous_short_description,
       (SELECT m.asset_url FROM discovery_media m WHERE m.owner_type='discovery' AND m.owner_id=d.id
         AND m.media_role IN ('cover','logo') ORDER BY m.position LIMIT 1) AS cover_url
     FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id
@@ -820,6 +824,7 @@ async function getReviewQueue(db,url) {
       json_extract(e.snapshot_json,'$.fields.tagline') AS tagline,
       json_extract(e.snapshot_json,'$.fields.short_description') AS short_description,
       e.submitted_at,d.created_at,cp.handle AS creator_handle,cp.public_name AS creator_name,'edit' AS submission_type,
+      d.title AS previous_title,d.tagline AS previous_tagline,d.short_description AS previous_short_description,
       (SELECT json_extract(m.value,'$.url') FROM json_each(json_extract(e.snapshot_json,'$.media')) m
         WHERE json_extract(m.value,'$.role') IN ('cover','logo') ORDER BY json_extract(m.value,'$.position') LIMIT 1) AS cover_url
     FROM discovery_edit_submissions e JOIN discoveries d ON d.id=e.discovery_id
