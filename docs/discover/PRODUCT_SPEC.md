@@ -141,8 +141,9 @@ Images can be supplied by:
 Store only the resulting asset URL/file identifier and metadata in D1, never the image binary. Validate actual MIME type, byte size, dimensions, ownership context and allowed image formats on the upload path. Do not trust the filename or browser-supplied content type.
 
 Initial configurable limits:
-- Creator avatar/logo: maximum 2 MiB.
-- Listing cover/gallery image: maximum 5 MiB per image.
+- Creator avatar/logo: maximum 1 MiB.
+- Listing cover/gallery image: maximum 1 MiB per image.
+- A discovery may contain up to 3 images total, including its cover.
 - Up to 8 listing images including the cover.
 - No video or original-product-file upload in release one; use an external video/content link.
 
