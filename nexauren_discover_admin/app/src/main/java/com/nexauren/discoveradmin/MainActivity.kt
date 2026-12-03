@@ -7,6 +7,9 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,6 +52,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,6 +62,9 @@ import com.nexauren.discoveradmin.data.AdminOverview
 import com.nexauren.discoveradmin.data.AdminSession
 import com.nexauren.discoveradmin.data.DiscoverAdminApi
 import com.nexauren.discoveradmin.data.ReviewItem
+import com.nexauren.discoveradmin.data.ReviewDetail
+import com.nexauren.discoveradmin.data.ReviewVersion
+import coil.compose.AsyncImage
 import com.nexauren.discoveradmin.data.SecureTokenStore
 import com.nexauren.discoveradmin.data.WorkspaceItem
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +125,10 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
     var decisionTarget by remember { mutableStateOf<ReviewItem?>(null) }
     var decisionType by remember { mutableStateOf("reject") }
     var decisionNote by remember { mutableStateOf("") }
+    var previewTarget by remember { mutableStateOf<ReviewItem?>(null) }
+    var previewDetail by remember { mutableStateOf<ReviewDetail?>(null) }
+    var isLoadingPreview by remember { mutableStateOf(false) }
+    var permanentDeleteTarget by remember { mutableStateOf<WorkspaceItem?>(null) }
 
     suspend fun refreshSection(token: String, section: String) {
         isLoading = true
@@ -329,7 +342,7 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                                     try {
                                         withContext(Dispatchers.IO) {
                                             val creatorMessage = if (decision == "remove") {
-                                                "Esta descoberta foi removida após uma análise administrativa das regras da plataforma."
+                                                "Esta descoberta foi retirada da plataforma após uma análise administrativa."
                                             } else ""
                                             api.decide(current.idToken, item.id, decision, creatorMessage)
                                         }
@@ -342,6 +355,31 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                                 }
                             }
                         },
+                        onPermanentDelete = { item -> permanentDeleteTarget = item },
+                        onPreview = { item ->
+                            val current = session
+                            if (current != null) {
+                                previewTarget = item
+                                previewDetail = null
+                                isLoadingPreview = true
+                                scope.launch {
+                                    try {
+                                        previewDetail = withContext(Dispatchers.IO) {
+                                            api.getReviewDetail(current.idToken, item.id, item.submissionType)
+                                        }
+                                    } catch (e: Exception) {
+                                        error = readableError(e.message.orEmpty())
+                                        previewTarget = null
+                                    } finally {
+                                        isLoadingPreview = false
+                                    }
+                                }
+                            }
+                        },
+                        previewTarget = previewTarget,
+                        previewDetail = previewDetail,
+                        isLoadingPreview = isLoadingPreview,
+                        onClosePreview = { previewTarget = null; previewDetail = null },
                         onCreateCategory = { nameEn, namePt, slug, descriptionEn, descriptionPt ->
                             val current = session
                             if (current != null) {
@@ -398,6 +436,55 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                 }
             }
         }
+    }
+
+    if (permanentDeleteTarget != null) {
+        val target = permanentDeleteTarget!!
+        AlertDialog(
+            onDismissRequest = { if (!isWorking) permanentDeleteTarget = null },
+            containerColor = Panel,
+            title = { Text("Apagar definitivamente?", color = Red, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text(target.title, color = Ink, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Esta acção é irreversível. Serão apagados o projecto, fotografias e ficheiros do ImageKit, versões anteriores, propostas, comentários, críticas, avaliações, ligações, métricas e registos associados no D1. O sitemap será actualizado automaticamente.",
+                        color = Muted,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
+                    )
+                    Text("Só deves continuar se tiveres a certeza de que este conteúdo já não deve existir na plataforma.", color = Red, fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !isWorking,
+                    onClick = {
+                        val current = session
+                        if (current != null) {
+                            scope.launch {
+                                isWorking = true
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        api.deleteDiscoveryPermanently(current.idToken, target.id)
+                                    }
+                                    permanentDeleteTarget = null
+                                    refreshSection(current.idToken, selectedTab)
+                                } catch (e: Exception) {
+                                    error = readableError(e.message.orEmpty())
+                                } finally {
+                                    isWorking = false
+                                }
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Red)
+                ) { Text(if (isWorking) "A apagar…" else "Apagar tudo definitivamente") }
+            },
+            dismissButton = {
+                TextButton(onClick = { permanentDeleteTarget = null }, enabled = !isWorking) { Text("Cancelar", color = Muted) }
+            }
+        )
     }
 
     if (decisionTarget != null) {
@@ -551,10 +638,16 @@ private fun AdminDashboard(
     onChangeAdminRole: (WorkspaceItem, String) -> Unit,
     onUpdateSetting: (WorkspaceItem, String) -> Unit,
     onDiscoveryDecision: (WorkspaceItem, String) -> Unit,
+    onPermanentDelete: (WorkspaceItem) -> Unit,
     onCreateCategory: (String, String, String, String, String) -> Unit,
     onApprove: (ReviewItem) -> Unit,
     onRequestChanges: (ReviewItem) -> Unit,
     onReject: (ReviewItem) -> Unit,
+    onPreview: (ReviewItem) -> Unit,
+    previewTarget: ReviewItem?,
+    previewDetail: ReviewDetail?,
+    isLoadingPreview: Boolean,
+    onClosePreview: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val tabs = listOf("Overview", "Review", "Discoveries", "Creators", "Users", "Categories", "Reports", "Rights", "Settings", "Analytics", "Audit", "Admins").filter { tab ->
@@ -626,7 +719,7 @@ private fun AdminDashboard(
                 }
                 if (queue.isEmpty()) item { EmptyPanel("Tudo em dia", "Não existem submissões à espera de revisão.") }
                 else items(queue.take(4), key = { it.id }) { item ->
-                    ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
+                    ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject, onPreview)
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
@@ -638,7 +731,7 @@ private fun AdminDashboard(
                 if (queue.isEmpty()) EmptyPanel("Sem submissões pendentes", "As novas submissões dos criadores aparecerão aqui.")
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(queue, key = { it.id }) { item ->
-                        ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
+                        ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject, onPreview)
                     }
                 }
             }
@@ -651,6 +744,7 @@ private fun AdminDashboard(
                 onChangeAdminRole = onChangeAdminRole,
                 onUpdateSetting = onUpdateSetting,
                 onDiscoveryDecision = onDiscoveryDecision,
+                onPermanentDelete = onPermanentDelete,
                 onCreateCategory = onCreateCategory,
                 adminRole = adminRole
             )
@@ -667,6 +761,7 @@ private fun WorkspaceList(
     onChangeAdminRole: (WorkspaceItem, String) -> Unit,
     onUpdateSetting: (WorkspaceItem, String) -> Unit,
     onDiscoveryDecision: (WorkspaceItem, String) -> Unit,
+    onPermanentDelete: (WorkspaceItem) -> Unit,
     onCreateCategory: (String, String, String, String, String) -> Unit,
     adminRole: String
 ) {
@@ -906,6 +1001,35 @@ private fun WorkspaceList(
             }
         )
     }
+
+    if (previewTarget != null) {
+        val item = previewTarget!!
+        val detail = previewDetail
+        if (isLoadingPreview || detail == null) {
+            AlertDialog(
+                onDismissRequest = onClosePreview,
+                containerColor = Panel,
+                title = { Text("A carregar a ficha completa", color = Ink) },
+                text = { Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(color = Blue, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("A preparar textos, imagens, ligações e detalhes…", color = Muted, fontSize = 12.sp)
+                } },
+                confirmButton = { TextButton(onClick = onClosePreview) { Text("Fechar", color = Muted) } }
+            )
+        } else {
+            ReviewDetailDialog(
+                item = item,
+                detail = detail,
+                adminRole = adminRole,
+                isWorking = isWorking,
+                onDismiss = onClosePreview,
+                onApprove = { onApprove(item); onClosePreview() },
+                onRequestChanges = { onRequestChanges(item); onClosePreview() },
+                onReject = { onReject(item); onClosePreview() }
+            )
+        }
+    }
 }
 
 @Composable
@@ -946,8 +1070,10 @@ private fun ReviewCard(
     disabled: Boolean,
     onApprove: (ReviewItem) -> Unit,
     onRequestChanges: (ReviewItem) -> Unit,
-    onReject: (ReviewItem) -> Unit
+    onReject: (ReviewItem) -> Unit,
+    onPreview: (ReviewItem) -> Unit
 ) {
+    var fullReviewOpened by remember(item.id) { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(19.dp),
@@ -975,11 +1101,20 @@ private fun ReviewCard(
                 Text("A versão publicada continua visível até esta alteração ser aprovada.", color = Teal, fontSize = 10.sp, lineHeight = 15.sp)
             }
             Text("Por ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
+            OutlinedButton(
+                onClick = { fullReviewOpened = true; onPreview(item) },
+                enabled = !disabled,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(11.dp)
+            ) { Text("Abrir ficha completa · textos, fotografias e ligações", fontSize = 10.sp) }
+            if (!fullReviewOpened) {
+                Text("A aprovação fica disponível depois de abrir a ficha completa.", color = Muted, fontSize = 10.sp)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (adminRole in listOf("owner", "administrator", "editor", "moderator")) {
                     Button(
                         onClick = { onApprove(item) },
-                        enabled = !disabled,
+                        enabled = !disabled && fullReviewOpened,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C775F))
@@ -988,13 +1123,13 @@ private fun ReviewCard(
                 if (adminRole in listOf("owner", "administrator", "moderator")) {
                     OutlinedButton(
                         onClick = { onRequestChanges(item) },
-                        enabled = !disabled,
+                        enabled = !disabled && fullReviewOpened,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp)
                     ) { Text("Alterações", fontSize = 11.sp) }
                     OutlinedButton(
                         onClick = { onReject(item) },
-                        enabled = !disabled,
+                        enabled = !disabled && fullReviewOpened,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
