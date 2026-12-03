@@ -492,7 +492,14 @@ private fun AdminDashboard(
     onReject: (ReviewItem) -> Unit,
     onSignOut: () -> Unit
 ) {
-    val tabs = listOf("Overview", "Review", "Discoveries", "Creators", "Users", "Categories", "Reports", "Rights", "Settings", "Analytics", "Audit", "Admins")
+    val tabs = listOf("Overview", "Review", "Discoveries", "Creators", "Users", "Categories", "Reports", "Rights", "Settings", "Analytics", "Audit", "Admins").filter { tab ->
+        when (tab) {
+            "Users" -> adminRole in listOf("owner", "administrator")
+            "Admins" -> adminRole == "owner"
+            "Reports", "Rights" -> adminRole in listOf("owner", "administrator", "moderator")
+            else -> true
+        }
+    }
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 15.dp),
@@ -566,7 +573,7 @@ private fun AdminDashboard(
                 if (queue.isEmpty()) EmptyPanel("No pending submissions", "New creator submissions will appear here.")
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(queue, key = { it.id }) { item ->
-                        ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
+                        ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
                     }
                 }
             }
@@ -870,6 +877,7 @@ private fun StatCard(label: String, value: String, accent: Color, modifier: Modi
 @Composable
 private fun ReviewCard(
     item: ReviewItem,
+    adminRole: String,
     disabled: Boolean,
     onApprove: (ReviewItem) -> Unit,
     onRequestChanges: (ReviewItem) -> Unit,
@@ -891,26 +899,30 @@ private fun ReviewCard(
             Text(item.shortDescription, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
             Text("By ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = { onApprove(item) },
-                    enabled = !disabled,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(11.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C775F))
-                ) { Text("Approve", fontSize = 11.sp) }
-                OutlinedButton(
-                    onClick = { onRequestChanges(item) },
-                    enabled = !disabled,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(11.dp)
-                ) { Text("Changes", fontSize = 11.sp) }
-                OutlinedButton(
-                    onClick = { onReject(item) },
-                    enabled = !disabled,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(11.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
-                ) { Text("Reject", fontSize = 11.sp) }
+                if (adminRole in listOf("owner", "administrator", "editor", "moderator")) {
+                    Button(
+                        onClick = { onApprove(item) },
+                        enabled = !disabled,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(11.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C775F))
+                    ) { Text("Approve", fontSize = 11.sp) }
+                }
+                if (adminRole in listOf("owner", "administrator", "moderator")) {
+                    OutlinedButton(
+                        onClick = { onRequestChanges(item) },
+                        enabled = !disabled,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(11.dp)
+                    ) { Text("Changes", fontSize = 11.sp) }
+                    OutlinedButton(
+                        onClick = { onReject(item) },
+                        enabled = !disabled,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(11.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
+                    ) { Text("Reject", fontSize = 11.sp) }
+                }
             }
         }
     }
