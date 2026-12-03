@@ -164,6 +164,15 @@ class DiscoverAdminApi {
         )
     }
 
+    fun setAdminMemberRole(idToken: String, userId: String, role: String) {
+        request(
+            "/api/v1/discover/admin/members/${encode(userId)}",
+            idToken,
+            "PUT",
+            JSONObject().put("role", role)
+        )
+    }
+
     fun deactivateAdmin(idToken: String, userId: String) {
         request("/api/v1/discover/admin/members/${encode(userId)}", idToken, "DELETE", null)
     }
