@@ -32,13 +32,43 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Restaurar chave estável de assinatura de teste
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nexauren-discover-admin-debug-keystore-v1
+
+      - name: Preparar chave e mostrar impressão digital SHA-1
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+          SHA1="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | awk -F': ' '/SHA1:/{print $2; exit}')"
+          echo "### Assinatura Android de teste" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-1: `$SHA1`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Regista esta impressão digital no Firebase para o pacote `com.nexauren.discoveradmin`." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "9.3.1"
 
-      - name: Compile and assemble debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Compilar e gerar APK de teste
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
+            echo "ID de cliente Web Google: configurado" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ID de cliente Web Google: em falta — o botão Google ficará desactivado nesta versão." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          gradle --no-daemon -PGOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" :app:assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
