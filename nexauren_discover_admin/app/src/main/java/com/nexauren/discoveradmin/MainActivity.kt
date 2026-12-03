@@ -577,7 +577,7 @@ private fun WorkspaceList(
                             }
                             if (item.subtitle.isNotBlank()) Text(item.subtitle, color = Muted, fontSize = 11.sp)
                             if (item.detail.isNotBlank()) Text(item.detail.take(260), color = Color(0xFFBDCAE0), fontSize = 10.sp, lineHeight = 15.sp)
-                            if (actionLabel.isNotBlank()) {
+                            if (actionLabel.isNotBlank() && !(section == "Admins" && item.status.startsWith("owner"))) {
                                 OutlinedButton(
                                     onClick = { onAction(item) },
                                     enabled = !disabled,
@@ -590,12 +590,23 @@ private fun WorkspaceList(
                                     onClick = {
                                         roleTarget = item
                                         selectedRole = item.status.substringBefore(" ·").lowercase()
-                                            .takeIf { it in adminRoles } ?: "editor"
+                                            .takeIf { it in adminRoles } ?: "analyst"
                                     },
                                     enabled = !disabled,
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(10.dp)
                                 ) { Text("Change role / reactivate", fontSize = 10.sp) }
+                            }
+                            if (section == "Users" && item.status == "active") {
+                                OutlinedButton(
+                                    onClick = {
+                                        roleTarget = item
+                                        selectedRole = "analyst"
+                                    },
+                                    enabled = !disabled,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) { Text("Grant admin access", fontSize = 10.sp) }
                             }
                         }
                     }
@@ -608,7 +619,7 @@ private fun WorkspaceList(
     roleTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { roleTarget = null },
-            title = { Text("Manage admin role", color = Ink) },
+            title = { Text(if (section == "Users") "Grant admin access" else "Manage admin role", color = Ink) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(target.title, color = Muted, fontSize = 12.sp)
@@ -620,7 +631,7 @@ private fun WorkspaceList(
                             )
                         }
                     }
-                    Text("Saving a role also restores an inactive admin membership.", color = Muted, fontSize = 10.sp)
+                    Text("Only the owner can assign roles. Saving also reactivates an inactive membership.", color = Muted, fontSize = 10.sp)
                 }
             },
             confirmButton = {
