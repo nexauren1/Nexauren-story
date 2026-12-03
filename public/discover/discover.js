@@ -123,7 +123,13 @@ async function api(path,{method="GET",body=null,authenticated=false}={}) {
     if(!currentUser)throw new Error(t("Please sign in first.","Inicia sessão primeiro."));
     headers.authorization="Bearer "+await getIdToken(currentUser);
   }
-  const response=await fetch(API+path,{method,headers,body:body===null?undefined:JSON.stringify(body),credentials:"same-origin"});
+  let response;
+  try{
+    response=await fetch(API+path,{method,headers,body:body===null?undefined:JSON.stringify(body),credentials:"same-origin"});
+  }catch(error){
+    showNetworkMessage(true);
+    throw error;
+  }
   let data={};
   try{data=await response.json();}catch{}
   if(!response.ok){
@@ -290,7 +296,10 @@ async function categoryPage(slug){
 async function discoveryPage(slug){
   root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
   try{
-    const {discovery:d}=await api("/public/discoveries/"+encodeURIComponent(slug));
+    const [{discovery:d},commentsData]=await Promise.all([
+      api("/public/discoveries/"+encodeURIComponent(slug)),
+      api("/public/discoveries/"+encodeURIComponent(slug)+"/comments?page=1&limit=10").catch(()=>({comments:[]}))
+    ]);
     const categoryNames=(d.categories||[]).map(c=>'<a class="discover-detail-category" href="'+prefix+'/categories/'+encodeURIComponent(c.slug)+'/">'+esc(isPT?c.name_pt:c.name_en)+'</a>').join("");
     const actionLabel=String(d.details?.primary_action_label||t("Open link","Abrir link")).trim();
     const gallery=(d.media||[]).filter(m=>m.media_role==="gallery");
@@ -361,6 +370,10 @@ async function discoveryPage(slug){
     const reviewAction=currentUser
       ?(currentUser.emailVerified?'<button class="discover-button discover-button-small" id="show-review-form" type="button">'+t("Write a review","Escrever uma crítica")+'</button>':'<p class="discover-small-note">'+t("Verify your email before rating this discovery.","Confirma o teu e-mail antes de classificar esta descoberta.")+' <a class="discover-text-link" href="'+prefix+'/studio/">'+t("Continue","Continuar")+'</a></p>')
       :'<a class="discover-button discover-button-small" href="'+prefix+'/studio/">'+t("Sign in to rate","Inicia sessão para classificar")+'</a>';
+    const commentCards=(commentsData.comments||[]).map(comment=>'<article class="discover-comment-card"><div class="discover-comment-author">'+(comment.author_avatar?'<img src="'+esc(optimizedImage(comment.author_avatar,128))+'" alt="">':'<span>'+esc((comment.author_name||"N").slice(0,1))+'</span>')+'<div><strong>'+esc(comment.author_name||"Nex Creator")+'</strong><small>'+esc(String(comment.created_at||"").slice(0,16))+'</small></div></div><p>'+esc(comment.comment_text)+'</p></article>').join("");
+    const commentsSection='<section class="discover-store-section discover-comments-section"><div class="discover-section-head"><div><h2>'+t("Community conversation","Conversa da comunidade")+'</h2><p>'+Number(d.comments_count||commentsData.comments?.length||0)+' '+t("comments","comentários")+'</p></div></div>'+
+      (currentUser?'<form id="discovery-comment-form" class="discover-comment-form"><textarea name="comment_text" maxlength="1200" placeholder="'+t("Share a useful thought or ask a question…","Partilha uma opinião útil ou faz uma pergunta…")+'" required></textarea><div id="comment-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Post comment","Publicar comentário")+'</button></form>':'<a class="discover-button discover-button-secondary" href="'+prefix+'/studio/">'+t("Sign in to join the conversation","Inicia sessão para participar")+'</a>')+
+      '<div class="discover-comment-list">'+(commentCards||'<div class="discover-review-empty">'+t("No comments yet. Start a respectful conversation.","Ainda não há comentários. Começa uma conversa respeitosa.")+'</div>')+'</div></section>';
     const ratingsSection='<section class="discover-store-section discover-ratings-section"><div class="discover-section-head"><div><h2>'+t("Ratings and reviews","Classificações e críticas")+'</h2><p>'+t("Feedback from people who have explored this discovery.","Opiniões de pessoas que conheceram esta descoberta.")+'</p></div></div>'+
       '<div class="discover-rating-overview"><div class="discover-rating-score"><strong>'+(ratingAverage==null?"—":ratingAverage.toFixed(1).replace(".",isPT?",":"."))+'</strong><span>'+ (ratingAverage==null?t("No ratings yet","Sem classificações"):ratingStars(Math.round(ratingAverage)))+'</span><small>'+ratingCount+' '+t("ratings","classificações")+'</small></div><div class="discover-rating-bars">'+ratingBars+'</div></div>'+
       '<div id="review-confirmation"></div><div class="discover-review-action">'+reviewAction+'</div>'+
@@ -369,16 +382,37 @@ async function discoveryPage(slug){
     root.innerHTML='<article class="discover-store-page"><header class="discover-store-hero">'+cover+
       '<div class="discover-store-heading"><div class="discover-card-meta"><span class="discover-chip">'+esc(d.item_type.replaceAll("_"," "))+'</span>'+categoryNames+'</div>'+
       '<h1 class="discover-detail-title">'+esc(d.title)+'</h1><p class="discover-store-tagline">'+esc(d.tagline)+'</p>'+
-      '<p class="discover-store-creator">'+t("Created by","Criado por")+' <a class="discover-text-link" href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/">'+esc(d.creator_name)+'</a></p>'+
+      '<div class="discover-store-creator-line"><a href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/"><img class="discover-store-creator-avatar" src="'+esc(optimizedImage(d.creator_avatar||"",128))+'" alt=""><span><small>'+t("Created by","Criado por")+'</small><strong>'+esc(d.creator_name)+'</strong></span></a><a class="discover-text-link" href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/">'+t("More work","Mais trabalhos")+' →</a></div>'+
       '<div class="discover-store-meta">'+(priceLabel?'<span>'+esc(priceLabel)+'</span>':"")+(d.language_code?'<span>'+esc(d.language_code.toUpperCase())+'</span>':"")+'</div></div></header>'+
       '<div class="discover-store-actions">'+primary+otherLinks+'</div>'+
       (galleryHtml?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Screenshots and gallery","Capturas de ecrã e galeria")+'</h2><p>'+t("Images from this creation","Imagens desta criação")+'</p></div></div><div class="discover-store-gallery">'+galleryHtml+'</div></section>':"")+
       '<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("About this creation","Acerca desta criação")+'</h2></div></div><p class="discover-store-short-description">'+esc(d.short_description)+'</p><div class="discover-store-description">'+description+'</div></section>'+
       detailsHtml+
       ratingsSection+
+      commentsSection+
       '<section class="discover-store-report"><button class="discover-button discover-button-quiet" id="report-discovery" type="button">'+t("Report this discovery","Denunciar esta descoberta")+'</button>'+
       '<form id="discovery-report-form" hidden><div class="discover-field"><label>'+t("Reason","Motivo")+'</label><select name="reason"><option value="spam">Spam</option><option value="misleading">'+t("Misleading","Enganoso")+'</option><option value="impersonation">'+t("Impersonation","Falsidade de identidade")+'</option><option value="harmful">'+t("Harmful content","Conteúdo prejudicial")+'</option><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="broken_link">'+t("Broken link","Link quebrado")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
       '<div class="discover-field"><label>'+t("Details (optional)","Detalhes (opcional)")+'</label><textarea name="details" maxlength="1200"></textarea></div><div id="report-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Send report","Enviar denúncia")+'</button></form></section></article>';
+    document.querySelector("#discovery-comment-form")?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const data=new FormData(event.currentTarget);
+      const message=document.querySelector("#comment-message");
+      const button=event.currentTarget.querySelector('button[type="submit"]');
+      const commentText=String(data.get("comment_text")||"").trim();
+      if(commentText.length<2){message.innerHTML=messageHtml(t("Write a little more before posting.","Escreve um pouco mais antes de publicar."));return;}
+      button.disabled=true;
+      try{
+        await api("/public/discoveries/"+encodeURIComponent(slug)+"/comments",{method:"POST",body:{comment_text:commentText},authenticated:true});
+        await discoveryPage(slug);
+        const confirmation=document.querySelector("#comment-message");
+        if(confirmation)confirmation.innerHTML=messageHtml(t("Your comment has been published.","O teu comentário foi publicado."),"success");
+      }catch(error){message.innerHTML=messageHtml(friendlyError(error));button.disabled=false;}
+    });
+    document.querySelectorAll(".discover-store-actions a[target='_blank']").forEach(link=>{
+      link.addEventListener("click",()=>fetch(API+"/public/discoveries/"+encodeURIComponent(slug)+"/click",{
+        method:"POST",keepalive:true,credentials:"same-origin"
+      }).catch(()=>{}),{once:true});
+    });
     const reviewToggle=document.querySelector("#show-review-form");
     const reviewForm=document.querySelector("#discovery-review-form");
     reviewToggle?.addEventListener("click",()=>{reviewForm.hidden=!reviewForm.hidden;});
@@ -930,4 +964,11 @@ document.querySelector("#discover-language")?.addEventListener("click",()=>{
   location.href=next+location.search;
 });
 document.querySelector("#discover-year").textContent=String(new Date().getFullYear());
-onAuthStateChanged(auth,user=>{currentUser=user;route();});
+window.addEventListener("offline",()=>showNetworkMessage(true));
+window.addEventListener("online",()=>showNetworkMessage(false));
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  welcomeCheckUser=null;
+  route();
+  checkWelcomeInterests(user);
+});

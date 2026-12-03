@@ -52,13 +52,13 @@ ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ""}
   </a>
   <nav class="discover-nav" aria-label="Primary navigation">
     <a href="/discover/" data-nav="home">${isPortuguese?"Início":"Home"}</a>
-    <a href="/discover/explore/" data-nav="explore">${isPortuguese?"Explorar":"Explore"}</a>
-    <a href="/discover/creators/" data-nav="creators">${isPortuguese?"Criadores":"Creators"}</a>
+    <a href="/discover/explore/" data-nav="explore">${isPortuguese?"Pesquisar":"Search"}</a>
+    <a href="/discover/studio/" data-nav="create">${isPortuguese?"Criar":"Create"}</a>
   </nav>
   <div class="discover-header-actions">
     <button class="discover-language" id="discover-theme" type="button" aria-label="Toggle colour theme">☼</button>
     <button class="discover-language" id="discover-language" type="button">${isPortuguese?"PT · EN":"EN · PT"}</button>
-    <a class="discover-button discover-button-small" href="/discover/studio/">${isPortuguese?"Área do criador":"Creator Studio"}</a>
+
   </div>
 </header>
 <main id="discover-root" data-language="${language}" data-path="${htmlEscape(pathname)}">
