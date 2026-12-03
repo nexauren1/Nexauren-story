@@ -1204,6 +1204,26 @@ async function handleCreatorRoutes(request,env,url,db,path) {
     const profile = await getCurrentProfile(db,user.id);
     return response({account:{id:user.id,email:user.email,email_verified:Boolean(user.email_verified),display_name:user.display_name},creator_profile:profile});
   }
+  if(request.method==="GET"&&path==="/me/preferences") {
+    const row=await db.prepare("SELECT preferences_json,preferences_completed_at FROM discover_users WHERE id=? LIMIT 1").bind(user.id).first();
+    return response({preferences:parseJson(row?.preferences_json,{}),completed:Boolean(row?.preferences_completed_at)});
+  }
+  if(request.method==="PUT"&&path==="/me/preferences") {
+    const body=await readJson(request);
+    if(!Array.isArray(body.interests)||body.interests.length<1||body.interests.length>12)fail(422,"invalid_interest_selection");
+    const interests=[...new Set(body.interests.map(value=>String(value||"").trim()).filter(Boolean))];
+    const categoryIds=interests.filter(value=>!ITEM_TYPES.has(value));
+    if(categoryIds.length) {
+      const rows=await db.prepare("SELECT id FROM discover_categories WHERE is_active=1 AND id IN ("+categoryIds.map(()=>"?").join(",")+")").bind(...categoryIds).all();
+      if(resultRows(rows).length!==categoryIds.length)fail(422,"invalid_interest_selection");
+    }
+    const valid=interests.every(value=>ITEM_TYPES.has(value)||categoryIds.includes(value));
+    if(!valid)fail(422,"invalid_interest_selection");
+    const preferences={interests};
+    await db.prepare("UPDATE discover_users SET preferences_json=?,preferences_completed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+      .bind(JSON.stringify(preferences),user.id).run();
+    return response({preferences,completed:true});
+  }
   if (request.method === "GET" && path === "/me/creator-profile") {
     const profile = await getCurrentProfile(db,user.id);
     return profile ? response({creator_profile:profile}) : response({error:"creator_profile_not_found"},404);
