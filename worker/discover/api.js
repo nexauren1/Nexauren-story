@@ -195,7 +195,12 @@ function publicDiscoverySelect() {
     COALESCE((SELECT SUM(page_views) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_views,
     COALESCE((SELECT SUM(outbound_clicks) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_clicks,
     COALESCE((SELECT SUM(favorites_added) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_favorites,
-    (SELECT COUNT(*) FROM discovery_comments co WHERE co.discovery_id=d.id AND co.status='published') AS comments_count
+    (SELECT COUNT(*) FROM discovery_comments co WHERE co.discovery_id=d.id AND co.status='published') AS comments_count,
+    COALESCE((SELECT GROUP_CONCAT(t.name_en || ' ' || t.name_pt,' ')
+      FROM discovery_tags dt JOIN discover_tags t ON t.id=dt.tag_id WHERE dt.discovery_id=d.id),'') AS search_tags,
+    COALESCE((SELECT GROUP_CONCAT(c.name_en || ' ' || c.name_pt,' ')
+      FROM discovery_categories dc JOIN discover_categories c ON c.id=dc.category_id
+      WHERE dc.discovery_id=d.id AND c.is_active=1),'') AS search_categories
     FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id
     WHERE d.status='published' AND d.visibility='public' AND cp.visibility='public'`;
 }
@@ -232,7 +237,7 @@ async function listPublicDiscoveries(db,url) {
   const rows=resultRows(await db.prepare(sql).bind(...params).all());
   let matched=rows;
   if(query)matched=rows.map(row=>({...row,_score:discoverySearchScore(query,[
-    row.title,row.tagline,row.short_description,row.description_markdown,row.details_json,row.creator_name
+    row.title,row.tagline,row.short_description,row.description_markdown,row.details_json,row.creator_name,row.search_tags,row.search_categories
   ])})).filter(row=>row._score>0).sort((a,b)=>b._score-a._score);
   const total=matched.length;
   const start=query?(page-1)*limit:0;
@@ -302,7 +307,7 @@ async function listPublicCreators(db,url,user=null) {
   const page=Math.max(1,Math.min(10000,Number(url.searchParams.get("page")||1)));
   const query=(url.searchParams.get("q")||"").trim().slice(0,100);
   let sql=`SELECT cp.id,cp.handle,cp.public_name,cp.account_kind,cp.headline,cp.biography,cp.avatar_url,
-      cp.website_url,cp.country_code,cp.social_links_json,cp.verification_status,
+      cp.website_url,cp.country_code,cp.social_links_json,cp.expertise_json,cp.verification_status,
       (SELECT COUNT(*) FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public') AS published_count,
       (SELECT COUNT(*) FROM creator_follows f WHERE f.creator_profile_id=cp.id) AS follower_count,
       COALESCE((SELECT SUM(dm.page_views) FROM discovery_daily_metrics dm
@@ -324,7 +329,7 @@ async function listPublicCreators(db,url,user=null) {
   params.push(scanLimit,query?0:(page-1)*limit);
   const rows=resultRows(await db.prepare(sql).bind(...params).all());
   let filtered=rows;
-  if(query)filtered=rows.map(row=>({...row,_score:discoverySearchScore(query,[row.public_name,row.handle,row.headline,row.biography])}))
+  if(query)filtered=rows.map(row=>({...row,_score:discoverySearchScore(query,[row.public_name,row.handle,row.headline,row.biography,parseJson(row.expertise_json,[]).join(" ")])}))
     .filter(row=>row._score>0).sort((a,b)=>b._score-a._score);
   const total=filtered.length;
   const start=query?(page-1)*limit:0;
