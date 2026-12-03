@@ -303,17 +303,22 @@ async function listPublicCreators(db,url,user=null) {
       cp.website_url,cp.country_code,cp.social_links_json,cp.verification_status,
       (SELECT COUNT(*) FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public') AS published_count,
       (SELECT COUNT(*) FROM creator_follows f WHERE f.creator_profile_id=cp.id) AS follower_count,
+      COALESCE((SELECT SUM(dm.page_views) FROM discovery_daily_metrics dm
+        JOIN discoveries d ON d.id=dm.discovery_id
+        WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public'
+          AND dm.metric_date>=date('now','-29 days')),0) AS recent_views,
+      COALESCE((SELECT SUM(dm.outbound_clicks) FROM discovery_daily_metrics dm
+        JOIN discoveries d ON d.id=dm.discovery_id
+        WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public'
+          AND dm.metric_date>=date('now','-29 days')),0) AS recent_clicks,
       ${user?"EXISTS(SELECT 1 FROM creator_follows f WHERE f.creator_profile_id=cp.id AND f.follower_user_id=?)":"0"} AS is_following
     FROM creator_profiles cp WHERE cp.visibility='public'`;
   const params=[];
   if(user)params.push(user.id);
-  if(query){
-    sql+=" AND (cp.public_name LIKE ? OR cp.handle LIKE ? OR cp.headline LIKE ? OR cp.biography LIKE ?)";
-    const p="%"+query.replace(/[\\%_]/g,"\\$&")+"%";
-    params.push(p,p,p,p);
-  }
-  const scanLimit=query?500:limit;
-  sql+=" ORDER BY follower_count DESC,published_count DESC,cp.public_name COLLATE NOCASE LIMIT ? OFFSET ?";
+  // Score normalized text in JavaScript so accents and small typing errors are not blocked by SQL LIKE.
+  const scanLimit=query?1000:limit;
+  sql+=" ORDER BY (6*COALESCE(recent_clicks,0)+COALESCE(recent_views,0)+3*COALESCE(follower_count,0)+COALESCE(published_count,0)) DESC,
+    follower_count DESC,published_count DESC,cp.public_name COLLATE NOCASE LIMIT ? OFFSET ?";
   params.push(scanLimit,query?0:(page-1)*limit);
   const rows=resultRows(await db.prepare(sql).bind(...params).all());
   let filtered=rows;
@@ -321,7 +326,12 @@ async function listPublicCreators(db,url,user=null) {
     .filter(row=>row._score>0).sort((a,b)=>b._score-a._score);
   const total=filtered.length;
   const start=query?(page-1)*limit:0;
-  const creators=filtered.slice(start,start+limit).map(({_score,...row})=>({...row,social_links:parseJson(row.social_links_json,{}),social_links_json:undefined}));
+  const creators=filtered.slice(start,start+limit).map(({_score,...row})=>({
+    ...row,
+    popularity_score:Number(row.recent_views||0)+6*Number(row.recent_clicks||0)+3*Number(row.follower_count||0)+Number(row.published_count||0),
+    social_links:parseJson(row.social_links_json,{}),
+    social_links_json:undefined
+  }));
   return {creators,page,limit,total,hasMore:query?total>page*limit:rows.length===limit};
 }
 
@@ -942,7 +952,7 @@ async function decideDiscoveryEdit(db,user,membership,id,body) {
       db.prepare(`INSERT INTO moderation_events(id,discovery_id,actor_user_id,from_status,to_status,decision,creator_message,internal_note)
         VALUES (?,?,?,'published','published','approve',?,?)`).bind(crypto.randomUUID(),id,user.id,"",internalNote),
       db.prepare(`INSERT INTO admin_audit_log(id,actor_user_id,action,target_type,target_id,outcome,metadata_json)
-        VALUES (?,?,?,'discovery',?,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.approve_edit",id,JSON.stringify({edit_id:edit.id}))
+        VALUES (?,?,?,'discovery',NULL,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.approve_edit",id,JSON.stringify({edit_id:edit.id}))
     ];
     await db.batch(statements);
     return {id,status:"approved",submission_type:"edit"};
@@ -1021,9 +1031,9 @@ async function handleCommunityRoutes(request,env,url,db,path) {
     if(creator.user_id===user.id)fail(403,"cannot_follow_self");
     if(request.method==="POST") {
       await db.prepare("INSERT OR IGNORE INTO creator_follows(follower_user_id,creator_profile_id) VALUES (?,?)").bind(user.id,creator.id).run();
-      await db.prepare("INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
+      await db.prepare(`INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
         SELECT ?,?,'new_follower','Novo seguidor','Alguém começou a seguir o teu perfil.','creator',?
-        WHERE NOT EXISTS(SELECT 1 FROM creator_notifications WHERE user_id=? AND notification_type='new_follower' AND related_id=? AND created_at>=datetime('now','-1 day'))")
+        WHERE NOT EXISTS(SELECT 1 FROM creator_notifications WHERE user_id=? AND notification_type='new_follower' AND related_id=? AND created_at>=datetime('now','-1 day'))`)
         .bind(crypto.randomUUID(),creator.user_id,creator.id,creator.user_id,creator.id).run();
     } else {
       await db.prepare("DELETE FROM creator_follows WHERE follower_user_id=? AND creator_profile_id=?").bind(user.id,creator.id).run();
@@ -1065,8 +1075,8 @@ async function handleCommunityRoutes(request,env,url,db,path) {
     await db.prepare("INSERT INTO discovery_comments(id,discovery_id,user_id,parent_id,comment_text,status) VALUES (?,?,?,?,?,'published')")
       .bind(id,item.id,user.id,parentId,commentText).run();
     if(item.creator_user_id!==user.id) {
-      await db.prepare("INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
-        VALUES (?,?,'new_comment','Novo comentário',?,'discovery',?)")
+      await db.prepare(`INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
+        VALUES (?,?,'new_comment','Novo comentário',?,'discovery',?)`)
         .bind(crypto.randomUUID(),item.creator_user_id,commentText.slice(0,120),item.id).run();
     }
     return response({comment:{id,status:"published"}},201);
@@ -1567,7 +1577,7 @@ async function deleteDiscoveryPermanently(db,env,user,id) {
     db.prepare("DELETE FROM discoveries WHERE id=?").bind(id),
     db.prepare(`INSERT INTO admin_audit_log(id,actor_user_id,action,target_type,target_id,outcome,metadata_json)
       VALUES (?,?,?,'discovery',?,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.discovery.permanently_delete",id,
-        JSON.stringify({slug:item.slug,title:item.title,deletedImageKitAssets:fileIds.size,cdnPurgeFailures:purgeFailures.length}))
+        JSON.stringify({deletedImageKitAssets:fileIds.size,cdnPurgeRequests:assetUrls.size}))
   ];
   await db.batch(statements);
   return {id,slug:item.slug,deleted:true,deletedImageKitAssets:fileIds.size,cdnPurgeRequests:assetUrls.size,cdnPurgeFailures:purgeFailures.length};
