@@ -268,14 +268,14 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                                                 "Discoveries" -> when (item.status) {
                                                     "approved" -> api.decide(current.idToken, item.id, "publish")
                                                     "published" -> api.setFeatured(current.idToken, item.id, !item.detail.contains("featured=true"))
-                                                    else -> throw IllegalStateException("Only approved discoveries can be published. Published entries can be featured or unfeatured.")
+                                                    else -> throw IllegalStateException("Só podes publicar descobertas aprovadas. As publicadas podem ser destacadas ou deixar de estar em destaque.")
                                                 }
                                                 "Creators" -> api.verifyCreator(current.idToken, item.id, if (item.status == "verified") "unverified" else "verified")
                                                 "Users" -> api.setUserStatus(current.idToken, item.id, if (item.status == "suspended") "active" else "suspended")
                                                 "Admins" -> api.deactivateAdmin(current.idToken, item.id)
                                                 "Categories" -> api.setCategoryActive(current.idToken, item.id, item.status != "active")
-                                                "Reports" -> api.updateReport(current.idToken, item.id, "resolved", "Resolved in Nexauren Discover Admin.")
-                                                "Rights" -> api.updateRightsRequest(current.idToken, item.id, "action_taken", "Reviewed in Nexauren Discover Admin.")
+                                                "Reports" -> api.updateReport(current.idToken, item.id, "resolved", "Resolvido através da Administração do Nexauren Discover.")
+                                                "Rights" -> api.updateRightsRequest(current.idToken, item.id, "action_taken", "Analisado através da Administração do Nexauren Discover.")
                                             }
                                         }
                                         refreshSection(current.idToken, selectedTab)
@@ -331,7 +331,7 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                                     try {
                                         withContext(Dispatchers.IO) {
                                             val creatorMessage = if (decision == "remove") {
-                                                "This discovery was removed after an administrative policy review."
+                                                "Esta descoberta foi removida após uma análise administrativa das regras da plataforma."
                                             } else ""
                                             api.decide(current.idToken, item.id, decision, creatorMessage)
                                         }
@@ -409,7 +409,7 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
             onDismissRequest = { decisionTarget = null },
             containerColor = Panel,
             title = {
-                Text(if (isReject) "Reject submission" else "Request changes", color = Ink, fontWeight = FontWeight.Bold)
+                Text(if (isReject) "Rejeitar submissão" else "Pedir alterações", color = Ink, fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -425,7 +425,7 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                         onValueChange = { decisionNote = it },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 3,
-                        placeholder = { Text("Message visible to the creator") },
+                        placeholder = { Text("Mensagem que será enviada ao criador") },
                         colors = darkFieldColors()
                     )
                 }
@@ -450,10 +450,10 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = if (isReject) Red else Blue)
-                ) { Text(if (isReject) "Reject" else "Send request") }
+                ) { Text(if (isReject) "Rejeitar" else "Enviar pedido") }
             },
             dismissButton = {
-                TextButton(onClick = { decisionTarget = null }) { Text("Cancel", color = Muted) }
+                TextButton(onClick = { decisionTarget = null }) { Text("Cancelar", color = Muted) }
             }
         )
     }
@@ -577,11 +577,11 @@ private fun AdminDashboard(
                 BrandMark(size = 38)
                 Spacer(Modifier.width(11.dp))
                 Column {
-                    Text("DISCOVER ADMIN", fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp, color = Ink, fontSize = 12.sp)
+                    Text("ADMINISTRAÇÃO DISCOVER", fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp, color = Ink, fontSize = 12.sp)
                     Text(email, color = Muted, fontSize = 10.sp)
                 }
             }
-            TextButton(onClick = onSignOut) { Text("Sign out", color = Muted, fontSize = 11.sp) }
+            TextButton(onClick = onSignOut) { Text("Terminar sessão", color = Muted, fontSize = 11.sp) }
         }
 
         LazyRow(
@@ -589,7 +589,7 @@ private fun AdminDashboard(
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
         ) {
             items(tabs, key = { it }) { tab ->
-                TabPill(tab, selectedTab == tab) { onTab(tab) }
+                TabPill(sectionLabel(tab), selectedTab == tab) { onTab(tab) }
             }
             item { TextButton(onClick = onRefresh) { Text("↻", color = Blue, fontSize = 18.sp) } }
         }
@@ -611,8 +611,8 @@ private fun AdminDashboard(
         } else if (selectedTab == "Overview") {
             LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 item {
-                    Text("Platform overview", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                    Text("A live view of the Discover workspace.", color = Muted, fontSize = 12.sp)
+                    Text("Visão geral da plataforma", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("Resumo actualizado da área de administração do Discover.", color = Muted, fontSize = 12.sp)
                     Spacer(Modifier.height(17.dp))
                     overview?.let { StatsGrid(it) }
                 }
@@ -622,11 +622,11 @@ private fun AdminDashboard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Needs review", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        TextButton(onClick = { onTab("Review") }) { Text("View queue →", color = Blue, fontSize = 11.sp) }
+                        Text("A aguardar revisão", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { onTab("Review") }) { Text("Ver fila →", color = Blue, fontSize = 11.sp) }
                     }
                 }
-                if (queue.isEmpty()) item { EmptyPanel("All clear", "There are no submissions waiting for review.") }
+                if (queue.isEmpty()) item { EmptyPanel("Tudo em dia", "Não existem submissões à espera de revisão.") }
                 else items(queue.take(4), key = { it.id }) { item ->
                     ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
                 }
@@ -634,10 +634,10 @@ private fun AdminDashboard(
             }
         } else if (selectedTab == "Review") {
             Column(modifier = Modifier.fillMaxSize()) {
-                Text("Submission review", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                Text("${queue.size} item(s) in the current queue", color = Muted, fontSize = 12.sp)
+                Text("Revisão de submissões", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text("${queue.size} submissão(ões) na fila actual", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
-                if (queue.isEmpty()) EmptyPanel("No pending submissions", "New creator submissions will appear here.")
+                if (queue.isEmpty()) EmptyPanel("Sem submissões pendentes", "As novas submissões dos criadores aparecerão aqui.")
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(queue, key = { it.id }) { item ->
                         ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
@@ -684,30 +684,30 @@ private fun WorkspaceList(
     var categoryDescriptionPt by remember { mutableStateOf("") }
     val adminRoles = listOf("administrator", "editor", "moderator", "analyst")
     val actionLabel = when (section) {
-        "Discoveries" -> "Manage publication state"
-        "Creators" -> "Verify / unverify"
-        "Users" -> "Suspend / reactivate"
-        "Categories" -> "Activate / deactivate"
-        "Reports" -> "Resolve report"
-        "Rights" -> "Mark action taken"
-        "Admins" -> "Deactivate admin access"
+        "Discoveries" -> "Gerir estado de publicação"
+        "Creators" -> "Verificar / retirar verificação"
+        "Users" -> "Suspender / reactivar"
+        "Categories" -> "Activar / desactivar"
+        "Reports" -> "Resolver denúncia"
+        "Rights" -> "Registar acção tomada"
+        "Admins" -> "Desactivar acesso administrativo"
         else -> ""
     }
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(section, color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(sectionLabel(section), color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text(
             when (section) {
-                "Discoveries" -> "Manage published and unpublished entries."
-                "Creators" -> "Review public creator profiles and verification."
-                "Users" -> "Manage account access. Restricted to owner and administrators."
-                "Categories" -> "Organise the discovery directory and add bilingual categories."
-                "Reports" -> "Review reports submitted by visitors."
-                "Rights" -> "Process copyright, trademark and removal requests."
-                "Settings" -> "Edit platform configuration and SEO defaults."
-                "Analytics" -> "Available platform and publishing metrics."
-                "Audit" -> "Recent administrative actions."
-                "Admins" -> "Owner-only access control for the administrative team."
-                else -> "Platform management."
+                "Discoveries" -> "Gere as descobertas publicadas e não publicadas."
+                "Creators" -> "Consulta os perfis públicos dos criadores e o estado de verificação."
+                "Users" -> "Gere o acesso às contas e as permissões administrativas."
+                "Categories" -> "Organiza o catálogo de descobertas e cria categorias em português e inglês."
+                "Reports" -> "Analisa as denúncias enviadas pelos visitantes."
+                "Rights" -> "Trata pedidos de direitos de autor, marcas e remoção de conteúdos."
+                "Settings" -> "Altera a configuração da plataforma e as opções de optimização para pesquisa."
+                "Analytics" -> "Consulta as métricas da plataforma e das publicações."
+                "Audit" -> "Consulta as acções administrativas recentes."
+                "Admins" -> "Controla os acessos da equipa administrativa. Área exclusiva do proprietário."
+                else -> "Gestão geral da plataforma."
             },
             color = Muted,
             fontSize = 12.sp
@@ -719,11 +719,11 @@ private fun WorkspaceList(
                 enabled = !disabled,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp)
-            ) { Text("＋  Create category", fontSize = 11.sp) }
+            ) { Text("＋  Criar categoria", fontSize = 11.sp) }
             Spacer(Modifier.height(8.dp))
         }
         if (items.isEmpty()) {
-            EmptyPanel("No records to show", "Nothing is available here yet, or your role does not have access to this section.")
+            EmptyPanel("Sem registos", "Ainda não existem dados nesta área.")
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(items, key = { it.id }) { item ->
@@ -736,31 +736,31 @@ private fun WorkspaceList(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(item.title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
                                 if (item.status.isNotBlank()) {
-                                    Text(item.status.replace('_', ' ').uppercase(), color = Teal, fontSize = 9.sp)
+                                    Text(statusLabel(item.status), color = Teal, fontSize = 9.sp)
                                 }
                             }
                             if (item.subtitle.isNotBlank()) Text(item.subtitle, color = Muted, fontSize = 11.sp)
-                            if (item.detail.isNotBlank()) Text(item.detail.take(260), color = Color(0xFFBDCAE0), fontSize = 10.sp, lineHeight = 15.sp)
+                            if (item.detail.isNotBlank()) Text(detailLabel(section, item.detail).take(260), color = Color(0xFFBDCAE0), fontSize = 10.sp, lineHeight = 15.sp)
                             if (section == "Discoveries") {
                                 when (item.status) {
                                     "approved" -> OutlinedButton(
                                         onClick = { onAction(item) }, enabled = !disabled,
                                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
-                                    ) { Text("Publish approved discovery", fontSize = 10.sp) }
+                                    ) { Text("Publicar descoberta aprovada", fontSize = 10.sp) }
                                     "published" -> {
                                         OutlinedButton(
                                             onClick = { onAction(item) }, enabled = !disabled,
                                             modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
-                                        ) { Text(if (item.detail.contains("featured=true")) "Remove featured placement" else "Feature discovery", fontSize = 10.sp) }
+                                        ) { Text(if (item.detail.contains("featured=true")) "Retirar destaque" else "Destacar descoberta", fontSize = 10.sp) }
                                         OutlinedButton(
                                             onClick = { onDiscoveryDecision(item, "archive") }, enabled = !disabled,
                                             modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
-                                        ) { Text("Archive discovery", fontSize = 10.sp) }
+                                        ) { Text("Arquivar descoberta", fontSize = 10.sp) }
                                         if (adminRole == "owner" || adminRole == "administrator") {
                                             OutlinedButton(
                                                 onClick = { onDiscoveryDecision(item, "remove") }, enabled = !disabled,
                                                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
-                                            ) { Text("Remove discovery", fontSize = 10.sp) }
+                                            ) { Text("Remover descoberta", fontSize = 10.sp) }
                                         }
                                     }
                                     "archived", "removed", "rejected" -> Unit
@@ -775,7 +775,7 @@ private fun WorkspaceList(
                                     enabled = !disabled,
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(10.dp)
-                                ) { Text("Edit setting JSON", fontSize = 10.sp) }
+                                ) { Text("Editar configuração", fontSize = 10.sp) }
                             } else if (actionLabel.isNotBlank() && !(section == "Admins" && item.status.startsWith("owner"))) {
                                 OutlinedButton(
                                     onClick = { onAction(item) },
@@ -794,7 +794,7 @@ private fun WorkspaceList(
                                     enabled = !disabled,
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(10.dp)
-                                ) { Text("Change role / reactivate", fontSize = 10.sp) }
+                                ) { Text("Alterar função / reactivar", fontSize = 10.sp) }
                             }
                             if (section == "Users" && item.status == "active" && adminRole == "owner") {
                                 OutlinedButton(
@@ -805,7 +805,7 @@ private fun WorkspaceList(
                                     enabled = !disabled,
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(10.dp)
-                                ) { Text("Grant admin access", fontSize = 10.sp) }
+                                ) { Text("Conceder acesso administrativo", fontSize = 10.sp) }
                             }
                         }
                     }
@@ -818,7 +818,7 @@ private fun WorkspaceList(
     settingsTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { settingsTarget = null },
-            title = { Text("Edit platform setting", color = Ink) },
+            title = { Text("Editar configuração da plataforma", color = Ink) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(target.id, color = Muted, fontSize = 11.sp)
@@ -828,17 +828,17 @@ private fun WorkspaceList(
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 5,
                         maxLines = 12,
-                        label = { Text("JSON value") },
+                        label = { Text("Valor em formato JSON") },
                         colors = darkFieldColors()
                     )
-                    Text("Use valid JSON, for example: {\"public_indexing_enabled\":false}", color = Muted, fontSize = 10.sp)
+                    Text("Introduz um JSON válido. Exemplo: {\"public_indexing_enabled\":false}", color = Muted, fontSize = 10.sp)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     onUpdateSetting(target, settingsJson)
                     settingsTarget = null
-                }, enabled = !disabled) { Text("Save setting", color = Blue) }
+                }, enabled = !disabled) { Text("Guardar configuração", color = Blue) }
             },
             dismissButton = {
                 TextButton(onClick = { settingsTarget = null }) { Text("Cancel", color = Muted) }
@@ -849,14 +849,14 @@ private fun WorkspaceList(
     if (categoryDialog) {
         AlertDialog(
             onDismissRequest = { categoryDialog = false },
-            title = { Text("Create bilingual category", color = Ink) },
+            title = { Text("Criar categoria bilingue", color = Ink) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    OutlinedTextField(value = categoryNameEn, onValueChange = { categoryNameEn = it }, label = { Text("Name (English)") }, colors = darkFieldColors())
-                    OutlinedTextField(value = categoryNamePt, onValueChange = { categoryNamePt = it }, label = { Text("Nome (Português)") }, colors = darkFieldColors())
-                    OutlinedTextField(value = categorySlug, onValueChange = { categorySlug = it }, label = { Text("Slug (lowercase-with-hyphens)") }, colors = darkFieldColors())
-                    OutlinedTextField(value = categoryDescriptionEn, onValueChange = { categoryDescriptionEn = it }, label = { Text("Description (English)") }, colors = darkFieldColors())
-                    OutlinedTextField(value = categoryDescriptionPt, onValueChange = { categoryDescriptionPt = it }, label = { Text("Descrição (Português)") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categoryNameEn, onValueChange = { categoryNameEn = it }, label = { Text("Nome em inglês") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categoryNamePt, onValueChange = { categoryNamePt = it }, label = { Text("Nome em português") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categorySlug, onValueChange = { categorySlug = it }, label = { Text("Identificador (minúsculas e hífenes)") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categoryDescriptionEn, onValueChange = { categoryDescriptionEn = it }, label = { Text("Descrição em inglês") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categoryDescriptionPt, onValueChange = { categoryDescriptionPt = it }, label = { Text("Descrição em português") }, colors = darkFieldColors())
                 }
             },
             confirmButton = {
@@ -868,7 +868,7 @@ private fun WorkspaceList(
                         categoryDescriptionEn = ""; categoryDescriptionPt = ""
                     },
                     enabled = !disabled && categoryNameEn.isNotBlank() && categoryNamePt.isNotBlank() && categorySlug.isNotBlank()
-                ) { Text("Create category", color = Blue) }
+                ) { Text("Criar categoria", color = Blue) }
             },
             dismissButton = {
                 TextButton(onClick = { categoryDialog = false }) { Text("Cancel", color = Muted) }
@@ -879,19 +879,19 @@ private fun WorkspaceList(
     roleTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { roleTarget = null },
-            title = { Text(if (section == "Users") "Grant admin access" else "Manage admin role", color = Ink) },
+            title = { Text(if (section == "Users") "Conceder acesso administrativo" else "Gerir função administrativa", color = Ink) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(target.title, color = Muted, fontSize = 12.sp)
                     adminRoles.forEach { role ->
                         TextButton(onClick = { selectedRole = role }) {
                             Text(
-                                (if (selectedRole == role) "●  " else "○  ") + role.replace('_', ' ').replaceFirstChar { it.uppercase() },
+                                (if (selectedRole == role) "●  " else "○  ") + roleLabel(role),
                                 color = if (selectedRole == role) Blue else Ink
                             )
                         }
                     }
-                    Text("Only the owner can assign roles. Saving also reactivates an inactive membership.", color = Muted, fontSize = 10.sp)
+                    Text("Só o proprietário pode atribuir funções. Guardar também reactiva uma conta administrativa inactiva.", color = Muted, fontSize = 10.sp)
                 }
             },
             confirmButton = {
@@ -901,7 +901,7 @@ private fun WorkspaceList(
                         roleTarget = null
                     },
                     enabled = !disabled
-                ) { Text("Save role", color = Blue) }
+                ) { Text("Guardar função", color = Blue) }
             },
             dismissButton = {
                 TextButton(onClick = { roleTarget = null }) { Text("Cancel", color = Muted) }
@@ -914,14 +914,14 @@ private fun WorkspaceList(
 private fun StatsGrid(data: AdminOverview) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard("Pending review", data.pendingReview.toString(), Blue, Modifier.weight(1f))
-            StatCard("Published", data.publishedDiscoveries.toString(), Teal, Modifier.weight(1f))
+            StatCard("Em revisão", data.pendingReview.toString(), Blue, Modifier.weight(1f))
+            StatCard("Publicadas", data.publishedDiscoveries.toString(), Teal, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard("Creators", data.creators.toString(), Green, Modifier.weight(1f))
-            StatCard("Open reports", data.openReports.toString(), Red, Modifier.weight(1f))
+            StatCard("Criadores", data.creators.toString(), Green, Modifier.weight(1f))
+            StatCard("Denúncias abertas", data.openReports.toString(), Red, Modifier.weight(1f))
         }
-        StatCard("Rights requests", data.openRightsRequests.toString(), Color(0xFFC1A0FF), Modifier.fillMaxWidth())
+        StatCard("Pedidos de direitos", data.openRightsRequests.toString(), Color(0xFFC1A0FF), Modifier.fillMaxWidth())
     }
 }
 
@@ -957,14 +957,14 @@ private fun ReviewCard(
     ) {
         Column(modifier = Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(item.itemType.replace('_', ' ').uppercase(), color = Blue, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+                Text(itemTypeLabel(item.itemType).uppercase(), color = Blue, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
-                Text("PENDING", color = Teal, fontSize = 9.sp, letterSpacing = 1.sp)
+                Text("PENDENTE", color = Teal, fontSize = 9.sp, letterSpacing = 1.sp)
             }
             Text(item.title, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(item.tagline, color = Color(0xFFD1DDF1), fontSize = 12.sp)
             Text(item.shortDescription, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
-            Text("By ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
+            Text("Por ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (adminRole in listOf("owner", "administrator", "editor", "moderator")) {
                     Button(
@@ -973,7 +973,7 @@ private fun ReviewCard(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C775F))
-                    ) { Text("Approve", fontSize = 11.sp) }
+                    ) { Text("Aprovar", fontSize = 11.sp) }
                 }
                 if (adminRole in listOf("owner", "administrator", "moderator")) {
                     OutlinedButton(
@@ -981,14 +981,14 @@ private fun ReviewCard(
                         enabled = !disabled,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp)
-                    ) { Text("Changes", fontSize = 11.sp) }
+                    ) { Text("Alterações", fontSize = 11.sp) }
                     OutlinedButton(
                         onClick = { onReject(item) },
                         enabled = !disabled,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
-                    ) { Text("Reject", fontSize = 11.sp) }
+                    ) { Text("Rejeitar", fontSize = 11.sp) }
                 }
             }
         }
@@ -1059,7 +1059,7 @@ private fun LoadingScreen() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = Blue)
             Spacer(Modifier.height(14.dp))
-            Text("Securing admin session…", color = Muted, fontSize = 12.sp)
+            Text("A proteger a sessão de administração…", color = Muted, fontSize = 12.sp)
         }
     }
 }
