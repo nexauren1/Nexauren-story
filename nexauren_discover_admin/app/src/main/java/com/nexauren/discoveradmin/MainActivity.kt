@@ -216,6 +216,24 @@ private fun NexaurenAdminApp() {
                                 }
                             }
                         },
+                        onChangeAdminRole = { item, role ->
+                            val current = session
+                            if (current != null) {
+                                scope.launch {
+                                    isWorking = true
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            api.setAdminMemberRole(current.idToken, item.id, role)
+                                        }
+                                        refreshSection(current.idToken, selectedTab)
+                                    } catch (e: Exception) {
+                                        error = readableError(e.message.orEmpty())
+                                    } finally {
+                                        isWorking = false
+                                    }
+                                }
+                            }
+                        },
                         onApprove = { item ->
                             scope.launch {
                                 isWorking = true
@@ -403,6 +421,7 @@ private fun AdminDashboard(
     onTab: (String) -> Unit,
     onRefresh: () -> Unit,
     onWorkspaceAction: (WorkspaceItem) -> Unit,
+    onChangeAdminRole: (WorkspaceItem, String) -> Unit,
     onApprove: (ReviewItem) -> Unit,
     onRequestChanges: (ReviewItem) -> Unit,
     onReject: (ReviewItem) -> Unit,
@@ -491,7 +510,8 @@ private fun AdminDashboard(
                 section = selectedTab,
                 items = workspaceItems,
                 disabled = isWorking,
-                onAction = onWorkspaceAction
+                onAction = onWorkspaceAction,
+                onChangeAdminRole = onChangeAdminRole
             )
         }
     }
@@ -502,8 +522,12 @@ private fun WorkspaceList(
     section: String,
     items: List<WorkspaceItem>,
     disabled: Boolean,
-    onAction: (WorkspaceItem) -> Unit
+    onAction: (WorkspaceItem) -> Unit,
+    onChangeAdminRole: (WorkspaceItem, String) -> Unit
 ) {
+    var roleTarget by remember { mutableStateOf<WorkspaceItem?>(null) }
+    var selectedRole by remember { mutableStateOf("editor") }
+    val adminRoles = listOf("administrator", "editor", "moderator", "analyst")
     val actionLabel = when (section) {
         "Discoveries" -> if (items.all { it.status != "approved" && it.status != "published" }) "" else "Publish approved / feature published"
         "Creators" -> "Verify / unverify"
@@ -561,12 +585,57 @@ private fun WorkspaceList(
                                     shape = RoundedCornerShape(10.dp)
                                 ) { Text(actionLabel, fontSize = 10.sp) }
                             }
+                            if (section == "Admins" && !item.status.startsWith("owner")) {
+                                OutlinedButton(
+                                    onClick = {
+                                        roleTarget = item
+                                        selectedRole = item.status.substringBefore(" ·").lowercase()
+                                            .takeIf { it in adminRoles } ?: "editor"
+                                    },
+                                    enabled = !disabled,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) { Text("Change role / reactivate", fontSize = 10.sp) }
+                            }
                         }
                     }
                 }
                 item { Spacer(Modifier.height(25.dp)) }
             }
         }
+    }
+
+    roleTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { roleTarget = null },
+            title = { Text("Manage admin role", color = Ink) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(target.title, color = Muted, fontSize = 12.sp)
+                    adminRoles.forEach { role ->
+                        TextButton(onClick = { selectedRole = role }) {
+                            Text(
+                                (if (selectedRole == role) "●  " else "○  ") + role.replace('_', ' ').replaceFirstChar { it.uppercase() },
+                                color = if (selectedRole == role) Blue else Ink
+                            )
+                        }
+                    }
+                    Text("Saving a role also restores an inactive admin membership.", color = Muted, fontSize = 10.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onChangeAdminRole(target, selectedRole)
+                        roleTarget = null
+                    },
+                    enabled = !disabled
+                ) { Text("Save role", color = Blue) }
+            },
+            dismissButton = {
+                TextButton(onClick = { roleTarget = null }) { Text("Cancel", color = Muted) }
+            }
+        )
     }
 }
 
