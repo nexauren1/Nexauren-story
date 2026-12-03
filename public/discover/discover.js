@@ -147,7 +147,7 @@ async function categoryPage(slug){
     const name=isPT?category.name_pt:category.name_en;
     const description=isPT?category.description_pt:category.description_en;
     root.innerHTML='<section class="discover-category-page"><a class="discover-text-link" href="'+prefix+'/">← '+t("All categories","Todas as categorias")+'</a>'+
-      '<header class="discover-category-hero"><span class="discover-category-icon">'+esc(category.icon||"✦")+'</span><div><span class="discover-eyebrow">'+t("Category","Categoria")+'</span><h1>'+esc(name)+'</h1><p>'+esc(description)+'</p></div></header>'+
+      '<header class="discover-category-hero"><span class="discover-category-icon">'+(categoryIcons[category.id]||"✧")+'</span><div><span class="discover-eyebrow">'+t("Category","Categoria")+'</span><h1>'+esc(name)+'</h1><p>'+esc(description)+'</p></div></header>'+
       '<section class="discover-section"><div class="discover-section-head"><div><h2>'+t("Discoveries in this category","Descobertas nesta categoria")+'</h2><p>'+Number((listData.items||[]).length)+' '+t("results","resultados")+'</p></div></div>'+
       cardGrid(listData.items||[])+'</section></section>';
   }catch(error){
