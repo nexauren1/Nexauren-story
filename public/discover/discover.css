@@ -518,3 +518,18 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 /* Graceful media fallback for unstable mobile connections */
 .discover-image-fallback{background:linear-gradient(135deg,#1b3151 0%,#1d3b5b 52%,#235061 100%)!important;border-color:rgba(142,180,255,.2)!important}
 img.discover-image-failed{opacity:0}
+
+/* Keep the three primary destinations reachable on mobile */
+@media(max-width:620px){
+  .discover-shell{padding-bottom:76px}
+  .discover-nav{
+    display:flex!important;position:fixed;z-index:950;left:0;right:0;bottom:0;
+    justify-content:space-around;gap:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    background:rgba(11,17,31,.96);border-top:1px solid var(--line);
+    backdrop-filter:blur(18px);box-shadow:0 -10px 30px rgba(0,0,0,.18)
+  }
+  .discover-nav a{flex:1;display:flex;justify-content:center;align-items:center;min-height:38px;padding:8px 4px;border-radius:10px;font-size:11px}
+  .discover-nav a[aria-current=page]{background:rgba(93,143,255,.17);color:#fff}
+  :root[data-theme="light"] .discover-nav{background:rgba(255,255,255,.97)}
+  :root[data-theme="light"] .discover-nav a[aria-current=page]{color:#17243a}
+}
