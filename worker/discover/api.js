@@ -203,6 +203,7 @@ function publicDiscoverySelect() {
 async function listPublicDiscoveries(db,url) {
   const query=(url.searchParams.get("q")||"").trim().slice(0,100);
   const category=(url.searchParams.get("category")||"").trim().slice(0,80);
+  const creatorHandle=(url.searchParams.get("creator")||"").trim().toLowerCase().slice(0,32);
   const itemType=(url.searchParams.get("type")||"").trim();
   const language=(url.searchParams.get("language")||"").trim();
   const sort=url.searchParams.get("sort")||"newest";
@@ -221,6 +222,7 @@ async function listPublicDiscoveries(db,url) {
       WHERE dc.discovery_id=d.id AND c.slug=? AND c.is_active=1)`;
     params.push(category);
   }
+  if(creatorHandle){sql+=" AND cp.handle=?";params.push(creatorHandle);}
   let orderBy="d.published_at DESC";
   if(sort==="featured")orderBy="d.is_featured DESC,COALESCE(d.featured_rank,9999),d.published_at DESC";
   if(sort==="popular")orderBy="(COALESCE(recent_views,0)+6*COALESCE(recent_clicks,0)+3*COALESCE(recent_favorites,0)+4*COALESCE(comments_count,0)) DESC,d.published_at DESC";
