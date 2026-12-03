@@ -421,7 +421,7 @@ async function discoveryEditor(id){
     document.querySelector("#discovery-cover-file").addEventListener("change",event=>uploadImage(event.target.files?.[0],{purpose:"discovery_media",role:"cover",discoveryId:id}));
     document.querySelector("#discovery-gallery-files").addEventListener("change",async event=>{
       const files=[...(event.target.files||[])];
-      const remaining=Math.max(0,8-(currentDiscovery.media||[]).length);
+      const remaining=Math.max(0,3-(currentDiscovery.media||[]).length);
       if(files.length>remaining){document.querySelector("#gallery-upload-message").innerHTML=messageHtml(t("There are not enough image slots remaining.","Não há espaço para tantas imagens."));return;}
       for(const file of files)await uploadImage(file,{purpose:"discovery_media",role:"gallery",discoveryId:id});
       event.target.value="";
