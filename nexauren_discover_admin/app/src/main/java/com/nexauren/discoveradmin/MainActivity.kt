@@ -1,6 +1,8 @@
 package com.nexauren.discoveradmin
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -62,6 +64,10 @@ import com.nexauren.discoveradmin.data.WorkspaceItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import java.util.UUID
 
 private val Midnight = Color(0xFF09101D)
 private val Panel = Color(0xFF121D30)
@@ -73,18 +79,27 @@ private val Green = Color(0xFF72D7B0)
 private val Red = Color(0xFFFF899B)
 
 class MainActivity : ComponentActivity() {
+    private val googleAuthEvents = MutableSharedFlow<Uri>(extraBufferCapacity = 1)
+    val googleAuthCallbacks: Flow<Uri> = googleAuthEvents.asSharedFlow()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setFlags(
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE
         )
-        setContent { NexaurenAdminApp() }
+        setContent { NexaurenAdminApp(googleAuthCallbacks, intent.data) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.data?.let { googleAuthEvents.tryEmit(it) }
     }
 }
 
 @Composable
-private fun NexaurenAdminApp() {
+private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri?) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val tokenStore = remember { SecureTokenStore(context.applicationContext) }
     val authRepository = remember { AdminAuthRepository(tokenStore) }
@@ -107,7 +122,19 @@ private fun NexaurenAdminApp() {
     suspend fun refreshSection(token: String, section: String) {
         isLoading = true
         try {
-            adminRole = withContext(Dispatchers.IO) { api.getRole(token) }
+            val verifiedRole = withContext(Dispatchers.IO) { api.getRole(token) }
+            if (verifiedRole != "owner") {
+                authRepository.signOut()
+                session = null
+                adminRole = ""
+                overview = null
+                queue = emptyList()
+                workspaceItems = emptyList()
+                error = "owner_access_required"
+                isLoading = false
+                return
+            }
+            adminRole = verifiedRole
             if (section == "Overview" || section == "Review") {
                 val result = withContext(Dispatchers.IO) {
                     Pair(api.getOverview(token), api.getReviewQueue(token))
