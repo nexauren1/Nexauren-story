@@ -72,6 +72,8 @@ The first owner is granted through a deliberate, one-time database operation aft
 2. Verified the email address.
 3. Signed in to Creator Studio at least once, which creates the corresponding `discover_users` row in D1.
 
+The latest migration keeps public submissions disabled until an active owner exists. After bootstrapping the owner, sign in to the Kotlin Admin and enable `site.submissions.accepting_submissions` when the review team is ready. Keep public indexing disabled until the public pages and destination links have been checked.
+
 Then, from Cloudflare D1 Console, replace the placeholder with the exact email for the intended owner:
 
 ```sql
