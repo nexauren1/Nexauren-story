@@ -41,6 +41,44 @@ data class WorkspaceItem(
     val detail: String = ""
 )
 
+data class ReviewMedia(
+    val role: String,
+    val url: String,
+    val altText: String
+)
+
+data class ReviewLink(
+    val label: String,
+    val url: String,
+    val type: String
+)
+
+data class ReviewVersion(
+    val title: String,
+    val tagline: String,
+    val shortDescription: String,
+    val fullDescription: String,
+    val primaryUrl: String,
+    val itemType: String,
+    val categories: List<String>,
+    val tags: List<String>,
+    val detailsJson: String,
+    val media: List<ReviewMedia>,
+    val links: List<ReviewLink>
+)
+
+data class ReviewDetail(
+    val creatorName: String,
+    val creatorHandle: String,
+    val creatorEmail: String,
+    val creatorAvatarUrl: String?,
+    val submittedAt: String,
+    val rightsConfirmedAt: String,
+    val rightsDeclarationVersion: String,
+    val currentVersion: ReviewVersion?,
+    val proposedVersion: ReviewVersion
+)
+
 class DiscoverAdminApi {
     private val baseUrl = BuildConfig.API_BASE_URL.trimEnd('/')
 
@@ -83,6 +121,104 @@ class DiscoverAdminApi {
                 previousShortDescription = item.optString("previous_short_description")
             )
         }
+    }
+
+    fun getReviewDetail(idToken: String, itemId: String, submissionType: String): ReviewDetail {
+        val discovery = request("/api/v1/discover/admin/discoveries/${encode(itemId)}", idToken, "GET", null)
+            .getJSONObject("discovery")
+        val pending = discovery.optJSONObject("pending_edit")
+        val snapshot = if (submissionType == "edit") pending?.optJSONObject("snapshot") else null
+        val proposedFields = snapshot?.optJSONObject("fields") ?: discovery
+        val proposed = parseReviewVersion(
+            proposedFields,
+            snapshot?.optJSONArray("categories") ?: discovery.optJSONArray("categories"),
+            snapshot?.optJSONArray("tags") ?: discovery.optJSONArray("tags"),
+            snapshot?.optJSONArray("media") ?: discovery.optJSONArray("media"),
+            snapshot?.optJSONArray("links") ?: discovery.optJSONArray("links")
+        )
+        val current = if (submissionType == "edit") {
+            parseReviewVersion(
+                discovery,
+                discovery.optJSONArray("categories"),
+                discovery.optJSONArray("tags"),
+                discovery.optJSONArray("media"),
+                discovery.optJSONArray("links")
+            )
+        } else null
+        return ReviewDetail(
+            creatorName = discovery.optString("creator_name"),
+            creatorHandle = discovery.optString("creator_handle"),
+            creatorEmail = discovery.optString("creator_email"),
+            creatorAvatarUrl = discovery.optString("creator_avatar").takeIf { it.isNotBlank() },
+            submittedAt = pending?.optString("submitted_at").takeIf { !it.isNullOrBlank() }
+                ?: discovery.optString("submitted_at"),
+            rightsConfirmedAt = pending?.optString("rights_confirmed_at").orEmpty(),
+            rightsDeclarationVersion = pending?.optString("rights_declaration_version").orEmpty(),
+            currentVersion = current,
+            proposedVersion = proposed
+        )
+    }
+
+    private fun parseReviewVersion(
+        fields: JSONObject,
+        categories: JSONArray?,
+        tags: JSONArray?,
+        media: JSONArray?,
+        links: JSONArray?
+    ): ReviewVersion {
+        val categoryNames = (0 until (categories?.length() ?: 0)).map { index ->
+            val item = categories!!.optJSONObject(index) ?: JSONObject()
+            item.optString("name_pt").ifBlank { item.optString("name_en") }
+                .ifBlank { item.optString("id") }
+        }
+        val tagNames = (0 until (tags?.length() ?: 0)).map { index ->
+            val item = tags!!.optJSONObject(index) ?: JSONObject()
+            item.optString("name_pt").ifBlank { item.optString("name_en") }
+                .ifBlank { item.optString("slug") }
+        }
+        val mediaItems = (0 until (media?.length() ?: 0)).mapNotNull { index ->
+            val item = media!!.optJSONObject(index) ?: return@mapNotNull null
+            val url = item.optString("url").ifBlank { item.optString("asset_url") }
+            if (url.isBlank()) return@mapNotNull null
+            ReviewMedia(
+                role = item.optString("role").ifBlank { item.optString("media_role") },
+                url = url,
+                altText = item.optString("alt_text")
+            )
+        }
+        val linkItems = (0 until (links?.length() ?: 0)).mapNotNull { index ->
+            val item = links!!.optJSONObject(index) ?: return@mapNotNull null
+            val url = item.optString("url")
+            if (url.isBlank()) return@mapNotNull null
+            ReviewLink(
+                label = item.optString("label").ifBlank { "Abrir ligação" },
+                url = url,
+                type = item.optString("type").ifBlank { item.optString("link_type") }
+            )
+        }
+        val details = fields.optJSONObject("details") ?: JSONObject()
+        return ReviewVersion(
+            title = fields.optString("title"),
+            tagline = fields.optString("tagline"),
+            shortDescription = fields.optString("short_description"),
+            fullDescription = fields.optString("description_markdown"),
+            primaryUrl = fields.optString("primary_url"),
+            itemType = fields.optString("item_type"),
+            categories = categoryNames,
+            tags = tagNames,
+            detailsJson = runCatching { details.toString(2) }.getOrDefault("{}"),
+            media = mediaItems,
+            links = linkItems
+        )
+    }
+
+    fun deleteDiscoveryPermanently(idToken: String, discoveryId: String) {
+        request(
+            "/api/v1/discover/admin/discoveries/${encode(discoveryId)}/permanent",
+            idToken,
+            "DELETE",
+            null
+        )
     }
 
     fun getWorkspaceItems(idToken: String, section: String): List<WorkspaceItem> {
