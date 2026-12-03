@@ -26,6 +26,11 @@ for(const slug of ["about","contact","privacy","terms","cookies","faq","story","
   }
 }
 const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=> "");
+const robots=await readFile("dist/robots.txt","utf8").catch(()=> "");
+if(!robots.includes("Sitemap: https://nexaurenstory.com/discover/sitemap.xml"))errors.push("robots.txt is missing the dynamic Nexauren Discover sitemap.");
+if(!sitemap.includes("https://nexaurenstory.com/discover/")||!sitemap.includes("https://nexaurenstory.com/pt/discover/"))errors.push("Main sitemap is missing Nexauren Discover entry pages.");
+const discoverWorker=await readFile("worker.js","utf8");
+if(!discoverWorker.includes("/discover/categories/")||!discoverWorker.includes("discoverSitemapResponse"))errors.push("Worker is missing dynamic Nexauren Discover category or sitemap routes.");
 for(const tool of active.tools)if(!sitemap.includes("nexaurenstory.com"+tool.path+"/"))errors.push("Sitemap missing "+tool.path);
 for(const slug of ["about","contact","privacy","terms","cookies","faq","story","app-development","legal-notice"])for(const prefix of ["","pt/"])if(!sitemap.includes("https://nexaurenstory.com/"+prefix+slug+"/"))errors.push("Sitemap missing information page /"+prefix+slug+"/");
 
