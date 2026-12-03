@@ -210,6 +210,29 @@ async function discoveryPage(slug){
     const detailsHtml=detailItems
       ?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Information and features","Informações e características")+'</h2></div></div><dl class="discover-store-details">'+detailItems+'</dl></section>'
       :"";
+    const ratings=d.ratings||{count:0,average:null,distribution:[]};
+    const ratingCount=Number(ratings.count||0);
+    const ratingAverage=ratings.average==null?null:Number(ratings.average);
+    const distribution=ratings.distribution||[5,4,3,2,1].map(rating=>({rating,count:0}));
+    const ratingStars=score=>"★".repeat(score)+"☆".repeat(5-score);
+    const ratingBars=distribution.map(item=>{
+      const count=Number(item.count||0);
+      const percent=ratingCount?Math.round(count/ratingCount*100):0;
+      return '<div class="discover-rating-row"><span>'+Number(item.rating)+'</span><div class="discover-rating-track"><i style="width:'+percent+'%"></i></div><small>'+count+'</small></div>';
+    }).join("");
+    const reviewsHtml=(d.reviews||[]).map(review=>{
+      const date=new Date(String(review.created_at||"").replace(" ","T")+"Z");
+      const dateText=Number.isNaN(date.getTime())?String(review.created_at||""):date.toLocaleDateString(isPT?"pt-PT":"en-GB",{year:"numeric",month:"short",day:"numeric"});
+      return '<article class="discover-review-card"><div class="discover-review-head"><strong>'+esc(review.reviewer_name||t("Nex Creator","Nex Creator"))+'</strong><time>'+esc(dateText)+'</time></div><div class="discover-review-stars" aria-label="'+Number(review.rating)+' / 5">'+ratingStars(Number(review.rating))+'</div><p>'+esc(review.review_text)+'</p></article>';
+    }).join("");
+    const reviewAction=currentUser
+      ?(currentUser.emailVerified?'<button class="discover-button discover-button-small" id="show-review-form" type="button">'+t("Write a review","Escrever uma crítica")+'</button>':'<p class="discover-small-note">'+t("Verify your email before rating this discovery.","Confirma o teu e-mail antes de classificar esta descoberta.")+' <a class="discover-text-link" href="'+prefix+'/studio/">'+t("Continue","Continuar")+'</a></p>')
+      :'<a class="discover-button discover-button-small" href="'+prefix+'/studio/">'+t("Sign in to rate","Inicia sessão para classificar")+'</a>';
+    const ratingsSection='<section class="discover-store-section discover-ratings-section"><div class="discover-section-head"><div><h2>'+t("Ratings and reviews","Classificações e críticas")+'</h2><p>'+t("Feedback from people who have explored this discovery.","Opiniões de pessoas que conheceram esta descoberta.")+'</p></div></div>'+
+      '<div class="discover-rating-overview"><div class="discover-rating-score"><strong>'+(ratingAverage==null?"—":ratingAverage.toFixed(1).replace(".",isPT?",":"."))+'</strong><span>'+ (ratingAverage==null?t("No ratings yet","Sem classificações"):ratingStars(Math.round(ratingAverage)))+'</span><small>'+ratingCount+' '+t("ratings","classificações")+'</small></div><div class="discover-rating-bars">'+ratingBars+'</div></div>'+
+      '<div class="discover-review-action">'+reviewAction+'</div>'+
+      '<form class="discover-review-form" id="discovery-review-form" hidden><div class="discover-field"><label>'+t("Your rating","A tua classificação")+'</label><input type="hidden" name="rating" value=""><div class="discover-star-picker" role="group" aria-label="'+t("Choose a rating from one to five stars","Escolhe uma classificação de uma a cinco estrelas")+'">'+[1,2,3,4,5].map(value=>'<button type="button" class="discover-star-choice" data-rating="'+value+'" aria-label="'+value+' / 5" aria-pressed="false">★</button>').join("")+'</div></div><div class="discover-field"><label>'+t("Your review (optional)","A tua crítica (opcional)")+'</label><textarea name="review_text" maxlength="1600" placeholder="'+t("Share what you liked or what could be better…","Partilha o que gostaste ou o que pode melhorar…")+'"></textarea></div><div id="review-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Publish review","Publicar crítica")+'</button></form>'+
+      '<div class="discover-review-list">'+(reviewsHtml||'<div class="discover-review-empty">'+t("No written reviews yet. Be the first to share useful feedback.","Ainda não há críticas escritas. Sê a primeira pessoa a partilhar uma opinião útil.")+'</div>')+'</div></section>';
     root.innerHTML='<article class="discover-store-page"><header class="discover-store-hero">'+cover+
       '<div class="discover-store-heading"><div class="discover-card-meta"><span class="discover-chip">'+esc(d.item_type.replaceAll("_"," "))+'</span><span>'+esc(categoryNames)+'</span></div>'+
       '<h1 class="discover-detail-title">'+esc(d.title)+'</h1><p class="discover-store-tagline">'+esc(d.tagline)+'</p>'+
@@ -219,9 +242,43 @@ async function discoveryPage(slug){
       (galleryHtml?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Screenshots and gallery","Capturas de ecrã e galeria")+'</h2><p>'+t("Images from this creation","Imagens desta criação")+'</p></div></div><div class="discover-store-gallery">'+galleryHtml+'</div></section>':"")+
       '<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("About this creation","Acerca desta criação")+'</h2></div></div><p class="discover-store-short-description">'+esc(d.short_description)+'</p><div class="discover-store-description">'+description+'</div></section>'+
       detailsHtml+
+      ratingsSection+
       '<section class="discover-store-report"><button class="discover-button discover-button-quiet" id="report-discovery" type="button">'+t("Report this discovery","Denunciar esta descoberta")+'</button>'+
       '<form id="discovery-report-form" hidden><div class="discover-field"><label>'+t("Reason","Motivo")+'</label><select name="reason"><option value="spam">Spam</option><option value="misleading">'+t("Misleading","Enganoso")+'</option><option value="impersonation">'+t("Impersonation","Falsidade de identidade")+'</option><option value="harmful">'+t("Harmful content","Conteúdo prejudicial")+'</option><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="broken_link">'+t("Broken link","Link quebrado")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
       '<div class="discover-field"><label>'+t("Details (optional)","Detalhes (opcional)")+'</label><textarea name="details" maxlength="1200"></textarea></div><div id="report-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Send report","Enviar denúncia")+'</button></form></section></article>';
+    const reviewToggle=document.querySelector("#show-review-form");
+    const reviewForm=document.querySelector("#discovery-review-form");
+    reviewToggle?.addEventListener("click",()=>{reviewForm.hidden=!reviewForm.hidden;});
+    const ratingInput=reviewForm?.querySelector('[name="rating"]');
+    reviewForm?.querySelectorAll("[data-rating]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        ratingInput.value=button.dataset.rating;
+        reviewForm.querySelectorAll("[data-rating]").forEach(star=>{
+          const active=Number(star.dataset.rating)<=Number(ratingInput.value);
+          star.classList.toggle("selected",active);
+          star.setAttribute("aria-pressed",String(Number(star.dataset.rating)===Number(ratingInput.value)));
+        });
+      });
+    });
+    reviewForm?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const data=new FormData(event.currentTarget);
+      const message=document.querySelector("#review-message");
+      if(!data.get("rating")){message.innerHTML=messageHtml(t("Choose a star rating first.","Escolhe primeiro uma classificação por estrelas."));return;}
+      try{
+        const submit=reviewForm.querySelector('button[type="submit"]');
+        submit.disabled=true;
+        message.innerHTML=messageHtml(t("Publishing your review…","A publicar a tua crítica…"),"success");
+        await api("/public/discoveries/"+encodeURIComponent(slug)+"/reviews",{method:"POST",body:{rating:Number(data.get("rating")),review_text:data.get("review_text")},authenticated:true});
+        await discoveryPage(slug);
+        const success=document.querySelector("#review-message");
+        if(success)success.innerHTML=messageHtml(t("Your rating has been published. Thank you for your feedback.","A tua classificação foi publicada. Obrigado pela opinião."),"success");
+      }catch(error){
+        const submit=reviewForm.querySelector('button[type="submit"]');
+        if(submit)submit.disabled=false;
+        message.innerHTML=messageHtml(friendlyError(error));
+      }
+    });
     const reportButton=document.querySelector("#report-discovery");
     const reportForm=document.querySelector("#discovery-report-form");
     reportButton?.addEventListener("click",()=>{reportForm.hidden=!reportForm.hidden;});
