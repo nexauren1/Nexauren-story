@@ -310,3 +310,44 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
   .discover-review-card{padding:15px}
   .discover-review-head{align-items:flex-start;flex-direction:column;gap:4px}
 }
+
+
+/* Storefront layout — Nexauren's own editorial catalogue identity */
+.discover-market-hero{position:relative;overflow:hidden;margin:28px 0 12px;padding:37px 32px 34px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(ellipse at 100% 0%,rgba(77,215,222,.12),transparent 42%),linear-gradient(120deg,rgba(35,75,139,.22),rgba(22,34,57,.36));}
+.discover-market-copy{max-width:760px;position:relative;z-index:1}
+.discover-market-copy h1{font:700 clamp(35px,5.3vw,57px)/1.04 "Space Grotesk";letter-spacing:-.05em;margin:16px 0 12px}
+.discover-market-copy>p{max-width:640px;color:var(--muted);font-size:14px;line-height:1.75;margin:0}
+.discover-market-copy .discover-search{max-width:630px;margin-top:22px}
+.discover-market-section{padding:22px 0 15px}
+.discover-category-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 11px;scroll-snap-type:x proximity;overscroll-behavior-inline:contain}
+.discover-category-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:12px;font-weight:650;scroll-snap-align:start;transition:background .18s,border-color .18s,transform .18s}
+.discover-category-chip span{font-size:16px;color:#8bb3ff}
+.discover-category-chip:hover{transform:translateY(-2px);border-color:rgba(117,168,255,.45);background:var(--surface2)}
+.discover-card-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(245px,285px);gap:14px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 14px;scroll-snap-type:x proximity}
+.discover-card-rail .discover-card{scroll-snap-align:start}
+.discover-card-rail .discover-card-media{height:158px}
+.discover-market-creator{margin:35px 0 28px;padding:25px 27px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(120deg,rgba(77,129,236,.12),rgba(78,201,202,.07));display:flex;align-items:center;justify-content:space-between;gap:22px}
+.discover-market-creator h2{font:600 23px/1.2 "Space Grotesk";letter-spacing:-.03em;margin:10px 0 8px;max-width:580px}
+.discover-market-creator p{color:var(--muted);font-size:12px;line-height:1.7;max-width:610px;margin:0}
+.discover-market-creator .discover-button{flex:0 0 auto}
+:root[data-theme="light"] .discover-market-hero{background:radial-gradient(ellipse at 100% 0%,rgba(77,175,202,.10),transparent 42%),linear-gradient(120deg,#edf3ff,#f7f9fd)}
+:root[data-theme="light"] .discover-category-chip{background:#fff;color:#253650}
+:root[data-theme="light"] .discover-market-creator{background:linear-gradient(120deg,#edf3ff,#f0fafa)}
+@media(max-width:620px){
+  .discover-market-hero{margin:15px 0 5px;padding:25px 18px 20px;border-radius:19px}
+  .discover-market-copy h1{font-size:37px;max-width:420px;margin:13px 0 10px}
+  .discover-market-copy>p{font-size:12px;line-height:1.7}
+  .discover-market-copy .discover-search{margin-top:17px}
+  .discover-market-section{padding:18px 0 12px}
+  .discover-market-section .discover-section-head{margin-bottom:13px}
+  .discover-market-section .discover-section-head h2{font-size:20px}
+  .discover-market-section .discover-section-head p{font-size:11px}
+  .discover-category-chip{padding:10px 13px;font-size:11px}
+  .discover-card-rail{grid-auto-columns:minmax(225px,78vw);gap:11px}
+  .discover-card-rail .discover-card-media{height:145px}
+  .discover-card-rail .discover-card-body{padding:14px}
+  .discover-card-rail .discover-card h3{font-size:16px;margin-top:10px}
+  .discover-market-creator{margin:24px 0 16px;padding:21px 18px;align-items:flex-start;flex-direction:column}
+  .discover-market-creator h2{font-size:21px}
+  .discover-market-creator .discover-button{width:100%}
+}
