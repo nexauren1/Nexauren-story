@@ -57,7 +57,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.Palavra-passeVisualTransformation
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nexauren.discoveradmin.data.AdminAuthRepository
@@ -340,7 +340,7 @@ private fun NexaurenAdminApp() {
                                 }
                             }
                         },
-                        onAprovar = { item ->
+                        onApprove = { item ->
                             scope.launch {
                                 isWorking = true
                                 try {
@@ -353,12 +353,12 @@ private fun NexaurenAdminApp() {
                                 }
                             }
                         },
-                        onRequestAlterações = { item ->
+                        onRequestChanges = { item ->
                             decisionTarget = item
                             decisionType = "request_changes"
                             decisionNote = ""
                         },
-                        onRejeitar = { item ->
+                        onReject = { item ->
                             decisionTarget = item
                             decisionType = "reject"
                             decisionNote = ""
@@ -382,18 +382,18 @@ private fun NexaurenAdminApp() {
 
     if (decisionTarget != null) {
         val target = decisionTarget!!
-        val isRejeitar = decisionType == "reject"
+        val isReject = decisionType == "reject"
         AlertDialog(
             onDismissRequest = { decisionTarget = null },
             containerColor = Panel,
             title = {
-                Text(if (isRejeitar) "Rejeitar submissão" else "Pedir alterações", color = Ink, fontWeight = FontWeight.Bold)
+                Text(if (isReject) "Rejeitar submissão" else "Pedir alterações", color = Ink, fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(target.title, color = Ink, fontWeight = FontWeight.SemiBold)
                     Text(
-                        if (isRejeitar) "Esta decisão vai rejeitar a submissão. Explica o motivo ao criador."
+                        if (isReject) "Esta decisão vai rejeitar a submissão. Explica o motivo ao criador."
                         else "Descreve as alterações que o criador deve fazer antes de voltar a submeter.",
                         color = Muted,
                         fontSize = 13.sp
@@ -427,8 +427,8 @@ private fun NexaurenAdminApp() {
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (isRejeitar) Red else Blue)
-                ) { Text(if (isRejeitar) "Rejeitar" else "Enviar pedido") }
+                    colors = ButtonDefaults.buttonColors(containerColor = if (isReject) Red else Blue)
+                ) { Text(if (isReject) "Rejeitar" else "Enviar pedido") }
             },
             dismissButton = {
                 TextButton(onClick = { decisionTarget = null }) { Text("Cancelar", color = Muted) }
@@ -471,7 +471,7 @@ private fun LoginScreen(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Controla a plataforma de descobertas.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Gere a plataforma de descobertas.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Ink)
                 Text(
                     "Gestão segura de submissões, criadores e operações da plataforma.",
                     color = Muted,
@@ -518,7 +518,7 @@ private fun LoginScreen(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Palavra-passe") },
                     singleLine = true,
-                    visualTransformation = Palavra-passeVisualTransformation(),
+                    visualTransformation = PasswordVisualTransformation(),
                     colors = darkFieldColors()
                 )
                 if (error.isNotBlank()) Text(error, color = Red, fontSize = 12.sp, lineHeight = 18.sp)
@@ -529,7 +529,7 @@ private fun LoginScreen(
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     if (isWorking) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Entrar em segurança", fontWeight = FontWeight.Bold)
+                    else Text("Entrar com e-mail", fontWeight = FontWeight.Bold)
                 }
                 Text(
                     "O acesso está limitado à conta autorizada pelo proprietário da plataforma.",
@@ -560,9 +560,9 @@ private fun AdminDashboard(
     onUpdateSetting: (WorkspaceItem, String) -> Unit,
     onDiscoveryDecision: (WorkspaceItem, String) -> Unit,
     onCreateCategory: (String, String, String, String, String) -> Unit,
-    onAprovar: (ReviewItem) -> Unit,
-    onRequestAlterações: (ReviewItem) -> Unit,
-    onRejeitar: (ReviewItem) -> Unit,
+    onApprove: (ReviewItem) -> Unit,
+    onRequestChanges: (ReviewItem) -> Unit,
+    onReject: (ReviewItem) -> Unit,
     onSignOut: () -> Unit
 ) {
     val tabs = listOf("Overview", "Review", "Discoveries", "Creators", "Users", "Categories", "Reports", "Rights", "Settings", "Analytics", "Audit", "Admins").filter { tab ->
@@ -634,19 +634,19 @@ private fun AdminDashboard(
                 }
                 if (queue.isEmpty()) item { EmptyPanel("Tudo em ordem", "Não existem submissões à espera de revisão.") }
                 else items(queue.take(4), key = { it.id }) { item ->
-                    ReviewCard(item, adminRole, isWorking, onAprovar, onRequestAlterações, onRejeitar)
+                    ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
         } else if (selectedTab == "Review") {
             Column(modifier = Modifier.fillMaxSize()) {
                 Text("Revisão de submissões", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                Text("${queue.size} item(s) in the current queue", color = Muted, fontSize = 12.sp)
+                Text("${queue.size} elemento(s) na fila actual", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
                 if (queue.isEmpty()) EmptyPanel("Sem submissões pendentes", "As novas submissões dos criadores aparecerão aqui.")
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(queue, key = { it.id }) { item ->
-                        ReviewCard(item, adminRole, isWorking, onAprovar, onRequestAlterações, onRejeitar)
+                        ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
                     }
                 }
             }
@@ -952,9 +952,9 @@ private fun ReviewCard(
     item: ReviewItem,
     adminRole: String,
     disabled: Boolean,
-    onAprovar: (ReviewItem) -> Unit,
-    onRequestAlterações: (ReviewItem) -> Unit,
-    onRejeitar: (ReviewItem) -> Unit
+    onApprove: (ReviewItem) -> Unit,
+    onRequestChanges: (ReviewItem) -> Unit,
+    onReject: (ReviewItem) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -970,11 +970,11 @@ private fun ReviewCard(
             Text(item.title, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(item.tagline, color = Color(0xFFD1DDF1), fontSize = 12.sp)
             Text(item.shortDescription, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
-            Text("By ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
+            Text("Por ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (adminRole in listOf("owner", "administrator", "editor", "moderator")) {
                     Button(
-                        onClick = { onAprovar(item) },
+                        onClick = { onApprove(item) },
                         enabled = !disabled,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
@@ -983,13 +983,13 @@ private fun ReviewCard(
                 }
                 if (adminRole in listOf("owner", "administrator", "moderator")) {
                     OutlinedButton(
-                        onClick = { onRequestAlterações(item) },
+                        onClick = { onRequestChanges(item) },
                         enabled = !disabled,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp)
                     ) { Text("Alterações", fontSize = 11.sp) }
                     OutlinedButton(
-                        onClick = { onRejeitar(item) },
+                        onClick = { onReject(item) },
                         enabled = !disabled,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
@@ -1089,7 +1089,8 @@ private fun sectionLabel(section: String): String = when (section) {
 
 private fun statusLabel(raw: String): String {
     fun one(value: String): String = when (value.lowercase()) {
-        "pending", "pending_review" -> "Pendente"
+        "pending" -> "Pendente"
+        "pending_review" -> "Em revisão"
         "published" -> "Publicado"
         "approved" -> "Aprovado"
         "archived" -> "Arquivado"
@@ -1102,6 +1103,7 @@ private fun statusLabel(raw: String): String {
         "inactive" -> "Inactivo"
         "resolved" -> "Resolvido"
         "open" -> "Aberto"
+        "draft" -> "Rascunho"
         "action_taken" -> "Acção tomada"
         "owner" -> "Proprietário"
         "administrator" -> "Administrador"
