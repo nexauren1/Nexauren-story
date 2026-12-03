@@ -561,7 +561,7 @@ private fun AdminDashboard(
                 }
                 if (queue.isEmpty()) item { EmptyPanel("All clear", "There are no submissions waiting for review.") }
                 else items(queue.take(4), key = { it.id }) { item ->
-                    ReviewCard(item, isWorking, onApprove, onRequestChanges, onReject)
+                    ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject)
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
