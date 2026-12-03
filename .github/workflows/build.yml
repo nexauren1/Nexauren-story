@@ -2,7 +2,7 @@ name: Build Nexauren Story
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
     branches: [main]
 jobs:
@@ -14,6 +14,8 @@ jobs:
         with:
           node-version: 24.12.0
       - run: npm install
+      - name: Validate Discover D1 migrations locally
+        run: npx wrangler d1 migrations apply nexauren-discover --local
       - name: Check source
         run: npm run check
       - name: Build HTML, CSS and JavaScript site

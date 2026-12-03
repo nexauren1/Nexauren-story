@@ -1,0 +1,1330 @@
+import { DiscoverAuthError, requireDiscoverUser } from "./auth.js";
+import { handleDiscoverUploadRoutes } from "./uploads.js";
+
+const ITEM_TYPES = new Set([
+  "software","website","physical_product","digital_product","music_audio",
+  "book_writing","video_film","business_service","education_project",
+  "game","art_design","other"
+]);
+const PRICING_MODELS = new Set(["not_applicable","free","freemium","one_time","subscription","quote","varies"]);
+const LINK_TYPES = new Set(["website","demo","download","purchase","stream","watch","read","documentation","source_code","support","contact","social","other"]);
+const MEDIA_ROLES = new Set(["logo","cover","gallery"]);
+const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
+const MAX_JSON_BYTES = 65536;
+
+class ApiError extends Error {
+  constructor(status, code, details = undefined) {
+    super(code);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+function response(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff"
+    }
+  });
+}
+
+function fail(status, code, details) {
+  throw new ApiError(status, code, details);
+}
+
+function cleanText(value, maxLength, required = false) {
+  if (typeof value !== "string") {
+    if (required) fail(422, "validation_error", { field: "text", issue: "required" });
+    return "";
+  }
+  const result = value.trim();
+  if (required && !result) fail(422, "validation_error", { field: "text", issue: "required" });
+  if (result.length > maxLength) fail(422, "validation_error", { field: "text", issue: "too_long", maxLength });
+  return result;
+}
+
+function isHttpsUrl(value, { optional = false, maxLength = 2048 } = {}) {
+  if (typeof value !== "string" || !value.trim()) return optional ? null : false;
+  const text = value.trim();
+  if (text.length > maxLength) return false;
+  try {
+    const url = new URL(text);
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password ? url.toString() : false;
+  } catch {
+    return false;
+  }
+}
+
+function slugify(value) {
+  const slug = String(value || "discovery")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return slug || "discovery";
+}
+
+function parseTag(value) {
+  const name = cleanText(value, 32, true);
+  const slug = slugify(name).slice(0, 32);
+  if (!slug) fail(422, "invalid_tag");
+  return { id: slug, slug, name };
+}
+
+async function readJson(request) {
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > MAX_JSON_BYTES) fail(413, "request_body_too_large");
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > MAX_JSON_BYTES) fail(413, "request_body_too_large");
+  try {
+    const value = JSON.parse(raw || "{}");
+    if (!value || typeof value !== "object" || Array.isArray(value)) fail(400, "invalid_json_object");
+    return value;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    fail(400, "invalid_json");
+  }
+}
+
+function parseJson(value, fallback) {
+  try { return JSON.parse(value); } catch { return fallback; }
+}
+
+function resultRows(result) {
+  return Array.isArray(result?.results) ? result.results : [];
+}
+
+async function requireDb(env) {
+  if (!env.DISCOVER_DB) fail(503, "database_unavailable");
+  return env.DISCOVER_DB;
+}
+
+async function sha256Hex(value) {
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+
+async function enforceRateLimit(db,request,scope,maxRequests,windowSeconds,actorId="") {
+  const address=request.headers.get("CF-Connecting-IP")||"unknown";
+  const keyHash=await sha256Hex(scope+"|"+address+"|"+actorId);
+  const bucketStart=Math.floor(Date.now()/(windowSeconds*1000))*windowSeconds;
+  const row=await db.prepare(`INSERT INTO discover_rate_limits(key_hash,bucket_start,hit_count)
+    VALUES (?,?,1)
+    ON CONFLICT(key_hash) DO UPDATE SET
+      bucket_start=excluded.bucket_start,
+      hit_count=CASE WHEN discover_rate_limits.bucket_start=excluded.bucket_start
+        THEN discover_rate_limits.hit_count+1 ELSE 1 END,
+      updated_at=CURRENT_TIMESTAMP
+    RETURNING hit_count`).bind(keyHash,bucketStart).first();
+  if(Number(row?.hit_count||0)>maxRequests)fail(429,"rate_limit_exceeded",{retryAfterSeconds:windowSeconds});
+}
+
+async function getDiscoverSetting(db,key,fallback={}) {
+  const row=await db.prepare("SELECT value_json FROM discover_settings WHERE setting_key=? LIMIT 1").bind(key).first();
+  return row?parseJson(row.value_json,fallback):fallback;
+}
+
+async function optionalDiscoverUser(request,env,db) {
+  if(!request.headers.get("authorization"))return null;
+  return requireDiscoverUser(request,env);
+}
+
+
+async function loadAssetJson(env, requestUrl, path) {
+  if (!env.ASSETS) fail(503, "asset_configuration_missing");
+  const assetUrl = new URL(path, requestUrl);
+  const assetResponse = await env.ASSETS.fetch(new Request(assetUrl));
+  if (!assetResponse.ok) fail(503, "discover_configuration_unavailable");
+  return assetResponse.json();
+}
+
+function publicDiscoverySelect() {
+  return `SELECT
+    d.id, d.slug, d.item_type, d.title, d.tagline, d.short_description,
+    d.language_code, d.pricing_model, d.price_amount_minor, d.price_currency,
+    d.country_code, d.published_at,
+    cp.handle AS creator_handle, cp.public_name AS creator_name,
+    (SELECT m.asset_url FROM discovery_media m
+      WHERE m.owner_type = 'discovery' AND m.owner_id = d.id
+        AND m.media_role IN ('cover','logo') AND m.moderation_status = 'approved'
+      ORDER BY CASE m.media_role WHEN 'cover' THEN 0 ELSE 1 END, m.position LIMIT 1) AS cover_url
+    FROM discoveries d
+    JOIN creator_profiles cp ON cp.id = d.creator_id
+    WHERE d.status = 'published' AND d.visibility = 'public'
+      AND cp.visibility = 'public'`;
+}
+
+async function listPublicDiscoveries(db, url) {
+  const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
+  const category = (url.searchParams.get("category") || "").trim().slice(0, 80);
+  const itemType = (url.searchParams.get("type") || "").trim();
+  const language = (url.searchParams.get("language") || "").trim();
+  const sort = url.searchParams.get("sort") || "newest";
+  const page = Math.max(1, Math.min(10000, Number(url.searchParams.get("page") || 1)));
+  const limit = Math.max(1, Math.min(40, Number(url.searchParams.get("limit") || 20)));
+  if (itemType && !ITEM_TYPES.has(itemType)) fail(400, "invalid_item_type");
+  if (language && !["en","pt","multi","other"].includes(language)) fail(400, "invalid_language");
+
+  let sql = publicDiscoverySelect();
+  const params = [];
+  if (itemType) { sql += " AND d.item_type = ?"; params.push(itemType); }
+  if (language) { sql += " AND d.language_code = ?"; params.push(language); }
+  if (category) {
+    sql += ` AND EXISTS (
+      SELECT 1 FROM discovery_categories dc
+      JOIN discover_categories c ON c.id = dc.category_id
+      WHERE dc.discovery_id = d.id AND c.slug = ? AND c.is_active = 1
+    )`;
+    params.push(category);
+  }
+  if (query) {
+    sql += " AND (d.title LIKE ? OR d.tagline LIKE ? OR d.short_description LIKE ?)";
+    const pattern = "%" + query.replace(/[\\%_]/g, "\\$&") + "%";
+    params.push(pattern, pattern, pattern);
+  }
+
+  let orderBy = "d.published_at DESC";
+  if (sort === "featured") orderBy = "d.is_featured DESC, COALESCE(d.featured_rank, 9999), d.published_at DESC";
+  else if (sort !== "newest") fail(400, "invalid_sort");
+  sql += " ORDER BY " + orderBy + " LIMIT ? OFFSET ?";
+  params.push(limit, (page - 1) * limit);
+
+  const rows = resultRows(await db.prepare(sql).bind(...params).all());
+  return { items: rows, page, limit, hasMore: rows.length === limit };
+}
+
+async function getPublicDiscovery(db, slug) {
+  const item = await db.prepare(
+    publicDiscoverySelect() + " AND d.slug = ? LIMIT 1"
+  ).bind(slug).first();
+  if (!item) return null;
+
+  const [categoriesResult, tagsResult, linksResult, mediaResult] = await Promise.all([
+    db.prepare(`SELECT c.id, c.slug, c.name_en, c.name_pt, dc.is_primary
+      FROM discovery_categories dc JOIN discover_categories c ON c.id = dc.category_id
+      WHERE dc.discovery_id = ? AND c.is_active = 1 ORDER BY dc.is_primary DESC, c.sort_order`).bind(item.id).all(),
+    db.prepare(`SELECT t.slug, t.name_en, t.name_pt FROM discovery_tags dt
+      JOIN discover_tags t ON t.id = dt.tag_id WHERE dt.discovery_id = ? ORDER BY t.name_en`).bind(item.id).all(),
+    db.prepare("SELECT link_type, label, url, position FROM discovery_links WHERE discovery_id = ? ORDER BY position").bind(item.id).all(),
+    db.prepare(`SELECT media_role, asset_url, alt_text, position FROM discovery_media
+      WHERE owner_type = 'discovery' AND owner_id = ? AND moderation_status = 'approved'
+      ORDER BY position`).bind(item.id).all()
+  ]);
+
+  const details = await db.prepare(
+    "SELECT details_json, seo_title, seo_description FROM discoveries WHERE id = ?"
+  ).bind(item.id).first();
+  return {
+    ...item,
+    details: parseJson(details?.details_json, {}),
+    seo: { title: details?.seo_title || item.title, description: details?.seo_description || item.short_description },
+    categories: resultRows(categoriesResult),
+    tags: resultRows(tagsResult),
+    links: resultRows(linksResult),
+    media: resultRows(mediaResult)
+  };
+}
+
+async function listPublicCreators(db, url) {
+  const limit = Math.max(1, Math.min(40, Number(url.searchParams.get("limit") || 20)));
+  const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
+  let sql = `SELECT cp.handle, cp.public_name, cp.account_kind, cp.headline, cp.biography,
+      cp.avatar_url, cp.website_url, cp.country_code, cp.social_links_json, cp.verification_status,
+      (SELECT COUNT(*) FROM discoveries d WHERE d.creator_id = cp.id AND d.status = 'published' AND d.visibility = 'public') AS published_count
+    FROM creator_profiles cp WHERE cp.visibility = 'public'`;
+  const params = [];
+  if (query) {
+    sql += " AND (cp.public_name LIKE ? OR cp.handle LIKE ? OR cp.headline LIKE ?)";
+    const p = "%" + query.replace(/[\\%_]/g, "\\$&") + "%";
+    params.push(p, p, p);
+  }
+  sql += " ORDER BY published_count DESC, cp.public_name COLLATE NOCASE LIMIT ?";
+  params.push(limit);
+  const rows = resultRows(await db.prepare(sql).bind(...params).all());
+  return rows.map(row => ({ ...row, social_links: parseJson(row.social_links_json, {}) , social_links_json: undefined }));
+}
+
+async function getPublicCreator(db, handle) {
+  const creator = await db.prepare(`SELECT cp.handle, cp.public_name, cp.account_kind, cp.headline,
+      cp.biography, cp.avatar_url, cp.website_url, cp.country_code, cp.region,
+      cp.social_links_json, cp.expertise_json, cp.profile_language, cp.verification_status,
+      cp.created_at
+    FROM creator_profiles cp WHERE cp.handle = ? AND cp.visibility = 'public' LIMIT 1`).bind(handle).first();
+  if (!creator) return null;
+  const items = await listCreatorDiscoveries(db, creator.handle, 12);
+  return {
+    ...creator,
+    social_links: parseJson(creator.social_links_json, {}),
+    expertise: parseJson(creator.expertise_json, []),
+    discoveries: items
+  };
+}
+
+async function listCreatorDiscoveries(db, handle, limit = 20) {
+  const sql = publicDiscoverySelect() + " AND cp.handle = ? ORDER BY d.published_at DESC LIMIT ?";
+  return resultRows(await db.prepare(sql).bind(handle, limit).all());
+}
+
+function validateSocialLinks(value) {
+  if (value === undefined) return "{}";
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail(422, "invalid_social_links");
+  const allowed = new Set(["website","instagram","facebook","youtube","tiktok","github","linkedin","x","soundcloud","behance","dribbble"]);
+  const result = {};
+  for (const [key, rawUrl] of Object.entries(value)) {
+    if (!allowed.has(key)) continue;
+    const url = isHttpsUrl(rawUrl, { optional: true });
+    if (url === false) fail(422, "invalid_social_link", { key });
+    if (url) result[key] = url;
+  }
+  return JSON.stringify(result);
+}
+
+function profileInput(body, existing = null) {
+  const publicName = cleanText(body.public_name ?? existing?.public_name ?? "", 80, true);
+  const accountKind = body.account_kind ?? existing?.account_kind ?? "person";
+  if (!["person","team","business","studio","organization"].includes(accountKind)) fail(422, "invalid_account_kind");
+  const headline = cleanText(body.headline ?? existing?.headline ?? "", 120);
+  const biography = cleanText(body.biography ?? existing?.biography ?? "", 2400);
+  const websiteUrl = body.website_url === undefined
+    ? (existing?.website_url || null)
+    : isHttpsUrl(body.website_url, { optional: true });
+  if (websiteUrl === false) fail(422, "invalid_website_url");
+  const avatarUrl = body.avatar_url === undefined
+    ? (existing?.avatar_url || null)
+    : isHttpsUrl(body.avatar_url, { optional: true });
+  if (avatarUrl === false) fail(422, "invalid_avatar_url");
+  const countryCode = body.country_code === undefined
+    ? (existing?.country_code || null)
+    : (body.country_code ? String(body.country_code).toUpperCase() : null);
+  if (countryCode && !/^[A-Z]{2}$/.test(countryCode)) fail(422, "invalid_country_code");
+  const region = cleanText(body.region ?? existing?.region ?? "", 80);
+  const profileLanguage = body.profile_language ?? existing?.profile_language ?? "en";
+  if (!["en","pt"].includes(profileLanguage)) fail(422, "invalid_profile_language");
+  const visibility = body.visibility ?? existing?.visibility ?? "public";
+  if (!["public","private"].includes(visibility)) fail(422, "invalid_visibility");
+  const expertise = body.expertise ?? parseJson(existing?.expertise_json, []);
+  if (!Array.isArray(expertise) || expertise.length > 8 || expertise.some(item => typeof item !== "string" || item.length > 40)) {
+    fail(422, "invalid_expertise");
+  }
+  return {
+    publicName, accountKind, headline, biography, websiteUrl, avatarUrl,
+    countryCode, region, profileLanguage, visibility,
+    socialLinksJson: validateSocialLinks(body.social_links ?? (existing ? parseJson(existing.social_links_json, {}) : undefined)),
+    expertiseJson: JSON.stringify(expertise.map(item => item.trim()).filter(Boolean))
+  };
+}
+
+async function getCurrentProfile(db, userId) {
+  return db.prepare("SELECT * FROM creator_profiles WHERE user_id = ? LIMIT 1").bind(userId).first();
+}
+
+async function createCreatorProfile(db, user, body) {
+  const current = await getCurrentProfile(db, user.id);
+  if (current) fail(409, "creator_profile_already_exists");
+  const handle = String(body.handle || "").trim().toLowerCase();
+  if (!HANDLE_PATTERN.test(handle)) fail(422, "invalid_handle", { rule: "3-30 characters; lowercase letters, numbers and hyphens" });
+  const profile = profileInput(body);
+  const id = user.id;
+  try {
+    await db.prepare(`INSERT INTO creator_profiles
+      (id,user_id,handle,account_kind,public_name,headline,biography,avatar_url,website_url,country_code,region,
+       social_links_json,expertise_json,profile_language,visibility)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(id,user.id,handle,profile.accountKind,profile.publicName,profile.headline,profile.biography,
+        profile.avatarUrl,profile.websiteUrl,profile.countryCode,profile.region,profile.socialLinksJson,
+        profile.expertiseJson,profile.profileLanguage,profile.visibility).run();
+  } catch {
+    fail(409, "creator_handle_unavailable");
+  }
+  return getCurrentProfile(db, user.id);
+}
+
+async function updateCreatorProfile(db, user, body) {
+  const existing = await getCurrentProfile(db, user.id);
+  if (!existing) fail(404, "creator_profile_not_found");
+  if (body.handle !== undefined) {
+    const handle = String(body.handle || "").trim().toLowerCase();
+    if (!HANDLE_PATTERN.test(handle)) fail(422, "invalid_handle");
+    try {
+      await db.prepare("UPDATE creator_profiles SET handle = ? WHERE user_id = ?").bind(handle,user.id).run();
+    } catch {
+      fail(409, "creator_handle_unavailable");
+    }
+  }
+  const profile = profileInput(body, existing);
+  await db.prepare(`UPDATE creator_profiles SET
+    account_kind=?, public_name=?, headline=?, biography=?, avatar_url=?, website_url=?,
+    country_code=?, region=?, social_links_json=?, expertise_json=?, profile_language=?,
+    visibility=?, updated_at=CURRENT_TIMESTAMP
+    WHERE user_id=?`)
+    .bind(profile.accountKind,profile.publicName,profile.headline,profile.biography,profile.avatarUrl,
+      profile.websiteUrl,profile.countryCode,profile.region,profile.socialLinksJson,profile.expertiseJson,
+      profile.profileLanguage,profile.visibility,user.id).run();
+  return getCurrentProfile(db, user.id);
+}
+
+async function ensureCreator(db, userId) {
+  const profile = await getCurrentProfile(db, userId);
+  if (!profile) fail(409, "creator_profile_required");
+  return profile;
+}
+
+async function createDiscoveryDraft(db, user, body) {
+  const creator = await ensureCreator(db, user.id);
+  const itemType = body.item_type || "other";
+  if (!ITEM_TYPES.has(itemType)) fail(422, "invalid_item_type");
+  const title = cleanText(body.title || "Untitled discovery", 80, true);
+  const tagline = cleanText(body.tagline || "Draft", 100, true);
+  const shortDescription = cleanText(body.short_description || "Draft in progress", 280, true);
+  const description = cleanText(body.description_markdown || "", 8000);
+  const primaryUrl = isHttpsUrl(body.primary_url, { optional: true });
+  if (primaryUrl === false) fail(422, "invalid_primary_url");
+  const language = body.language_code || "en";
+  if (!["en","pt","multi","other"].includes(language)) fail(422, "invalid_language");
+  const pricingModel = body.pricing_model || "not_applicable";
+  if (!PRICING_MODELS.has(pricingModel)) fail(422, "invalid_pricing_model");
+  const price = body.price_amount_minor === undefined || body.price_amount_minor === null || body.price_amount_minor === ""
+    ? null : Number(body.price_amount_minor);
+  if (price !== null && (!Number.isSafeInteger(price) || price < 0)) fail(422, "invalid_price");
+  const currency = body.price_currency ? String(body.price_currency).toUpperCase() : null;
+  if (currency && !/^[A-Z]{3}$/.test(currency)) fail(422, "invalid_currency");
+  const id = crypto.randomUUID();
+  const slug = slugify(title) + "-" + id.slice(0,8);
+  await db.prepare(`INSERT INTO discoveries
+    (id,creator_id,slug,item_type,title,tagline,short_description,description_markdown,
+     primary_url,language_code,pricing_model,price_amount_minor,price_currency,status,visibility)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'draft','private')`)
+    .bind(id,creator.id,slug,itemType,title,tagline,shortDescription,description,
+      primaryUrl,language,pricingModel,price,currency).run();
+  return db.prepare("SELECT id,slug,item_type,title,tagline,short_description,status,created_at,updated_at FROM discoveries WHERE id = ?").bind(id).first();
+}
+
+async function getOwnedDiscovery(db,user,id) {
+  const creator=await ensureCreator(db,user.id);
+  const item=await db.prepare("SELECT * FROM discoveries WHERE id=? AND creator_id=? LIMIT 1").bind(id,creator.id).first();
+  if(!item)return null;
+  const [categories,tags,media,links,history]=await Promise.all([
+    db.prepare("SELECT category_id AS id,is_primary FROM discovery_categories WHERE discovery_id=? ORDER BY is_primary DESC").bind(id).all(),
+    db.prepare("SELECT t.slug,t.name_en FROM discovery_tags dt JOIN discover_tags t ON t.id=dt.tag_id WHERE dt.discovery_id=?").bind(id).all(),
+    db.prepare("SELECT id,media_role AS role,source_type,asset_url AS url,storage_file_id AS file_id,mime_type,byte_size,alt_text,position FROM discovery_media WHERE owner_type='discovery' AND owner_id=? ORDER BY position").bind(id).all(),
+    db.prepare("SELECT link_type AS type,label,url,position FROM discovery_links WHERE discovery_id=? ORDER BY position").bind(id).all(),
+    db.prepare("SELECT decision,from_status,to_status,creator_message,created_at FROM moderation_events WHERE discovery_id=? AND creator_message<>'' ORDER BY created_at DESC LIMIT 10").bind(id).all()
+  ]);
+  return {...item,details:parseJson(item.details_json,{}),categories:resultRows(categories),tags:resultRows(tags),media:resultRows(media),links:resultRows(links),moderation_history:resultRows(history)};
+}
+
+async function updateDiscoveryDraft(db, user, id, body) {
+  const creator = await ensureCreator(db, user.id);
+  const current = await db.prepare("SELECT * FROM discoveries WHERE id = ? AND creator_id = ? LIMIT 1").bind(id,creator.id).first();
+  if (!current) fail(404, "discovery_not_found");
+  if (!["draft","changes_requested"].includes(current.status)) fail(409, "discovery_not_editable");
+
+  const itemType = body.item_type ?? current.item_type;
+  if (!ITEM_TYPES.has(itemType)) fail(422, "invalid_item_type");
+  const title = body.title === undefined ? current.title : cleanText(body.title,80,true);
+  const tagline = body.tagline === undefined ? current.tagline : cleanText(body.tagline,100,true);
+  const shortDescription = body.short_description === undefined ? current.short_description : cleanText(body.short_description,280,true);
+  const description = body.description_markdown === undefined ? current.description_markdown : cleanText(body.description_markdown,8000);
+  const primaryUrl = body.primary_url === undefined ? current.primary_url : isHttpsUrl(body.primary_url,{optional:true});
+  if (primaryUrl === false) fail(422, "invalid_primary_url");
+  const language = body.language_code ?? current.language_code;
+  if (!["en","pt","multi","other"].includes(language)) fail(422, "invalid_language");
+  const pricingModel = body.pricing_model ?? current.pricing_model;
+  if (!PRICING_MODELS.has(pricingModel)) fail(422, "invalid_pricing_model");
+  const price = body.price_amount_minor === undefined ? current.price_amount_minor :
+    (body.price_amount_minor === null || body.price_amount_minor === "" ? null : Number(body.price_amount_minor));
+  if (price !== null && (!Number.isSafeInteger(price) || price < 0)) fail(422, "invalid_price");
+  const currency = body.price_currency === undefined ? current.price_currency :
+    (body.price_currency ? String(body.price_currency).toUpperCase() : null);
+  if (currency && !/^[A-Z]{3}$/.test(currency)) fail(422, "invalid_currency");
+  const details = body.details === undefined ? parseJson(current.details_json,{}) : body.details;
+  if (!details || typeof details !== "object" || Array.isArray(details)) fail(422, "invalid_details");
+  const countryCode = body.country_code === undefined ? current.country_code :
+    (body.country_code ? String(body.country_code).toUpperCase() : null);
+  if (countryCode && !/^[A-Z]{2}$/.test(countryCode)) fail(422, "invalid_country_code");
+
+  await db.prepare(`UPDATE discoveries SET
+    item_type=?, title=?, tagline=?, short_description=?, description_markdown=?,
+    primary_url=?, language_code=?, pricing_model=?, price_amount_minor=?, price_currency=?,
+    country_code=?, details_json=?, updated_at=CURRENT_TIMESTAMP
+    WHERE id=? AND creator_id=?`)
+    .bind(itemType,title,tagline,shortDescription,description,primaryUrl,language,
+      pricingModel,price,currency,countryCode,JSON.stringify(details),id,creator.id).run();
+
+  if (Array.isArray(body.categories)) await replaceCategories(db,id,body.categories);
+  if (Array.isArray(body.tags)) await replaceTags(db,id,body.tags);
+  if (Array.isArray(body.media)) await replaceMedia(db,id,body.media,body.replace_cover===true);
+  if (Array.isArray(body.links)) await replaceLinks(db,id,body.links);
+
+  return db.prepare("SELECT id,slug,item_type,title,tagline,short_description,status,updated_at FROM discoveries WHERE id = ?").bind(id).first();
+}
+
+async function replaceCategories(db, discoveryId, input) {
+  if (input.length < 1 || input.length > 4) fail(422, "invalid_category_count");
+  const normalized = input.map((item,index) => typeof item === "string"
+    ? { id:item, is_primary:index===0 }
+    : { id:String(item.id || ""), is_primary:Boolean(item.is_primary) });
+  const ids = [...new Set(normalized.map(item=>item.id))];
+  if (ids.length !== normalized.length) fail(422, "duplicate_category");
+  if (normalized.filter(item=>item.is_primary).length !== 1) fail(422, "exactly_one_primary_category_required");
+  const placeholders = ids.map(()=>"?").join(",");
+  const found = resultRows(await db.prepare(
+    "SELECT id FROM discover_categories WHERE is_active = 1 AND id IN ("+placeholders+")"
+  ).bind(...ids).all()).map(row=>row.id);
+  if (found.length !== ids.length) fail(422, "unknown_category");
+  const statements = [
+    db.prepare("DELETE FROM discovery_categories WHERE discovery_id = ?").bind(discoveryId),
+    ...normalized.map(item=>db.prepare("INSERT INTO discovery_categories(discovery_id,category_id,is_primary) VALUES (?,?,?)")
+      .bind(discoveryId,item.id,item.is_primary?1:0))
+  ];
+  await db.batch(statements);
+}
+
+async function replaceTags(db, discoveryId, input) {
+  if (input.length > 5) fail(422, "too_many_tags");
+  const tags = [...new Map(input.map(parseTag).map(tag=>[tag.slug,tag])).values()];
+  const statements = [
+    db.prepare("DELETE FROM discovery_tags WHERE discovery_id = ?").bind(discoveryId),
+    ...tags.map(tag=>db.prepare("INSERT OR IGNORE INTO discover_tags(id,slug,name_en,name_pt) VALUES (?,?,?,?)")
+      .bind(tag.id,tag.slug,tag.name,tag.name)),
+    ...tags.map(tag=>db.prepare("INSERT INTO discovery_tags(discovery_id,tag_id) VALUES (?,?)")
+      .bind(discoveryId,tag.id))
+  ];
+  await db.batch(statements);
+}
+
+async function replaceMedia(db, discoveryId, input, replaceCover = false) {
+  if (input.length > 8) fail(422, "too_many_images");
+  const media = input.map((item,index)=>{
+    const role = item.role || (index===0?"cover":"gallery");
+    if (!MEDIA_ROLES.has(role)) fail(422, "invalid_media_role");
+    const url = isHttpsUrl(item.url);
+    if (!url) fail(422, "invalid_media_url");
+    const altText = cleanText(item.alt_text || "", 240);
+    return { id:crypto.randomUUID(), role, url, altText, position:index };
+  });
+  if (replaceCover && !media.some(item=>item.role==="cover"||item.role==="logo")) fail(422, "cover_image_required");
+  const stored = await db.prepare(`SELECT COUNT(*) AS total FROM discovery_media
+    WHERE owner_type='discovery' AND owner_id=? AND source_type='imagekit'
+      AND (?=0 OR media_role NOT IN ('cover','logo'))`)
+    .bind(discoveryId,replaceCover?1:0).first();
+  if (media.length + Number(stored?.total||0) > 8) fail(422, "too_many_images");
+  const deleteSql = replaceCover
+    ? "DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND (source_type='external_url' OR media_role IN ('cover','logo'))"
+    : "DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND source_type='external_url'";
+  const statements = [
+    db.prepare(deleteSql).bind(discoveryId),
+    ...media.map(item=>db.prepare(`INSERT INTO discovery_media
+      (id,owner_type,owner_id,media_role,source_type,asset_url,alt_text,position,moderation_status)
+      VALUES (?,'discovery',? ,?,'external_url',?,?,?,'pending')`)
+      .bind(item.id,discoveryId,item.role,item.url,item.altText,item.position))
+  ];
+  await db.batch(statements);
+}
+
+async function replaceLinks(db, discoveryId, input) {
+  if (input.length > 10) fail(422, "too_many_links");
+  const links = input.map((item,index)=>{
+    const type = item.type || "other";
+    if (!LINK_TYPES.has(type)) fail(422, "invalid_link_type");
+    const label = cleanText(item.label || type, 80, true);
+    const url = isHttpsUrl(item.url);
+    if (!url) fail(422, "invalid_link_url");
+    return { id:crypto.randomUUID(), type, label, url, position:index };
+  });
+  const statements = [
+    db.prepare("DELETE FROM discovery_links WHERE discovery_id=?").bind(discoveryId),
+    ...links.map(item=>db.prepare("INSERT INTO discovery_links(id,discovery_id,link_type,label,url,position) VALUES (?,?,?,?,?,?)")
+      .bind(item.id,discoveryId,item.type,item.label,item.url,item.position))
+  ];
+  await db.batch(statements);
+}
+
+function hasRequiredValue(value, type) {
+  if (type === "checkbox") return value === true;
+  if (["multi-select","link-list","text-list","url-list","key-value-list"].includes(type)) {
+    return Array.isArray(value) && value.length > 0;
+  }
+  if (type === "number") return Number.isFinite(Number(value));
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function validateSchemaField(field,value) {
+  if (field.required && !hasRequiredValue(value,field.type)) return "required";
+  if (value === undefined || value === null || value === "") return null;
+  if (field.type === "select" && Array.isArray(field.options) && !field.options.includes(value)) return "invalid_option";
+  if (field.type === "multi-select") {
+    if (!Array.isArray(value)) return "expected_list";
+    if (field.required && value.length < 1) return "required";
+    if (value.length > 20) return "too_many_values";
+    if (Array.isArray(field.options) && value.some(item => !field.options.includes(item))) return "invalid_option";
+  }
+  if (field.type === "url") {
+    if (!isHttpsUrl(value)) return "invalid_https_url";
+  }
+  if (field.type === "url-list") {
+    if (!Array.isArray(value) || value.length > 20) return "invalid_url_list";
+    if (value.some(item => !isHttpsUrl(item))) return "invalid_https_url";
+  }
+  if (field.type === "number") {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "invalid_number";
+    if (field.min !== undefined && number < field.min) return "below_minimum";
+    if (field.max !== undefined && number > field.max) return "above_maximum";
+  }
+  if (["text-list","link-list","key-value-list"].includes(field.type)) {
+    if (!Array.isArray(value)) return "expected_list";
+    if (value.length > 20) return "too_many_values";
+    if (field.type === "link-list" && Array.isArray(field.options) && value.some(item => !field.options.includes(item))) return "invalid_option";
+  }
+  if (typeof value === "string" && field.maxLength && value.length > field.maxLength) return "too_long";
+  return null;
+}
+
+async function submitDiscovery(db, env, request, user, id, body) {
+  const creator = await ensureCreator(db,user.id);
+  await enforceRateLimit(db,request,"creator-submit",10,86400,user.id);
+  const submissionSettings=await getDiscoverSetting(db,"site.submissions",{accepting_submissions:true,max_discoveries_per_creator_per_day:10});
+  if(submissionSettings.accepting_submissions===false)fail(403,"submissions_closed");
+  const dailyLimit=Math.max(1,Math.min(50,Number(submissionSettings.max_discoveries_per_creator_per_day)||10));
+  const dailyCount=await db.prepare("SELECT COUNT(*) AS total FROM discoveries WHERE creator_id=? AND submitted_at>=datetime('now','-1 day')").bind(creator.id).first();
+  if(Number(dailyCount?.total||0)>=dailyLimit)fail(429,"creator_daily_submission_limit",{maxPerDay:dailyLimit});
+  const item = await db.prepare("SELECT * FROM discoveries WHERE id=? AND creator_id=? LIMIT 1").bind(id,creator.id).first();
+  if (!item) fail(404,"discovery_not_found");
+  if (!["draft","changes_requested"].includes(item.status)) fail(409,"discovery_not_submittable");
+  const errors = [];
+  if (item.title.length < 3) errors.push({field:"title",issue:"too_short"});
+  if (item.tagline.length < 5) errors.push({field:"tagline",issue:"too_short"});
+  if (item.short_description.length < 20) errors.push({field:"short_description",issue:"too_short"});
+  if (item.description_markdown.length < 80) errors.push({field:"description_markdown",issue:"too_short"});
+  if (!isHttpsUrl(item.primary_url)) errors.push({field:"primary_url",issue:"valid_https_url_required"});
+  const categoryCount = await db.prepare("SELECT COUNT(*) AS total FROM discovery_categories WHERE discovery_id=?").bind(id).first();
+  const tagCount = await db.prepare("SELECT COUNT(*) AS total FROM discovery_tags WHERE discovery_id=?").bind(id).first();
+  const coverCount = await db.prepare("SELECT COUNT(*) AS total FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role IN ('cover','logo')").bind(id).first();
+  if (!categoryCount?.total) errors.push({field:"categories",issue:"required"});
+  if (!tagCount?.total) errors.push({field:"tags",issue:"required"});
+  if (!coverCount?.total) errors.push({field:"cover",issue:"required"});
+  if (body.rights_confirmed !== true) errors.push({field:"creator_rights_confirmation",issue:"required"});
+
+  const formSchemas = await loadAssetJson(env,new URL(request.url),"/data/discover/form-schemas.json");
+  const typeSchema = formSchemas.types?.[item.item_type];
+  if (!typeSchema) errors.push({field:"item_type",issue:"missing_form_schema"});
+  else {
+    const details = parseJson(item.details_json,{});
+    for (const section of typeSchema.sections || []) {
+      for (const field of section.fields || []) {
+        const issue=validateSchemaField(field,details[field.key]);
+        if (issue) errors.push({field:field.key,issue});
+      }
+    }
+  }
+  if (errors.length) fail(422,"submission_incomplete",{errors});
+
+  await db.prepare(`UPDATE discoveries SET status='pending_review', visibility='private',
+    submitted_at=CURRENT_TIMESTAMP, rights_confirmed_at=CURRENT_TIMESTAMP,
+    rights_declaration_version='2026-12-02-v1', updated_at=CURRENT_TIMESTAMP
+    WHERE id=?`).bind(id).run();
+  await db.prepare(`INSERT INTO moderation_events
+    (id,discovery_id,actor_user_id,from_status,to_status,decision,creator_message)
+    VALUES (?,?,? ,?,'pending_review','submit','')`)
+    .bind(crypto.randomUUID(),id,user.id,item.status).run();
+  return { id, slug:item.slug, status:"pending_review" };
+}
+
+async function adminMembership(db,userId) {
+  return db.prepare(`SELECT role, permissions_json FROM admin_memberships
+    WHERE user_id=? AND is_active=1 LIMIT 1`).bind(userId).first();
+}
+
+function canModerate(role, decision) {
+  if (role === "owner" || role === "administrator") return true;
+  if (role === "moderator") return ["request_changes","approve","publish","reject","archive","remove"].includes(decision);
+  if (role === "editor") return ["approve","publish","archive"].includes(decision);
+  return false;
+}
+
+async function requireAdmin(db,user) {
+  const membership = await adminMembership(db,user.id);
+  if (!membership) fail(403,"admin_access_required");
+  return membership;
+}
+
+async function getAdminOverview(db) {
+  const [pending, published, creators, reports, rights] = await Promise.all([
+    db.prepare("SELECT COUNT(*) AS total FROM discoveries WHERE status='pending_review'").first(),
+    db.prepare("SELECT COUNT(*) AS total FROM discoveries WHERE status='published'").first(),
+    db.prepare("SELECT COUNT(*) AS total FROM creator_profiles").first(),
+    db.prepare("SELECT COUNT(*) AS total FROM content_reports WHERE status IN ('open','in_review')").first(),
+    db.prepare("SELECT COUNT(*) AS total FROM rights_requests WHERE status IN ('received','reviewing','more_information')").first()
+  ]);
+  return {
+    pendingReview: pending?.total || 0,
+    publishedDiscoveries: published?.total || 0,
+    creators: creators?.total || 0,
+    openReports: reports?.total || 0,
+    openRightsRequests: rights?.total || 0
+  };
+}
+
+async function getReviewQueue(db,url) {
+  const page = Math.max(1,Math.min(10000,Number(url.searchParams.get("page")||1)));
+  const limit = Math.max(1,Math.min(50,Number(url.searchParams.get("limit")||20)));
+  const result = await db.prepare(`SELECT d.id,d.slug,d.item_type,d.title,d.tagline,d.short_description,
+      d.submitted_at,d.created_at,cp.handle AS creator_handle,cp.public_name AS creator_name,
+      (SELECT m.asset_url FROM discovery_media m WHERE m.owner_type='discovery' AND m.owner_id=d.id
+       AND m.media_role IN ('cover','logo') ORDER BY m.position LIMIT 1) AS cover_url
+    FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id
+    WHERE d.status='pending_review'
+    ORDER BY d.submitted_at ASC LIMIT ? OFFSET ?`)
+    .bind(limit,(page-1)*limit).all();
+  return {items:resultRows(result),page,limit};
+}
+
+async function decideDiscovery(db,user,membership,id,body) {
+  const decision = body.decision;
+  if (!["request_changes","approve","publish","reject","archive","remove"].includes(decision)) fail(400,"invalid_moderation_decision");
+  if (!canModerate(membership.role,decision)) fail(403,"permission_denied");
+  const item = await db.prepare("SELECT id,status FROM discoveries WHERE id=? LIMIT 1").bind(id).first();
+  if (!item) fail(404,"discovery_not_found");
+  const creatorMessage = cleanText(body.creator_message || "",1000);
+  const internalNote = cleanText(body.internal_note || "",2000);
+  if (["request_changes","reject","remove"].includes(decision) && !creatorMessage) fail(422,"creator_message_required");
+
+  const transitions = {
+    request_changes: ["pending_review","approved"],
+    approve: ["pending_review"],
+    publish: ["approved"],
+    reject: ["pending_review","changes_requested"],
+    archive: ["published","approved"],
+    remove: ["pending_review","changes_requested","approved","published","archived"]
+  };
+  if (!transitions[decision].includes(item.status)) fail(409,"invalid_status_transition",{from:item.status,decision});
+  const nextStatus = {
+    request_changes:"changes_requested", approve:"approved", publish:"published",
+    reject:"rejected", archive:"archived", remove:"removed"
+  }[decision];
+
+  const statements = [
+    db.prepare(`UPDATE discoveries SET status=?, reviewed_by=?, reviewed_at=CURRENT_TIMESTAMP,
+      published_at=CASE WHEN ?='published' THEN COALESCE(published_at,CURRENT_TIMESTAMP) ELSE published_at END,
+      removed_at=CASE WHEN ?='removed' THEN CURRENT_TIMESTAMP ELSE removed_at END,
+      removal_reason=CASE WHEN ?='removed' THEN ? ELSE removal_reason END,
+      visibility=CASE WHEN ? IN ('published','archived') THEN 'public' ELSE 'private' END,
+      is_featured=CASE WHEN ? IN ('removed','archived') THEN 0 ELSE is_featured END,
+      updated_at=CURRENT_TIMESTAMP WHERE id=?`)
+      .bind(nextStatus,user.id,nextStatus,nextStatus,nextStatus,creatorMessage,nextStatus,nextStatus,id),
+    db.prepare(`INSERT INTO moderation_events
+      (id,discovery_id,actor_user_id,from_status,to_status,decision,creator_message,internal_note)
+      VALUES (?,?,?,?,?,?,?,?)`)
+      .bind(crypto.randomUUID(),id,user.id,item.status,nextStatus,decision,creatorMessage,internalNote),
+    db.prepare(`INSERT INTO admin_audit_log
+      (id,actor_user_id,action,target_type,target_id,outcome,metadata_json)
+      VALUES (?,?,?,'discovery',?,'success',?)`)
+      .bind(crypto.randomUUID(),user.id,"discover."+decision,id,JSON.stringify({from:item.status,to:nextStatus}))
+  ];
+  if (decision === "publish") {
+    statements.push(db.prepare(`UPDATE discovery_media SET moderation_status='approved'
+      WHERE owner_type='discovery' AND owner_id=? AND moderation_status='pending'`).bind(id));
+  }
+  await db.batch(statements);
+  return {id,status:nextStatus};
+}
+
+async function handlePublicRoutes(request,env,url,db,path) {
+  if (request.method === "POST" && path === "/public/rights-requests") {
+    await enforceRateLimit(db,request,"rights-request",2,86400);
+    const body=await readJson(request);
+    const name=cleanText(body.claimant_name,120,true);
+    const email=cleanText(body.claimant_email,254,true).toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(422,"invalid_claimant_email");
+    const claimType=body.claim_type;
+    if(!["copyright","trademark","privacy","other"].includes(claimType))fail(422,"invalid_claim_type");
+    const targetUrl=isHttpsUrl(body.target_url);
+    if(!targetUrl)fail(422,"invalid_target_url");
+    const description=cleanText(body.description,4000,true);
+    const evidence=Array.isArray(body.evidence_urls)?body.evidence_urls.slice(0,10):[];
+    if(evidence.some(value=>!isHttpsUrl(value)))fail(422,"invalid_evidence_url");
+    const requestId=crypto.randomUUID();
+    await db.prepare(`INSERT INTO rights_requests
+      (id,claimant_name,claimant_email,claim_type,target_url,description,evidence_urls_json)
+      VALUES (?,?,?,?,?,?,?)`)
+      .bind(requestId,name,email,claimType,targetUrl,description,JSON.stringify(evidence)).run();
+    return response({request:{id:requestId,status:"received"}},201);
+  }
+  const publicReportMatch=path.match(/^\/public\/discoveries\/([a-z0-9-]+)\/report$/);
+  if(request.method==="POST"&&publicReportMatch) {
+    await enforceRateLimit(db,request,"content-report",5,3600);
+    const item=await db.prepare("SELECT id FROM discoveries WHERE slug=? AND status='published' AND visibility='public' LIMIT 1")
+      .bind(publicReportMatch[1]).first();
+    if(!item)fail(404,"discovery_not_found");
+    const body=await readJson(request);
+    const allowed=["spam","misleading","impersonation","harmful","copyright","broken_link","privacy","other"];
+    if(!allowed.includes(body.reason))fail(422,"invalid_report_reason");
+    const details=cleanText(body.details||"",1200);
+    const reporter=await optionalDiscoverUser(request,env,db);
+    const reportId=crypto.randomUUID();
+    await db.prepare(`INSERT INTO content_reports
+      (id,reporter_user_id,target_type,target_id,reason,details)
+      VALUES (?,?,'discovery',?,?,?)`)
+      .bind(reportId,reporter?.id||null,item.id,body.reason,details).run();
+    return response({report:{id:reportId,status:"open"}},201);
+  }
+
+  if (request.method === "GET" && path === "/public/categories") {
+    const result = await db.prepare(`SELECT id,slug,name_en,name_pt,description_en,description_pt,icon,sort_order
+      FROM discover_categories WHERE is_active=1 ORDER BY sort_order,name_en`).all();
+    return response({categories:resultRows(result)});
+  }
+  if (request.method === "GET" && path === "/public/discoveries") {
+    return response(await listPublicDiscoveries(db,url));
+  }
+  const discoveryMatch = path.match(/^\/public\/discoveries\/([a-z0-9-]+)$/);
+  if (request.method === "GET" && discoveryMatch) {
+    const discovery = await getPublicDiscovery(db,discoveryMatch[1]);
+    return discovery ? response({discovery}) : response({error:"discovery_not_found"},404);
+  }
+  if (request.method === "GET" && path === "/public/creators") {
+    return response({creators:await listPublicCreators(db,url)});
+  }
+  const creatorMatch = path.match(/^\/public\/creators\/([a-z0-9-]+)$/);
+  if (request.method === "GET" && creatorMatch) {
+    const creator = await getPublicCreator(db,creatorMatch[1]);
+    return creator ? response({creator}) : response({error:"creator_not_found"},404);
+  }
+  return null;
+}
+
+async function handleCreatorRoutes(request,env,url,db,path) {
+  const user = await requireDiscoverUser(request,env);
+  if (request.method === "GET" && path === "/me") {
+    const profile = await getCurrentProfile(db,user.id);
+    return response({account:{id:user.id,email:user.email,email_verified:Boolean(user.email_verified),display_name:user.display_name},creator_profile:profile});
+  }
+  if (request.method === "GET" && path === "/me/creator-profile") {
+    const profile = await getCurrentProfile(db,user.id);
+    return profile ? response({creator_profile:profile}) : response({error:"creator_profile_not_found"},404);
+  }
+  if (request.method === "POST" && path === "/me/creator-profile") {
+    return response({creator_profile:await createCreatorProfile(db,user,await readJson(request))},201);
+  }
+  if (request.method === "PATCH" && path === "/me/creator-profile") {
+    return response({creator_profile:await updateCreatorProfile(db,user,await readJson(request))});
+  }
+  if (request.method === "GET" && path === "/me/discoveries") {
+    const creator = await ensureCreator(db,user.id);
+    const result = await db.prepare(`SELECT id,slug,item_type,title,tagline,short_description,status,
+      submitted_at,published_at,created_at,updated_at
+      FROM discoveries WHERE creator_id=? AND status<>'removed' ORDER BY updated_at DESC LIMIT 100`)
+      .bind(creator.id).all();
+    return response({discoveries:resultRows(result)});
+  }
+  if (request.method === "POST" && path === "/me/discoveries") {
+    return response({discovery:await createDiscoveryDraft(db,user,await readJson(request))},201);
+  }
+
+  const itemMatch = path.match(/^\/me\/discoveries\/([a-f0-9-]+)$/i);
+  if (request.method === "GET" && itemMatch) {
+    const discovery=await getOwnedDiscovery(db,user,itemMatch[1]);
+    return discovery ? response({discovery}) : response({error:"discovery_not_found"},404);
+  }
+  if (request.method === "PATCH" && itemMatch) {
+    return response({discovery:await updateDiscoveryDraft(db,user,itemMatch[1],await readJson(request))});
+  }
+  const submitMatch = path.match(/^\/me\/discoveries\/([a-f0-9-]+)\/submit$/i);
+  if (request.method === "POST" && submitMatch) {
+    return response({submission:await submitDiscovery(db,env,request,user,submitMatch[1],await readJson(request))});
+  }
+  return null;
+}
+
+function adminHas(membership,permission) {
+  const role=membership.role;
+  if(role==="owner"||role==="administrator")return true;
+  const map={
+    read:["editor","moderator","analyst"],
+    content:["editor"],
+    categories:["editor"],
+    featured:["editor"],
+    seo:["editor"],
+    moderation:["moderator"],
+    reports:["moderator"],
+    rights:["moderator"],
+    users:[],
+    settings:[],
+    roles:[],
+    analytics:["analyst","editor","moderator"],
+    audit:["analyst","editor","moderator"]
+  };
+  return (map[permission]||[]).includes(role);
+}
+function requirePermission(membership,permission) {
+  if(!adminHas(membership,permission))fail(403,"permission_denied",{permission});
+}
+async function auditAdmin(db,user,action,targetType,targetId,metadata={}) {
+  await db.prepare(`INSERT INTO admin_audit_log
+    (id,actor_user_id,action,target_type,target_id,outcome,metadata_json)
+    VALUES (?,?,?,?,?,'success',?)`)
+    .bind(crypto.randomUUID(),user.id,action,targetType,targetId||null,JSON.stringify(metadata)).run();
+}
+function validCategorySlug(value) {
+  const slug=String(value||"").trim().toLowerCase();
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>80)return null;
+  return slug;
+}
+async function adminCategories(db) {
+  const result=await db.prepare(`SELECT c.id,c.parent_id,c.slug,c.name_en,c.name_pt,
+    c.description_en,c.description_pt,c.icon,c.sort_order,c.is_active,
+    (SELECT COUNT(*) FROM discovery_categories dc WHERE dc.category_id=c.id) AS discovery_count
+    FROM discover_categories c ORDER BY c.sort_order,c.name_en`).all();
+  return resultRows(result);
+}
+async function createAdminCategory(db,user,body) {
+  const slug=validCategorySlug(body.slug||slugify(body.name_en));
+  const nameEn=cleanText(body.name_en,80,true),namePt=cleanText(body.name_pt,80,true);
+  const parentId=body.parent_id?String(body.parent_id):null;
+  if(!slug)fail(422,"invalid_category_slug");
+  if(parentId&&!await db.prepare("SELECT id FROM discover_categories WHERE id=?").bind(parentId).first())fail(422,"parent_category_not_found");
+  const id=crypto.randomUUID();
+  try{
+    await db.prepare(`INSERT INTO discover_categories
+      (id,parent_id,slug,name_en,name_pt,description_en,description_pt,icon,sort_order,is_active)
+      VALUES (?,?,?,?,?,?,?,?,?,1)`)
+      .bind(id,parentId,slug,nameEn,namePt,cleanText(body.description_en||"",500),cleanText(body.description_pt||"",500),
+        cleanText(body.icon||"",40),Number.isInteger(body.sort_order)?body.sort_order:0).run();
+  }catch{fail(409,"category_slug_already_exists");}
+  await auditAdmin(db,user,"discover.category.create","category",id,{slug});
+  return db.prepare("SELECT * FROM discover_categories WHERE id=?").bind(id).first();
+}
+async function updateAdminCategory(db,user,id,body) {
+  const current=await db.prepare("SELECT * FROM discover_categories WHERE id=?").bind(id).first();
+  if(!current)fail(404,"category_not_found");
+  const slug=body.slug===undefined?current.slug:validCategorySlug(body.slug);
+  if(!slug)fail(422,"invalid_category_slug");
+  const nameEn=body.name_en===undefined?current.name_en:cleanText(body.name_en,80,true);
+  const namePt=body.name_pt===undefined?current.name_pt:cleanText(body.name_pt,80,true);
+  const descriptionEn=body.description_en===undefined?current.description_en:cleanText(body.description_en,500);
+  const descriptionPt=body.description_pt===undefined?current.description_pt:cleanText(body.description_pt,500);
+  const icon=body.icon===undefined?current.icon:cleanText(body.icon,40);
+  const active=body.is_active===undefined?current.is_active:(body.is_active?1:0);
+  const order=body.sort_order===undefined?current.sort_order:Number(body.sort_order);
+  try{
+    await db.prepare(`UPDATE discover_categories SET slug=?,name_en=?,name_pt=?,description_en=?,description_pt=?,
+      icon=?,sort_order=?,is_active=?,updated_at=CURRENT_TIMESTAMP WHERE id=?`)
+      .bind(slug,nameEn,namePt,descriptionEn,descriptionPt,icon,order,active,id).run();
+  }catch{fail(409,"category_slug_already_exists");}
+  await auditAdmin(db,user,"discover.category.update","category",id,{slug,is_active:active});
+  return db.prepare("SELECT * FROM discover_categories WHERE id=?").bind(id).first();
+}
+async function listAdminCreators(db,url) {
+  const query=(url.searchParams.get("q")||"").trim().slice(0,100);
+  const status=url.searchParams.get("verification")||"";
+  let sql=`SELECT cp.id,cp.handle,cp.public_name,cp.account_kind,cp.headline,cp.country_code,
+    cp.visibility,cp.verification_status,cp.created_at,du.email,
+    (SELECT COUNT(*) FROM discoveries d WHERE d.creator_id=cp.id) AS discovery_count
+    FROM creator_profiles cp JOIN discover_users du ON du.id=cp.user_id WHERE 1=1`;
+  const params=[];
+  if(query){const pattern="%"+query+"%";sql+=" AND (cp.public_name LIKE ? OR cp.handle LIKE ? OR du.email LIKE ?)";params.push(pattern,pattern,pattern);}
+  if(status){if(!["unverified","pending","verified","rejected"].includes(status))fail(400,"invalid_verification_filter");sql+=" AND cp.verification_status=?";params.push(status);}
+  sql+=" ORDER BY cp.created_at DESC LIMIT 100";
+  return resultRows(await db.prepare(sql).bind(...params).all());
+}
+async function setCreatorVerification(db,user,id,body) {
+  const status=body.status;
+  if(!["unverified","pending","verified","rejected"].includes(status))fail(422,"invalid_verification_status");
+  const current=await db.prepare("SELECT id FROM creator_profiles WHERE id=?").bind(id).first();
+  if(!current)fail(404,"creator_not_found");
+  await db.prepare("UPDATE creator_profiles SET verification_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status,id).run();
+  await auditAdmin(db,user,"discover.creator.verification","creator_profile",id,{status});
+  return {id,status};
+}
+async function listAdminUsers(db,url) {
+  const query=(url.searchParams.get("q")||"").trim().slice(0,100);
+  const status=url.searchParams.get("status")||"";
+  let sql=`SELECT du.id,du.email,du.email_verified,du.display_name,du.preferred_language,
+    du.account_status,du.created_at,du.last_login_at,
+    cp.handle AS creator_handle,cp.public_name AS creator_name,
+    am.role AS admin_role,am.is_active AS admin_active
+    FROM discover_users du LEFT JOIN creator_profiles cp ON cp.user_id=du.id
+    LEFT JOIN admin_memberships am ON am.user_id=du.id WHERE 1=1`;
+  const params=[];
+  if(query){const p="%"+query+"%";sql+=" AND (du.email LIKE ? OR du.display_name LIKE ? OR cp.handle LIKE ?)";params.push(p,p,p);}
+  if(status){if(!["active","suspended","deleted"].includes(status))fail(400,"invalid_user_status_filter");sql+=" AND du.account_status=?";params.push(status);}
+  sql+=" ORDER BY du.created_at DESC LIMIT 100";
+  return resultRows(await db.prepare(sql).bind(...params).all());
+}
+async function setUserStatus(db,user,id,body) {
+  const status=body.status;
+  if(!["active","suspended","deleted"].includes(status))fail(422,"invalid_user_status");
+  if(id===user.id&&status!=="active")fail(409,"cannot_suspend_current_admin");
+  const existing=await db.prepare("SELECT id,account_status FROM discover_users WHERE id=?").bind(id).first();
+  if(!existing)fail(404,"user_not_found");
+  await db.prepare("UPDATE discover_users SET account_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status,id).run();
+  await auditAdmin(db,user,"discover.user.status","user",id,{from:existing.account_status,to:status});
+  return {id,status};
+}
+async function listReports(db,url) {
+  const status=url.searchParams.get("status")||"open";
+  if(!["open","in_review","resolved","dismissed","all"].includes(status))fail(400,"invalid_report_status");
+  let sql=`SELECT r.*,du.email AS reporter_email FROM content_reports r
+    LEFT JOIN discover_users du ON du.id=r.reporter_user_id`;
+  const params=[];
+  if(status!=="all"){sql+=" WHERE r.status=?";params.push(status);}
+  sql+=" ORDER BY r.created_at DESC LIMIT 100";
+  return resultRows(await db.prepare(sql).bind(...params).all());
+}
+async function updateReport(db,user,id,body) {
+  const status=body.status;
+  if(!["open","in_review","resolved","dismissed"].includes(status))fail(422,"invalid_report_status");
+  const note=cleanText(body.resolution_note||"",1500);
+  const result=await db.prepare(`UPDATE content_reports SET status=?,assigned_to=?,
+    resolution_note=?,resolved_at=CASE WHEN ? IN ('resolved','dismissed') THEN CURRENT_TIMESTAMP ELSE NULL END
+    WHERE id=?`).bind(status,user.id,note,status,id).run();
+  if(!result.meta?.changes)fail(404,"report_not_found");
+  await auditAdmin(db,user,"discover.report.update","content_report",id,{status});
+  return {id,status};
+}
+async function listRightsRequests(db,url) {
+  const status=url.searchParams.get("status")||"received";
+  if(!["received","reviewing","more_information","action_taken","rejected","closed","all"].includes(status))fail(400,"invalid_rights_status");
+  let sql="SELECT * FROM rights_requests",params=[];
+  if(status!=="all"){sql+=" WHERE status=?";params.push(status);}
+  sql+=" ORDER BY created_at DESC LIMIT 100";
+  return resultRows(await db.prepare(sql).bind(...params).all());
+}
+async function updateRightsRequest(db,user,id,body) {
+  const status=body.status;
+  if(!["received","reviewing","more_information","action_taken","rejected","closed"].includes(status))fail(422,"invalid_rights_status");
+  const note=cleanText(body.resolution_note||"",2000);
+  const result=await db.prepare(`UPDATE rights_requests SET status=?,assigned_to=?,
+    resolution_note=?,updated_at=CURRENT_TIMESTAMP,
+    resolved_at=CASE WHEN ? IN ('action_taken','rejected','closed') THEN CURRENT_TIMESTAMP ELSE NULL END
+    WHERE id=?`).bind(status,user.id,note,status,id).run();
+  if(!result.meta?.changes)fail(404,"rights_request_not_found");
+  await auditAdmin(db,user,"discover.rights.update","rights_request",id,{status});
+  return {id,status};
+}
+async function listAdminDiscoveries(db,url) {
+  const status=url.searchParams.get("status")||"all";
+  const query=(url.searchParams.get("q")||"").trim().slice(0,100);
+  const page=Math.max(1,Math.min(10000,Number(url.searchParams.get("page")||1)));
+  const limit=Math.max(1,Math.min(50,Number(url.searchParams.get("limit")||20)));
+  if(status!=="all"&&!["draft","pending_review","changes_requested","approved","published","rejected","archived","removed"].includes(status))fail(400,"invalid_discovery_status");
+  let sql=`SELECT d.id,d.slug,d.item_type,d.title,d.tagline,d.short_description,d.status,d.visibility,
+    d.is_featured,d.featured_rank,d.created_at,d.updated_at,d.published_at,
+    cp.handle AS creator_handle,cp.public_name AS creator_name
+    FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id WHERE 1=1`;
+  const params=[];
+  if(status!=="all"){sql+=" AND d.status=?";params.push(status);}
+  if(query){const p="%"+query+"%";sql+=" AND (d.title LIKE ? OR d.short_description LIKE ? OR cp.public_name LIKE ?)";params.push(p,p,p);}
+  sql+=" ORDER BY d.updated_at DESC LIMIT ? OFFSET ?";
+  params.push(limit,(page-1)*limit);
+  return {items:resultRows(await db.prepare(sql).bind(...params).all()),page,limit};
+}
+
+async function getAdminDiscovery(db,id) {
+  const item=await db.prepare(`SELECT d.*,cp.handle AS creator_handle,cp.public_name AS creator_name,
+    cp.user_id AS creator_user_id,du.email AS creator_email
+    FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id
+    JOIN discover_users du ON du.id=cp.user_id WHERE d.id=? LIMIT 1`).bind(id).first();
+  if(!item)return null;
+  const [categories,tags,media,links,history]=await Promise.all([
+    db.prepare("SELECT c.id,c.slug,c.name_en,c.name_pt,dc.is_primary FROM discovery_categories dc JOIN discover_categories c ON c.id=dc.category_id WHERE dc.discovery_id=? ORDER BY dc.is_primary DESC").bind(id).all(),
+    db.prepare("SELECT t.slug,t.name_en,t.name_pt FROM discovery_tags dt JOIN discover_tags t ON t.id=dt.tag_id WHERE dt.discovery_id=?").bind(id).all(),
+    db.prepare("SELECT media_role,source_type,asset_url,byte_size,mime_type,alt_text,moderation_status FROM discovery_media WHERE owner_type='discovery' AND owner_id=? ORDER BY position").bind(id).all(),
+    db.prepare("SELECT link_type,label,url,position FROM discovery_links WHERE discovery_id=? ORDER BY position").bind(id).all(),
+    db.prepare("SELECT decision,from_status,to_status,creator_message,internal_note,created_at FROM moderation_events WHERE discovery_id=? ORDER BY created_at DESC").bind(id).all()
+  ]);
+  return {...item,details:parseJson(item.details_json,{}),categories:resultRows(categories),tags:resultRows(tags),media:resultRows(media),links:resultRows(links),moderation_history:resultRows(history)};
+}
+async function editAdminDiscovery(db,user,id,body) {
+  const item=await db.prepare("SELECT * FROM discoveries WHERE id=?").bind(id).first();
+  if(!item)fail(404,"discovery_not_found");
+  await db.prepare(`INSERT OR IGNORE INTO discovery_revisions(id,discovery_id,revision_number,snapshot_json,created_by)
+    VALUES (?,?,?,?,?)`)
+    .bind(crypto.randomUUID(),id,Date.now(),JSON.stringify(item),user.id).run();
+  const title=body.title===undefined?item.title:cleanText(body.title,80,true);
+  const tagline=body.tagline===undefined?item.tagline:cleanText(body.tagline,100,true);
+  const shortDescription=body.short_description===undefined?item.short_description:cleanText(body.short_description,280,true);
+  const description=body.description_markdown===undefined?item.description_markdown:cleanText(body.description_markdown,8000);
+  const primaryUrl=body.primary_url===undefined?item.primary_url:isHttpsUrl(body.primary_url,{optional:true});
+  if(primaryUrl===false)fail(422,"invalid_primary_url");
+  const seoTitle=body.seo_title===undefined?item.seo_title:cleanText(body.seo_title,90);
+  const seoDescription=body.seo_description===undefined?item.seo_description:cleanText(body.seo_description,200);
+  await db.prepare(`UPDATE discoveries SET title=?,tagline=?,short_description=?,description_markdown=?,
+    primary_url=?,seo_title=?,seo_description=?,updated_at=CURRENT_TIMESTAMP WHERE id=?`)
+    .bind(title,tagline,shortDescription,description,primaryUrl,seoTitle,seoDescription,id).run();
+  await auditAdmin(db,user,"discover.discovery.edit","discovery",id,{fields:Object.keys(body)});
+  return {id,title,tagline,status:item.status};
+}
+async function setFeatured(db,user,id,body) {
+  const featured=body.is_featured===true;
+  const item=await db.prepare("SELECT id,status FROM discoveries WHERE id=?").bind(id).first();
+  if(!item)fail(404,"discovery_not_found");
+  if(featured&&item.status!=="published")fail(409,"only_published_discoveries_can_be_featured");
+  const rank=featured?Math.max(0,Math.min(9999,Number.isInteger(body.featured_rank)?body.featured_rank:100)):null;
+  await db.prepare("UPDATE discoveries SET is_featured=?,featured_rank=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+    .bind(featured?1:0,rank,id).run();
+  await auditAdmin(db,user,"discover.discovery.feature","discovery",id,{is_featured:featured,featured_rank:rank});
+  return {id,is_featured:featured,featured_rank:rank};
+}
+async function getSettings(db) {
+  const rows=resultRows(await db.prepare("SELECT setting_key,value_json,updated_at FROM discover_settings ORDER BY setting_key").all());
+  return rows.map(row=>({key:row.setting_key,value:parseJson(row.value_json,{}),updated_at:row.updated_at}));
+}
+async function updateSetting(db,user,key,value) {
+  const allowed=new Set(["site.identity","site.languages","site.seo","site.indexing","site.submissions","media.policy"]);
+  if(!allowed.has(key))fail(422,"setting_not_editable");
+  if(value===undefined)fail(422,"setting_value_required");
+  const serialized=JSON.stringify(value);
+  if(serialized.length>12000)fail(413,"setting_value_too_large");
+  await db.prepare(`INSERT INTO discover_settings(setting_key,value_json,updated_by,updated_at)
+    VALUES (?,?,?,CURRENT_TIMESTAMP)
+    ON CONFLICT(setting_key) DO UPDATE SET value_json=excluded.value_json,updated_by=excluded.updated_by,updated_at=CURRENT_TIMESTAMP`)
+    .bind(key,serialized,user.id).run();
+  await auditAdmin(db,user,"discover.setting.update","setting",key,{});
+  return {key,value};
+}
+async function getAdminAnalytics(db) {
+  const [totals,submissions,views]=await Promise.all([
+    db.prepare(`SELECT
+      (SELECT COUNT(*) FROM discover_users) AS users,
+      (SELECT COUNT(*) FROM creator_profiles) AS creators,
+      (SELECT COUNT(*) FROM discoveries) AS discoveries,
+      (SELECT COUNT(*) FROM discoveries WHERE status='published') AS published,
+      (SELECT COUNT(*) FROM discoveries WHERE status='pending_review') AS pending,
+      (SELECT COUNT(*) FROM content_reports WHERE status IN ('open','in_review')) AS open_reports`).first(),
+    db.prepare("SELECT status,COUNT(*) AS total FROM discoveries GROUP BY status ORDER BY total DESC").all(),
+    db.prepare(`SELECT metric_date,SUM(page_views) AS page_views,SUM(outbound_clicks) AS outbound_clicks
+      FROM discovery_daily_metrics WHERE metric_date>=date('now','-29 days')
+      GROUP BY metric_date ORDER BY metric_date`).all()
+  ]);
+  return {totals:totals||{},discoveries_by_status:resultRows(submissions),daily:resultRows(views)};
+}
+async function listAdminMembers(db) {
+  const result=await db.prepare(`SELECT am.user_id,am.role,am.permissions_json,am.is_active,
+    am.granted_at,am.updated_at,u.email,u.display_name
+    FROM admin_memberships am JOIN discover_users u ON u.id=am.user_id
+    ORDER BY CASE am.role WHEN 'owner' THEN 0 WHEN 'administrator' THEN 1 WHEN 'moderator' THEN 2 WHEN 'editor' THEN 3 ELSE 4 END,u.email`).all();
+  return resultRows(result).map(row=>({...row,permissions:parseJson(row.permissions_json,[])}));
+}
+async function setAdminMemberRole(db,actor,targetId,body) {
+  const role=body.role;
+  if(!["administrator","editor","moderator","analyst"].includes(role))fail(422,"invalid_admin_role");
+  if(targetId===actor.id)fail(409,"cannot_change_own_admin_role");
+  const target=await db.prepare("SELECT id FROM discover_users WHERE id=? AND account_status='active'").bind(targetId).first();
+  if(!target)fail(404,"active_user_not_found");
+  const existing=await db.prepare("SELECT role FROM admin_memberships WHERE user_id=?").bind(targetId).first();
+  if(existing?.role==="owner")fail(409,"owner_role_cannot_be_changed");
+  await db.prepare(`INSERT INTO admin_memberships(user_id,role,permissions_json,is_active,granted_by,granted_at,updated_at)
+    VALUES (?,?, '[]',1,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id) DO UPDATE SET role=excluded.role,is_active=1,granted_by=excluded.granted_by,updated_at=CURRENT_TIMESTAMP`)
+    .bind(targetId,role,actor.id).run();
+  await auditAdmin(db,actor,"discover.admin.role","admin_membership",targetId,{from:existing?.role||null,to:role});
+  return {user_id:targetId,role,is_active:true};
+}
+async function deactivateAdminMember(db,actor,targetId) {
+  if(targetId===actor.id)fail(409,"cannot_deactivate_own_admin_membership");
+  const existing=await db.prepare("SELECT role FROM admin_memberships WHERE user_id=?").bind(targetId).first();
+  if(!existing)fail(404,"admin_membership_not_found");
+  if(existing.role==="owner")fail(409,"owner_membership_cannot_be_deactivated");
+  await db.prepare("UPDATE admin_memberships SET is_active=0,updated_at=CURRENT_TIMESTAMP WHERE user_id=?").bind(targetId).run();
+  await auditAdmin(db,actor,"discover.admin.deactivate","admin_membership",targetId,{role:existing.role});
+  return {user_id:targetId,is_active:false};
+}
+
+async function listAdminAudit(db,url) {
+  const page=Math.max(1,Math.min(10000,Number(url.searchParams.get("page")||1)));
+  const result=await db.prepare(`SELECT a.id,a.action,a.target_type,a.target_id,a.outcome,a.metadata_json,a.created_at,
+    u.email AS actor_email FROM admin_audit_log a LEFT JOIN discover_users u ON u.id=a.actor_user_id
+    ORDER BY a.created_at DESC LIMIT 50 OFFSET ?`).bind((page-1)*50).all();
+  return {items:resultRows(result).map(row=>({...row,metadata:parseJson(row.metadata_json,{})})),page,limit:50};
+}
+
+async function handleAdminRoutes(request,env,url,db,path) {
+  const user=await requireDiscoverUser(request,env);
+  const membership=await requireAdmin(db,user);
+
+  if(request.method==="GET"&&path==="/admin/members") {
+    if(membership.role!=="owner")fail(403,"owner_access_required");
+    return response({members:await listAdminMembers(db)});
+  }
+  const adminMemberMatch=path.match(/^\/admin\/members\/([A-Za-z0-9_-]{1,128})$/);
+  if(request.method==="PUT"&&adminMemberMatch) {
+    if(membership.role!=="owner")fail(403,"owner_access_required");
+    return response({member:await setAdminMemberRole(db,user,adminMemberMatch[1],await readJson(request))});
+  }
+  if(request.method==="DELETE"&&adminMemberMatch) {
+    if(membership.role!=="owner")fail(403,"owner_access_required");
+    return response({member:await deactivateAdminMember(db,user,adminMemberMatch[1])});
+  }
+  if(request.method==="GET"&&path==="/admin/overview") {
+    requirePermission(membership,"read");
+    return response({overview:await getAdminOverview(db)});
+  }
+  if(request.method==="GET"&&path==="/admin/role") {
+    requirePermission(membership,"read");
+    return response({role:membership.role,permissions:parseJson(membership.permissions_json,[])});
+  }
+  if(request.method==="GET"&&path==="/admin/analytics") {
+    requirePermission(membership,"analytics");
+    return response({analytics:await getAdminAnalytics(db)});
+  }
+  if(request.method==="GET"&&path==="/admin/audit") {
+    requirePermission(membership,"audit");
+    return response(await listAdminAudit(db,url));
+  }
+  if(request.method==="GET"&&path==="/admin/categories") {
+    requirePermission(membership,"read");
+    return response({categories:await adminCategories(db)});
+  }
+  if(request.method==="POST"&&path==="/admin/categories") {
+    requirePermission(membership,"categories");
+    return response({category:await createAdminCategory(db,user,await readJson(request))},201);
+  }
+  const categoryMatch=path.match(/^\/admin\/categories\/([a-z0-9-]{1,80})$/i);
+  if(request.method==="PATCH"&&categoryMatch) {
+    requirePermission(membership,"categories");
+    return response({category:await updateAdminCategory(db,user,categoryMatch[1],await readJson(request))});
+  }
+  if(request.method==="GET"&&path==="/admin/creators") {
+    requirePermission(membership,"read");
+    return response({creators:await listAdminCreators(db,url)});
+  }
+  const creatorVerify=path.match(/^\/admin\/creators\/([A-Za-z0-9_-]{1,128})\/verification$/i);
+  if(request.method==="POST"&&creatorVerify) {
+    requirePermission(membership,"users");
+    return response({creator:await setCreatorVerification(db,user,creatorVerify[1],await readJson(request))});
+  }
+  if(request.method==="GET"&&path==="/admin/users") {
+    requirePermission(membership,"users");
+    return response({users:await listAdminUsers(db,url)});
+  }
+  const userStatus=path.match(/^\/admin\/users\/([A-Za-z0-9_-]{1,128})\/status$/i);
+  if(request.method==="POST"&&userStatus) {
+    requirePermission(membership,"users");
+    return response({user:await setUserStatus(db,user,userStatus[1],await readJson(request))});
+  }
+  if(request.method==="GET"&&path==="/admin/reports") {
+    requirePermission(membership,"reports");
+    return response({reports:await listReports(db,url)});
+  }
+  const reportMatch=path.match(/^\/admin\/reports\/([a-f0-9-]+)\/decision$/i);
+  if(request.method==="POST"&&reportMatch) {
+    requirePermission(membership,"reports");
+    return response({report:await updateReport(db,user,reportMatch[1],await readJson(request))});
+  }
+  if(request.method==="GET"&&path==="/admin/rights-requests") {
+    requirePermission(membership,"rights");
+    return response({requests:await listRightsRequests(db,url)});
+  }
+  const rightsMatch=path.match(/^\/admin\/rights-requests\/([a-f0-9-]+)\/decision$/i);
+  if(request.method==="POST"&&rightsMatch) {
+    requirePermission(membership,"rights");
+    return response({request:await updateRightsRequest(db,user,rightsMatch[1],await readJson(request))});
+  }
+  if(request.method==="GET"&&path==="/admin/discoveries") {
+    requirePermission(membership,"read");
+    return response(await listAdminDiscoveries(db,url));
+  }
+  const featuredMatch=path.match(/^\/admin\/discoveries\/([a-f0-9-]+)\/featured$/i);
+  if(request.method==="POST"&&featuredMatch) {
+    requirePermission(membership,"featured");
+    return response({featured:await setFeatured(db,user,featuredMatch[1],await readJson(request))});
+  }
+  const adminDiscoveryMatch=path.match(/^\/admin\/discoveries\/([a-f0-9-]+)$/i);
+  if(request.method==="GET"&&adminDiscoveryMatch) {
+    requirePermission(membership,"read");
+    const discovery=await getAdminDiscovery(db,adminDiscoveryMatch[1]);
+    return discovery?response({discovery}):response({error:"discovery_not_found"},404);
+  }
+  if(request.method==="PATCH"&&adminDiscoveryMatch) {
+    requirePermission(membership,"content");
+    return response({discovery:await editAdminDiscovery(db,user,adminDiscoveryMatch[1],await readJson(request))});
+  }
+  if(request.method==="GET"&&path==="/admin/settings") {
+    requirePermission(membership,"read");
+    return response({settings:await getSettings(db)});
+  }
+  const settingMatch=path.match(/^\/admin\/settings\/([a-z0-9.-]+)$/);
+  if(request.method==="PUT"&&settingMatch) {
+    requirePermission(membership,settingMatch[1]==="site.seo"?"seo":"settings");
+    const body=await readJson(request);
+    return response({setting:await updateSetting(db,user,settingMatch[1],body.value)});
+  }
+  if(request.method==="GET"&&path==="/admin/review-queue") {
+    requirePermission(membership,"read");
+    return response(await getReviewQueue(db,url));
+  }
+  const decisionMatch=path.match(/^\/admin\/discoveries\/([a-f0-9-]+)\/decision$/i);
+  if(request.method==="POST"&&decisionMatch) {
+    const body=await readJson(request);
+    if(membership.role==="moderator") {
+      requirePermission(membership,"moderation");
+    } else {
+      requirePermission(membership,"content");
+    }
+    return response({discovery:await decideDiscovery(db,user,membership,decisionMatch[1],body)});
+  }
+  return null;
+}
+
+export async function handleDiscoverApi(request,env) {
+  const url = new URL(request.url);
+  const prefix = "/api/v1/discover";
+  const path = url.pathname.slice(prefix.length) || "/";
+  const origin = request.headers.get("origin");
+  if (origin && origin !== url.origin) return response({error:"origin_not_allowed"},403);
+  if (request.method === "OPTIONS") {
+    return new Response(null,{status:204,headers:{
+      "access-control-allow-origin":url.origin,
+      "access-control-allow-methods":"GET, HEAD, POST, PATCH, OPTIONS",
+      "access-control-allow-headers":"authorization, content-type",
+      "access-control-max-age":"600",
+      "vary":"Origin"
+    }});
+  }
+  if (request.method === "HEAD") {
+    return new Response(null,{status:405,headers:{allow:"GET, POST, PATCH, OPTIONS"}});
+  }
+
+  try {
+    const db = await requireDb(env);
+    if (request.method === "GET" && path === "/health") {
+      const result = await db.prepare("SELECT 1 AS ok").first();
+      return response({ok:result?.ok===1,service:"nexauren-discover-api",database:"connected"});
+    }
+
+    const publicResponse = await handlePublicRoutes(request,env,url,db,path);
+    if (publicResponse) return publicResponse;
+
+    if (path.startsWith("/me/uploads/")) {
+      const uploadResponse = await handleDiscoverUploadRoutes(request,env,path);
+      if (uploadResponse) return uploadResponse;
+    }
+
+    if (path === "/me" || path.startsWith("/me/")) {
+      const creatorResponse = await handleCreatorRoutes(request,env,url,db,path);
+      if (creatorResponse) return creatorResponse;
+    }
+
+    if (path.startsWith("/admin/")) {
+      const adminResponse = await handleAdminRoutes(request,env,url,db,path);
+      if (adminResponse) return adminResponse;
+    }
+
+    if (["GET","POST","PATCH"].includes(request.method)) return response({error:"discover_route_not_found"},404);
+    return response({error:"method_not_allowed"},405);
+  } catch (error) {
+    if (error instanceof DiscoverAuthError || error instanceof ApiError) {
+      return response({error:error.code,details:error.details},error.status);
+    }
+    return response({error:"discover_api_unavailable"},503);
+  }
+}

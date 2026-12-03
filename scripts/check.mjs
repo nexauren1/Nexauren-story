@@ -7,12 +7,29 @@ if(pkg.dependencies&&Object.keys(pkg.dependencies).length)throw new Error("Unexp
 if(pkg.devDependencies&&Object.keys(pkg.devDependencies).some(x=>/astro|react|tailwind|typescript/i.test(x)))throw new Error("Astro, React, Tailwind or TypeScript remains in website dependencies.");
 const wrangler=JSON.parse(await readFile("wrangler.jsonc","utf8"));
 if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.assets?.run_worker_first!==true)throw new Error("Cloudflare Worker runtime configuration is incomplete.");
+
+const discoverBinding=wrangler.d1_databases?.find(db=>db.binding==="DISCOVER_DB"&&db.database_name==="nexauren-discover"&&db.database_id==="0f463701-ec25-4415-87f2-f575bedf73d7");
+if(!discoverBinding||discoverBinding.migrations_dir!=="migrations/discover")throw new Error("Nexauren Discover D1 binding or migration directory is incomplete.");
+const discoverSql=await readFile("migrations/discover/0001_initial_discover_schema.sql","utf8");
+const discoverCategories=JSON.parse(await readFile("data/discover/categories.json","utf8"));
+const discoverForms=JSON.parse(await readFile("data/discover/form-schemas.json","utf8"));
+const discoverMediaPolicy=JSON.parse(await readFile("data/discover/media-policy.json","utf8"));
+for(const table of ["discover_users","creator_profiles","discover_categories","discoveries","discovery_categories","discover_tags","discovery_tags","discovery_links","discovery_media","discovery_revisions","moderation_events","admin_memberships","admin_audit_log","content_reports","rights_requests","discovery_favorites","creator_follows","creator_notifications","discovery_daily_metrics"]){
+ if(!discoverSql.includes("CREATE TABLE IF NOT EXISTS "+table))throw new Error("Discover migration is missing table "+table);
+}
+if(discoverCategories.version!==1||discoverCategories.categories.length!==8)throw new Error("Discover must define the eight initial bilingual categories.");
+for(const category of discoverCategories.categories)if(!category.name?.en||!category.name?.pt||!category.id)throw new Error("Discover category is missing a bilingual name or id.");
+for(const type of ["software","website","physical_product","digital_product","music_audio","book_writing","video_film","business_service","education_project","game","art_design","other"]){
+ if(!discoverForms.types?.[type])throw new Error("Discover submission form is missing type "+type);
+}
+if(discoverForms.version!==1||!Array.isArray(discoverForms.shared)||!discoverForms.shared.some(field=>field.key==="creator_rights_confirmation"))throw new Error("Discover shared form fields or rights confirmation are incomplete.");
+if(discoverMediaPolicy.storage!=="imagekit"||discoverMediaPolicy.limits?.creatorAvatarBytes!==2097152||discoverMediaPolicy.limits?.listingImageBytes!==5242880||discoverMediaPolicy.limits?.listingImageCount!==8)throw new Error("Discover image upload policy has unexpected limits.");
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+active.tools.length);
 const ids=new Set();
 for(const tool of active.tools){if(ids.has(tool.id))throw new Error("Duplicate tool id "+tool.id);ids.add(tool.id);if(!tool.path.startsWith("/tools/"))throw new Error("Invalid tool path "+tool.path);}
-for(const path of ["public/index.html","public/pt/index.html","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/tools-engine.js","public/account.js","public/store-catalog.js","scripts/build.mjs","worker.js","worker/pages.js","wrangler.jsonc"])await readFile(path);
+for(const path of ["public/index.html","public/pt/index.html","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/tools-engine.js","public/account.js","public/store-catalog.js","scripts/build.mjs","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","worker/discover/uploads.js","worker/discover/pages.js","wrangler.jsonc"])await readFile(path);
 for(const dependency of ["esbuild","qrcode","jsqr","pdf-lib","pdfjs-dist"])if(!pkg.devDependencies?.[dependency])throw new Error("Missing local browser engine dependency: "+dependency);
 const accountSource=await readFile("public/account.js","utf8");
 const dynamicQrSource=await readFile("public/qr-dynamic.js","utf8");
@@ -76,7 +93,7 @@ if(!engineSource.includes('if(id==="pdf-compressor")return compressPdf(files[0])
 if(!engineSource.includes("async function compressPdf(file)"))throw new Error("PDF compression routine is missing.");
 for(const dependency of ["qrcode/lib/browser.js","jsqr/dist/jsQR.js","pdf-lib/dist/pdf-lib.min.js","pdfjs-dist/build/pdf.mjs","pdfjs-dist/build/pdf.worker.mjs"])if(!buildSource.includes("node_modules/"+dependency))throw new Error("Browser vendor dependency is not copied by the build: "+dependency);
 
-const javascriptFiles=["public/account.js","public/qr-dynamic.js","public/qr-tools.js","public/site-static.js","public/tools-engine.js","public/store-catalog.js","worker.js","worker/pages.js","scripts/build.mjs"];
+const javascriptFiles=["public/discover/discover.js","public/account.js","public/qr-dynamic.js","public/qr-tools.js","public/site-static.js","public/tools-engine.js","public/store-catalog.js","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","worker/discover/uploads.js","worker/discover/pages.js","scripts/build.mjs"];
 for(const path of javascriptFiles){
  const check=spawnSync(process.execPath,["--check",path],{encoding:"utf8"});
  if(check.status!==0)throw new Error("JavaScript syntax check failed for "+path+"\\n"+(check.stderr||check.stdout||""));
@@ -107,4 +124,4 @@ for(const tool of active.tools){
  if(authored.has(tool.id)){if(en!==null||pt!==null)throw new Error("Authored specialist tool should use its custom HTML page: "+tool.id);}
  else if(!en||!pt)throw new Error("Worker did not render generic tool in both languages: "+tool.id);
 }
-console.log("Source check passed: 83 tools, 11 categories, live Worker page rendering and no Astro/React/Tailwind website dependencies.");
+console.log("Source check passed: 83 tools, 11 legacy tool categories, Discover D1 binding, 8 bilingual categories, 12 guided forms and no Astro/React/Tailwind website dependencies.");
