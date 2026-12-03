@@ -351,3 +351,10 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
   .discover-market-creator h2{font-size:21px}
   .discover-market-creator .discover-button{width:100%}
 }
+
+
+.discover-detail-category{display:inline-flex;align-items:center;margin:0 3px 4px 0;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:#8fb3ff;background:rgba(93,143,255,.08);font-size:10px;font-weight:700;letter-spacing:0;text-transform:none}
+.discover-detail-category:hover{border-color:rgba(117,168,255,.48);background:rgba(93,143,255,.15)}
+.discover-store-shot a{display:block;border-radius:17px;outline-offset:3px}
+.discover-store-shot a:focus-visible{outline:2px solid var(--blue)}
+:root[data-theme="light"] .discover-detail-category{color:#2859ad;background:#f2f6ff;border-color:rgba(34,82,150,.14)}
