@@ -223,7 +223,7 @@ async function getPublicDiscovery(db, slug) {
     db.prepare("SELECT COUNT(*) AS total, ROUND(AVG(rating),1) AS average FROM discovery_reviews WHERE discovery_id=? AND status='published'").bind(item.id).first(),
     db.prepare("SELECT rating,COUNT(*) AS total FROM discovery_reviews WHERE discovery_id=? AND status='published' GROUP BY rating").bind(item.id).all(),
     db.prepare(`SELECT r.id,r.rating,r.review_text,r.created_at,
-        COALESCE(cp.public_name,u.display_name,'Nex Creator') AS reviewer_name,
+        COALESCE(cp.public_name,'Nex Creator') AS reviewer_name,
         cp.handle AS reviewer_handle
       FROM discovery_reviews r
       JOIN discover_users u ON u.id=r.user_id
