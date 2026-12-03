@@ -494,7 +494,7 @@ async function uploadImage(file,{purpose,role,discoveryId=null}){
   if(!file)return;
   const messageId=purpose==="avatar"?"avatar-upload-message":"cover-upload-message";
   const message=document.getElementById(messageId);
-  if(file.size>(purpose==="avatar"?2:5)*1024*1024){message.innerHTML=messageHtml(t("Image exceeds the size limit.","A imagem excede o limite de tamanho."));return;}
+  if(file.size>1024*1024){message.innerHTML=messageHtml(t("Image exceeds the size limit.","A imagem excede o limite de tamanho."));return;}
   const allowed=["image/jpeg","image/png","image/webp","image/avif"];
   if(!allowed.includes(file.type)){message.innerHTML=messageHtml(t("Choose a JPG, PNG, WebP or AVIF image.","Escolhe uma imagem JPG, PNG, WebP ou AVIF."));return;}
   try{
