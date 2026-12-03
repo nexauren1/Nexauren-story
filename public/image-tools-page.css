@@ -1,0 +1,113 @@
+/* Image Tools app-store product page */
+.image-tools-store-page{background:#f6f8fc!important;color:#17243b}
+.it-store-shell{width:min(1080px,calc(100% - 36px));padding-top:16px}
+.it-store-shell .app-header{min-height:64px;border:1px solid #e7ebf2;border-radius:16px;box-shadow:0 4px 18px rgba(24,42,69,.045)}
+.it-store-shell .app-breadcrumb{margin:19px 1px 15px;color:#8a94a5;font-size:11px}
+.it-store-summary{display:grid;grid-template-columns:116px minmax(0,1fr);gap:24px;align-items:start;padding:30px 31px;border:1px solid #e5eaf2;border-radius:21px;background:#fff;box-shadow:0 5px 23px rgba(27,47,78,.045)}
+.it-store-app-icon{width:112px;height:112px;overflow:hidden;border:1px solid #edf0f5;border-radius:25px;background:#f3f6fb;box-shadow:0 7px 18px rgba(20,40,70,.1)}
+.it-store-app-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.it-store-publisher{display:flex;align-items:center;gap:7px;color:#3866a4;font-size:10px;font-weight:900;letter-spacing:1.3px}
+.it-publisher-check{display:grid;width:16px;height:16px;place-items:center;border-radius:50%;color:#fff;background:#2187e8;font-size:10px;letter-spacing:0}
+.it-store-main h1{margin:4px 0 1px;color:#15233b;font-size:clamp(29px,4vw,39px);font-weight:850;line-height:1.12;letter-spacing:-1.5px}
+.it-store-tagline{margin:5px 0 12px;color:#6c788b;font-size:14px;line-height:1.55}
+.it-store-categories{display:flex;flex-wrap:wrap;gap:7px}
+.it-store-categories span{padding:5px 9px;border:1px solid #e8edf4;border-radius:7px;color:#66758b;background:#fafbfd;font-size:9px;font-weight:750}
+.it-store-action-row{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin-top:20px}
+.it-store-download{display:inline-flex;min-width:166px;min-height:48px;align-items:center;justify-content:center;gap:15px;padding:0 19px;border:0;border-radius:10px;color:#fff!important;background:#176de5;box-shadow:0 4px 10px rgba(23,109,229,.2);font-size:12px;font-weight:900;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.it-store-download:hover{transform:translateY(-1px);background:#0e5dcc;box-shadow:0 7px 16px rgba(23,109,229,.24)}
+.it-store-download span{font-size:17px;line-height:1}
+.it-store-file-meta{display:grid;gap:2px;color:#1b2e4b;font-size:10px}
+.it-store-file-meta strong{font-size:11px;font-weight:850}
+.it-store-file-meta span{color:#77859a}
+.it-store-trust{margin:10px 0 0;color:#8290a3;font-size:9px}
+.it-store-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;padding:17px 11px;border:1px solid #e6ebf2;border-radius:16px;background:#fff}
+.it-store-facts>div{display:flex;align-items:center;gap:10px;justify-content:center;padding:2px 10px;border-right:1px solid #edf0f5}
+.it-store-facts>div:last-child{border-right:0}
+.it-fact-symbol{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border-radius:10px;color:#1b70d6;background:#edf5ff;font-size:16px;font-weight:850}
+.it-store-facts>div div{display:grid;gap:2px}
+.it-store-facts b{color:#20344f;font-size:11px;font-weight:850}
+.it-store-facts small{color:#8591a2;font-size:9px}
+.it-store-section{margin-top:34px}
+.it-store-section-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:15px}
+.it-store-eyebrow{display:block;color:#3573c2;font-size:9px;font-weight:950;letter-spacing:1.35px}
+.it-store-section-heading h2{margin:5px 0 0;color:#192a44;font-size:clamp(22px,3vw,28px);font-weight:850;line-height:1.2;letter-spacing:-.8px}
+.it-store-section-heading p{margin:6px 0 0;color:#748196;font-size:11px;line-height:1.7}
+.it-store-about-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.it-store-about-copy{padding:21px 23px;border:1px solid #e6ebf2;border-radius:16px;background:#fff}
+.it-store-about-copy p{margin:0 0 12px;color:#66758b;font-size:12px;line-height:1.85}
+.it-store-about-copy p:last-child{margin-bottom:0}
+.it-store-about-copy .it-store-lead{color:#2c3d57;font-size:14px;font-weight:600;line-height:1.75}
+.it-store-details{padding:20px;border:1px solid #e6ebf2;border-radius:16px;background:#fff}
+.it-store-details h3{margin:0 0 10px;color:#263a57;font-size:13px;font-weight:850}
+.it-store-details dl{margin:0}
+.it-store-details dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #eff2f6;font-size:10px}
+.it-store-details dt{color:#8290a2}
+.it-store-details dd{max-width:58%;margin:0;color:#2c405d;font-weight:750;text-align:right;overflow-wrap:anywhere}
+.it-store-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.it-store-feature-grid article{display:flex;gap:13px;min-height:104px;padding:17px;border:1px solid #e6ebf2;border-radius:15px;background:#fff;transition:border-color .18s ease,transform .18s ease}
+.it-store-feature-grid article:hover{transform:translateY(-2px);border-color:#c9dcf5}
+.it-feature-icon{display:grid;width:39px;height:39px;flex:0 0 39px;place-items:center;border-radius:11px;color:#176de5;background:#edf5ff;font-size:18px;font-weight:850}
+.it-store-feature-grid h3{margin:1px 0 4px;color:#263a57;font-size:12px;font-weight:850}
+.it-store-feature-grid p{margin:0;color:#77859a;font-size:10px;line-height:1.7}
+.it-whats-new{padding:21px 23px;border:1px solid #e6ebf2;border-radius:16px;background:#fff}
+.it-version-pill{padding:6px 10px;border:1px solid #dce8f8;border-radius:7px;color:#286fc1;background:#f4f8ff;font-size:9px;font-weight:850;white-space:nowrap}
+.it-whats-new ul{display:grid;gap:9px;margin:15px 0 0;padding-left:18px}
+.it-whats-new li{padding-left:3px;color:#66758b;font-size:11px;line-height:1.7}
+.it-store-download-panel{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:18px;align-items:center;margin-top:33px;padding:22px 24px;border:1px solid #dfe8f5;border-radius:17px;background:#fff}
+.it-download-app-icon{width:68px;height:68px;overflow:hidden;border:1px solid #edf0f5;border-radius:17px;background:#f4f7fb}
+.it-download-app-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.it-download-copy h2{margin:4px 0 4px;color:#1b2d48;font-size:20px;font-weight:850;line-height:1.2;letter-spacing:-.5px}
+.it-download-copy p{margin:0;color:#718097;font-size:10px;line-height:1.7}
+.it-download-spec{display:block;margin-top:6px;color:#8793a4;font-size:9px}
+.it-download-spec i{padding:0 4px;color:#b3bdca;font-style:normal}
+.it-download-bottom{min-width:150px}
+.it-store-faq{margin-top:32px;padding:21px 23px;border:1px solid #e6ebf2;border-radius:16px;background:#fff}
+.it-store-faq .it-store-section-heading{margin-bottom:10px}
+.it-store-faq details{border-top:1px solid #edf0f4}
+.it-store-faq summary{padding:14px 1px;color:#2c405d;font-size:11px;font-weight:800;cursor:pointer;list-style:none}
+.it-store-faq summary::-webkit-details-marker{display:none}
+.it-store-faq summary:after{float:right;color:#2877d6;content:"+";font-size:17px;line-height:1}
+.it-store-faq details[open] summary:after{content:"−"}
+.it-store-faq details p{margin:0;padding:0 1px 14px;color:#75849a;font-size:10px;line-height:1.8}
+.it-store-links{display:flex;flex-wrap:wrap;gap:12px 19px;margin:18px 2px 0}
+.it-store-links a{color:#2872ce;font-size:10px;font-weight:800}
+.it-store-shell .app-footer{margin-top:42px}
+@media(max-width:760px){
+ .it-store-summary{grid-template-columns:88px minmax(0,1fr);gap:16px;padding:22px 19px}
+ .it-store-app-icon{width:88px;height:88px;border-radius:20px}
+ .it-store-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}
+ .it-store-facts>div:nth-child(2){border-right:0}
+ .it-store-facts>div:nth-child(3),.it-store-facts>div:nth-child(4){padding-top:10px;border-top:1px solid #edf0f5}
+ .it-store-about-grid{grid-template-columns:1fr}
+ .it-store-download-panel{grid-template-columns:55px minmax(0,1fr)}
+ .it-download-app-icon{width:55px;height:55px}
+ .it-download-bottom{grid-column:1/-1;width:100%}
+}
+@media(max-width:520px){
+ .it-store-shell{width:calc(100% - 22px);padding-top:8px}
+ .it-store-summary{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:17px 13px;border-radius:16px}
+ .it-store-app-icon{width:64px;height:64px;border-radius:15px}
+ .it-store-main h1{font-size:27px;letter-spacing:-.8px}
+ .it-store-tagline{font-size:11px;margin:3px 0 8px}
+ .it-store-categories{gap:5px}
+ .it-store-categories span{padding:4px 6px;font-size:8px}
+ .it-store-action-row{grid-column:1/-1;gap:10px;margin-top:14px}
+ .it-store-download{min-width:142px;min-height:44px;padding:0 14px;font-size:11px}
+ .it-store-file-meta{font-size:9px}
+ .it-store-file-meta strong{font-size:10px}
+ .it-store-trust{font-size:8px}
+ .it-store-facts{padding:13px 6px}
+ .it-store-facts>div{justify-content:flex-start;padding:2px 6px;gap:7px}
+ .it-fact-symbol{width:29px;height:29px;flex-basis:29px;font-size:14px}
+ .it-store-facts b{font-size:10px}
+ .it-store-facts small{font-size:8px}
+ .it-store-section{margin-top:27px}
+ .it-store-section-heading h2{font-size:22px}
+ .it-store-feature-grid{grid-template-columns:1fr}
+ .it-store-feature-grid article{min-height:0;padding:14px}
+ .it-store-about-copy,.it-store-details,.it-whats-new,.it-store-faq{padding:16px}
+ .it-store-download-panel{gap:12px;padding:16px}
+ .it-download-copy h2{font-size:17px}
+ .it-store-links{display:grid;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.it-store-download,.it-store-feature-grid article{transition:none}}

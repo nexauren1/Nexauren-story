@@ -1,0 +1,39 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        (
+          firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+          firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    match /articles/{adminUid}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == adminUid
+        && isAdmin()
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // APK binaries are public to download but only an authorized Nexauren admin
+    // can upload or replace them. Deletion is intentionally disabled for now.
+    match /store-apks/{appId}/{fileName} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && request.resource.size <= 200 * 1024 * 1024
+        && request.resource.contentType == 'application/vnd.android.package-archive'
+        && fileName.matches('^[A-Za-z0-9][A-Za-z0-9._-]*\\.apk$');
+      allow delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

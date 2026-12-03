@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#8CCEFF"><title>Opening your link — Nexauren</title>
+<style>*{box-sizing:border-box}body{display:grid;min-height:100vh;place-items:center;margin:0;padding:24px;background:#f3faff;color:#17324d;font-family:Inter,system-ui,sans-serif}.card{width:min(440px,100%);padding:32px;border:1px solid #d9eaf6;border-radius:22px;background:#fff;box-shadow:0 16px 42px rgba(35,105,157,.1);text-align:center}.mark{display:block;width:68px;height:68px;margin:0 auto 15px}.spinner{width:26px;height:26px;margin:17px auto;border:3px solid #dceef9;border-top-color:#278bd1;border-radius:50%;animation:spin .85s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h1{margin:0 0 8px;font-size:21px}p{margin:0;color:#6d879a;font-size:13px;line-height:1.7}.error{display:none;margin-top:16px;padding:12px;border:1px solid #f3d0d6;border-radius:12px;color:#c7354e;background:#fff7f8;font-size:12px}.error.visible{display:block}.home{display:inline-flex;margin-top:19px;color:#278bd1;font-size:12px;font-weight:850;text-decoration:none}</style></head>
+<body><main class="card" aria-live="polite"><img class="mark" src="/nexauren-symbol.svg" alt="Nexauren"><h1>Opening your link</h1><div class="spinner" aria-hidden="true"></div><p id="message">Checking the QR destination…</p><p id="error" class="error"></p><a class="home" href="/">Go to Nexauren Story</a></main>
+<script type="module">
+const message=document.querySelector("#message"),error=document.querySelector("#error");
+const showError=text=>{message.textContent="This QR destination is unavailable.";error.textContent=text;error.classList.add("visible");document.querySelector(".spinner").hidden=true;};
+const id=location.pathname.split("/").filter(Boolean).pop()||"";
+if(!/^[A-Za-z0-9_-]{10,40}$/.test(id))showError("The QR link is not valid. Check the code or contact the person who shared it.");
+else try{
+ const version="13.4.0",base="https://www.gstatic.com/firebasejs/"+version+"/";
+ const [appModule,firestore]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-firestore.js")]);
+ const app=appModule.initializeApp({apiKey:"AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw",authDomain:"nexauren-story-e8327.firebaseapp.com",projectId:"nexauren-story-e8327",storageBucket:"nexauren-story-e8327.firebasestorage.app",messagingSenderId:"311732324848",appId:"1:311732324848:web:3f8e90385d7381f8df3535"});
+ const db=firestore.getFirestore(app),snapshot=await firestore.getDoc(firestore.doc(db,"dynamicQrCodes",id));
+ if(!snapshot.exists()||snapshot.data().status!=="active")showError("The owner may have disabled this QR code or changed its availability.");
+ else{const destination=new URL(snapshot.data().targetUrl);if(!["http:","https:"].includes(destination.protocol))throw new Error("Unsupported destination");message.textContent="Redirecting to "+destination.hostname+"…";location.replace(destination.href);}
+}catch{showError("The link could not be checked. Try again in a moment or ask the owner for a new QR code.");}
+</script></body></html>

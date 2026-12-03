@@ -1,0 +1,784 @@
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
+  sendEmailVerification, reload, signOut, getIdToken
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey:"AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw",
+  authDomain:"nexaurenstory.com",
+  projectId:"nexauren-story-e8327",
+  storageBucket:"nexauren-story-e8327.firebasestorage.app",
+  messagingSenderId:"311732324848",
+  appId:"1:311732324848:web:3f8e90385d7381f8df3535"
+};
+const firebaseApp=getApps().length?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp);
+const googleProvider=new GoogleAuthProvider();
+const root=document.querySelector("#discover-root");
+const language=root?.dataset.language==="pt"?"pt":"en";
+const isPT=language==="pt";
+const prefix=isPT?"/pt/discover":"/discover";
+const t=(en,pt)=>isPT?pt:en;
+const API="/api/v1/discover";
+const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const pick=value=>typeof value==="object"&&value!==null?(value[language]||value.en||""):String(value??"");
+const currencyLabel=(amount,currency)=>amount==null?"":new Intl.NumberFormat(isPT?"pt-PT":"en-US",{style:"currency",currency:currency||"USD"}).format(Number(amount)/100);
+let currentUser=null;
+let categories=[];
+let formSchemas=null;
+let currentDiscovery=null;
+let originalCoverUrl="";
+let originalGalleryUrls="";
+let authMode="signin";
+
+async function api(path,{method="GET",body=null,authenticated=false}={}) {
+  const headers={"accept":"application/json"};
+  if(body!==null)headers["content-type"]="application/json";
+  if(authenticated){
+    if(!currentUser)throw new Error(t("Please sign in first.","Inicia sessão primeiro."));
+    headers.authorization="Bearer "+await getIdToken(currentUser);
+  }
+  const response=await fetch(API+path,{method,headers,body:body===null?undefined:JSON.stringify(body),credentials:"same-origin"});
+  let data={};
+  try{data=await response.json();}catch{}
+  if(!response.ok){
+    const error=new Error(data.error||"request_failed");
+    error.status=response.status;
+    error.details=data.details;
+    throw error;
+  }
+  return data;
+}
+
+function messageHtml(text,type="error"){
+  return text?'<div class="discover-message '+type+'" role="status">'+esc(text)+'</div>':"";
+}
+function cardHtml(item){
+  const image=item.cover_url?'<img loading="lazy" src="'+esc(item.cover_url)+'" alt="">':'<div class="discover-card-placeholder">'+esc((item.title||"N").slice(0,1).toUpperCase())+'</div>';
+  const action=t("View details","Ver detalhes");
+  return '<a class="discover-card" href="'+prefix+'/'+encodeURIComponent(item.slug)+'/">'+
+    '<div class="discover-card-media">'+image+'</div>'+
+    '<div class="discover-card-body"><div class="discover-card-meta"><span class="discover-chip">'+esc(item.item_type.replaceAll("_"," "))+'</span><span>'+esc(item.language_code||"")+'</span></div>'+
+    '<h3>'+esc(item.title)+'</h3><p>'+esc(item.short_description)+'</p>'+
+    '<div class="discover-card-foot"><span>'+esc(item.creator_name||"Creator")+'</span><span>'+action+' ↗</span></div></div></a>';
+}
+const categoryIcons={"technology-apps":"⌘","music-audio":"♫","art-design":"✳","books-writing":"▤","video-film":"▶","products-businesses":"◇","education-projects":"✦","games-entertainment":"✧"};
+function categoryHtml(category){
+  return '<a class="discover-category-chip" href="'+prefix+'/categories/'+encodeURIComponent(category.slug)+'/">'+
+    '<span>'+ (categoryIcons[category.id]||"✧") +'</span>'+esc(isPT?category.name_pt:category.name_en)+'</a>';
+}
+function cardGrid(items){
+  return items.length?'<div class="discover-card-grid">'+items.map(cardHtml).join("")+'</div>':
+    '<div class="discover-empty"><strong>'+t("Nothing published here yet","Ainda não há publicações aqui")+'</strong>'+t("New discoveries will appear here after review.","As novas descobertas aparecerão aqui depois da revisão.")+'</div>';
+}
+function cardRail(items){
+  return items.length?'<div class="discover-card-rail">'+items.map(cardHtml).join("")+'</div>':
+    '<div class="discover-review-empty">'+t("New discoveries will appear here after review.","As novas descobertas aparecerão aqui depois da revisão.")+'</div>';
+}
+function pageHeading(title,description){
+  return '<section class="discover-page-heading"><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></section>';
+}
+function baseHome(){
+  root.innerHTML=
+  '<section class="discover-market-hero"><div class="discover-market-copy"><span class="discover-eyebrow"><i></i>'+t("NEXAUREN DISCOVER","NEXAUREN DISCOVER")+'</span>'+
+  '<h1>'+t('Find your next <span class="discover-gradient-text">discovery.</span>','Encontra a tua próxima <span class="discover-gradient-text">descoberta.</span>')+'</h1>'+
+  '<p>'+t("Explore useful apps, tools, products, creative work and independent creators in one place.","Explora aplicações, ferramentas, produtos, trabalhos criativos e criadores independentes num só lugar.")+'</p>'+
+  '<form class="discover-search" id="home-search"><input name="q" placeholder="'+t("Search apps, products or creators…","Pesquisar aplicações, produtos ou criadores…")+'" aria-label="'+t("Search","Pesquisar")+'"><button class="discover-button" type="submit">'+t("Search","Pesquisar")+'</button></form></div></section>'+
+  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Explore categories","Explorar categorias")+'</h2><p>'+t("Browse by the kind of thing you are looking for.","Explora pelo tipo de conteúdo que procuras.")+'</p></div><a class="discover-text-link" href="'+prefix+'/explore/">'+t("All categories","Todas as categorias")+' →</a></div><div class="discover-category-strip" id="home-categories"><div class="discover-empty">…</div></div></section>'+
+  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Featured discoveries","Descobertas em destaque")+'</h2><p>'+t("Selected projects and useful finds.","Projectos seleccionados e descobertas úteis.")+'</p></div><a class="discover-text-link" href="'+prefix+'/explore/?sort=featured">'+t("See more","Ver mais")+' →</a></div><div id="home-featured"><div class="discover-empty">…</div></div></section>'+
+  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Recently published","Publicações recentes")+'</h2><p>'+t("The latest additions to Nexauren Discover.","As novidades da Nexauren Discover.")+'</p></div><a class="discover-text-link" href="'+prefix+'/explore/">'+t("Explore all","Explorar tudo")+' →</a></div><div id="home-latest"><div class="discover-empty">…</div></div></section>'+
+  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Technology and apps","Tecnologia e aplicações")+'</h2><p>'+t("Apps, software and online tools.","Aplicações, software e ferramentas online.")+'</p></div><a class="discover-text-link" href="'+prefix+'/categories/technology-apps/">'+t("Explore category","Explorar categoria")+' →</a></div><div id="home-technology"><div class="discover-empty">…</div></div></section>'+
+  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Games and entertainment","Jogos e entretenimento")+'</h2><p>'+t("Games and interactive experiences.","Jogos e experiências interactivas.")+'</p></div><a class="discover-text-link" href="'+prefix+'/categories/games-entertainment/">'+t("Explore category","Explorar categoria")+' →</a></div><div id="home-games"><div class="discover-empty">…</div></div></section>'+
+  '<section class="discover-market-creator"><div><span class="discover-eyebrow">'+t("FOR CREATORS","PARA CRIADORES")+'</span><h2>'+t("Give your work a place to be discovered.","Dá ao teu trabalho um espaço para ser descoberto.")+'</h2><p>'+t("Create a Nex Creator profile and present your app, product or project to a wider audience.","Cria um perfil Nex Creator e apresenta a tua aplicação, produto ou projecto a mais pessoas.")+'</p></div><a class="discover-button" href="'+prefix+'/studio/">'+t("Become a Nex Creator","Tornar-me Nex Creator")+' →</a></section>';
+  document.querySelector("#home-search")?.addEventListener("submit",event=>{
+    event.preventDefault();
+    const q=new FormData(event.currentTarget).get("q")||"";
+    location.href=prefix+"/explore/?q="+encodeURIComponent(q);
+  });
+  loadHome();
+}
+async function loadHome(){
+  try{
+    const [catData,featured,latest,technology,games]=await Promise.all([
+      api("/public/categories"),
+      api("/public/discoveries?sort=featured&limit=8"),
+      api("/public/discoveries?sort=newest&limit=8"),
+      api("/public/discoveries?category=technology-apps&sort=featured&limit=8"),
+      api("/public/discoveries?category=games-entertainment&sort=featured&limit=8")
+    ]);
+    categories=catData.categories||[];
+    document.querySelector("#home-categories").innerHTML=categories.map(categoryHtml).join("");
+    document.querySelector("#home-featured").innerHTML=cardRail(featured.items||[]);
+    document.querySelector("#home-latest").innerHTML=cardRail(latest.items||[]);
+    document.querySelector("#home-technology").innerHTML=cardRail(technology.items||[]);
+    document.querySelector("#home-games").innerHTML=cardRail(games.items||[]);
+  }catch(error){
+    ["home-categories","home-featured","home-latest","home-technology","home-games"].forEach(id=>{
+      const element=document.getElementById(id);
+      if(element)element.innerHTML=messageHtml(t("Discoveries could not be loaded.","Não foi possível carregar as descobertas."));
+    });
+  }
+}
+async function explorePage(){
+  const url=new URL(location.href);
+  const query=url.searchParams.get("q")||"";
+  root.innerHTML=pageHeading(t("Explore discoveries","Explorar descobertas"),t("Search by name or description, then narrow the results by category and creation type.","Pesquisa por nome ou descrição e depois filtra por categoria e tipo de criação."))+
+    '<div class="discover-filter-row"><input id="explore-query" placeholder="'+t("Search discoveries…","Pesquisar descobertas…")+'" value="'+esc(query)+'">'+
+    '<select id="explore-category"><option value="">'+t("All categories","Todas as categorias")+'</option></select>'+
+    '<select id="explore-type"><option value="">'+t("All types","Todos os tipos")+'</option>'+
+    ['software','website','physical_product','digital_product','music_audio','book_writing','video_film','business_service','education_project','game','art_design','other'].map(type=>'<option value="'+type+'">'+esc(type.replaceAll("_"," "))+'</option>').join("")+'</select>'+
+    '<select id="explore-sort"><option value="newest">'+t("Newest","Mais recentes")+'</option><option value="featured">'+t("Featured","Em destaque")+'</option></select></div>'+
+    '<div id="explore-results"><div class="discover-empty">…</div></div>';
+  try{
+    const catData=await api("/public/categories");categories=catData.categories||[];
+    document.querySelector("#explore-category").innerHTML+=[...categories].map(c=>'<option value="'+esc(c.slug)+'">'+esc(isPT?c.name_pt:c.name_en)+'</option>').join("");
+    document.querySelector("#explore-category").value=url.searchParams.get("category")||"";
+    document.querySelector("#explore-type").value=url.searchParams.get("type")||"";
+    document.querySelector("#explore-sort").value=url.searchParams.get("sort")||"newest";
+    const search=()=>loadExploreResults();
+    ["explore-query","explore-category","explore-type","explore-sort"].forEach(id=>document.getElementById(id).addEventListener(id==="explore-query"?"change":"change",search));
+    await loadExploreResults();
+  }catch(error){document.querySelector("#explore-results").innerHTML=messageHtml(t("Could not load filters.","Não foi possível carregar os filtros."));}
+}
+async function loadExploreResults(){
+  const params=new URLSearchParams();
+  const q=document.querySelector("#explore-query").value.trim();
+  const category=document.querySelector("#explore-category").value;
+  const type=document.querySelector("#explore-type").value;
+  const sort=document.querySelector("#explore-sort").value;
+  if(q)params.set("q",q);if(category)params.set("category",category);if(type)params.set("type",type);if(sort)params.set("sort",sort);
+  const data=await api("/public/discoveries?"+params.toString());
+  document.querySelector("#explore-results").innerHTML=cardGrid(data.items||[]);
+}
+async function categoryPage(slug){
+  root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
+  try{
+    const [catData,listData]=await Promise.all([
+      api("/public/categories"),
+      api("/public/discoveries?category="+encodeURIComponent(slug)+"&sort=featured&limit=40")
+    ]);
+    const category=(catData.categories||[]).find(item=>item.slug===slug);
+    if(!category)throw new Error("category_not_found");
+    const name=isPT?category.name_pt:category.name_en;
+    const description=isPT?category.description_pt:category.description_en;
+    root.innerHTML='<section class="discover-category-page"><a class="discover-text-link" href="'+prefix+'/">← '+t("All categories","Todas as categorias")+'</a>'+
+      '<header class="discover-category-hero"><span class="discover-category-icon">'+(categoryIcons[category.id]||"✧")+'</span><div><span class="discover-eyebrow">'+t("Category","Categoria")+'</span><h1>'+esc(name)+'</h1><p>'+esc(description)+'</p></div></header>'+
+      '<section class="discover-section"><div class="discover-section-head"><div><h2>'+t("Discoveries in this category","Descobertas nesta categoria")+'</h2><p>'+Number((listData.items||[]).length)+' '+t("results","resultados")+'</p></div></div>'+
+      cardGrid(listData.items||[])+'</section></section>';
+  }catch(error){
+    root.innerHTML='<div class="discover-empty"><strong>'+t("Category not found","Categoria não encontrada")+'</strong>'+t("This category may no longer be available.","Esta categoria pode já não estar disponível.")+'</div>';
+  }
+}
+async function discoveryPage(slug){
+  root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
+  try{
+    const {discovery:d}=await api("/public/discoveries/"+encodeURIComponent(slug));
+    const categoryNames=(d.categories||[]).map(c=>'<a class="discover-detail-category" href="'+prefix+'/categories/'+encodeURIComponent(c.slug)+'/">'+esc(isPT?c.name_pt:c.name_en)+'</a>').join("");
+    const actionLabel=String(d.details?.primary_action_label||t("Open link","Abrir link")).trim();
+    const gallery=(d.media||[]).filter(m=>m.media_role==="gallery");
+    const galleryHtml=gallery.map(m=>'<figure class="discover-store-shot"><img loading="lazy" src="'+esc(m.asset_url)+'" alt="'+esc(m.alt_text||d.title)+'"></figure>').join("");
+    const labels={
+      platforms:t("Platforms","Plataformas"),
+      application_category:t("App category","Categoria da aplicação"),
+      version:t("Version","Versão"),
+      minimum_requirements:t("Minimum requirements","Requisitos mínimos"),
+      tool_purpose:t("Purpose","Finalidade"),
+      supported_devices:t("Supported devices","Dispositivos compatíveis"),
+      access_model:t("Access","Acesso"),
+      artist_name:t("Artist","Artista"),
+      release_type:t("Release type","Tipo de lançamento"),
+      genre:t("Genre","Género"),
+      author:t("Author","Autor"),
+      publisher:t("Publisher","Editora"),
+      product_kind:t("Product type","Tipo de produto"),
+      brand:t("Brand","Marca"),
+      model:t("Model","Modelo"),
+      project_type:t("Project type","Tipo de projeto"),
+      target_audience:t("Target audience","Público-alvo"),
+      learning_objectives:t("Learning objectives","Objetivos de aprendizagem"),
+      player_mode:t("Player mode","Modo de jogo"),
+      age_rating:t("Age rating","Classificação etária"),
+      art_form:t("Art form","Forma artística"),
+      artist:t("Artist","Artista"),
+      medium_style:t("Medium or style","Técnica ou estilo")
+    };
+    const detailItems=Object.entries(d.details||{}).filter(([key,value])=>
+      key!=="primary_action_label"&&value!==null&&value!==""&&
+      !(Array.isArray(value)&&!value.length)
+    ).map(([key,value])=>{
+      const label=labels[key]||key.replaceAll("_"," ").replace(/\b\w/g,char=>char.toUpperCase());
+      const text=Array.isArray(value)?value.join(", "):typeof value==="boolean"?(value?t("Yes","Sim"):t("No","Não")):String(value);
+      return '<div class="discover-store-detail"><dt>'+esc(label)+'</dt><dd>'+esc(text)+'</dd></div>';
+    }).join("");
+    const description=String(d.description_markdown||"").split(/\n{2,}/)
+      .filter(Boolean).map(paragraph=>'<p>'+esc(paragraph).replace(/\n/g,"<br>")+'</p>').join("");
+    const cover=d.cover_url
+      ?'<div class="discover-store-icon"><img src="'+esc(d.cover_url)+'" alt="'+esc(d.title)+'"></div>'
+      :'<div class="discover-store-icon discover-store-icon-placeholder">'+esc((d.title||"N").slice(0,1).toUpperCase())+'</div>';
+    const priceLabel=d.pricing_model==="free"?t("Free","Gratuito"):
+      d.pricing_model==="freemium"?t("Free · optional purchases","Gratuito · compras opcionais"):
+      d.pricing_model==="not_applicable"?"":String(d.pricing_model||"").replaceAll("_"," ");
+    const primary=d.primary_url
+      ?'<a class="discover-store-primary" href="'+esc(d.primary_url)+'" target="_blank" rel="noopener noreferrer">'+esc(actionLabel)+' <span>↗</span></a>'
+      :"";
+    const otherLinks=(d.links||[]).map(link=>'<a class="discover-button discover-button-secondary" href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.label)+' ↗</a>').join("");
+    const detailsHtml=detailItems
+      ?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Information and features","Informações e características")+'</h2></div></div><dl class="discover-store-details">'+detailItems+'</dl></section>'
+      :"";
+    const ratings=d.ratings||{count:0,average:null,distribution:[]};
+    const ratingCount=Number(ratings.count||0);
+    const ratingAverage=ratings.average==null?null:Number(ratings.average);
+    const distribution=ratings.distribution||[5,4,3,2,1].map(rating=>({rating,count:0}));
+    const ratingStars=score=>"★".repeat(score)+"☆".repeat(5-score);
+    const ratingBars=distribution.map(item=>{
+      const count=Number(item.count||0);
+      const percent=ratingCount?Math.round(count/ratingCount*100):0;
+      return '<div class="discover-rating-row"><span>'+Number(item.rating)+'</span><div class="discover-rating-track"><i style="width:'+percent+'%"></i></div><small>'+count+'</small></div>';
+    }).join("");
+    const reviewsHtml=(d.reviews||[]).map(review=>{
+      const date=new Date(String(review.created_at||"").replace(" ","T")+"Z");
+      const dateText=Number.isNaN(date.getTime())?String(review.created_at||""):date.toLocaleDateString(isPT?"pt-PT":"en-GB",{year:"numeric",month:"short",day:"numeric"});
+      return '<article class="discover-review-card"><div class="discover-review-head"><strong>'+esc(review.reviewer_name||t("Nex Creator","Nex Creator"))+'</strong><time>'+esc(dateText)+'</time></div><div class="discover-review-stars" aria-label="'+Number(review.rating)+' / 5">'+ratingStars(Number(review.rating))+'</div><p>'+esc(review.review_text)+'</p></article>';
+    }).join("");
+    const reviewAction=currentUser
+      ?(currentUser.emailVerified?'<button class="discover-button discover-button-small" id="show-review-form" type="button">'+t("Write a review","Escrever uma crítica")+'</button>':'<p class="discover-small-note">'+t("Verify your email before rating this discovery.","Confirma o teu e-mail antes de classificar esta descoberta.")+' <a class="discover-text-link" href="'+prefix+'/studio/">'+t("Continue","Continuar")+'</a></p>')
+      :'<a class="discover-button discover-button-small" href="'+prefix+'/studio/">'+t("Sign in to rate","Inicia sessão para classificar")+'</a>';
+    const ratingsSection='<section class="discover-store-section discover-ratings-section"><div class="discover-section-head"><div><h2>'+t("Ratings and reviews","Classificações e críticas")+'</h2><p>'+t("Feedback from people who have explored this discovery.","Opiniões de pessoas que conheceram esta descoberta.")+'</p></div></div>'+
+      '<div class="discover-rating-overview"><div class="discover-rating-score"><strong>'+(ratingAverage==null?"—":ratingAverage.toFixed(1).replace(".",isPT?",":"."))+'</strong><span>'+ (ratingAverage==null?t("No ratings yet","Sem classificações"):ratingStars(Math.round(ratingAverage)))+'</span><small>'+ratingCount+' '+t("ratings","classificações")+'</small></div><div class="discover-rating-bars">'+ratingBars+'</div></div>'+
+      '<div id="review-confirmation"></div><div class="discover-review-action">'+reviewAction+'</div>'+
+      '<form class="discover-review-form" id="discovery-review-form" hidden><div class="discover-field"><label>'+t("Your rating","A tua classificação")+'</label><input type="hidden" name="rating" value=""><div class="discover-star-picker" role="group" aria-label="'+t("Choose a rating from one to five stars","Escolhe uma classificação de uma a cinco estrelas")+'">'+[1,2,3,4,5].map(value=>'<button type="button" class="discover-star-choice" data-rating="'+value+'" aria-label="'+value+' / 5" aria-pressed="false">★</button>').join("")+'</div></div><div class="discover-field"><label>'+t("Your review (optional)","A tua crítica (opcional)")+'</label><textarea name="review_text" maxlength="1600" placeholder="'+t("Share what you liked or what could be better…","Partilha o que gostaste ou o que pode melhorar…")+'"></textarea></div><div id="review-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Publish review","Publicar crítica")+'</button></form>'+
+      '<div class="discover-review-list">'+(reviewsHtml||'<div class="discover-review-empty">'+t("No written reviews yet. Be the first to share useful feedback.","Ainda não há críticas escritas. Sê a primeira pessoa a partilhar uma opinião útil.")+'</div>')+'</div></section>';
+    root.innerHTML='<article class="discover-store-page"><header class="discover-store-hero">'+cover+
+      '<div class="discover-store-heading"><div class="discover-card-meta"><span class="discover-chip">'+esc(d.item_type.replaceAll("_"," "))+'</span>'+categoryNames+'</div>'+
+      '<h1 class="discover-detail-title">'+esc(d.title)+'</h1><p class="discover-store-tagline">'+esc(d.tagline)+'</p>'+
+      '<p class="discover-store-creator">'+t("Created by","Criado por")+' <a class="discover-text-link" href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/">'+esc(d.creator_name)+'</a></p>'+
+      '<div class="discover-store-meta">'+(priceLabel?'<span>'+esc(priceLabel)+'</span>':"")+(d.language_code?'<span>'+esc(d.language_code.toUpperCase())+'</span>':"")+'</div></div></header>'+
+      '<div class="discover-store-actions">'+primary+otherLinks+'</div>'+
+      (galleryHtml?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Screenshots and gallery","Capturas de ecrã e galeria")+'</h2><p>'+t("Images from this creation","Imagens desta criação")+'</p></div></div><div class="discover-store-gallery">'+galleryHtml+'</div></section>':"")+
+      '<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("About this creation","Acerca desta criação")+'</h2></div></div><p class="discover-store-short-description">'+esc(d.short_description)+'</p><div class="discover-store-description">'+description+'</div></section>'+
+      detailsHtml+
+      ratingsSection+
+      '<section class="discover-store-report"><button class="discover-button discover-button-quiet" id="report-discovery" type="button">'+t("Report this discovery","Denunciar esta descoberta")+'</button>'+
+      '<form id="discovery-report-form" hidden><div class="discover-field"><label>'+t("Reason","Motivo")+'</label><select name="reason"><option value="spam">Spam</option><option value="misleading">'+t("Misleading","Enganoso")+'</option><option value="impersonation">'+t("Impersonation","Falsidade de identidade")+'</option><option value="harmful">'+t("Harmful content","Conteúdo prejudicial")+'</option><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="broken_link">'+t("Broken link","Link quebrado")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
+      '<div class="discover-field"><label>'+t("Details (optional)","Detalhes (opcional)")+'</label><textarea name="details" maxlength="1200"></textarea></div><div id="report-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Send report","Enviar denúncia")+'</button></form></section></article>';
+    const reviewToggle=document.querySelector("#show-review-form");
+    const reviewForm=document.querySelector("#discovery-review-form");
+    reviewToggle?.addEventListener("click",()=>{reviewForm.hidden=!reviewForm.hidden;});
+    const ratingInput=reviewForm?.querySelector('[name="rating"]');
+    reviewForm?.querySelectorAll("[data-rating]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        ratingInput.value=button.dataset.rating;
+        reviewForm.querySelectorAll("[data-rating]").forEach(star=>{
+          const active=Number(star.dataset.rating)<=Number(ratingInput.value);
+          star.classList.toggle("selected",active);
+          star.setAttribute("aria-pressed",String(Number(star.dataset.rating)===Number(ratingInput.value)));
+        });
+      });
+    });
+    reviewForm?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const data=new FormData(event.currentTarget);
+      const message=document.querySelector("#review-message");
+      if(!data.get("rating")){message.innerHTML=messageHtml(t("Choose a star rating first.","Escolhe primeiro uma classificação por estrelas."));return;}
+      try{
+        const submit=reviewForm.querySelector('button[type="submit"]');
+        submit.disabled=true;
+        message.innerHTML=messageHtml(t("Publishing your review…","A publicar a tua crítica…"),"success");
+        await api("/public/discoveries/"+encodeURIComponent(slug)+"/reviews",{method:"POST",body:{rating:Number(data.get("rating")),review_text:data.get("review_text")},authenticated:true});
+        await discoveryPage(slug);
+        const success=document.querySelector("#review-message");
+        const confirmation=document.querySelector("#review-confirmation");
+        if(confirmation)confirmation.innerHTML=messageHtml(t("Your rating has been published. Thank you for your feedback.","A tua classificação foi publicada. Obrigado pela opinião."),"success");
+      }catch(error){
+        const submit=reviewForm.querySelector('button[type="submit"]');
+        if(submit)submit.disabled=false;
+        message.innerHTML=messageHtml(friendlyError(error));
+      }
+    });
+    const reportButton=document.querySelector("#report-discovery");
+    const reportForm=document.querySelector("#discovery-report-form");
+    reportButton?.addEventListener("click",()=>{reportForm.hidden=!reportForm.hidden;});
+    reportForm?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const data=new FormData(event.currentTarget);
+      const message=document.querySelector("#report-message");
+      try{
+        message.innerHTML=messageHtml(t("Sending report…","A enviar denúncia…"),"success");
+        await api("/public/discoveries/"+encodeURIComponent(slug)+"/report",{method:"POST",body:{reason:data.get("reason"),details:data.get("details")}});
+        message.innerHTML=messageHtml(t("Thank you. Your report has been received for review.","Obrigado. A tua denúncia foi recebida para análise."),"success");
+        reportForm.reset();
+        reportButton.disabled=true;
+      }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
+    });
+  }catch(error){
+    root.innerHTML='<div class="discover-empty"><strong>'+t("Discovery not found","Descoberta não encontrada")+'</strong>'+t("This item may have been removed or is not public.","Este item pode ter sido removido ou ainda não está público.")+'</div>';
+  }
+}
+async function creatorPage(handle){
+  try{
+    const {creator:c}=await api("/public/creators/"+encodeURIComponent(handle));
+    root.innerHTML='<section class="discover-creator-hero"><span class="discover-avatar">'+(c.avatar_url?'<img class="discover-avatar" src="'+esc(c.avatar_url)+'" alt="">':esc((c.public_name||"N").slice(0,1)))+'</span><div><h1>'+esc(c.public_name)+'</h1><p>'+esc(c.headline||"")+'</p><p>'+esc(c.country_code||"")+' · @'+esc(c.handle)+'</p></div></section>'+
+    '<section class="discover-section"><div class="discover-section-head"><div><h2>'+t("About","Sobre")+'</h2></div></div><p class="discover-prose">'+esc(c.biography||"")+'</p></section>'+
+    '<section class="discover-section"><div class="discover-section-head"><div><h2>'+t("Published creations","Criações publicadas")+'</h2></div></div>'+cardGrid(c.discoveries||[])+'</section>';
+  }catch(error){root.innerHTML='<div class="discover-empty"><strong>'+t("Creator not found","Criador não encontrado")+'</strong></div>';}
+}
+
+function authScreen(){
+  root.innerHTML='<section class="discover-auth-wrap"><span class="discover-eyebrow"><i></i>NEX CREATOR</span><h1>'+t("Your work deserves a place here.","O teu trabalho merece um espaço aqui.")+'</h1>'+
+    '<p>'+t("Create an account or sign in to set up your public creator profile and manage your discoveries.","Cria uma conta ou inicia sessão para configurar o teu perfil público de criador e gerir as tuas descobertas.")+'</p>'+
+    '<div class="discover-auth-tabs"><button type="button" data-auth-mode="signin" class="'+(authMode==="signin"?"active":"")+'">'+t("Sign in","Iniciar sessão")+'</button><button type="button" data-auth-mode="signup" class="'+(authMode==="signup"?"active":"")+'">'+t("Create account","Criar conta")+'</button></div>'+
+    '<form id="discover-auth-form"><div class="discover-field"><label>'+t("Email address","Endereço de e-mail")+'</label><input type="email" name="email" autocomplete="email" required></div>'+
+    '<div class="discover-field"><label>'+t("Password","Palavra-passe")+'</label><input type="password" name="password" minlength="8" autocomplete="'+(authMode==="signin"?"current-password":"new-password")+'" required></div>'+
+    (authMode==="signup"?'<div class="discover-field"><label>'+t("Confirm password","Confirmar palavra-passe")+'</label><input type="password" name="password_confirm" minlength="8" required></div>':"")+
+    '<div id="auth-message"></div><button class="discover-button" type="submit" style="width:100%">'+(authMode==="signin"?t("Sign in","Iniciar sessão"):t("Create my account","Criar a minha conta"))+'</button></form>'+
+    '<div style="text-align:center;margin:17px 0;color:var(--muted);font-size:10px">— '+t("or continue with","ou continua com")+' —</div>'+
+    '<button class="discover-button discover-button-secondary" id="google-signin" type="button" style="width:100%">Google</button>'+
+    '<p class="discover-small-note" style="margin-top:18px">'+t("You must verify your email before creating a public creator profile or submitting a discovery.","Tens de verificar o teu e-mail antes de criares um perfil público de criador ou enviares uma descoberta.")+'</p></section>';
+  root.querySelectorAll("[data-auth-mode]").forEach(button=>button.addEventListener("click",()=>{authMode=button.dataset.authMode;authScreen();}));
+  document.querySelector("#discover-auth-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const email=String(data.get("email")||"").trim();
+    const password=String(data.get("password")||"");
+    const message=document.querySelector("#auth-message");
+    try{
+      message.innerHTML=messageHtml(t("Working…","A processar…"),"success");
+      if(authMode==="signup"){
+        if(password!==data.get("password_confirm"))throw new Error(t("Passwords do not match.","As palavras-passe não coincidem."));
+        const credential=await createUserWithEmailAndPassword(auth,email,password);
+        await sendEmailVerification(credential.user);
+        message.innerHTML=messageHtml(t("Account created. Check your inbox and verify your email, then return here.","Conta criada. Verifica o teu e-mail e depois volta aqui."),"success");
+      }else{
+        await signInWithEmailAndPassword(auth,email,password);
+      }
+    }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
+  });
+  document.querySelector("#google-signin").addEventListener("click",async()=>{
+    try{await signInWithPopup(auth,googleProvider);}catch(error){document.querySelector("#auth-message").innerHTML=messageHtml(friendlyError(error));}
+  });
+}
+function friendlyError(error){
+  const code=error?.message||error?.code||"";
+  const messages={
+    "auth/email-already-in-use":t("This email already has an account. Sign in instead.","Este e-mail já tem uma conta. Inicia sessão."),
+    "auth/invalid-credential":t("The email or password is incorrect.","O e-mail ou a palavra-passe estão incorretos."),
+    "auth/weak-password":t("Use a stronger password with at least 8 characters.","Usa uma palavra-passe mais forte com pelo menos 8 caracteres."),
+    "auth/popup-closed-by-user":t("Google sign-in was cancelled.","O início de sessão Google foi cancelado."),
+    "verified_email_required":t("Verify your email before continuing.","Verifica o teu e-mail antes de continuar."),
+    "creator_profile_required":t("Create your Nex Creator profile first.","Cria primeiro o teu perfil Nex Creator."),
+    "creator_handle_unavailable":t("That public handle is already in use.","Esse identificador público já está a ser utilizado."),
+    "invalid_token_claims":t("Your session is no longer valid. Sign in again.","A tua sessão já não é válida. Inicia sessão novamente."),
+    "image_upload_not_configured":t("Image uploads are not configured yet. Use an HTTPS image link for now.","Os uploads de imagens ainda não estão configurados. Usa um link HTTPS por enquanto.")
+  };
+  return messages[code]||code.replaceAll("_"," ")||t("Something went wrong. Try again.","Ocorreu um erro. Tenta novamente.");
+}
+function verifyScreen(){
+  root.innerHTML='<section class="discover-auth-wrap"><span class="discover-eyebrow"><i></i>NEX CREATOR</span><h1>'+t("Verify your email","Verifica o teu e-mail")+'</h1>'+
+  '<p>'+t("Your account is signed in, but its email address has not been verified. Verify it to protect your creator profile and submissions.","A tua conta está ligada, mas o endereço de e-mail ainda não foi verificado. Verifica-o para proteger o teu perfil e as tuas submissões.")+'</p>'+
+  '<div id="verify-message">'+messageHtml(t("Verification email sent. Check your inbox and spam folder.","E-mail de verificação enviado. Verifica a caixa de entrada e o spam."),"success")+'</div>'+
+  '<button class="discover-button" id="verify-refresh" type="button">'+t("I have verified — check again","Já verifiquei — confirmar")+'</button> '+
+  '<button class="discover-button discover-button-quiet" id="verify-resend" type="button">'+t("Resend email","Reenviar e-mail")+'</button> '+
+  '<button class="discover-button discover-button-quiet" id="verify-signout" type="button">'+t("Sign out","Terminar sessão")+'</button></section>';
+  document.querySelector("#verify-refresh").addEventListener("click",async()=>{await reload(currentUser);if(currentUser.emailVerified){location.reload();}else{document.querySelector("#verify-message").innerHTML=messageHtml(t("Email is still not verified.","O e-mail ainda não foi verificado."));}});
+  document.querySelector("#verify-resend").addEventListener("click",async()=>{try{await sendEmailVerification(currentUser);document.querySelector("#verify-message").innerHTML=messageHtml(t("Verification email sent.","E-mail de verificação enviado."),"success");}catch(error){document.querySelector("#verify-message").innerHTML=messageHtml(friendlyError(error));}});
+  document.querySelector("#verify-signout").addEventListener("click",()=>signOut(auth));
+}
+function profileForm(profile=null){
+  const editing=Boolean(profile);
+  const socialLinks=profile?.social_links_json?(()=>{try{return JSON.parse(profile.social_links_json)}catch{return {}}})():{};
+  root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Nex Creator profile","Perfil Nex Creator")+'</h1><p>'+t("Introduce the person, team or business behind your work.","Apresenta a pessoa, equipa ou negócio por trás do teu trabalho.")+'</p></div></div>'+
+  '<section class="discover-panel"><form id="creator-profile-form"><div class="discover-form-grid">'+
+  field("public_name",t("Public name","Nome público"),profile?.public_name||"",{required:true,max:80,help:t("Your name, studio, team or business name.","O teu nome, estúdio, equipa ou negócio.")})+
+  field("handle",t("Public handle","Identificador público"),profile?.handle||"",{required:true,max:30,help:t("3–30 letters, numbers or hyphens. Used in your profile link.","3–30 letras, números ou hífenes. Será usado no link do teu perfil.")})+
+  selectField("account_kind",t("Creator type","Tipo de criador"),["person","team","business","studio","organization"],profile?.account_kind||"person")+
+  field("headline",t("Headline","Frase de apresentação"),profile?.headline||"",{max:120,full:true,placeholder:t("What do you create?","O que crias?")})+
+  textareaField("biography",t("Public biography","Biografia pública"),profile?.biography||"",{max:2400,full:true,required:true,help:t("Describe your work, experience, purpose and what people can expect from you.","Descreve o teu trabalho, experiência, objetivo e o que as pessoas podem esperar de ti.")})+
+  field("avatar_url",t("Profile photo URL (optional)","Link da foto de perfil (opcional)"),profile?.avatar_url||"",{full:true,help:t("Paste a direct HTTPS image link, or upload a photo below.","Cola um link HTTPS direto para uma imagem ou envia uma foto abaixo.")})+
+  '<div class="discover-field full"><label>'+t("Or upload a profile photo","Ou envia uma foto de perfil")+'</label><div class="discover-upload-row">'+(profile?.avatar_url?'<img class="discover-preview-image" src="'+esc(profile.avatar_url)+'" alt="">':'<div class="discover-preview-image" style="display:grid;place-items:center;color:var(--muted)">N</div>')+'<input id="creator-avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span class="discover-small-note">'+t("JPG, PNG, WebP or AVIF · maximum 2 MiB","JPG, PNG, WebP ou AVIF · máximo 2 MiB")+'</span></div><div id="avatar-upload-message"></div></div>'+
+  field("website_url",t("Website or portfolio","Website ou portefólio"),profile?.website_url||"",{max:2048,full:true,placeholder:"https://"})+
+  field("country_code",t("Country code (optional)","Código do país (opcional)"),profile?.country_code||"",{max:2,placeholder:"MZ"})+
+  field("region",t("Region or city (optional)","Região ou cidade (opcional)"),profile?.region||"",{max:80})+
+  field("social_links",t("Social links","Redes sociais"),Object.entries(socialLinks).map(([k,v])=>k+" | "+v).join("\n"),{full:true,help:t("One link per line: platform | https://address. Example: instagram | https://…","Um link por linha: plataforma | https://endereço. Exemplo: instagram | https://…")})+
+  field("expertise",t("Areas of work","Áreas de trabalho"),(profile?.expertise||(()=>{try{return JSON.parse(profile.expertise_json||"[]")}catch{return []}})()).join(", "),{full:true,help:t("Separate up to 8 areas with commas.","Separa até 8 áreas com vírgulas.")})+
+  selectField("profile_language",t("Profile language","Idioma do perfil"),["en","pt"],profile?.profile_language||language)+
+  selectField("visibility",t("Profile visibility","Visibilidade do perfil"),["public","private"],profile?.visibility||"public")+
+  '</div><div id="profile-message"></div><div class="discover-form-actions"><span class="discover-small-note">'+t("Your email address and sign-in details will never appear publicly.","O teu e-mail e os dados de início de sessão nunca serão públicos.")+'</span><button class="discover-button" type="submit">'+t("Save creator profile","Guardar perfil de criador")+'</button></div></form></section></div>';
+  document.querySelector("#creator-profile-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const expertise=String(form.get("expertise")||"").split(",").map(v=>v.trim()).filter(Boolean).slice(0,8);
+    const body={
+      public_name:form.get("public_name"),handle:String(form.get("handle")||"").toLowerCase(),
+      account_kind:form.get("account_kind"),headline:form.get("headline"),biography:form.get("biography"),
+      avatar_url:form.get("avatar_url")||null,website_url:form.get("website_url")||null,
+      country_code:form.get("country_code")||null,region:form.get("region"),
+      expertise,profile_language:form.get("profile_language"),visibility:form.get("visibility"),
+      social_links:Object.fromEntries(String(form.get("social_links")||"").split("\n").map(line=>line.split("|").map(v=>v.trim())).filter(parts=>parts.length>=2&&parts[1]).map(parts=>[parts[0].toLowerCase(),parts[1]]))
+    };
+    try{
+      const message=document.querySelector("#profile-message");message.innerHTML=messageHtml(t("Saving…","A guardar…"),"success");
+      if(editing)await api("/me/creator-profile",{method:"PATCH",body,authenticated:true});
+      else await api("/me/creator-profile",{method:"POST",body,authenticated:true});
+      await renderStudio();
+    }catch(error){document.querySelector("#profile-message").innerHTML=messageHtml(friendlyError(error));}
+  });
+  document.querySelector("#creator-avatar-file")?.addEventListener("change",event=>uploadImage(event.target.files?.[0],{purpose:"avatar",role:"avatar"}));
+}
+function field(name,label,value="",opts={}){
+  return '<div class="discover-field '+(opts.full?"full":"")+'"><label for="field-'+esc(name)+'">'+esc(label)+(opts.required?' *':"")+'</label><input id="field-'+esc(name)+'" name="'+esc(name)+'" value="'+esc(value)+'" '+(opts.required?"required":"")+' '+(opts.max?'maxlength="'+opts.max+'"':"")+' '+(opts.placeholder?'placeholder="'+esc(opts.placeholder)+'"':"")+'>'+(opts.help?'<small>'+esc(opts.help)+'</small>':"")+'</div>';
+}
+function textareaField(name,label,value="",opts={}){
+  return '<div class="discover-field '+(opts.full?"full":"")+'"><label for="field-'+esc(name)+'">'+esc(label)+(opts.required?' *':"")+'</label><textarea id="field-'+esc(name)+'" name="'+esc(name)+'" '+(opts.required?"required":"")+' '+(opts.max?'maxlength="'+opts.max+'"':"")+'>'+esc(value)+'</textarea>'+(opts.help?'<small>'+esc(opts.help)+'</small>':"")+'</div>';
+}
+function selectField(name,label,options,value,opts={}){
+  return '<div class="discover-field '+(opts.full?"full":"")+'"><label for="field-'+esc(name)+'">'+esc(label)+'</label><select id="field-'+esc(name)+'" name="'+esc(name)+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(option===value?"selected":"")+'>'+esc(option.replaceAll("_"," "))+'</option>').join("")+'</select></div>';
+}
+async function renderStudio(){
+  if(!currentUser){authScreen();return;}
+  if(!currentUser.emailVerified){verifyScreen();return;}
+  try{
+    const mine=await api("/me",{authenticated:true});
+    if(!mine.creator_profile){profileForm();return;}
+    const list=await api("/me/discoveries",{authenticated:true});
+    const items=list.discoveries||[];
+    const published=items.filter(i=>i.status==="published").length;
+    const pending=items.filter(i=>i.status==="pending_review"||i.pending_edit_status==="pending_review").length;
+    root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Creator Studio","Área do criador")+'</h1><p>'+t("Manage your public presence and discoveries.","Gere a tua presença pública e as tuas descobertas.")+'</p></div><div><a class="discover-button discover-button-secondary" href="'+prefix+'/creators/'+encodeURIComponent(mine.creator_profile.handle)+'/">'+t("View public profile","Ver perfil público")+' ↗</a> <button class="discover-button discover-button-quiet" id="creator-signout">'+t("Sign out","Terminar sessão")+'</button></div></div>'+
+    '<div class="discover-studio-grid"><aside class="discover-studio-nav"><button class="active">'+t("Overview","Visão geral")+'</button><button id="edit-public-profile">'+t("Public profile","Perfil público")+'</button><button id="new-discovery">'+t("+ Create discovery","+ Criar descoberta")+'</button></aside>'+
+    '<div class="discover-panel"><h2>'+t("Welcome, ","Bem-vindo, ")+esc(mine.creator_profile.public_name)+'</h2><p class="discover-panel-intro">'+t("Your creator profile is ready. Create a discovery to introduce a product, project, service or creative work.","O teu perfil de criador está pronto. Cria uma descoberta para apresentar um produto, projeto, serviço ou trabalho criativo.")+'</p>'+
+    '<div class="discover-stats"><div class="discover-stat"><strong>'+items.length+'</strong><small>'+t("Total discoveries","Total de descobertas")+'</small></div><div class="discover-stat"><strong>'+published+'</strong><small>'+t("Published","Publicadas")+'</small></div><div class="discover-stat"><strong>'+pending+'</strong><small>'+t("In review","Em revisão")+'</small></div></div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 10px"><h2>'+t("My discoveries","As minhas descobertas")+'</h2><button class="discover-button discover-button-small" id="new-discovery-inline">'+t("Create new","Criar nova")+'</button></div>'+
+    (items.length?'<table class="discover-table"><thead><tr><th>'+t("Name","Nome")+'</th><th>'+t("Type","Tipo")+'</th><th>'+t("Status","Estado")+'</th><th></th></tr></thead><tbody>'+items.map(i=>{
+      const pendingEdit=i.pending_edit_status;
+      const status=i.status==="published"?(pendingEdit==="pending_review"?t("Published · changes in review","Publicado · alteração em revisão"):pendingEdit==="changes_requested"?t("Published · changes requested","Publicado · alterações pedidas"):pendingEdit==="draft"?t("Published · edit in progress","Publicado · edição em curso"):t("Published","Publicado")):i.status.replaceAll("_"," ");
+      const canEdit=["draft","changes_requested"].includes(i.status)||(i.status==="published"&&pendingEdit!=="pending_review");
+      return '<tr><td>'+esc(i.title)+'</td><td>'+esc(i.item_type.replaceAll("_"," "))+'</td><td><span class="discover-status">'+esc(status)+'</span></td><td>'+(canEdit?'<a class="discover-text-link" href="'+prefix+'/studio/?edit='+encodeURIComponent(i.id)+'">'+t("Edit","Editar")+' →</a>':"")+'</td></tr>';
+    }).join("")+'</tbody></table>':'<div class="discover-empty"><strong>'+t("Your first discovery starts here.","A tua primeira descoberta começa aqui.")+'</strong>'+t("Introduce the work you want people to find.","Apresenta o trabalho que queres que as pessoas encontrem.")+'</div>')+
+    '</div></div></div>';
+    document.querySelector("#creator-signout").addEventListener("click",()=>signOut(auth));
+    document.querySelector("#edit-public-profile").addEventListener("click",()=>profileForm(mine.creator_profile));
+    document.querySelector("#new-discovery").addEventListener("click",newDiscovery);
+    document.querySelector("#new-discovery-inline").addEventListener("click",newDiscovery);
+  }catch(error){root.innerHTML=messageHtml(friendlyError(error));}
+}
+async function newDiscovery(){
+  root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("What are you sharing?","O que vais partilhar?")+'</h1><p>'+t("Choose the closest content type. The next step will provide a form designed for it.","Escolhe o tipo de conteúdo mais adequado. O próximo passo apresenta um formulário próprio.")+'</p></div></div><section class="discover-panel"><form id="new-discovery-form"><div class="discover-field"><label>'+t("Creation type","Tipo de criação")+'</label><select name="item_type">'+Object.entries(formSchemas.types).map(([key,item])=>'<option value="'+esc(key)+'">'+esc(pick(item.label))+'</option>').join("")+'</select></div><div class="discover-form-actions"><button class="discover-button discover-button-quiet" type="button" id="cancel-new">'+t("Cancel","Cancelar")+'</button><button class="discover-button" type="submit">'+t("Continue","Continuar")+' →</button></div></form></section></div>';
+  document.querySelector("#cancel-new").addEventListener("click",renderStudio);
+  document.querySelector("#new-discovery-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const type=new FormData(event.currentTarget).get("item_type");
+    try{
+      const {discovery}=await api("/me/discoveries",{method:"POST",authenticated:true,body:{item_type:type,title:"Untitled discovery",tagline:"Add a short tagline",short_description:"Add a short description of your creation."}});
+      location.href=prefix+"/studio/?edit="+encodeURIComponent(discovery.id);
+    }catch(error){root.insertAdjacentHTML("beforeend",messageHtml(friendlyError(error)));}
+  });
+}
+function renderSchemaField(field,details={}){
+  const key=field.key;
+  const label=pick(field.label)||key.replaceAll("_"," ");
+  const value=details[key]??"";
+  const required=field.required?"required":"";
+  const options=field.options||[];
+  let control="";
+  if(field.type==="textarea"||field.type==="richtext"){
+    control='<textarea name="detail-'+esc(key)+'" '+required+' maxlength="'+(field.maxLength||4000)+'">'+esc(Array.isArray(value)?value.join(", "):value)+'</textarea>';
+  }else if(field.type==="select"){
+    control='<select name="detail-'+esc(key)+'" '+required+'><option value="">'+t("Choose…","Escolher…")+'</option>'+options.map(option=>'<option value="'+esc(option)+'" '+(value===option?"selected":"")+'>'+esc(option.replaceAll("_"," "))+'</option>').join("")+'</select>';
+  }else if(["multi-select","text-list","link-list","url-list","key-value-list"].includes(field.type)){
+    const text=Array.isArray(value)?value.join(", "):String(value||"");
+    control='<input name="detail-'+esc(key)+'" value="'+esc(text)+'" '+required+' placeholder="'+t("Separate items with commas","Separa os itens com vírgulas")+'">';
+  }else if(field.type==="checkbox"){
+    control='<label class="discover-checkbox-line"><input type="checkbox" name="detail-'+esc(key)+'" '+(value===true?"checked":"")+' '+required+'> '+esc(label)+'</label>';
+  }else if(field.type==="number"){
+    control='<input type="number" name="detail-'+esc(key)+'" value="'+esc(value)+'" '+required+' '+(field.min!==undefined?'min="'+field.min+'"':"")+' '+(field.max!==undefined?'max="'+field.max+'"':"")+'>';
+  }else if(field.type==="date"){
+    control='<input type="date" name="detail-'+esc(key)+'" value="'+esc(value)+'" '+required+'>';
+  }else{
+    control='<input type="'+(field.type==="url"?"url":"text")+'" name="detail-'+esc(key)+'" value="'+esc(Array.isArray(value)?value.join(", "):value)+'" '+required+' '+(field.maxLength?'maxlength="'+field.maxLength+'"':"")+'>';
+  }
+  return '<div class="discover-field"><label>'+esc(label)+(field.required?" *":"")+'</label>'+control+'</div>';
+}
+async function discoveryEditor(id){
+  root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
+  try{
+    const [{discovery:liveDiscovery},catData]=await Promise.all([
+      api("/me/discoveries/"+encodeURIComponent(id),{authenticated:true}),
+      api("/public/categories")
+    ]);
+    if(liveDiscovery.status==="published"&&liveDiscovery.pending_edit?.status==="pending_review"){
+      root.innerHTML='<div class="discover-info-panel"><h2>'+t("Changes under review","Alterações em revisão")+'</h2><p>'+t("Your published version remains visible while Nexauren reviews your proposed changes.","A versão publicada continua visível enquanto a Nexauren analisa as alterações propostas.")+'</p><a class="discover-text-link" href="'+prefix+'/studio/">'+t("Back to Creator Studio","Voltar à Área do Criador")+' →</a></div>';
+      return;
+    }
+    const pendingSnapshot=liveDiscovery.pending_edit?.snapshot;
+    const d=liveDiscovery.status==="published"&&pendingSnapshot?{
+      ...liveDiscovery,...(pendingSnapshot.fields||{}),
+      details:pendingSnapshot.fields?.details||liveDiscovery.details,
+      categories:pendingSnapshot.categories||liveDiscovery.categories,
+      tags:pendingSnapshot.tags||liveDiscovery.tags,
+      media:pendingSnapshot.media||liveDiscovery.media,
+      links:pendingSnapshot.links||liveDiscovery.links
+    }:liveDiscovery;
+    currentDiscovery=d;categories=catData.categories||[];
+    originalCoverUrl=(d.media||[]).find(m=>m.role==="cover"||m.role==="logo")?.url||"";
+    originalGalleryUrls=(d.media||[]).filter(m=>m.role==="gallery"&&m.source_type==="external_url").map(m=>m.url).join("\n");
+    const typeSchema=formSchemas.types[d.item_type];
+    const shared=formSchemas.shared.filter(f=>!["creator_rights_confirmation"].includes(f.key));
+    const renderShared=f=>{
+      const val=f.key==="categories"?(d.categories||[]).map(c=>c.id):
+        f.key==="tags"?(d.tags||[]).map(tag=>tag.name_en):
+        f.key==="cover"?originalCoverUrl:
+        f.key==="primary_action_label"?(d.details?.primary_action_label||""):
+        f.key==="price_amount_minor"?(d.price_amount_minor==null?"":Number(d.price_amount_minor)/100):
+        d[f.key]??"";
+      const label=pick(f.label)||f.key;
+      if(f.key==="categories"){
+        return '<div class="discover-field full"><label>'+esc(label)+' *</label><div class="discover-check-grid">'+categories.map(c=>'<label class="discover-check-pill"><input type="checkbox" name="category" value="'+esc(c.id)+'" '+(val.includes(c.id)?"checked":"")+'> '+esc(isPT?c.name_pt:c.name_en)+'</label>').join("")+'</div><small>'+t("Choose one primary category and up to three additional categories. The first selected category is primary.","Escolhe uma categoria principal e até três secundárias. A primeira selecionada será a principal.")+'</small></div>';
+      }
+      if(f.key==="tags"){
+        return field("tags",label,Array.isArray(val)?val.join(", "):val,{full:true,required:true,help:t("Up to five tags, separated with commas.","Até cinco etiquetas, separadas por vírgulas.")});
+      }
+      if(f.key==="cover"){
+        return '<div class="discover-field full"><label>'+esc(label)+' *</label><input name="cover_url" type="url" value="'+esc(val)+'" placeholder="https://…">'+
+          '<div class="discover-upload-row"><input id="discovery-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span class="discover-small-note">'+t("Cover upload: JPG/PNG/WebP/AVIF · maximum 5 MiB.","Upload de capa: JPG/PNG/WebP/AVIF · máximo 5 MiB.")+'</span></div>'+
+          '<div id="cover-upload-message"></div>'+(val?'<img class="discover-preview-image" src="'+esc(val)+'" alt="">':"")+'</div>'+
+        '<div class="discover-field full"><label>'+t("Gallery images","Imagens da galeria")+'</label><div class="discover-upload-row"><input id="discovery-gallery-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><span class="discover-small-note">'+t("Up to 8 images in total, including the cover. Each image up to 5 MiB.","Até 8 imagens no total, incluindo a capa. Cada imagem até 5 MiB.")+'</span></div><div id="gallery-upload-message"></div><div id="gallery-preview" class="discover-upload-row">'+(d.media||[]).filter(m=>m.role==="gallery").map(m=>'<img class="discover-preview-image" src="'+esc(m.url)+'" alt="">').join("")+'</div></div>'+
+        '<div class="discover-field full"><label>'+t("Additional gallery image URLs (one per line)","Links adicionais da galeria (um por linha)")+'</label><textarea name="gallery_urls">'+esc(originalGalleryUrls)+'</textarea><small>'+t("Use direct HTTPS image URLs. Uploaded images and linked images can be mixed.","Usa links HTTPS diretos para imagens. Podes misturar imagens enviadas e imagens por link.")+'</small></div>';
+      }
+      if(f.key==="primary_action_label"){
+        return field(f.key,label,val,{full:true,max:f.maxLength,help:pick(f.help)});
+      }
+      if(f.key==="price_amount_minor"){
+        return field("price_amount",label,val,{});
+      }
+      if(f.key==="country_code"){
+        return field(f.key,label,val,{max:2,placeholder:"MZ"});
+      }
+      if(f.type==="select"){
+        return selectField(f.key,label,f.options||[],val);
+      }
+      if(f.type==="textarea"||f.type==="richtext")return textareaField(f.key,label,val,{full:true,required:f.required,max:f.maxLength});
+      return field(f.key,label,val,{full:["primary_url"].includes(f.key),required:f.required,max:f.maxLength,placeholder:f.key==="primary_url"?"https://":""});
+    };
+    const typeSections=(typeSchema.sections||[]).map(section=>'<div class="discover-form-section"><h3>'+esc(pick(section.title))+'</h3><div class="discover-form-grid">'+(section.fields||[]).map(f=>renderSchemaField(f,d.details||{})).join("")+'</div></div>').join("");
+    const publishedEdit=d.status==="published";
+    root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Discovery editor","Editor de descoberta")+'</h1><p>'+(publishedEdit?t("Edit your published discovery. The live version will stay online until approval.","Edita a tua descoberta publicada. A versão actual continuará online até à aprovação."):t("Complete the details, save a draft and submit it when ready.","Preenche os detalhes, guarda como rascunho e envia quando estiver pronto."))+'</p></div><span class="discover-status">'+(publishedEdit?t("Published · editing","Publicado · em edição"):esc(d.status.replaceAll("_"," ")))+'</span></div>'+
+    ((d.pending_edit?.creator_message||d.moderation_history?.[0]?.creator_message)?'<div class="discover-info-panel"><h2>'+t("Feedback from Nexauren Review","Observações da revisão Nexauren")+'</h2><p class="discover-prose">'+esc(d.pending_edit?.creator_message||d.moderation_history[0].creator_message)+'</p></div>':"")+
+    '<section class="discover-panel"><form id="discovery-editor-form"><div class="discover-form-grid">'+
+    field("title",t("Name or title","Nome ou título"),d.title,{required:true,max:80})+
+    field("tagline",t("Short tagline","Frase curta"),d.tagline,{required:true,max:100})+
+    textareaField("short_description",t("Short description","Descrição curta"),d.short_description,{required:true,max:280,full:true})+
+    textareaField("description_markdown",t("Full description","Descrição completa"),d.description_markdown,{required:true,max:8000,full:true,help:t("Explain what it is, who it helps, its main features and what makes it useful.","Explica o que é, quem ajuda, as principais características e a sua utilidade.")})+
+    field("primary_url",t("Main official link","Link oficial principal"),d.primary_url||"",{full:true,required:true,placeholder:"https://",max:2048})+
+    '<div class="discover-field"><label>'+t("Content language","Idioma do conteúdo")+'</label><select name="language_code">'+["en","pt","multi","other"].map(v=>'<option value="'+v+'" '+(d.language_code===v?"selected":"")+'>'+v.toUpperCase()+'</option>').join("")+'</select></div>'+
+    '<div class="discover-field"><label>'+t("Pricing model","Modelo de preço")+'</label><select name="pricing_model">'+["not_applicable","free","freemium","one_time","subscription","quote","varies"].map(v=>'<option value="'+v+'" '+(d.pricing_model===v?"selected":"")+'>'+esc(v.replaceAll("_"," "))+'</option>').join("")+'</select></div>'+
+    '<div class="discover-field"><label>'+t("Price (optional)","Preço (opcional)")+'</label><input type="number" name="price_amount" min="0" step="0.01" value="'+esc(d.price_amount_minor==null?"":Number(d.price_amount_minor)/100)+'"></div>'+
+    '<div class="discover-field"><label>'+t("Currency","Moeda")+'</label><input name="price_currency" maxlength="3" value="'+esc(d.price_currency||"USD")+'"></div>'+
+    shared.filter(f=>["categories","tags","cover","primary_action_label"].includes(f.key)).map(renderShared).join("")+
+    '</div>'+typeSections+
+    '<div class="discover-form-section"><h3>'+t("Additional destination links","Links adicionais")+'</h3><div class="discover-form-grid">'+
+    '<div class="discover-field full"><label>'+t("Extra links","Links extra")+'</label><textarea name="extra_links" placeholder="'+t("One per line: label | https://address | link type","Um por linha: nome | https://endereço | tipo de link")+'">'+esc((d.links||[]).map(l=>l.label+" | "+l.url+" | "+l.type).join("\n"))+'</textarea><small>'+t("Examples: Demo | https://… | demo","Exemplo: Demonstração | https://… | demo")+'</small></div></div></div>'+
+    '<div class="discover-form-section"><label class="discover-checkbox-line"><input type="checkbox" name="rights_confirmed" required> '+t("I confirm that I own or have permission to publish the content, images and links in this submission.","Confirmo que sou titular ou tenho autorização para publicar o conteúdo, imagens e links desta submissão.")+'</label></div>'+
+    '<div id="editor-message"></div><div class="discover-form-actions"><button type="button" class="discover-button discover-button-quiet" id="back-to-studio">'+t("Back to studio","Voltar à área do criador")+'</button><div><button type="button" class="discover-button discover-button-secondary" id="save-draft">'+(publishedEdit?t("Save changes","Guardar alterações"):t("Save draft","Guardar rascunho"))+'</button> <button type="submit" class="discover-button">'+(publishedEdit?t("Send changes for review","Enviar alterações para revisão"):t("Submit for review","Enviar para revisão"))+' →</button></div></div></form></section></div>';
+    document.querySelector("#back-to-studio").addEventListener("click",()=>{location.href=prefix+"/studio/";});
+    document.querySelector("#discovery-cover-file").addEventListener("change",event=>uploadImage(event.target.files?.[0],{purpose:"discovery_media",role:"cover",discoveryId:id}));
+    document.querySelector("#discovery-gallery-files").addEventListener("change",async event=>{
+      const files=[...(event.target.files||[])];
+      const remaining=Math.max(0,8-(currentDiscovery.media||[]).length);
+      if(files.length>remaining){document.querySelector("#gallery-upload-message").innerHTML=messageHtml(t("There are not enough image slots remaining.","Não há espaço para tantas imagens."));return;}
+      for(const file of files)await uploadImage(file,{purpose:"discovery_media",role:"gallery",discoveryId:id});
+      event.target.value="";
+    });
+    document.querySelector("#save-draft").addEventListener("click",()=>saveDiscovery(id,false));
+    document.querySelector("#discovery-editor-form").addEventListener("submit",event=>{event.preventDefault();saveDiscovery(id,true);});
+  }catch(error){root.innerHTML='<div class="discover-empty"><strong>'+t("Could not open this draft","Não foi possível abrir este rascunho")+'</strong>'+esc(friendlyError(error))+'</div>';}
+}
+function getFormValues(){
+  const form=document.querySelector("#discovery-editor-form");
+  const fd=new FormData(form);
+  const details={};
+  for(const [key,value] of fd.entries()){
+    if(key.startsWith("detail-")){
+      const detailKey=key.slice(7);
+      const fieldDef=Object.values(formSchemas.types[currentDiscovery.item_type].sections||[]).flatMap(s=>s.fields||[]).find(f=>f.key===detailKey);
+      if(fieldDef&&["multi-select","text-list","link-list","url-list","key-value-list"].includes(fieldDef.type))details[detailKey]=String(value).split(",").map(v=>v.trim()).filter(Boolean);
+      else if(fieldDef?.type==="number")details[detailKey]=Number(value);
+      else details[detailKey]=value;
+    }
+  }
+  for(const fieldDef of Object.values(formSchemas.types[currentDiscovery.item_type].sections||[]).flatMap(s=>s.fields||[])){
+    if(fieldDef.type==="checkbox")details[fieldDef.key]=Boolean(form.querySelector('[name="detail-'+CSS.escape(fieldDef.key)+'"]')?.checked);
+  }
+  details.primary_action_label=String(fd.get("primary_action_label")||"").trim();
+  const categoriesSelected=[...form.querySelectorAll('input[name="category"]:checked')].map(el=>el.value);
+  const tags=String(fd.get("tags")||"").split(",").map(v=>v.trim()).filter(Boolean).slice(0,5);
+  const links=String(fd.get("extra_links")||"").split("\n").map(line=>line.split("|").map(v=>v.trim())).filter(parts=>parts.length>=2&&parts[1]).map(parts=>({label:parts[0]||parts[2]||"Link",url:parts[1],type:parts[2]||"other"}));
+  return {fd,details,categoriesSelected,tags,links};
+}
+async function saveDiscovery(id,submit){
+  const publishedEdit=currentDiscovery?.status==="published";
+  const {fd,details,categoriesSelected,tags,links}=getFormValues();
+  const priceValue=fd.get("price_amount");
+  const body={
+    title:fd.get("title"),tagline:fd.get("tagline"),short_description:fd.get("short_description"),
+    description_markdown:fd.get("description_markdown"),primary_url:fd.get("primary_url")||null,
+    language_code:fd.get("language_code"),pricing_model:fd.get("pricing_model"),
+    price_amount_minor:priceValue===""||priceValue===null?null:Math.round(Number(priceValue)*100),
+    price_currency:fd.get("price_currency")||null,details,
+    categories:categoriesSelected.map((id,index)=>({id,is_primary:index===0})),tags,links
+  };
+  const coverUrl=String(fd.get("cover_url")||"").trim();
+  const galleryUrls=String(fd.get("gallery_urls")||"").split("\n").map(v=>v.trim()).filter(Boolean);
+  const galleryChanged=galleryUrls.join("\n")!==originalGalleryUrls;
+  const coverChanged=coverUrl!==originalCoverUrl;
+  if(coverChanged||galleryChanged){
+    const media=[];
+    if(coverUrl&&(coverChanged||(currentDiscovery.media||[]).some(m=>(m.role==="cover"||m.role==="logo")&&m.source_type==="external_url")))media.push({role:"cover",url:coverUrl,alt_text:String(fd.get("title")||"")});
+    galleryUrls.forEach(url=>media.push({role:"gallery",url,alt_text:String(fd.get("title")||"")}));
+    body.media=media;
+    body.replace_cover=coverChanged;
+  }
+  try{
+    const msg=document.querySelector("#editor-message");
+    msg.innerHTML=messageHtml(submit?t("Validating submission…","A validar a submissão…"):t("Saving draft…","A guardar o rascunho…"),"success");
+    await api("/me/discoveries/"+encodeURIComponent(id),{method:"PATCH",body,authenticated:true});
+    if(submit){
+      await api("/me/discoveries/"+encodeURIComponent(id)+(publishedEdit?"/submit-edit":"/submit"),{method:"POST",body:{rights_confirmed:fd.get("rights_confirmed")==="on"},authenticated:true});
+      location.href=prefix+"/studio/";
+    }else{
+      msg.innerHTML=messageHtml(publishedEdit?t("Changes saved as a private proposal. The published version is unchanged.","Alterações guardadas como proposta privada. A versão publicada não foi alterada."):t("Draft saved. You can continue editing at any time.","Rascunho guardado. Podes continuar a editar quando quiseres."),"success");
+      originalCoverUrl=coverUrl||originalCoverUrl;
+      originalGalleryUrls=String(fd.get("gallery_urls")||"").split("\n").map(v=>v.trim()).filter(Boolean).join("\n");
+      const fresh=await api("/me/discoveries/"+encodeURIComponent(id),{authenticated:true}).then(r=>r.discovery);
+      const snap=fresh.pending_edit?.snapshot;
+      currentDiscovery=fresh.status==="published"&&snap?{...fresh,...(snap.fields||{}),details:snap.fields?.details||fresh.details,
+        categories:snap.categories||fresh.categories,tags:snap.tags||fresh.tags,media:snap.media||fresh.media,links:snap.links||fresh.links}:fresh;
+    }
+  }catch(error){
+    document.querySelector("#editor-message").innerHTML=messageHtml(friendlyError(error)+(error.details?.errors?" · "+error.details.errors.map(e=>e.field).join(", "):""));
+  }
+}
+async function uploadImage(file,{purpose,role,discoveryId=null}){
+  if(!file)return;
+  const messageId=purpose==="avatar"?"avatar-upload-message":"cover-upload-message";
+  const message=document.getElementById(messageId);
+  if(file.size>(purpose==="avatar"?2:5)*1024*1024){message.innerHTML=messageHtml(t("Image exceeds the size limit.","A imagem excede o limite de tamanho."));return;}
+  const allowed=["image/jpeg","image/png","image/webp","image/avif"];
+  if(!allowed.includes(file.type)){message.innerHTML=messageHtml(t("Choose a JPG, PNG, WebP or AVIF image.","Escolhe uma imagem JPG, PNG, WebP ou AVIF."));return;}
+  try{
+    message.innerHTML=messageHtml(t("Preparing secure upload…","A preparar o envio seguro…"),"success");
+    const authData=await api("/me/uploads/auth",{method:"POST",authenticated:true,body:{purpose,role,discovery_id:discoveryId,size:file.size,mime_type:file.type,file_name:file.name}});
+    const form=new FormData();
+    form.append("file",file);form.append("fileName",file.name);
+    form.append("publicKey",authData.publicKey);form.append("token",authData.token);
+    form.append("signature",authData.signature);form.append("expire",String(authData.expire));
+    form.append("folder",authData.folder);form.append("useUniqueFileName","true");form.append("overwriteFile","false");
+    form.append("checks", '"file.size" <= '+authData.uploadContext.maxBytes);
+    message.innerHTML=messageHtml(t("Uploading image…","A enviar imagem…"),"success");
+    const upload=await fetch("https://upload.imagekit.io/api/v1/files/upload",{method:"POST",body:form});
+    const uploaded=await upload.json();
+    if(!upload.ok)throw new Error(uploaded.message||"imagekit_upload_failed");
+    const completed=await api("/me/uploads/complete",{method:"POST",authenticated:true,body:{file_id:uploaded.fileId,purpose,role,discovery_id:discoveryId}});
+    if(purpose==="avatar"){
+      message.innerHTML=messageHtml(t("Photo uploaded and saved.","Foto enviada e guardada."),"success");
+      await renderStudio();
+    }else if(role==="cover"){
+      const input=document.querySelector('[name="cover_url"]');
+      if(input)input.value=completed.media.url;
+      originalCoverUrl=completed.media.url;
+      currentDiscovery.media=(currentDiscovery.media||[]).filter(m=>m.role!=="cover"&&m.role!=="logo").concat([{...completed.media,role:"cover",source_type:"imagekit"}]);
+      message.innerHTML=messageHtml(t("Cover uploaded and attached to this draft.","Capa enviada e associada ao rascunho."),"success");
+    }else{
+      currentDiscovery.media=(currentDiscovery.media||[]).concat([{...completed.media,role:"gallery",source_type:"imagekit"}]);
+      const preview=document.querySelector("#gallery-preview");
+      if(preview)preview.insertAdjacentHTML("beforeend",'<img class="discover-preview-image" src="'+esc(completed.media.url)+'" alt="">');
+      message.innerHTML=messageHtml(t("Gallery image uploaded and attached.","Imagem da galeria enviada e associada."),"success");
+    }
+  }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
+}
+async function startStudio(){
+  try{
+    formSchemas=await fetch("/data/discover/form-schemas.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("form_schema_unavailable");return r.json();});
+    if(location.search.includes("edit=")){
+      const id=new URLSearchParams(location.search).get("edit");
+      if(id)await discoveryEditor(id);else await renderStudio();
+    }else await renderStudio();
+  }catch(error){root.innerHTML=messageHtml(t("Creator tools are temporarily unavailable.","As ferramentas do criador estão temporariamente indisponíveis."));}
+}
+function rightsRequestPage(){
+  root.innerHTML=pageHeading(t("Rights and removal request","Pedido de direitos e remoção"),t("Use this form to report a copyright, trademark or privacy concern about content on Nexauren Discover. Provide accurate details so the team can review your request.","Usa este formulário para comunicar uma preocupação relativa a direitos de autor, marca ou privacidade sobre conteúdo na Nexauren Discover. Fornece detalhes corretos para que a equipa possa analisar o pedido."))+
+    '<section class="discover-panel"><form id="rights-request-form"><div class="discover-form-grid">'+
+    field("claimant_name",t("Full name or organisation","Nome completo ou organização"),"",{required:true,max:120})+
+    field("claimant_email",t("Contact email","E-mail de contacto"),"",{required:true,max:254})+
+    '<div class="discover-field"><label>'+t("Request type","Tipo de pedido")+'</label><select name="claim_type"><option value="copyright">'+t("Copyright","Direitos de autor")+'</option><option value="trademark">'+t("Trademark","Marca registada")+'</option><option value="privacy">'+t("Privacy","Privacidade")+'</option><option value="other">'+t("Other","Outro")+'</option></select></div>'+
+    field("target_url",t("URL of the content","URL do conteúdo"),"",{required:true,max:2048,full:true,placeholder:"https://"})+
+    textareaField("description",t("Describe your request","Descreve o teu pedido"),"",{required:true,max:4000,full:true})+
+    textareaField("evidence_urls",t("Evidence links (optional, one per line)","Links de prova (opcional, um por linha)"),"",{max:2000,full:true,help:t("Provide public HTTPS links to relevant evidence. Do not send passwords or sensitive personal documents.","Fornece links HTTPS públicos para provas relevantes. Não envies palavras-passe ou documentos pessoais sensíveis.")})+
+    '</div><div id="rights-request-message"></div><div class="discover-form-actions"><span class="discover-small-note">'+t("Submitting a request does not guarantee removal. The team will review the information.","O envio de um pedido não garante a remoção. A equipa irá analisar as informações.")+'</span><button class="discover-button" type="submit">'+t("Submit request","Enviar pedido")+'</button></div></form></section>';
+  document.querySelector("#rights-request-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const message=document.querySelector("#rights-request-message");
+    try{
+      const evidence=String(data.get("evidence_urls")||"").split("\\n").map(v=>v.trim()).filter(Boolean);
+      message.innerHTML=messageHtml(t("Submitting request…","A enviar pedido…"),"success");
+      const result=await api("/public/rights-requests",{method:"POST",body:{
+        claimant_name:data.get("claimant_name"),claimant_email:data.get("claimant_email"),
+        claim_type:data.get("claim_type"),target_url:data.get("target_url"),
+        description:data.get("description"),evidence_urls:evidence
+      }});
+      message.innerHTML=messageHtml(t("Your request was received. Reference: ","O teu pedido foi recebido. Referência: ")+result.request.id,"success");
+      event.currentTarget.reset();
+    }catch(error){message.innerHTML=messageHtml(friendlyError(error));}
+  });
+}
+
+function creatorDirectory(){
+  root.innerHTML=pageHeading(t("Meet the creators","Conhece os criadores"),t("Discover the people, teams and businesses behind the work.","Descobre as pessoas, equipas e negócios por trás dos projetos."))+'<div id="creator-directory" class="discover-empty">…</div>';
+  api("/public/creators?limit=40").then(({creators})=>{
+    document.querySelector("#creator-directory").innerHTML=creators.length?'<div class="discover-card-grid">'+creators.map(c=>'<a class="discover-card" href="'+prefix+'/creators/'+encodeURIComponent(c.handle)+'/"><div class="discover-card-body"><div class="discover-creator-line"><span class="discover-avatar">'+(c.avatar_url?'<img class="discover-avatar" src="'+esc(c.avatar_url)+'" alt="">':esc((c.public_name||"N").slice(0,1)))+'</span><strong>'+esc(c.public_name)+'</strong></div><p>'+esc(c.headline||"")+'</p><div class="discover-card-foot"><span>@'+esc(c.handle)+'</span><span>'+Number(c.published_count||0)+' '+t("discoveries","descobertas")+'</span></div></div></a>').join("")+'</div>':'<div class="discover-empty">'+t("No public creator profiles yet.","Ainda não existem perfis públicos de criadores.")+'</div>';
+  }).catch(()=>{document.querySelector("#creator-directory").innerHTML=messageHtml(t("Could not load creators.","Não foi possível carregar os criadores."));});
+}
+
+function route(){
+  const pathname=location.pathname.replace(/\/$/,"")||"/discover";
+  if(pathname==="/discover"||pathname==="/pt/discover"){
+    if(pathname==="/discover"&&navigator.language.toLowerCase().startsWith("pt")&&!sessionStorage.getItem("discover-language-picked")){location.replace("/pt"+location.pathname+location.search);return;}
+    baseHome();return;
+  }
+  const routePath=pathname.startsWith("/pt/")?pathname.slice(3):pathname;
+  if(routePath==="/discover/explore"){explorePage();return;}
+  if(routePath.startsWith("/discover/categories/")){
+    categoryPage(decodeURIComponent(routePath.split("/")[3]||""));return;
+  }
+  if(routePath==="/discover/creators"){creatorDirectory();return;}
+  if(routePath==="/discover/studio"){startStudio();return;}
+  if(routePath==="/discover/rights"){rightsRequestPage();return;}
+  if(routePath.startsWith("/discover/creators/")){
+    creatorPage(decodeURIComponent(routePath.split("/")[3]||""));return;
+  }
+  const slug=routePath.slice("/discover/".length).split("/")[0];
+  if(slug&&slug!=="studio"&&slug!=="explore"&&slug!=="creators"){discoveryPage(decodeURIComponent(slug));return;}
+  baseHome();
+}
+const savedTheme=localStorage.getItem("nexauren-discover-theme");
+const initialTheme=savedTheme|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+document.documentElement.dataset.theme=initialTheme;
+const themeButton=document.querySelector("#discover-theme");
+if(themeButton){
+  themeButton.textContent=initialTheme==="light"?"☾":"☼";
+  themeButton.addEventListener("click",()=>{
+    const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+    document.documentElement.dataset.theme=next;
+    localStorage.setItem("nexauren-discover-theme",next);
+    themeButton.textContent=next==="light"?"☾":"☼";
+  });
+}
+document.querySelector("#discover-language")?.addEventListener("click",()=>{
+  sessionStorage.setItem("discover-language-picked","true");
+  const next=isPT?location.pathname.replace(/^\/pt/,""):"/pt"+location.pathname;
+  location.href=next+location.search;
+});
+document.querySelector("#discover-year").textContent=String(new Date().getFullYear());
+onAuthStateChanged(auth,user=>{currentUser=user;route();});
