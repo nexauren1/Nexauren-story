@@ -319,8 +319,8 @@ async function listPublicCreators(db,url,user=null) {
   if(user)params.push(user.id);
   // Score normalized text in JavaScript so accents and small typing errors are not blocked by SQL LIKE.
   const scanLimit=query?1000:limit;
-  sql+=" ORDER BY (6*COALESCE(recent_clicks,0)+COALESCE(recent_views,0)+3*COALESCE(follower_count,0)+COALESCE(published_count,0)) DESC,
-    follower_count DESC,published_count DESC,cp.public_name COLLATE NOCASE LIMIT ? OFFSET ?";
+  sql+=` ORDER BY (6*COALESCE(recent_clicks,0)+COALESCE(recent_views,0)+3*COALESCE(follower_count,0)+COALESCE(published_count,0)) DESC,
+    follower_count DESC,published_count DESC,cp.public_name COLLATE NOCASE LIMIT ? OFFSET ?`;
   params.push(scanLimit,query?0:(page-1)*limit);
   const rows=resultRows(await db.prepare(sql).bind(...params).all());
   let filtered=rows;
