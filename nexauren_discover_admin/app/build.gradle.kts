@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val googleWebClientId = providers.gradleProperty("GOOGLE_WEB_CLIENT_ID")
+    .orElse(providers.environmentVariable("GOOGLE_WEB_CLIENT_ID"))
+    .getOrElse("")
+
 android {
     namespace = "com.nexauren.discoveradmin"
     compileSdk = 37
@@ -15,9 +19,6 @@ android {
         versionName = "0.2.0"
 
         buildConfigField("String", "FIREBASE_WEB_API_KEY", "\"AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw\"")
-        val googleWebClientId = providers.gradleProperty("GOOGLE_WEB_CLIENT_ID")
-            .orElse(providers.environmentVariable("GOOGLE_WEB_CLIENT_ID"))
-            .getOrElse("")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField("String", "API_BASE_URL", "\"https://nexaurenstory.com\"")
     }
