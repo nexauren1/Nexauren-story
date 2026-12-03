@@ -71,7 +71,9 @@ async function authorizeUpload(request,env) {
   } else {
     if(!["cover","logo","gallery"].includes(role))fail(422,"invalid_media_role");
     ownerId=String(body.discovery_id||"");
-    const item=await db.prepare("SELECT id FROM discoveries WHERE id=? AND creator_id=? AND status IN ('draft','changes_requested') LIMIT 1")
+    const item=await db.prepare(`SELECT d.id,d.status FROM discoveries d WHERE d.id=? AND d.creator_id=?
+      AND (d.status IN ('draft','changes_requested') OR (d.status='published' AND NOT EXISTS
+        (SELECT 1 FROM discovery_edit_submissions e WHERE e.discovery_id=d.id AND e.status='pending_review'))) LIMIT 1`)
       .bind(ownerId,profile.id).first();
     if(!item)fail(404,"editable_discovery_not_found");
     const currentMedia=await db.prepare(`SELECT COUNT(*) AS total FROM discovery_media
@@ -148,7 +150,9 @@ async function completeUpload(request,env) {
 
   if(!["cover","logo","gallery"].includes(role))fail(422,"invalid_media_role");
   const discoveryId=String(body.discovery_id||"");
-  const item=await db.prepare("SELECT id FROM discoveries WHERE id=? AND creator_id=? AND status IN ('draft','changes_requested') LIMIT 1")
+  const item=await db.prepare(`SELECT d.id,d.status FROM discoveries d WHERE d.id=? AND d.creator_id=?
+    AND (d.status IN ('draft','changes_requested') OR (d.status='published' AND NOT EXISTS
+      (SELECT 1 FROM discovery_edit_submissions e WHERE e.discovery_id=d.id AND e.status='pending_review'))) LIMIT 1`)
     .bind(discoveryId,profile.id).first();
   if(!item)fail(404,"editable_discovery_not_found");
   const replacingCover=role==="cover"||role==="logo";
@@ -158,7 +162,11 @@ async function completeUpload(request,env) {
     .bind(discoveryId,replacingCover?1:0).first();
   if(Number(count?.total||0)>=mediaPolicy.maxDiscoveryImages)fail(422,"too_many_images");
   if(role==="cover"||role==="logo") {
-    await db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role IN ('cover','logo')").bind(discoveryId).run();
+    if(item.status==="published") {
+      await db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role IN ('cover','logo') AND moderation_status='pending'").bind(discoveryId).run();
+    } else {
+      await db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role IN ('cover','logo')").bind(discoveryId).run();
+    }
   }
   const mediaId=crypto.randomUUID();
   await db.prepare(`INSERT INTO discovery_media
