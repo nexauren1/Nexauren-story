@@ -219,10 +219,12 @@ async function getPublicDiscovery(db, slug) {
   ]);
 
   const details = await db.prepare(
-    "SELECT details_json, seo_title, seo_description FROM discoveries WHERE id = ?"
+    "SELECT description_markdown, primary_url, details_json, seo_title, seo_description FROM discoveries WHERE id = ?"
   ).bind(item.id).first();
   return {
     ...item,
+    description_markdown: details?.description_markdown || "",
+    primary_url: details?.primary_url || null,
     details: parseJson(details?.details_json, {}),
     seo: { title: details?.seo_title || item.title, description: details?.seo_description || item.short_description },
     categories: resultRows(categoriesResult),
