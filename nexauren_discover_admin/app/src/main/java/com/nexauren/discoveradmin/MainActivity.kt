@@ -463,11 +463,8 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
 private fun LoginScreen(
     isWorking: Boolean,
     error: String,
-    onSignIn: (String, String) -> Unit
+    onGoogleSignIn: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-
     Box(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         contentAlignment = Alignment.Center
@@ -476,67 +473,69 @@ private fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = Panel),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
         ) {
             Column(
                 modifier = Modifier.padding(26.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    BrandMark()
-                    Spacer(Modifier.width(13.dp))
+                    BrandMark(size = 50)
+                    Spacer(Modifier.width(14.dp))
                     Column {
                         Text("NEXAUREN", fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp, color = Ink)
-                        Text("DISCOVER  ·  ADMIN", fontSize = 10.sp, letterSpacing = 2.sp, color = Blue)
+                        Text("DISCOVER · ADMINISTRAÇÃO", fontSize = 10.sp, letterSpacing = 1.5.sp, color = Blue)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Control the discovery platform.", fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("O teu centro de controlo.", fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = Ink)
                 Text(
-                    "Secure administration for submissions, creators and platform operations.",
+                    "Gere as descobertas, os criadores e as operações da plataforma num único lugar.",
                     color = Muted,
                     fontSize = 13.sp,
                     lineHeight = 20.sp
                 )
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Admin email") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    colors = darkFieldColors()
-                )
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Password") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    colors = darkFieldColors()
-                )
-                if (error.isNotBlank()) Text(error, color = Red, fontSize = 12.sp, lineHeight = 18.sp)
+                Spacer(Modifier.height(4.dp))
                 Button(
-                    onClick = { onSignIn(email, password) },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    enabled = !isWorking && email.isNotBlank() && password.isNotBlank(),
-                    shape = RoundedCornerShape(14.dp)
+                    onClick = onGoogleSignIn,
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    enabled = !isWorking,
+                    shape = RoundedCornerShape(15.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF5F7FC), contentColor = Midnight)
                 ) {
-                    if (isWorking) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text("Sign in securely", fontWeight = FontWeight.Bold)
+                    if (isWorking) {
+                        CircularProgressIndicator(modifier = Modifier.size(19.dp), strokeWidth = 2.dp, color = Midnight)
+                        Spacer(Modifier.width(10.dp))
+                        Text("A validar acesso…", fontWeight = FontWeight.Bold)
+                    } else {
+                        Text("G", color = Color(0xFF4285F4), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                        Spacer(Modifier.width(12.dp))
+                        Text("Continuar com Google", fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (error.isNotBlank()) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF3A1F2A)),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(error, color = Color(0xFFFFB3BE), fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(13.dp))
+                    }
                 }
                 Text(
-                    "Access is restricted to accounts authorised by the platform owner.",
+                    "Usa a mesma conta Google do Creator Studio. A palavra-passe é tratada pela Google e nunca é pedida nesta aplicação.",
                     color = Muted,
-                    fontSize = 10.sp,
-                    lineHeight = 16.sp
+                    fontSize = 11.sp,
+                    lineHeight = 17.sp
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).background(Teal, CircleShape))
+                    Spacer(Modifier.width(9.dp))
+                    Text("ACESSO PRIVADO · APENAS PROPRIETÁRIO", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+                }
             }
         }
     }
 }
-
 @Composable
 private fun AdminDashboard(
     email: String,
