@@ -415,8 +415,8 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(target.title, color = Ink, fontWeight = FontWeight.SemiBold)
                     Text(
-                        if (isReject) "This decision will reject the submission. Explain the reason to the creator."
-                        else "Describe the changes the creator needs to make before resubmitting.",
+                        if (isReject) "Esta decisão irá rejeitar a submissão. Explica o motivo ao criador."
+                        else "Descreve as alterações necessárias antes de o criador voltar a submeter.",
                         color = Muted,
                         fontSize = 13.sp
                     )
