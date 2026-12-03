@@ -38,6 +38,34 @@ class AdminAuthRepository(private val tokenStore: SecureTokenStore) {
         session
     }
 
+    /**
+     * Exchanges the Google ID token returned by the existing Nexauren Discover
+     * Firebase web sign-in for a Firebase ID token and refresh token.
+     */
+    suspend fun signInWithGoogle(googleIdToken: String): AdminSession = withContext(Dispatchers.IO) {
+        require(googleIdToken.isNotBlank()) { "O Google não devolveu um token de autenticação." }
+
+        val providerPayload = "id_token=" + java.net.URLEncoder.encode(googleIdToken, "UTF-8") +
+            "&providerId=google.com"
+        val body = "postBody=" + java.net.URLEncoder.encode(providerPayload, "UTF-8") +
+            "&requestUri=" + java.net.URLEncoder.encode("https://nexaurenstory.com", "UTF-8") +
+            "&returnSecureToken=true"
+
+        val result = postForm(
+            "https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${BuildConfig.FIREBASE_WEB_API_KEY}",
+            body
+        )
+        val session = AdminSession(
+            idToken = result.getString("idToken"),
+            refreshToken = result.getString("refreshToken"),
+            email = result.optString("email"),
+            expiresAtMillis = System.currentTimeMillis() +
+                result.optString("expiresIn", "3600").toLong() * 1000L
+        )
+        tokenStore.saveRefreshToken(session.refreshToken)
+        session
+    }
+
     suspend fun restoreSession(): AdminSession? = withContext(Dispatchers.IO) {
         val stored = tokenStore.readRefreshToken() ?: return@withContext null
         try {
