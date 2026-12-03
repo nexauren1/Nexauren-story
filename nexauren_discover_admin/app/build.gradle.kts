@@ -11,8 +11,8 @@ android {
         applicationId = "com.nexauren.discoveradmin"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         buildConfigField("String", "FIREBASE_WEB_API_KEY", "\"AIzaSyAU6DuEDfUhXXIZCtpGXdlO1k_SGi1KkJw\"")
         buildConfigField("String", "API_BASE_URL", "\"https://nexaurenstory.com\"")
