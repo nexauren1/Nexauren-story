@@ -291,7 +291,7 @@ async function discoverPageMetadata(env,pathname) {
       db.prepare("SELECT asset_url,alt_text,position FROM discovery_media WHERE owner_type='discovery' AND owner_id=? AND media_role='gallery' AND moderation_status='approved' ORDER BY position").bind(item.id).all(),
       db.prepare("SELECT COUNT(*) AS total,ROUND(AVG(rating),1) AS average FROM discovery_reviews WHERE discovery_id=? AND status='published'").bind(item.id).first(),
       db.prepare("SELECT rating,COUNT(*) AS total FROM discovery_reviews WHERE discovery_id=? AND status='published' GROUP BY rating").bind(item.id).all(),
-      db.prepare("SELECT r.rating,r.review_text,r.created_at,COALESCE(cp.public_name,u.display_name,'Nex Creator') AS reviewer_name FROM discovery_reviews r JOIN discover_users u ON u.id=r.user_id LEFT JOIN creator_profiles cp ON cp.user_id=u.id AND cp.visibility='public' WHERE r.discovery_id=? AND r.status='published' AND r.review_text<>'' ORDER BY r.created_at DESC LIMIT 6").bind(item.id).all()
+      db.prepare("SELECT r.rating,r.review_text,r.created_at,COALESCE(cp.public_name,'Nex Creator') AS reviewer_name FROM discovery_reviews r JOIN discover_users u ON u.id=r.user_id LEFT JOIN creator_profiles cp ON cp.user_id=u.id AND cp.visibility='public' WHERE r.discovery_id=? AND r.status='published' AND r.review_text<>'' ORDER BY r.created_at DESC LIMIT 6").bind(item.id).all()
     ]);
     const details=discoverParseJson(item.details_json,{});
     const categoryNames=(categories.results||[]).map(c=>'<a class="discover-detail-category" href="'+(lang==="pt"?"/pt":"")+'/discover/categories/'+escape(c.slug)+'/">'+escape(lang==="pt"?c.name_pt:c.name_en)+'</a>').join("");
