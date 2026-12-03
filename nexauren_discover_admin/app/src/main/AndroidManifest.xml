@@ -2,9 +2,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
-        android:label="Nexauren Discover Admin"
-        android:icon="@android:drawable/ic_menu_manage"
-        android:roundIcon="@android:drawable/ic_menu_manage"
+        android:label="Nexauren Discover — Administração"
+        android:icon="@drawable/ic_admin_launcher"
+        android:roundIcon="@drawable/ic_admin_launcher"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
