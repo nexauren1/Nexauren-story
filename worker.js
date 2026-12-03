@@ -345,39 +345,86 @@ async function discoverSitemapResponse(env,request) {
   try {
     const settings=await discoverSeoConfig(db);
     if(settings.public_indexing_enabled!==true)return new Response("Not found",{status:404});
-    const [items,creators,categories]=await Promise.all([
-      db.prepare("SELECT slug,published_at FROM discoveries WHERE status='published' AND visibility='public' ORDER BY published_at DESC").all(),
-      db.prepare("SELECT cp.handle,cp.updated_at FROM creator_profiles cp WHERE cp.visibility='public' AND EXISTS (SELECT 1 FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public') ORDER BY cp.updated_at DESC").all(),
-      db.prepare("SELECT c.slug FROM discover_categories c WHERE c.is_active=1 AND EXISTS (SELECT 1 FROM discovery_categories dc JOIN discoveries d ON d.id=dc.discovery_id JOIN creator_profiles cp ON cp.id=d.creator_id WHERE dc.category_id=c.id AND d.status='published' AND d.visibility='public' AND cp.visibility='public') ORDER BY c.sort_order,c.name_en").all()
-    ]);
-    const urls=[
-      "<url><loc>https://nexaurenstory.com/discover/</loc></url>",
-      "<url><loc>https://nexaurenstory.com/pt/discover/</loc></url>",
-      "<url><loc>https://nexaurenstory.com/discover/creators/</loc></url>",
-      "<url><loc>https://nexaurenstory.com/pt/discover/creators/</loc></url>"
-    ];
-    for(const category of categories.results||[]) {
-      for(const prefix of ["","/pt"]) {
-        urls.push("<url><loc>https://nexaurenstory.com"+prefix+"/discover/categories/"+discoverEscapeXml(category.slug)+"/</loc></url>");
+
+    const base="https://nexaurenstory.com";
+    const urlsPerFile=10000;
+    const recordsPerFile=urlsPerFile/2;
+    const path=new URL(request.url).pathname;
+    const categoryShard=path.match(/^\/discover\/sitemaps\/category\/([a-z0-9-]+)-([1-9][0-9]*)\.xml$/);
+    const creatorShard=path.match(/^\/discover\/sitemaps\/creators-([1-9][0-9]*)\.xml$/);
+    const coreShard=path==="/discover/sitemaps/core.xml";
+    const xmlResponse=(xml)=>new Response(request.method==="HEAD"?null:xml,{
+      status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=60","x-content-type-options":"nosniff"}
+    });
+    const urlset=(entries)=>`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`;
+    const sitemapEntry=(loc)=>"<sitemap><loc>"+discoverEscapeXml(loc)+"</loc></sitemap>";
+    const urlEntry=(loc,lastmod)=>`<url><loc>${discoverEscapeXml(loc)}</loc>${lastmod?`<lastmod>${discoverEscapeXml(String(lastmod).slice(0,10))}</lastmod>`:""}</url>`;
+
+    if(path==="/discover/sitemap.xml") {
+      const [categories,creatorCount]=await Promise.all([
+        db.prepare(`SELECT c.slug,COUNT(DISTINCT d.id) AS total
+          FROM discover_categories c JOIN discovery_categories dc ON dc.category_id=c.id
+          JOIN discoveries d ON d.id=dc.discovery_id JOIN creator_profiles cp ON cp.id=d.creator_id
+          WHERE c.is_active=1 AND d.status='published' AND d.visibility='public' AND cp.visibility='public'
+          GROUP BY c.id ORDER BY c.sort_order,c.name_en`).all(),
+        db.prepare(`SELECT COUNT(*) AS total FROM creator_profiles cp WHERE cp.visibility='public'
+          AND EXISTS(SELECT 1 FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public')`).first()
+      ]);
+      const entries=[sitemapEntry(base+"/discover/sitemaps/core.xml")];
+      const creatorPages=Math.ceil(Number(creatorCount?.total||0)/recordsPerFile);
+      for(let page=1;page<=creatorPages;page++)entries.push(sitemapEntry(base+`/discover/sitemaps/creators-${page}.xml`));
+      for(const category of categories.results||[]) {
+        const pages=Math.ceil(Number(category.total||0)/recordsPerFile);
+        for(let page=1;page<=pages;page++)entries.push(sitemapEntry(base+`/discover/sitemaps/category/${category.slug}-${page}.xml`));
       }
+      return xmlResponse(`<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</sitemapindex>`);
     }
-    for(const item of items.results||[]) {
-      for(const prefix of ["","/pt"]) {
-        urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/${discoverEscapeXml(item.slug)}/</loc>${item.published_at?`<lastmod>${discoverEscapeXml(String(item.published_at).slice(0,10))}</lastmod>`:""}</url>`);
+
+    if(coreShard) {
+      const categories=await db.prepare("SELECT slug FROM discover_categories WHERE is_active=1 ORDER BY sort_order,name_en").all();
+      const entries=[urlEntry(base+"/discover/"),urlEntry(base+"/pt/discover/"),
+        urlEntry(base+"/discover/creators/"),urlEntry(base+"/pt/discover/creators/")];
+      for(const category of categories.results||[]) {
+        entries.push(urlEntry(base+`/discover/categories/${category.slug}/`));
+        entries.push(urlEntry(base+`/pt/discover/categories/${category.slug}/`));
       }
+      return xmlResponse(urlset(entries));
     }
-    for(const creator of creators.results||[]) {
-      for(const prefix of ["","/pt"]) {
-        urls.push(`<url><loc>https://nexaurenstory.com${prefix}/discover/creators/${discoverEscapeXml(creator.handle)}/</loc>${creator.updated_at?`<lastmod>${discoverEscapeXml(String(creator.updated_at).slice(0,10))}</lastmod>`:""}</url>`);
+
+    if(creatorShard) {
+      const page=Number(creatorShard[1]);
+      const creators=await db.prepare(`SELECT cp.handle,cp.updated_at FROM creator_profiles cp
+        WHERE cp.visibility='public' AND EXISTS(SELECT 1 FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public')
+        ORDER BY cp.updated_at DESC LIMIT ? OFFSET ?`).bind(recordsPerFile,(page-1)*recordsPerFile).all();
+      const entries=[];
+      for(const creator of creators.results||[]) {
+        entries.push(urlEntry(base+`/discover/creators/${creator.handle}/`,creator.updated_at));
+        entries.push(urlEntry(base+`/pt/discover/creators/${creator.handle}/`,creator.updated_at));
       }
+      return xmlResponse(urlset(entries));
     }
-    const xml=`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`;
-    return new Response(request.method==="HEAD"?null:xml,{status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300","x-content-type-options":"nosniff"}});
+
+    if(categoryShard) {
+      const slug=categoryShard[1],page=Number(categoryShard[2]);
+      const category=await db.prepare("SELECT id FROM discover_categories WHERE slug=? AND is_active=1 LIMIT 1").bind(slug).first();
+      if(!category)return new Response("Not found",{status:404});
+      const items=await db.prepare(`SELECT d.slug,d.published_at FROM discoveries d
+        JOIN discovery_categories dc ON dc.discovery_id=d.id JOIN creator_profiles cp ON cp.id=d.creator_id
+        WHERE dc.category_id=? AND d.status='published' AND d.visibility='public' AND cp.visibility='public'
+        ORDER BY d.published_at DESC LIMIT ? OFFSET ?`).bind(category.id,recordsPerFile,(page-1)*recordsPerFile).all();
+      const entries=[];
+      for(const item of items.results||[]) {
+        entries.push(urlEntry(base+`/discover/${item.slug}/`,item.published_at));
+        entries.push(urlEntry(base+`/pt/discover/${item.slug}/`,item.published_at));
+      }
+      return xmlResponse(urlset(entries));
+    }
+
+    return new Response("Not found",{status:404});
   } catch {
     return new Response("Sitemap unavailable",{status:503,headers:{"cache-control":"no-store"}});
   }
 }
-
 function discoverHtmlResponse(html,request,indexable=false,status=200){
   const base=htmlResponse(html,request);
   const headers=new Headers(base.headers);
@@ -428,7 +475,7 @@ export default {
       if(origin&&origin!==url.origin)return json({error:"origin_not_allowed"},403);
       return new Response(null,{status:204,headers:{
         "access-control-allow-origin":url.origin,
-        "access-control-allow-methods":url.pathname.startsWith("/api/v1/discover/")?"GET, HEAD, POST, PATCH, OPTIONS":"GET, HEAD, OPTIONS",
+        "access-control-allow-methods":url.pathname.startsWith("/api/v1/discover/")?"GET, HEAD, POST, PATCH, DELETE, OPTIONS":"GET, HEAD, OPTIONS",
         "access-control-allow-headers":url.pathname.startsWith("/api/v1/discover/")?"authorization, content-type":"content-type",
         "access-control-max-age":"600",
         "vary":"Origin"
@@ -496,7 +543,7 @@ export default {
       return addSecurityHeaders(new Response(loginResponse.body,{status:loginResponse.status,statusText:loginResponse.statusText,headers:loginHeaders}),request);
     }
 
-    if(normalized==="/discover/sitemap.xml"){
+    if(normalized==="/discover/sitemap.xml"||normalized.startsWith("/discover/sitemaps/")){
       return await discoverSitemapResponse(env,request);
     }
     if(normalized==="/discover"||normalized.startsWith("/discover/")||normalized==="/pt/discover"||normalized.startsWith("/pt/discover/")){

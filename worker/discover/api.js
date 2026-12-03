@@ -1519,8 +1519,16 @@ async function deleteDiscoveryPermanently(db,env,user,id) {
         body:JSON.stringify({url:assetUrl})
       });
       if(!purge.ok)purgeFailures.push(assetUrl);
+      else {
+        const result=await purge.json().catch(()=>({}));
+        if(!result.requestId&&!result.request_id&&!result.purgeRequestId)purgeFailures.push(assetUrl);
+      }
     } catch {purgeFailures.push(assetUrl);}
   }
+  if(purgeFailures.length)fail(502,"imagekit_cache_purge_incomplete",{
+    failedCount:purgeFailures.length,
+    retryable:true
+  });
 
   const statements=[
     db.prepare("DELETE FROM content_reports WHERE target_type='discovery' AND target_id=?").bind(id),
