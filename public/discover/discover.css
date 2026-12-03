@@ -201,3 +201,72 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 :root[data-theme="light"] .discover-status{background:rgba(50,91,157,.1);color:#365a91}
 :root[data-theme="light"] .discover-creator-line{color:#657793}
 :root[data-theme="light"] .discover-footer{border-color:var(--line);color:#6e7e97}
+
+
+/* Store-style discovery detail and category pages */
+.discover-store-page{width:min(100%,1000px);margin:0 auto;padding:10px 0 46px}
+.discover-store-hero{display:grid;grid-template-columns:116px minmax(0,1fr);gap:25px;align-items:center;padding:30px 0 24px;border-bottom:1px solid var(--line)}
+.discover-store-icon{width:116px;height:116px;border:1px solid var(--line);border-radius:25px;overflow:hidden;background:linear-gradient(145deg,#243c68,#151f35);display:grid;place-items:center;box-shadow:0 12px 34px rgba(0,0,0,.13)}
+.discover-store-icon img{width:100%;height:100%;object-fit:cover}
+.discover-store-icon-placeholder{font:700 48px "Space Grotesk";color:#a8c3ff}
+.discover-store-heading{min-width:0}
+.discover-store-heading .discover-card-meta{margin-bottom:8px}
+.discover-store-heading .discover-detail-title{font-size:clamp(29px,4.5vw,43px);margin:0 0 8px;overflow-wrap:anywhere}
+.discover-store-tagline{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.discover-store-creator{margin:11px 0 0;color:var(--muted);font-size:12px}
+.discover-store-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.discover-store-meta span{padding:6px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:11px;color:var(--muted)}
+.discover-store-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0 22px;border-bottom:1px solid var(--line)}
+.discover-store-primary{min-height:48px;min-width:190px;padding:13px 24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(110deg,#3979ef,#4d66e8);color:#fff;font-size:14px;font-weight:800;box-shadow:0 8px 22px rgba(55,108,220,.22);transition:transform .18s,filter .18s}
+.discover-store-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.discover-store-primary span{font-size:16px}
+.discover-store-actions .discover-button{min-height:44px}
+.discover-store-section{padding:24px 0 25px;border-bottom:1px solid var(--line)}
+.discover-store-section .discover-section-head{margin-bottom:15px}
+.discover-store-section .discover-section-head h2{font-size:22px}
+.discover-store-short-description{max-width:850px;color:var(--text);font-size:15px;line-height:1.75;margin:0 0 12px}
+.discover-store-description{max-width:850px;color:var(--muted);font-size:14px;line-height:1.85;overflow-wrap:anywhere}
+.discover-store-description p{margin:0 0 13px}
+.discover-store-description p:last-child{margin-bottom:0}
+.discover-store-gallery{display:flex;gap:13px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 12px;scroll-snap-type:x mandatory}
+.discover-store-shot{flex:0 0 auto;max-width:82%;margin:0;scroll-snap-align:start}
+.discover-store-shot img{display:block;height:330px;width:auto;max-width:100%;object-fit:contain;border-radius:17px;border:1px solid var(--line);background:var(--surface2);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.discover-store-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0}
+.discover-store-detail{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6}
+.discover-store-detail dt{color:var(--muted)}
+.discover-store-detail dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.discover-store-report{padding-top:22px}
+.discover-store-report form{max-width:560px;margin-top:14px}
+.discover-category-page{padding:22px 0 45px}
+.discover-category-hero{display:flex;gap:20px;align-items:center;padding:30px 0 16px}
+.discover-category-hero .discover-category-icon{width:68px;height:68px;flex:0 0 68px;font-size:27px}
+.discover-category-hero .discover-eyebrow{margin-bottom:10px}
+.discover-category-hero h1{font:700 clamp(30px,5vw,47px)/1.1 "Space Grotesk";letter-spacing:-.04em;margin:0 0 8px}
+.discover-category-hero p{max-width:720px;color:var(--muted);margin:0;line-height:1.7}
+:root[data-theme="light"] .discover-store-icon{background:linear-gradient(145deg,#edf3ff,#e5ecf7);box-shadow:0 12px 30px rgba(32,58,102,.1)}
+:root[data-theme="light"] .discover-store-primary{background:linear-gradient(110deg,#1769e8,#2854d9);color:#fff}
+:root[data-theme="light"] .discover-store-meta span{background:#f0f4fb;color:#52637d}
+:root[data-theme="light"] .discover-store-short-description{color:#26364e}
+:root[data-theme="light"] .discover-store-description{color:#52627b}
+:root[data-theme="light"] .discover-store-detail dd{color:#26364e}
+@media(max-width:620px){
+  .discover-store-page{padding-top:3px}
+  .discover-store-hero{grid-template-columns:82px minmax(0,1fr);gap:15px;padding:23px 0 18px;align-items:start}
+  .discover-store-icon{width:82px;height:82px;border-radius:20px}
+  .discover-store-icon-placeholder{font-size:34px}
+  .discover-store-heading .discover-detail-title{font-size:27px;margin:0 0 6px}
+  .discover-store-tagline{font-size:13px}
+  .discover-store-creator{font-size:11px;margin-top:8px}
+  .discover-store-heading .discover-card-meta{font-size:9px;gap:6px}
+  .discover-store-actions{display:grid;grid-template-columns:1fr;padding:15px 0 18px}
+  .discover-store-primary{width:100%;min-height:50px}
+  .discover-store-actions .discover-button{width:100%}
+  .discover-store-section{padding:20px 0}
+  .discover-store-section .discover-section-head h2{font-size:20px}
+  .discover-store-shot{max-width:84%}
+  .discover-store-shot img{height:255px;border-radius:14px}
+  .discover-store-details{grid-template-columns:1fr}
+  .discover-store-detail{grid-template-columns:minmax(105px,.7fr) minmax(0,1.3fr)}
+  .discover-category-hero{align-items:flex-start;gap:14px;padding:24px 0 8px}
+  .discover-category-hero .discover-category-icon{width:52px;height:52px;flex-basis:52px;border-radius:16px;font-size:22px}
+}
