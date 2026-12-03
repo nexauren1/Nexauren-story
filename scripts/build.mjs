@@ -110,7 +110,7 @@ const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta
 await put(join(dist,"404.html"),notFound);
 const sitemap=[...routes].sort().map(route=>'  <url><loc>'+SITE+route+'</loc></url>').join("\n");
 await put(join(dist,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemap+'\n</urlset>\n');
-await put(join(dist,"robots.txt"),"User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /pt/account/\nDisallow: /r/\nSitemap: "+SITE+"/sitemap.xml\nSitemap: "+SITE+"/discover/sitemap.xml\n");
+await put(join(dist,"robots.txt"),"User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /pt/account/\nDisallow: /r/\nSitemap: "+SITE+"/sitemap.xml\n");
 const redirects=await readFile(join(dist,"_redirects"),"utf8").catch(()=>"");
 if(!redirects.includes("https://www.nexaurenstory.com/"))await put(join(dist,"_redirects"),redirects+"\n/blog https://www.nexaurenstory.com/ 301\n/blog/* https://www.nexaurenstory.com/ 301\n");
 console.log("Prepared dynamic Worker assets:",active.tools.length,"tools,",active.categories.length,"categories,",routes.size,"canonical routes; generated HTML pages are rendered by worker.js.");
