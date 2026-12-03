@@ -23,7 +23,9 @@ for(const type of ["software","website","physical_product","digital_product","mu
  if(!discoverForms.types?.[type])throw new Error("Discover submission form is missing type "+type);
 }
 if(discoverForms.version!==1||!Array.isArray(discoverForms.shared)||!discoverForms.shared.some(field=>field.key==="creator_rights_confirmation"))throw new Error("Discover shared form fields or rights confirmation are incomplete.");
-if(discoverMediaPolicy.storage!=="imagekit"||discoverMediaPolicy.limits?.creatorAvatarBytes!==2097152||discoverMediaPolicy.limits?.listingImageBytes!==5242880||discoverMediaPolicy.limits?.listingImageCount!==8)throw new Error("Discover image upload policy has unexpected limits.");
+if(discoverMediaPolicy.storage!=="imagekit"||discoverMediaPolicy.limits?.creatorAvatarBytes!==1048576||discoverMediaPolicy.limits?.listingImageBytes!==1048576||discoverMediaPolicy.limits?.listingImageCount!==3)throw new Error("Discover image upload policy must enforce 1 MiB per image and three images total.");
+const discoverMediaMigration=await readFile("migrations/discover/0006_imagekit_media_limits.sql","utf8");
+if(!discoverMediaMigration.includes("'$.avatar_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.image_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.max_discovery_images', 3"))throw new Error("Discover D1 media-policy migration is incomplete.");
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+active.tools.length);
@@ -31,6 +33,13 @@ const ids=new Set();
 for(const tool of active.tools){if(ids.has(tool.id))throw new Error("Duplicate tool id "+tool.id);ids.add(tool.id);if(!tool.path.startsWith("/tools/"))throw new Error("Invalid tool path "+tool.path);}
 for(const path of ["public/index.html","public/pt/index.html","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/tools-engine.js","public/account.js","public/store-catalog.js","scripts/build.mjs","worker.js","worker/pages.js","worker/discover/auth.js","worker/discover/api.js","worker/discover/uploads.js","worker/discover/pages.js","wrangler.jsonc"])await readFile(path);
 for(const dependency of ["esbuild","qrcode","jsqr","pdf-lib","pdfjs-dist"])if(!pkg.devDependencies?.[dependency])throw new Error("Missing local browser engine dependency: "+dependency);
+const discoverUploadUi=await readFile("public/discover/discover.js","utf8");
+const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
+const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
+if(!discoverUploadUi.includes('form.append("checks", \'"file.size" <= \'+authData.uploadContext.maxBytes);'))throw new Error("ImageKit upload checks syntax is invalid.");
+if(!discoverUploadUi.includes("if(file.size>1024*1024)")||!discoverUploadUi.includes("Math.max(0,3-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 1 MB and three-image limits.");
+if((discoverUploadServer.match(/const limit=1024\*1024;/g)||[]).length!==2||!discoverUploadServer.includes(">=3"))throw new Error("Discover upload API does not enforce the 1 MB and three-image limits.");
+if(!discoverMediaApi.includes("if (input.length > 3)")||!discoverMediaApi.includes("> 3) fail(422, \"too_many_images\")"))throw new Error("Discover external media API does not enforce three total images.");
 const accountSource=await readFile("public/account.js","utf8");
 const dynamicQrSource=await readFile("public/qr-dynamic.js","utf8");
 const qrToolsSource=await readFile("public/qr-tools.js","utf8");
