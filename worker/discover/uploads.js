@@ -46,7 +46,7 @@ async function authorizeUpload(request,env) {
   const allowedMime=["image/jpeg","image/png","image/webp","image/avif"];
   if(!allowedMime.includes(mime))fail(415,"unsupported_image_type");
   if(!Number.isSafeInteger(size)||size<1)fail(422,"invalid_image_size");
-  const limit=purpose==="avatar"?2*1024*1024:5*1024*1024;
+  const limit=1024*1024;
   if(size>limit)fail(413,"image_too_large",{maxBytes:limit});
   if(!["avatar","discovery_media"].includes(purpose))fail(422,"invalid_upload_purpose");
   let ownerId=profile.id;
