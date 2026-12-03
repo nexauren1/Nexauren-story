@@ -38,6 +38,35 @@ class AdminAuthRepository(private val tokenStore: SecureTokenStore) {
         session
     }
 
+    /**
+     * Troca um token de identidade Google por uma sessão Firebase.
+     * A API Discover continua a validar o token Firebase e o papel de administrador.
+     */
+    suspend fun signInWithGoogle(googleIdToken: String): AdminSession = withContext(Dispatchers.IO) {
+        require(googleIdToken.isNotBlank()) { "O token da conta Google está vazio." }
+
+        val postBody = "id_token=" + java.net.URLEncoder.encode(googleIdToken, "UTF-8") +
+            "&providerId=google.com"
+        val body = JSONObject()
+            .put("postBody", postBody)
+            .put("requestUri", "http://localhost")
+            .put("returnIdpCredential", true)
+            .put("returnSecureToken", true)
+
+        val result = postJson(
+            "https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${BuildConfig.FIREBASE_WEB_API_KEY}",
+            body
+        )
+        val session = AdminSession(
+            idToken = result.getString("idToken"),
+            refreshToken = result.getString("refreshToken"),
+            email = result.optString("email"),
+            expiresAtMillis = System.currentTimeMillis() + result.optString("expiresIn", "3600").toLong() * 1000L
+        )
+        tokenStore.saveRefreshToken(session.refreshToken)
+        session
+    }
+
     suspend fun restoreSession(): AdminSession? = withContext(Dispatchers.IO) {
         val stored = tokenStore.readRefreshToken() ?: return@withContext null
         try {
