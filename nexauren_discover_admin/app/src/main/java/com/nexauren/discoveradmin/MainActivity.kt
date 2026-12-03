@@ -165,6 +165,45 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
         session?.let { refreshSection(it.idToken, selectedTab) }
     }
 
+    suspend fun completeGoogleSignIn(uri: Uri) {
+        if (uri.scheme != "nexauren-discover-admin" || uri.host != "auth") return
+
+        val returnedState = uri.getQueryParameter("state")
+        val expectedState = tokenStore.consumePendingGoogleState()
+        val googleIdToken = uri.getQueryParameter("google_id_token")
+        if (expectedState.isNullOrBlank() || returnedState != expectedState || googleIdToken.isNullOrBlank()) {
+            error = "A validação da autenticação expirou ou não corresponde a esta aplicação. Inicia sessão novamente."
+            return
+        }
+
+        isWorking = true
+        error = ""
+        try {
+            val authenticated = withContext(Dispatchers.IO) {
+                authRepository.signInWithGoogle(googleIdToken)
+            }
+            val role = withContext(Dispatchers.IO) { api.getRole(authenticated.idToken) }
+            if (role != "owner") {
+                authRepository.signOut()
+                throw IllegalStateException("owner_access_required")
+            }
+            adminRole = role
+            session = authenticated
+        } catch (e: Exception) {
+            authRepository.signOut()
+            session = null
+            adminRole = ""
+            error = readableError(e.message.orEmpty())
+        } finally {
+            isWorking = false
+        }
+    }
+
+    LaunchedEffect(googleAuthCallbacks) {
+        initialAuthUri?.let { completeGoogleSignIn(it) }
+        googleAuthCallbacks.collect { uri -> completeGoogleSignIn(uri) }
+    }
+
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Blue,
@@ -188,17 +227,19 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                     session == null -> LoginScreen(
                         isWorking = isWorking,
                         error = error,
-                        onSignIn = { email, password ->
-                            scope.launch {
-                                isWorking = true
-                                error = ""
-                                try {
-                                    session = authRepository.signIn(email, password)
-                                } catch (e: Exception) {
-                                    error = readableError(e.message.orEmpty())
-                                } finally {
-                                    isWorking = false
-                                }
+                        onGoogleSignIn = {
+                            try {
+                                val state = UUID.randomUUID().toString().replace("-", "") +
+                                    UUID.randomUUID().toString().replace("-", "")
+                                tokenStore.savePendingGoogleState(state)
+                                val loginUri = Uri.parse("https://nexaurenstory.com/discover/native-login/")
+                                    .buildUpon()
+                                    .appendQueryParameter("state", state)
+                                    .build()
+                                context.startActivity(Intent(Intent.ACTION_VIEW, loginUri))
+                            } catch (_: Exception) {
+                                error = "Não foi possível abrir o navegador. Verifica se existe um navegador instalado."
+                                tokenStore.consumePendingGoogleState()
                             }
                         }
                     )
