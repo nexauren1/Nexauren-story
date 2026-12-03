@@ -1144,6 +1144,40 @@ private fun itemTypeLabel(type: String): String = when (type.lowercase()) {
     else -> type.replace('_', ' ').uppercase()
 }
 
+private fun metricLabel(metric: String): String {
+    val words = metric.replace('-', '_').split('_').filter { it.isNotBlank() }
+    val translated = words.map { word ->
+        when (word.lowercase()) {
+            "total" -> "total"
+            "count" -> "registos"
+            "discovery", "discoveries" -> "descobertas"
+            "published" -> "publicadas"
+            "pending" -> "pendentes"
+            "review" -> "revisão"
+            "creator", "creators" -> "criadores"
+            "verified" -> "verificados"
+            "user", "users" -> "utilizadores"
+            "report", "reports" -> "denúncias"
+            "open" -> "abertas"
+            "rights" -> "direitos"
+            "request", "requests" -> "pedidos"
+            "view", "views" -> "visualizações"
+            "click", "clicks" -> "cliques"
+            "visitor", "visitors" -> "visitantes"
+            "download", "downloads" -> "transferências"
+            "comment", "comments" -> "comentários"
+            "like", "likes" -> "gostos"
+            "favorite", "favorites" -> "favoritos"
+            "active" -> "activos"
+            "inactive" -> "inactivos"
+            "status" -> "estado"
+            "by" -> "por"
+            else -> word
+        }
+    }
+    return translated.joinToString(" ").replaceFirstChar { it.uppercase() }
+}
+
 private fun readableError(raw: String): String = when {
     raw.contains("INVALID_LOGIN_CREDENTIALS") || raw.contains("EMAIL_NOT_FOUND") || raw.contains("INVALID_PASSWORD") ->
         "O e-mail ou a palavra-passe estão incorrectos."
