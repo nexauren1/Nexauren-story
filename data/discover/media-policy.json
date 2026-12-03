@@ -3,9 +3,9 @@
   "storage": "imagekit",
   "acceptedMimeTypes": ["image/jpeg", "image/png", "image/webp", "image/avif"],
   "limits": {
-    "creatorAvatarBytes": 2097152,
-    "listingImageBytes": 5242880,
-    "listingImageCount": 8
+    "creatorAvatarBytes": 1048576,
+    "listingImageBytes": 1048576,
+    "listingImageCount": 3
   },
   "uploadRules": [
     "Images only in release one; no APK, PDF, audio, video or general file uploads.",
