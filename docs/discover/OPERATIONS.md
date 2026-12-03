@@ -106,9 +106,9 @@ Never grant the owner role based only on a public profile name or a creator hand
 
 Current configurable defaults:
 
-- Creator avatar: 2 MiB maximum.
-- Discovery image: 5 MiB maximum per image.
-- Discovery gallery: 8 images total, including the cover.
+- Creator avatar: 1 MiB maximum.
+- Discovery image: 1 MiB maximum per image.
+- Discovery gallery: 3 images total, including the cover.
 - Accepted image MIME types: JPEG, PNG, WebP and AVIF.
 
 No original application package, PDF, book, video, music or arbitrary downloadable product file is uploaded in the first release. Creators link to the external host. D1 stores only metadata and ImageKit identifiers/URLs.
