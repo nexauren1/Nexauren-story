@@ -23,6 +23,13 @@ const prefix=isPT?"/pt/discover":"/discover";
 const t=(en,pt)=>isPT?pt:en;
 const API="/api/v1/discover";
 const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+document.addEventListener("error",event=>{
+  const image=event.target;
+  if(!(image instanceof HTMLImageElement))return;
+  image.classList.add("discover-image-failed");
+  const frame=image.closest(".discover-card-media,.discover-store-icon,.discover-store-shot,.discover-creator-mini>a,.discover-avatar");
+  if(frame)frame.classList.add("discover-image-fallback");
+},true);
 const pick=value=>typeof value==="object"&&value!==null?(value[language]||value.en||""):String(value??"");
 const currencyLabel=(amount,currency)=>amount==null?"":new Intl.NumberFormat(isPT?"pt-PT":"en-US",{style:"currency",currency:currency||"USD"}).format(Number(amount)/100);
 let welcomeCheckUser=null;
