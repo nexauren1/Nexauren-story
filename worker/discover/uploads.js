@@ -100,7 +100,7 @@ async function completeUpload(request,env) {
   const urlEndpoint=env.IMAGEKIT_URL_ENDPOINT;
   if(!privateKey||!urlEndpoint)fail(503,"image_upload_not_configured");
   const basic=btoa(privateKey+":");
-  const fileResponse=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId),{
+  const fileResponse=await fetch("https://api.imagekit.io/v1/files/"+encodeURIComponent(fileId)+"/details",{
     headers:{authorization:"Basic "+basic,accept:"application/json"}
   });
   if(fileResponse.status===404)fail(404,"uploaded_image_not_found");
