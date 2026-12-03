@@ -468,7 +468,7 @@ export default {
       let robotsText=await robotsAsset.text();
       const indexing=env.DISCOVER_DB?await discoverSeoConfig(env.DISCOVER_DB):{public_indexing_enabled:false};
       if(indexing.public_indexing_enabled===true&&!robotsText.includes("/discover/sitemap.xml")){
-        robotsText=robotsText.trimEnd()+"\\nSitemap: https://nexaurenstory.com/discover/sitemap.xml\\n";
+        robotsText=robotsText.trimEnd()+"\nSitemap: https://nexaurenstory.com/discover/sitemap.xml\n";
       }
       return addSecurityHeaders(new Response(request.method==="HEAD"?null:robotsText,{status:robotsAsset.status,headers:{
         "content-type":"text/plain; charset=utf-8",
