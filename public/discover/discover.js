@@ -230,7 +230,7 @@ async function discoveryPage(slug){
       :'<a class="discover-button discover-button-small" href="'+prefix+'/studio/">'+t("Sign in to rate","Inicia sessão para classificar")+'</a>';
     const ratingsSection='<section class="discover-store-section discover-ratings-section"><div class="discover-section-head"><div><h2>'+t("Ratings and reviews","Classificações e críticas")+'</h2><p>'+t("Feedback from people who have explored this discovery.","Opiniões de pessoas que conheceram esta descoberta.")+'</p></div></div>'+
       '<div class="discover-rating-overview"><div class="discover-rating-score"><strong>'+(ratingAverage==null?"—":ratingAverage.toFixed(1).replace(".",isPT?",":"."))+'</strong><span>'+ (ratingAverage==null?t("No ratings yet","Sem classificações"):ratingStars(Math.round(ratingAverage)))+'</span><small>'+ratingCount+' '+t("ratings","classificações")+'</small></div><div class="discover-rating-bars">'+ratingBars+'</div></div>'+
-      '<div class="discover-review-action">'+reviewAction+'</div>'+
+      '<div id="review-confirmation"></div><div class="discover-review-action">'+reviewAction+'</div>'+
       '<form class="discover-review-form" id="discovery-review-form" hidden><div class="discover-field"><label>'+t("Your rating","A tua classificação")+'</label><input type="hidden" name="rating" value=""><div class="discover-star-picker" role="group" aria-label="'+t("Choose a rating from one to five stars","Escolhe uma classificação de uma a cinco estrelas")+'">'+[1,2,3,4,5].map(value=>'<button type="button" class="discover-star-choice" data-rating="'+value+'" aria-label="'+value+' / 5" aria-pressed="false">★</button>').join("")+'</div></div><div class="discover-field"><label>'+t("Your review (optional)","A tua crítica (opcional)")+'</label><textarea name="review_text" maxlength="1600" placeholder="'+t("Share what you liked or what could be better…","Partilha o que gostaste ou o que pode melhorar…")+'"></textarea></div><div id="review-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Publish review","Publicar crítica")+'</button></form>'+
       '<div class="discover-review-list">'+(reviewsHtml||'<div class="discover-review-empty">'+t("No written reviews yet. Be the first to share useful feedback.","Ainda não há críticas escritas. Sê a primeira pessoa a partilhar uma opinião útil.")+'</div>')+'</div></section>';
     root.innerHTML='<article class="discover-store-page"><header class="discover-store-hero">'+cover+
@@ -272,7 +272,8 @@ async function discoveryPage(slug){
         await api("/public/discoveries/"+encodeURIComponent(slug)+"/reviews",{method:"POST",body:{rating:Number(data.get("rating")),review_text:data.get("review_text")},authenticated:true});
         await discoveryPage(slug);
         const success=document.querySelector("#review-message");
-        if(success)success.innerHTML=messageHtml(t("Your rating has been published. Thank you for your feedback.","A tua classificação foi publicada. Obrigado pela opinião."),"success");
+        const confirmation=document.querySelector("#review-confirmation");
+        if(confirmation)confirmation.innerHTML=messageHtml(t("Your rating has been published. Thank you for your feedback.","A tua classificação foi publicada. Obrigado pela opinião."),"success");
       }catch(error){
         const submit=reviewForm.querySelector('button[type="submit"]');
         if(submit)submit.disabled=false;
