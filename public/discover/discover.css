@@ -517,7 +517,7 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 
 /* Graceful media fallback for unstable mobile connections */
 .discover-image-fallback{background:linear-gradient(135deg,#1b3151 0%,#1d3b5b 52%,#235061 100%)!important;border-color:rgba(142,180,255,.2)!important}
-img.discover-image-failed{opacity:0}
+.discover-image-fallback img.discover-image-failed{opacity:0}
 
 /* Keep the three primary destinations reachable on mobile */
 @media(max-width:620px){
