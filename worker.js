@@ -370,6 +370,20 @@ export default {
       return addSecurityHeaders(await env.ASSETS.fetch(request),request);
     }
 
+    // Native Admin Google sign-in is a private hand-off page. Serve it as a
+    // static asset instead of letting the dynamic Discover page router catch it.
+    if(normalized==="/discover/native-login.js"){
+      return addSecurityHeaders(await env.ASSETS.fetch(request),request);
+    }
+    if(normalized==="/discover/native-login"||normalized==="/discover/native-login/"){
+      const loginAsset=new URL("/discover/native-login.html",url.origin);
+      const loginResponse=await env.ASSETS.fetch(new Request(loginAsset,{method:request.method,headers:request.headers}));
+      const loginHeaders=new Headers(loginResponse.headers);
+      loginHeaders.set("cache-control","no-store");
+      loginHeaders.set("x-robots-tag","noindex, nofollow, noarchive");
+      return addSecurityHeaders(new Response(loginResponse.body,{status:loginResponse.status,statusText:loginResponse.statusText,headers:loginHeaders}),request);
+    }
+
     if(normalized==="/discover/sitemap.xml"){
       return await discoverSitemapResponse(env,request);
     }
