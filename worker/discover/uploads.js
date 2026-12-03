@@ -118,7 +118,7 @@ async function completeUpload(request,env) {
   if(actualFolder!==expectedFolder)fail(403,"imagekit_asset_folder_mismatch");
   const mime=String(file.mime||file.mimeType||"").toLowerCase();
   const size=Number(file.size);
-  const limit=purpose==="avatar"?2*1024*1024:5*1024*1024;
+  const limit=1024*1024;
   if(!Number.isSafeInteger(size)||size<1||size>limit)fail(413,"uploaded_image_exceeds_limit",{maxBytes:limit});
   if(!["image/jpeg","image/png","image/webp","image/avif"].includes(mime))fail(415,"unsupported_uploaded_image_type");
 
