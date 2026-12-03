@@ -1581,9 +1581,10 @@ async function deleteDiscoveryPermanently(db,env,user,id) {
     db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=?").bind(id),
     db.prepare("DELETE FROM discovery_categories WHERE discovery_id=?").bind(id),
     db.prepare("DELETE FROM discovery_tags WHERE discovery_id=?").bind(id),
+    db.prepare("DELETE FROM admin_audit_log WHERE target_type='discovery' AND target_id=?").bind(id),
     db.prepare("DELETE FROM discoveries WHERE id=?").bind(id),
     db.prepare(`INSERT INTO admin_audit_log(id,actor_user_id,action,target_type,target_id,outcome,metadata_json)
-      VALUES (?,?,?,'discovery',?,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.discovery.permanently_delete",id,
+      VALUES (?,?,?,'system',NULL,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.discovery.permanently_delete",
         JSON.stringify({deletedImageKitAssets:fileIds.size,cdnPurgeRequests:assetUrls.size}))
   ];
   await db.batch(statements);
