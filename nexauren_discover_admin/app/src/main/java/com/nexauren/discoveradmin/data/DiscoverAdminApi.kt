@@ -40,6 +40,11 @@ data class WorkspaceItem(
 class DiscoverAdminApi {
     private val baseUrl = BuildConfig.API_BASE_URL.trimEnd('/')
 
+    fun getRole(idToken: String): String {
+        return request("/api/v1/discover/admin/role", idToken, "GET", null)
+            .optString("role")
+    }
+
     fun getOverview(idToken: String): AdminOverview {
         val json = request("/api/v1/discover/admin/overview", idToken, "GET", null)
             .getJSONObject("overview")
