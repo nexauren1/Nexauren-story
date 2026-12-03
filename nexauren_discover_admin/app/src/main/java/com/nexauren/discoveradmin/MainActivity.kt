@@ -768,6 +768,35 @@ private fun AdminDashboard(
             )
         }
     }
+
+    if (previewTarget != null) {
+        val item = previewTarget!!
+        val detail = previewDetail
+        if (isLoadingPreview || detail == null) {
+            AlertDialog(
+                onDismissRequest = onClosePreview,
+                containerColor = Panel,
+                title = { Text("A carregar a ficha completa", color = Ink) },
+                text = { Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(color = Blue, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("A preparar textos, imagens, ligações e detalhes…", color = Muted, fontSize = 12.sp)
+                } },
+                confirmButton = { TextButton(onClick = onClosePreview) { Text("Fechar", color = Muted) } }
+            )
+        } else {
+            ReviewDetailDialog(
+                item = item,
+                detail = detail,
+                adminRole = adminRole,
+                isWorking = isWorking,
+                onDismiss = onClosePreview,
+                onApprove = { onApprove(item); onClosePreview() },
+                onRequestChanges = { onRequestChanges(item); onClosePreview() },
+                onReject = { onReject(item); onClosePreview() }
+            )
+        }
+    }
 }
 
 @Composable
@@ -1029,34 +1058,6 @@ private fun WorkspaceList(
         )
     }
 
-    if (previewTarget != null) {
-        val item = previewTarget!!
-        val detail = previewDetail
-        if (isLoadingPreview || detail == null) {
-            AlertDialog(
-                onDismissRequest = onClosePreview,
-                containerColor = Panel,
-                title = { Text("A carregar a ficha completa", color = Ink) },
-                text = { Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(color = Blue, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text("A preparar textos, imagens, ligações e detalhes…", color = Muted, fontSize = 12.sp)
-                } },
-                confirmButton = { TextButton(onClick = onClosePreview) { Text("Fechar", color = Muted) } }
-            )
-        } else {
-            ReviewDetailDialog(
-                item = item,
-                detail = detail,
-                adminRole = adminRole,
-                isWorking = isWorking,
-                onDismiss = onClosePreview,
-                onApprove = { onApprove(item); onClosePreview() },
-                onRequestChanges = { onRequestChanges(item); onClosePreview() },
-                onReject = { onReject(item); onClosePreview() }
-            )
-        }
-    }
 }
 
 @Composable
