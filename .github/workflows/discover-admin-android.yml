@@ -50,6 +50,7 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000
           fi
           SHA1="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | awk -F': ' '/SHA1:/{print $2; exit}')"
+          echo "SHA-1 da assinatura Android: $SHA1"
           echo "### Assinatura Android de teste" >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-1: `$SHA1`" >> "$GITHUB_STEP_SUMMARY"
           echo "Regista esta impressão digital no Firebase para o pacote `com.nexauren.discoveradmin`." >> "$GITHUB_STEP_SUMMARY"
@@ -64,8 +65,10 @@ jobs:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
           if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
+            echo "ID de cliente Web Google: CONFIGURADO"
             echo "ID de cliente Web Google: configurado" >> "$GITHUB_STEP_SUMMARY"
           else
+            echo "ID de cliente Web Google: EM FALTA"
             echo "ID de cliente Web Google: em falta — o botão Google ficará desactivado nesta versão." >> "$GITHUB_STEP_SUMMARY"
           fi
           gradle --no-daemon -PGOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" :app:assembleDebug
