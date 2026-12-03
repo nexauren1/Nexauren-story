@@ -734,7 +734,7 @@ private fun WorkspaceList(
                     ) {
                         Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(item.title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                Text(if (section == "Analytics") metricLabel(item.title) else item.title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
                                 if (item.status.isNotBlank()) {
                                     Text(statusLabel(item.status), color = Teal, fontSize = 9.sp)
                                 }
@@ -841,7 +841,7 @@ private fun WorkspaceList(
                 }, enabled = !disabled) { Text("Guardar configuração", color = Blue) }
             },
             dismissButton = {
-                TextButton(onClick = { settingsTarget = null }) { Text("Cancel", color = Muted) }
+                TextButton(onClick = { settingsTarget = null }) { Text("Cancelar", color = Muted) }
             }
         )
     }
@@ -871,7 +871,7 @@ private fun WorkspaceList(
                 ) { Text("Criar categoria", color = Blue) }
             },
             dismissButton = {
-                TextButton(onClick = { categoryDialog = false }) { Text("Cancel", color = Muted) }
+                TextButton(onClick = { categoryDialog = false }) { Text("Cancelar", color = Muted) }
             }
         )
     }
@@ -904,7 +904,7 @@ private fun WorkspaceList(
                 ) { Text("Guardar função", color = Blue) }
             },
             dismissButton = {
-                TextButton(onClick = { roleTarget = null }) { Text("Cancel", color = Muted) }
+                TextButton(onClick = { roleTarget = null }) { Text("Cancelar", color = Muted) }
             }
         )
     }
@@ -1064,14 +1064,134 @@ private fun LoadingScreen() {
     }
 }
 
+private fun sectionLabel(section: String): String = when (section) {
+    "Overview" -> "Visão geral"
+    "Review" -> "Revisão"
+    "Discoveries" -> "Descobertas"
+    "Creators" -> "Criadores"
+    "Users" -> "Utilizadores"
+    "Categories" -> "Categorias"
+    "Reports" -> "Denúncias"
+    "Rights" -> "Direitos"
+    "Settings" -> "Configurações"
+    "Analytics" -> "Estatísticas"
+    "Audit" -> "Registo de actividades"
+    "Admins" -> "Administradores"
+    else -> section
+}
+
+private fun roleLabel(role: String): String = when (role.lowercase()) {
+    "owner" -> "Proprietário"
+    "administrator" -> "Administrador"
+    "editor" -> "Editor"
+    "moderator" -> "Moderador"
+    "analyst" -> "Analista"
+    else -> role
+}
+
+private fun statusLabel(status: String): String {
+    val parts = status.split(" · ")
+    val raw = parts.firstOrNull().orEmpty().lowercase()
+    val label = when (raw) {
+        "pending", "pending_review", "in_review" -> "Pendente"
+        "approved" -> "Aprovada"
+        "published" -> "Publicada"
+        "archived" -> "Arquivada"
+        "removed" -> "Removida"
+        "rejected" -> "Rejeitada"
+        "active" -> "Activo"
+        "inactive" -> "Inactivo"
+        "suspended" -> "Suspensa"
+        "verified" -> "Verificado"
+        "unverified" -> "Não verificado"
+        "received" -> "Recebido"
+        "reviewing" -> "Em análise"
+        "resolved" -> "Resolvido"
+        "action_taken" -> "Acção tomada"
+        "metric" -> "Métrica"
+        "status" -> "Estado"
+        else -> roleLabel(raw).takeIf { it != raw } ?: raw.replace('_', ' ').replaceFirstChar { it.uppercase() }
+    }
+    if (parts.size < 2) return label
+    val qualifier = when (parts[1].lowercase()) {
+        "active" -> "Activo"
+        "inactive" -> "Inactivo"
+        else -> parts[1]
+    }
+    return "$label · $qualifier"
+}
+
+private fun itemTypeLabel(type: String): String = when (type.lowercase()) {
+    "software", "app", "application" -> "Aplicação"
+    "tool" -> "Ferramenta"
+    "product" -> "Produto"
+    "service" -> "Serviço"
+    "project" -> "Projecto"
+    "art", "artwork" -> "Arte"
+    "music" -> "Música"
+    "video" -> "Vídeo"
+    "website" -> "Sítio Web"
+    "other" -> "Outro"
+    else -> type.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+private fun detailLabel(section: String, detail: String): String {
+    if (detail.isBlank()) return detail
+    return when (section) {
+        "Discoveries" -> {
+            val parts = detail.split(" | ")
+            val type = itemTypeLabel(parts.firstOrNull().orEmpty())
+            val featured = parts.firstOrNull { it.startsWith("featured=") }
+                ?.substringAfter("=")?.toBooleanStrictOrNull()
+            if (featured == null) type
+            else "$type · Em destaque: ${if (featured) "Sim" else "Não"}"
+        }
+        "Reports" -> detail
+            .replace("content ·", "Conteúdo ·", ignoreCase = true)
+            .replace("discovery", "descoberta", ignoreCase = true)
+            .replace("creator", "criador", ignoreCase = true)
+        "Rights" -> detail
+            .replace("copyright", "direitos de autor", ignoreCase = true)
+            .replace("trademark", "marca registada", ignoreCase = true)
+            .replace("removal", "remoção", ignoreCase = true)
+        "Audit" -> detail.replace('.', ' ').replace('_', ' ')
+        else -> detail
+    }
+}
+
+private fun metricLabel(metric: String): String = when (metric.lowercase()) {
+    "total_discoveries" -> "Total de descobertas"
+    "published_discoveries" -> "Descobertas publicadas"
+    "pending_discoveries" -> "Descobertas pendentes"
+    "total_creators" -> "Total de criadores"
+    "verified_creators" -> "Criadores verificados"
+    "total_users" -> "Total de utilizadores"
+    "open_reports" -> "Denúncias abertas"
+    "open_rights_requests" -> "Pedidos de direitos em aberto"
+    "discoveries_by_status" -> "Descobertas por estado"
+    else -> metric.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
 private fun readableError(raw: String): String = when {
-    raw.contains("INVALID_LOGIN_CREDENTIALS") || raw.contains("EMAIL_NOT_FOUND") || raw.contains("INVALID_PASSWORD") ->
-        "The email or password is incorrect."
-    raw.contains("admin_access_required") -> "This account is not authorised to access Discover Admin."
-    raw.contains("verified_email_required") -> "Verify this account's email address before signing in."
-    raw.contains("USER_DISABLED") -> "This account has been disabled."
-    raw.contains("TOO_MANY_ATTEMPTS") -> "Too many attempts. Wait a while and try again."
-    raw.contains("database_unavailable") -> "The Discover database is temporarily unavailable."
-    raw.isBlank() -> "Something went wrong. Try again."
+    raw.contains("owner_access_required") ->
+        "Esta aplicação está reservada à conta proprietária do Nexauren Discover."
+    raw.contains("admin_access_required") ->
+        "Esta conta não tem permissões administrativas no Nexauren Discover."
+    raw.contains("verified_email_required") ->
+        "Confirma o endereço de e-mail da tua conta Google para continuar."
+    raw.contains("OPERATION_NOT_ALLOWED") ->
+        "O início de sessão com Google não está activo no Firebase."
+    raw.contains("INVALID_IDP_RESPONSE") || raw.contains("invalid_idp_response") ->
+        "A Google não conseguiu validar a autenticação. Tenta novamente."
+    raw.contains("USER_DISABLED") ->
+        "Esta conta foi desactivada."
+    raw.contains("TOO_MANY_ATTEMPTS") ->
+        "Foram feitas demasiadas tentativas. Aguarda um pouco e tenta novamente."
+    raw.contains("database_unavailable") ->
+        "A base de dados do Discover está temporariamente indisponível."
+    raw.contains("NetworkError") || raw.contains("network") ->
+        "Falha de ligação. Verifica a Internet e tenta novamente."
+    raw.isBlank() ->
+        "Ocorreu um erro inesperado. Tenta novamente."
     else -> raw.replace('_', ' ').take(220)
 }
