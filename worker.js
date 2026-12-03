@@ -364,6 +364,12 @@ export default {
     const normalized=normalizePath(url.pathname);
     if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
 
+    // Discover's browser assets live under /discover/, alongside dynamic page routes.
+    // Serve these files from the static asset binding before the page router can match them.
+    if(normalized==="/discover/discover.css"||normalized==="/discover/discover.js"){
+      return addSecurityHeaders(await env.ASSETS.fetch(request),request);
+    }
+
     if(normalized==="/discover/sitemap.xml"){
       return await discoverSitemapResponse(env,request);
     }
