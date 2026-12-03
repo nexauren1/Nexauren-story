@@ -339,7 +339,6 @@ async function getPublicCreator(db,handle,user=null) {
   return {...creator,social_links:parseJson(creator.social_links_json,{}),expertise:parseJson(creator.expertise_json,[]),discoveries:items};
 }
 
-function 
 function validateSocialLinks(value) {
   if (value === undefined) return "{}";
   if (!value || typeof value !== "object" || Array.isArray(value)) fail(422, "invalid_social_links");
