@@ -354,7 +354,7 @@ async function discoverSitemapResponse(env,request) {
     const creatorShard=path.match(/^\/discover\/sitemaps\/creators-([1-9][0-9]*)\.xml$/);
     const coreShard=path==="/discover/sitemaps/core.xml";
     const xmlResponse=(xml)=>new Response(request.method==="HEAD"?null:xml,{
-      status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=60","x-content-type-options":"nosniff"}
+      status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=5","x-content-type-options":"nosniff"}
     });
     const urlset=(entries)=>`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`;
     const sitemapEntry=(loc)=>"<sitemap><loc>"+discoverEscapeXml(loc)+"</loc></sitemap>";
