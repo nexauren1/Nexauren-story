@@ -45,8 +45,38 @@ class SecureTokenStore(context: Context) {
         }
     }
 
+    fun savePendingGoogleState(state: String) {
+        require(state.isNotBlank()) { "O estado de autenticação não pode estar vazio." }
+        preferences.edit()
+            .putString(KEY_PENDING_GOOGLE_STATE, state)
+            .putLong(KEY_PENDING_GOOGLE_STATE_TIME, System.currentTimeMillis())
+            .apply()
+    }
+
+    /**
+     * The OAuth state is single-use and expires after five minutes.
+     * It prevents unrelated apps from injecting a Google callback.
+     */
+    @Synchronized
+    fun consumePendingGoogleState(): String? {
+        val state = preferences.getString(KEY_PENDING_GOOGLE_STATE, null)
+        val savedAt = preferences.getLong(KEY_PENDING_GOOGLE_STATE_TIME, 0L)
+        preferences.edit()
+            .remove(KEY_PENDING_GOOGLE_STATE)
+            .remove(KEY_PENDING_GOOGLE_STATE_TIME)
+            .apply()
+
+        if (state.isNullOrBlank() || savedAt <= 0L) return null
+        if (System.currentTimeMillis() - savedAt > GOOGLE_STATE_TTL_MILLIS) return null
+        return state
+    }
+
     fun clear() {
-        preferences.edit().remove(KEY_REFRESH).apply()
+        preferences.edit()
+            .remove(KEY_REFRESH)
+            .remove(KEY_PENDING_GOOGLE_STATE)
+            .remove(KEY_PENDING_GOOGLE_STATE_TIME)
+            .apply()
     }
 
     private fun secretKey(): SecretKey {
@@ -70,5 +100,8 @@ class SecureTokenStore(context: Context) {
     private companion object {
         const val KEY_REFRESH = "firebase_refresh_token"
         const val IV_LENGTH = 12
+        const val KEY_PENDING_GOOGLE_STATE = "pending_google_state"
+        const val KEY_PENDING_GOOGLE_STATE_TIME = "pending_google_state_time"
+        const val GOOGLE_STATE_TTL_MILLIS = 5 * 60 * 1000L
     }
 }
