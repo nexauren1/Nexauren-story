@@ -260,7 +260,8 @@ async function loadExploreResults(reset=false){
   const category=document.querySelector("#explore-category").value;
   const type=document.querySelector("#explore-type").value;
   const sort=document.querySelector("#explore-sort").value;
-  if(q)params.set("q",q);if(category)params.set("category",category);if(type)params.set("type",type);if(sort)params.set("sort",sort);
+  const creator=new URL(location.href).searchParams.get("creator")||"";
+  if(q)params.set("q",q);if(category)params.set("category",category);if(type)params.set("type",type);if(sort)params.set("sort",sort);if(creator)params.set("creator",creator);
   params.set("page",String(explorePageNumber));params.set("limit","20");
   try{
     const data=await api("/public/discoveries?"+params.toString());
