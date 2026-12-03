@@ -924,7 +924,7 @@ private fun StatsGrid(data: AdminOverview) {
             StatCard("Publicadas", data.publishedDiscoveries.toString(), Teal, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard("Creators", data.creators.toString(), Green, Modifier.weight(1f))
+            StatCard("Criadores", data.creators.toString(), Green, Modifier.weight(1f))
             StatCard("Denúncias abertas", data.openReports.toString(), Red, Modifier.weight(1f))
         }
         StatCard("Pedidos de direitos", data.openRightsRequests.toString(), Color(0xFFC1A0FF), Modifier.fillMaxWidth())
@@ -1103,6 +1103,7 @@ private fun statusLabel(raw: String): String {
         "inactive" -> "Inactivo"
         "resolved" -> "Resolvido"
         "open" -> "Aberto"
+        "draft" -> "Rascunho"
         "draft" -> "Rascunho"
         "action_taken" -> "Acção tomada"
         "owner" -> "Proprietário"
