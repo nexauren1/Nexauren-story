@@ -99,6 +99,7 @@ private fun NexaurenAdminApp() {
     var isWorking by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf("Overview") }
+    var adminRole by remember { mutableStateOf("") }
     var decisionTarget by remember { mutableStateOf<ReviewItem?>(null) }
     var decisionType by remember { mutableStateOf("reject") }
     var decisionNote by remember { mutableStateOf("") }
@@ -106,6 +107,7 @@ private fun NexaurenAdminApp() {
     suspend fun refreshSection(token: String, section: String) {
         isLoading = true
         try {
+            adminRole = withContext(Dispatchers.IO) { api.getRole(token) }
             if (section == "Overview" || section == "Review") {
                 val result = withContext(Dispatchers.IO) {
                     Pair(api.getOverview(token), api.getReviewQueue(token))
@@ -175,6 +177,7 @@ private fun NexaurenAdminApp() {
                     )
                     else -> AdminDashboard(
                         email = session?.email.orEmpty(),
+                        adminRole = adminRole,
                         overview = overview,
                         queue = queue,
                         workspaceItems = workspaceItems,
@@ -318,6 +321,7 @@ private fun NexaurenAdminApp() {
                             authRepository.signOut()
                             session = null
                             overview = null
+                            adminRole = ""
                             queue = emptyList()
                             workspaceItems = emptyList()
                             error = ""
@@ -468,6 +472,7 @@ private fun LoginScreen(
 @Composable
 private fun AdminDashboard(
     email: String,
+    adminRole: String,
     overview: AdminOverview?,
     queue: List<ReviewItem>,
     workspaceItems: List<WorkspaceItem>,
@@ -574,7 +579,8 @@ private fun AdminDashboard(
                 onChangeAdminRole = onChangeAdminRole,
                 onUpdateSetting = onUpdateSetting,
                 onDiscoveryDecision = onDiscoveryDecision,
-                onCreateCategory = onCreateCategory
+                onCreateCategory = onCreateCategory,
+                adminRole = adminRole
             )
         }
     }
@@ -589,7 +595,8 @@ private fun WorkspaceList(
     onChangeAdminRole: (WorkspaceItem, String) -> Unit,
     onUpdateSetting: (WorkspaceItem, String) -> Unit,
     onDiscoveryDecision: (WorkspaceItem, String) -> Unit,
-    onCreateCategory: (String, String, String, String, String) -> Unit
+    onCreateCategory: (String, String, String, String, String) -> Unit,
+    adminRole: String
 ) {
     var roleTarget by remember { mutableStateOf<WorkspaceItem?>(null) }
     var selectedRole by remember { mutableStateOf("editor") }
@@ -619,15 +626,13 @@ private fun WorkspaceList(
                 "Discoveries" -> "Manage published and unpublished entries."
                 "Creators" -> "Review public creator profiles and verification."
                 "Users" -> "Manage account access. Restricted to owner and administrators."
-                "Categories" -> "Organise the discovery directory."
+                "Categories" -> "Organise the discovery directory and add bilingual categories."
                 "Reports" -> "Review reports submitted by visitors."
                 "Rights" -> "Process copyright, trademark and removal requests."
-                "Settings" -> "Platform configuration and SEO defaults."
+                "Settings" -> "Edit platform configuration and SEO defaults."
                 "Analytics" -> "Available platform and publishing metrics."
                 "Audit" -> "Recent administrative actions."
                 "Admins" -> "Owner-only access control for the administrative team."
-                "Settings" -> "Edit the JSON value for each platform setting. Invalid JSON is rejected."
-                "Categories" -> "Activate existing categories or add a new bilingual category."
                 else -> "Platform management."
             },
             color = Muted,
@@ -677,14 +682,17 @@ private fun WorkspaceList(
                                             onClick = { onDiscoveryDecision(item, "archive") }, enabled = !disabled,
                                             modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
                                         ) { Text("Archive discovery", fontSize = 10.sp) }
-                                        OutlinedButton(
-                                            onClick = { onDiscoveryDecision(item, "remove") }, enabled = !disabled,
-                                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
-                                        ) { Text("Remove discovery", fontSize = 10.sp) }
+                                        if (adminRole == "owner" || adminRole == "administrator") {
+                                            OutlinedButton(
+                                                onClick = { onDiscoveryDecision(item, "remove") }, enabled = !disabled,
+                                                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
+                                            ) { Text("Remove discovery", fontSize = 10.sp) }
+                                        }
                                     }
                                     "archived", "removed", "rejected" -> Unit
                                 }
-                            } else if (section == "Settings") {
+                            } else if (section == "Settings" &&
+                                (adminRole == "owner" || adminRole == "administrator" || (adminRole == "editor" && item.id == "site.seo"))) {
                                 OutlinedButton(
                                     onClick = {
                                         settingsTarget = item
@@ -714,7 +722,7 @@ private fun WorkspaceList(
                                     shape = RoundedCornerShape(10.dp)
                                 ) { Text("Change role / reactivate", fontSize = 10.sp) }
                             }
-                            if (section == "Users" && item.status == "active") {
+                            if (section == "Users" && item.status == "active" && adminRole == "owner") {
                                 OutlinedButton(
                                     onClick = {
                                         roleTarget = item
