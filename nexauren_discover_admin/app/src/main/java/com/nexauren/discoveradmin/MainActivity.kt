@@ -234,6 +234,63 @@ private fun NexaurenAdminApp() {
                                 }
                             }
                         },
+                        onUpdateSetting = { item, valueJson ->
+                            val current = session
+                            if (current != null) {
+                                scope.launch {
+                                    isWorking = true
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            api.updateSetting(current.idToken, item.id, valueJson)
+                                        }
+                                        refreshSection(current.idToken, selectedTab)
+                                    } catch (e: Exception) {
+                                        error = readableError(e.message.orEmpty())
+                                    } finally {
+                                        isWorking = false
+                                    }
+                                }
+                            }
+                        },
+                        onDiscoveryDecision = { item, decision ->
+                            val current = session
+                            if (current != null) {
+                                scope.launch {
+                                    isWorking = true
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            val creatorMessage = if (decision == "remove") {
+                                                "This discovery was removed after an administrative policy review."
+                                            } else ""
+                                            api.decide(current.idToken, item.id, decision, creatorMessage)
+                                        }
+                                        refreshSection(current.idToken, selectedTab)
+                                    } catch (e: Exception) {
+                                        error = readableError(e.message.orEmpty())
+                                    } finally {
+                                        isWorking = false
+                                    }
+                                }
+                            }
+                        },
+                        onCreateCategory = { nameEn, namePt, slug, descriptionEn, descriptionPt ->
+                            val current = session
+                            if (current != null) {
+                                scope.launch {
+                                    isWorking = true
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            api.createCategory(current.idToken, nameEn, namePt, slug, descriptionEn, descriptionPt)
+                                        }
+                                        refreshSection(current.idToken, selectedTab)
+                                    } catch (e: Exception) {
+                                        error = readableError(e.message.orEmpty())
+                                    } finally {
+                                        isWorking = false
+                                    }
+                                }
+                            }
+                        },
                         onApprove = { item ->
                             scope.launch {
                                 isWorking = true
@@ -422,6 +479,9 @@ private fun AdminDashboard(
     onRefresh: () -> Unit,
     onWorkspaceAction: (WorkspaceItem) -> Unit,
     onChangeAdminRole: (WorkspaceItem, String) -> Unit,
+    onUpdateSetting: (WorkspaceItem, String) -> Unit,
+    onDiscoveryDecision: (WorkspaceItem, String) -> Unit,
+    onCreateCategory: (String, String, String, String, String) -> Unit,
     onApprove: (ReviewItem) -> Unit,
     onRequestChanges: (ReviewItem) -> Unit,
     onReject: (ReviewItem) -> Unit,
@@ -511,7 +571,10 @@ private fun AdminDashboard(
                 items = workspaceItems,
                 disabled = isWorking,
                 onAction = onWorkspaceAction,
-                onChangeAdminRole = onChangeAdminRole
+                onChangeAdminRole = onChangeAdminRole,
+                onUpdateSetting = onUpdateSetting,
+                onDiscoveryDecision = onDiscoveryDecision,
+                onCreateCategory = onCreateCategory
             )
         }
     }
@@ -523,13 +586,24 @@ private fun WorkspaceList(
     items: List<WorkspaceItem>,
     disabled: Boolean,
     onAction: (WorkspaceItem) -> Unit,
-    onChangeAdminRole: (WorkspaceItem, String) -> Unit
+    onChangeAdminRole: (WorkspaceItem, String) -> Unit,
+    onUpdateSetting: (WorkspaceItem, String) -> Unit,
+    onDiscoveryDecision: (WorkspaceItem, String) -> Unit,
+    onCreateCategory: (String, String, String, String, String) -> Unit
 ) {
     var roleTarget by remember { mutableStateOf<WorkspaceItem?>(null) }
     var selectedRole by remember { mutableStateOf("editor") }
+    var settingsTarget by remember { mutableStateOf<WorkspaceItem?>(null) }
+    var settingsJson by remember { mutableStateOf("{}") }
+    var categoryDialog by remember { mutableStateOf(false) }
+    var categoryNameEn by remember { mutableStateOf("") }
+    var categoryNamePt by remember { mutableStateOf("") }
+    var categorySlug by remember { mutableStateOf("") }
+    var categoryDescriptionEn by remember { mutableStateOf("") }
+    var categoryDescriptionPt by remember { mutableStateOf("") }
     val adminRoles = listOf("administrator", "editor", "moderator", "analyst")
     val actionLabel = when (section) {
-        "Discoveries" -> if (items.all { it.status != "approved" && it.status != "published" }) "" else "Publish approved / feature published"
+        "Discoveries" -> "Manage publication state"
         "Creators" -> "Verify / unverify"
         "Users" -> "Suspend / reactivate"
         "Categories" -> "Activate / deactivate"
@@ -552,12 +626,23 @@ private fun WorkspaceList(
                 "Analytics" -> "Available platform and publishing metrics."
                 "Audit" -> "Recent administrative actions."
                 "Admins" -> "Owner-only access control for the administrative team."
+                "Settings" -> "Edit the JSON value for each platform setting. Invalid JSON is rejected."
+                "Categories" -> "Activate existing categories or add a new bilingual category."
                 else -> "Platform management."
             },
             color = Muted,
             fontSize = 12.sp
         )
         Spacer(Modifier.height(14.dp))
+        if (section == "Categories") {
+            OutlinedButton(
+                onClick = { categoryDialog = true },
+                enabled = !disabled,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) { Text("＋  Create category", fontSize = 11.sp) }
+            Spacer(Modifier.height(8.dp))
+        }
         if (items.isEmpty()) {
             EmptyPanel("No records to show", "Nothing is available here yet, or your role does not have access to this section.")
         } else {
@@ -577,7 +662,39 @@ private fun WorkspaceList(
                             }
                             if (item.subtitle.isNotBlank()) Text(item.subtitle, color = Muted, fontSize = 11.sp)
                             if (item.detail.isNotBlank()) Text(item.detail.take(260), color = Color(0xFFBDCAE0), fontSize = 10.sp, lineHeight = 15.sp)
-                            if (actionLabel.isNotBlank() && !(section == "Admins" && item.status.startsWith("owner"))) {
+                            if (section == "Discoveries") {
+                                when (item.status) {
+                                    "approved" -> OutlinedButton(
+                                        onClick = { onAction(item) }, enabled = !disabled,
+                                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
+                                    ) { Text("Publish approved discovery", fontSize = 10.sp) }
+                                    "published" -> {
+                                        OutlinedButton(
+                                            onClick = { onAction(item) }, enabled = !disabled,
+                                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
+                                        ) { Text(if (item.detail.contains("featured=true")) "Remove featured placement" else "Feature discovery", fontSize = 10.sp) }
+                                        OutlinedButton(
+                                            onClick = { onDiscoveryDecision(item, "archive") }, enabled = !disabled,
+                                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
+                                        ) { Text("Archive discovery", fontSize = 10.sp) }
+                                        OutlinedButton(
+                                            onClick = { onDiscoveryDecision(item, "remove") }, enabled = !disabled,
+                                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
+                                        ) { Text("Remove discovery", fontSize = 10.sp) }
+                                    }
+                                    "archived", "removed", "rejected" -> Unit
+                                }
+                            } else if (section == "Settings") {
+                                OutlinedButton(
+                                    onClick = {
+                                        settingsTarget = item
+                                        settingsJson = item.detail.ifBlank { "{}" }
+                                    },
+                                    enabled = !disabled,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) { Text("Edit setting JSON", fontSize = 10.sp) }
+                            } else if (actionLabel.isNotBlank() && !(section == "Admins" && item.status.startsWith("owner"))) {
                                 OutlinedButton(
                                     onClick = { onAction(item) },
                                     enabled = !disabled,
@@ -614,6 +731,67 @@ private fun WorkspaceList(
                 item { Spacer(Modifier.height(25.dp)) }
             }
         }
+    }
+
+    settingsTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { settingsTarget = null },
+            title = { Text("Edit platform setting", color = Ink) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(target.id, color = Muted, fontSize = 11.sp)
+                    OutlinedTextField(
+                        value = settingsJson,
+                        onValueChange = { settingsJson = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 5,
+                        maxLines = 12,
+                        label = { Text("JSON value") },
+                        colors = darkFieldColors()
+                    )
+                    Text("Use valid JSON, for example: {\"public_indexing_enabled\":false}", color = Muted, fontSize = 10.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onUpdateSetting(target, settingsJson)
+                    settingsTarget = null
+                }, enabled = !disabled) { Text("Save setting", color = Blue) }
+            },
+            dismissButton = {
+                TextButton(onClick = { settingsTarget = null }) { Text("Cancel", color = Muted) }
+            }
+        )
+    }
+
+    if (categoryDialog) {
+        AlertDialog(
+            onDismissRequest = { categoryDialog = false },
+            title = { Text("Create bilingual category", color = Ink) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    OutlinedTextField(value = categoryNameEn, onValueChange = { categoryNameEn = it }, label = { Text("Name (English)") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categoryNamePt, onValueChange = { categoryNamePt = it }, label = { Text("Nome (Português)") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categorySlug, onValueChange = { categorySlug = it }, label = { Text("Slug (lowercase-with-hyphens)") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categoryDescriptionEn, onValueChange = { categoryDescriptionEn = it }, label = { Text("Description (English)") }, colors = darkFieldColors())
+                    OutlinedTextField(value = categoryDescriptionPt, onValueChange = { categoryDescriptionPt = it }, label = { Text("Descrição (Português)") }, colors = darkFieldColors())
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onCreateCategory(categoryNameEn, categoryNamePt, categorySlug, categoryDescriptionEn, categoryDescriptionPt)
+                        categoryDialog = false
+                        categoryNameEn = ""; categoryNamePt = ""; categorySlug = ""
+                        categoryDescriptionEn = ""; categoryDescriptionPt = ""
+                    },
+                    enabled = !disabled && categoryNameEn.isNotBlank() && categoryNamePt.isNotBlank() && categorySlug.isNotBlank()
+                ) { Text("Create category", color = Blue) }
+            },
+            dismissButton = {
+                TextButton(onClick = { categoryDialog = false }) { Text("Cancel", color = Muted) }
+            }
+        )
     }
 
     roleTarget?.let { target ->
