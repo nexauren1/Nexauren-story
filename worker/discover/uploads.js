@@ -58,8 +58,11 @@ async function authorizeUpload(request,env) {
     const item=await db.prepare("SELECT id FROM discoveries WHERE id=? AND creator_id=? AND status IN ('draft','changes_requested') LIMIT 1")
       .bind(ownerId,profile.id).first();
     if(!item)fail(404,"editable_discovery_not_found");
-    const currentMedia=await db.prepare("SELECT COUNT(*) AS total FROM discovery_media WHERE owner_type='discovery' AND owner_id=?").bind(ownerId).first();
-    if(Number(currentMedia?.total||0)>=8)fail(422,"too_many_images");
+    const currentMedia=await db.prepare(`SELECT COUNT(*) AS total FROM discovery_media
+      WHERE owner_type='discovery' AND owner_id=?
+        AND (?=0 OR media_role NOT IN ('cover','logo'))`)
+      .bind(ownerId,role==="cover"||role==="logo"?1:0).first();
+    if(Number(currentMedia?.total||0)>=3)fail(422,"too_many_images");
   }
 
   const privateKey=env.IMAGEKIT_PRIVATE_KEY;
