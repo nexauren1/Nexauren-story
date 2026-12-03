@@ -853,10 +853,19 @@ private fun WorkspaceList(
                                             OutlinedButton(
                                                 onClick = { onDiscoveryDecision(item, "remove") }, enabled = !disabled,
                                                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)
-                                            ) { Text("Remover descoberta", fontSize = 10.sp) }
+                                            ) { Text("Retirar da plataforma", fontSize = 10.sp) }
                                         }
                                     }
                                     "archived", "removed", "rejected" -> Unit
+                                }
+                                if (adminRole == "owner") {
+                                    OutlinedButton(
+                                        onClick = { onPermanentDelete(item) },
+                                        enabled = !disabled,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
+                                    ) { Text("Apagar tudo definitivamente", fontSize = 10.sp) }
                                 }
                             } else if (section == "Settings" &&
                                 (adminRole == "owner" || adminRole == "administrator" || (adminRole == "editor" && item.id == "site.seo"))) {
@@ -1059,6 +1068,121 @@ private fun StatCard(label: String, value: String, accent: Color, modifier: Modi
             Spacer(Modifier.height(13.dp))
             Text(value, color = Ink, fontSize = 29.sp, fontWeight = FontWeight.Bold)
             Text(label, color = Muted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun ReviewDetailDialog(
+    item: ReviewItem,
+    detail: ReviewDetail,
+    adminRole: String,
+    isWorking: Boolean,
+    onDismiss: () -> Unit,
+    onApprove: () -> Unit,
+    onRequestChanges: () -> Unit,
+    onReject: () -> Unit
+) {
+    val uriHandler = LocalUriHandler.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Panel,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(if (item.submissionType == "edit") "Revisão de alteração publicada" else "Revisão de nova publicação", color = Ink, fontWeight = FontWeight.Bold)
+                Text("Por ${detail.creatorName} · @${detail.creatorHandle}", color = Muted, fontSize = 10.sp)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                if (detail.creatorEmail.isNotBlank()) Text("Conta do criador: ${detail.creatorEmail}", color = Muted, fontSize = 10.sp)
+                if (detail.rightsConfirmedAt.isNotBlank()) {
+                    Text("Direitos confirmados: ${detail.rightsConfirmedAt} · ${detail.rightsDeclarationVersion}", color = Teal, fontSize = 10.sp)
+                }
+                if (detail.currentVersion != null) {
+                    ReviewVersionSection("VERSÃO ACTUAL PUBLICADA", detail.currentVersion, uriHandler)
+                    Text("PROPOSTA DE ALTERAÇÃO", color = Teal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+                ReviewVersionSection(if (detail.currentVersion != null) "NOVA VERSÃO PROPOSTA" else "CONTEÚDO SUBMETIDO", detail.proposedVersion, uriHandler)
+                if (detail.currentVersion != null) {
+                    Text("A versão actual continua visível até aprovares esta proposta.", color = Teal, fontSize = 11.sp)
+                }
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (adminRole in listOf("owner", "administrator", "editor", "moderator")) {
+                    Button(onClick = onApprove, enabled = !isWorking, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C775F))) {
+                        Text("Aprovar", fontSize = 11.sp)
+                    }
+                }
+                if (adminRole in listOf("owner", "administrator", "moderator")) {
+                    TextButton(onClick = onRequestChanges, enabled = !isWorking) { Text("Pedir alterações", color = Blue, fontSize = 10.sp) }
+                    TextButton(onClick = onReject, enabled = !isWorking) { Text("Rejeitar", color = Red, fontSize = 10.sp) }
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Fechar", color = Muted) }
+        }
+    )
+}
+
+@Composable
+private fun ReviewVersionSection(
+    heading: String,
+    version: ReviewVersion,
+    uriHandler: androidx.compose.ui.platform.UriHandler
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text(heading, color = Blue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(version.title, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text(version.tagline, color = Ink, fontSize = 13.sp)
+        Text(version.shortDescription, color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+        if (version.fullDescription.isNotBlank()) {
+            Text("Descrição completa", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(version.fullDescription, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+        }
+        if (version.categories.isNotEmpty()) Text("Categorias: ${version.categories.joinToString()}", color = Muted, fontSize = 10.sp)
+        if (version.tags.isNotEmpty()) Text("Etiquetas: ${version.tags.joinToString()}", color = Muted, fontSize = 10.sp)
+        if (version.itemType.isNotBlank()) Text("Tipo: ${itemTypeLabel(version.itemType)}", color = Muted, fontSize = 10.sp)
+        if (version.detailsJson.isNotBlank() && version.detailsJson != "{}") {
+            Text("Detalhes e especificações", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(version.detailsJson, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+        }
+        if (version.primaryUrl.isNotBlank()) {
+            OutlinedButton(
+                onClick = { runCatching { uriHandler.openUri(version.primaryUrl) } },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) { Text("Abrir ligação principal ↗", fontSize = 10.sp) }
+        }
+        if (version.media.isNotEmpty()) {
+            Text("Imagens e fotografias", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            version.media.forEach { media ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    AsyncImage(
+                        model = media.url,
+                        contentDescription = media.altText.ifBlank { version.title },
+                        modifier = Modifier.fillMaxWidth().height(160.dp).clickable {
+                            runCatching { uriHandler.openUri(media.url) }
+                        },
+                        contentScale = ContentScale.Crop
+                    )
+                    Text("${media.role} · tocar para abrir", color = Muted, fontSize = 9.sp)
+                }
+            }
+        }
+        if (version.links.isNotEmpty()) {
+            Text("Ligações adicionais", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            version.links.forEach { link ->
+                TextButton(onClick = { runCatching { uriHandler.openUri(link.url) } }) {
+                    Text("${link.label} ↗", color = Blue, fontSize = 11.sp)
+                }
+            }
         }
     }
 }
