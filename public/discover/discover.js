@@ -650,7 +650,7 @@ async function uploadImage(file,{purpose,role,discoveryId=null}){
     form.append("publicKey",authData.publicKey);form.append("token",authData.token);
     form.append("signature",authData.signature);form.append("expire",String(authData.expire));
     form.append("folder",authData.folder);form.append("useUniqueFileName","true");form.append("overwriteFile","false");
-    form.append("checks","file.size < '"+authData.uploadContext.maxBytes+"'");
+    form.append("checks", '"file.size" <= '+authData.uploadContext.maxBytes);
     message.innerHTML=messageHtml(t("Uploading image…","A enviar imagem…"),"success");
     const upload=await fetch("https://upload.imagekit.io/api/v1/files/upload",{method:"POST",body:form});
     const uploaded=await upload.json();
