@@ -41,7 +41,7 @@ const discoverUploadUi=await readFile("public/discover/discover.js","utf8");
 const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
 const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
 if(!discoverUploadUi.includes('form.append("checks", \'"file.size" <= \'+authData.uploadContext.maxBytes);'))throw new Error("ImageKit upload checks syntax is invalid.");
-if(!discoverUploadUi.includes("if(file.size>1024*1024)")||!discoverUploadUi.includes("Math.max(0,3-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 1 MB and three-image limits.");
+if(!discoverUploadUi.includes('if(file.size>(purpose==="avatar"?2:5)*1024*1024)')||!discoverUploadUi.includes("Math.max(0,8-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 2 MiB avatar, 5 MiB image and eight-image limits.");
 if((discoverUploadServer.match(/const limit=1024\*1024;/g)||[]).length!==2||!discoverUploadServer.includes(">=3"))throw new Error("Discover upload API does not enforce the 1 MB and three-image limits.");
 if(!discoverMediaApi.includes("if (input.length > 3)")||!discoverMediaApi.includes("> 3) fail(422, \"too_many_images\")"))throw new Error("Discover external media API does not enforce three total images.");
 const accountSource=await readFile("public/account.js","utf8");
