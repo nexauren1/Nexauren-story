@@ -16,8 +16,8 @@ data class AdminSession(
 
 class AdminAuthRepository(private val tokenStore: SecureTokenStore) {
     suspend fun signIn(email: String, password: String): AdminSession = withContext(Dispatchers.IO) {
-        require(email.contains("@")) { "Enter a valid email address." }
-        require(password.isNotBlank()) { "Enter your password." }
+        require(email.contains("@")) { "Introduz um endereço de e-mail válido." }
+        require(password.isNotBlank()) { "Introduz a palavra-passe." }
 
         val body = JSONObject()
             .put("email", email.trim())
