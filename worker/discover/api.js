@@ -446,6 +446,9 @@ async function updateDiscoveryDraft(db, user, id, body) {
   if (currency && !/^[A-Z]{3}$/.test(currency)) fail(422, "invalid_currency");
   const details = body.details === undefined ? parseJson(current.details_json,{}) : body.details;
   if (!details || typeof details !== "object" || Array.isArray(details)) fail(422, "invalid_details");
+  if (details.primary_action_label !== undefined) {
+    details.primary_action_label = cleanText(details.primary_action_label, 40);
+  }
   const countryCode = body.country_code === undefined ? current.country_code :
     (body.country_code ? String(body.country_code).toUpperCase() : null);
   if (countryCode && !/^[A-Z]{2}$/.test(countryCode)) fail(422, "invalid_country_code");
