@@ -514,3 +514,7 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
   .discover-interest-grid{grid-template-columns:1fr}
   .discover-store-creator-line{align-items:flex-start;flex-direction:column}
 }
+
+/* Graceful media fallback for unstable mobile connections */
+.discover-image-fallback{background:linear-gradient(135deg,#1b3151 0%,#1d3b5b 52%,#235061 100%)!important;border-color:rgba(142,180,255,.2)!important}
+img.discover-image-failed{opacity:0}
