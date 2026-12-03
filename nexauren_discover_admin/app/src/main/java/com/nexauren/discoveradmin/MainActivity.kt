@@ -130,8 +130,17 @@ private fun NexaurenAdminApp() {
             }
             error = ""
         } catch (e: Exception) {
-            error = readableError(e.message.orEmpty())
+            val rawError = e.message.orEmpty()
+            error = readableError(rawError)
             workspaceItems = emptyList()
+            if (rawError.contains("admin_access_required") || rawError.contains("verified_email_required")) {
+                // Do not leave an unauthorised account inside the admin dashboard.
+                authRepository.signOut()
+                session = null
+                adminRole = ""
+                overview = null
+                queue = emptyList()
+            }
         } finally {
             isLoading = false
         }
@@ -1145,7 +1154,6 @@ private fun readableError(raw: String): String = when {
     raw.contains("database_unavailable") -> "A base de dados Discover está temporariamente indisponível."
     raw.contains("OPERATION_NOT_ALLOWED") -> "O início de sessão com Google não está activo no projecto Firebase."
     raw.contains("INVALID_IDP_RESPONSE") || raw.contains("INVALID_ID_TOKEN") -> "Não foi possível validar a conta Google. Confirma a configuração de autenticação."
-    raw.contains("admin_access_required") -> "A conta Google iniciou sessão, mas ainda não tem autorização de administrador."
     raw.contains("GetCredential") || raw.contains("credential") -> "Não foi possível obter a conta Google neste dispositivo."
     raw.isBlank() -> "Ocorreu um erro. Tenta novamente."
     else -> "Não foi possível concluir a operação. Verifica a ligação e tenta novamente."
