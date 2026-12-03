@@ -462,6 +462,20 @@ export default {
     const normalized=normalizePath(url.pathname);
     if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
 
+    if(normalized==="/robots.txt"){
+      const robotsAsset=await env.ASSETS.fetch(new Request(new URL("/robots.txt",url.origin)));
+      if(!robotsAsset.ok)return addSecurityHeaders(robotsAsset,request);
+      let robotsText=await robotsAsset.text();
+      const indexing=env.DISCOVER_DB?await discoverSeoConfig(env.DISCOVER_DB):{public_indexing_enabled:false};
+      if(indexing.public_indexing_enabled===true&&!robotsText.includes("/discover/sitemap.xml")){
+        robotsText=robotsText.trimEnd()+"\\nSitemap: https://nexaurenstory.com/discover/sitemap.xml\\n";
+      }
+      return addSecurityHeaders(new Response(request.method==="HEAD"?null:robotsText,{status:robotsAsset.status,headers:{
+        "content-type":"text/plain; charset=utf-8",
+        "cache-control":"public, max-age=300"
+      }}),request);
+    }
+
     // Discover's browser assets live under /discover/, alongside dynamic page routes.
     // Serve these files from the static asset binding before the page router can match them.
     if(normalized==="/discover/discover.css"||normalized==="/discover/discover.js"){
