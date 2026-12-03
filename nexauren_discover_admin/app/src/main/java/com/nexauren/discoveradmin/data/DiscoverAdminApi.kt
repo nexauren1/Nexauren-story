@@ -26,7 +26,8 @@ data class ReviewItem(
     val submittedAt: String,
     val creatorName: String,
     val creatorHandle: String,
-    val coverUrl: String?
+    val coverUrl: String?,
+    val submissionType: String = "new"
 )
 
 data class WorkspaceItem(
@@ -72,7 +73,8 @@ class DiscoverAdminApi {
                 submittedAt = item.optString("submitted_at"),
                 creatorName = item.optString("creator_name"),
                 creatorHandle = item.optString("creator_handle"),
-                coverUrl = item.optString("cover_url").takeIf { it.isNotBlank() }
+                coverUrl = item.optString("cover_url").takeIf { it.isNotBlank() },
+                submissionType = item.optString("submission_type", "new")
             )
         }
     }
@@ -157,9 +159,24 @@ class DiscoverAdminApi {
         }
     }
 
-    fun decide(idToken: String, itemId: String, decision: String, creatorMessage: String = "") {
+    fun decide(
+        idToken: String,
+        itemId: String,
+        decision: String,
+        creatorMessage: String = "",
+        submissionType: String = "new"
+    ) {
+        val resolvedDecision = if (submissionType == "edit") {
+            when (decision) {
+                "approve" -> "approve_edit"
+                "request_changes" -> "request_edit_changes"
+                "reject" -> "reject_edit"
+                else -> decision
+            }
+        } else decision
         val body = JSONObject()
-            .put("decision", decision)
+            .put("decision", resolvedDecision)
+            .put("submission_type", submissionType)
             .put("creator_message", creatorMessage)
             .put("internal_note", "Processed in Nexauren Discover Admin.")
         request(

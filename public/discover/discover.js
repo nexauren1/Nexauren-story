@@ -57,11 +57,12 @@ function messageHtml(text,type="error"){
 }
 function cardHtml(item){
   const image=item.cover_url?'<img loading="lazy" src="'+esc(item.cover_url)+'" alt="">':'<div class="discover-card-placeholder">'+esc((item.title||"N").slice(0,1).toUpperCase())+'</div>';
+  const action=t("View details","Ver detalhes");
   return '<a class="discover-card" href="'+prefix+'/'+encodeURIComponent(item.slug)+'/">'+
     '<div class="discover-card-media">'+image+'</div>'+
     '<div class="discover-card-body"><div class="discover-card-meta"><span class="discover-chip">'+esc(item.item_type.replaceAll("_"," "))+'</span><span>'+esc(item.language_code||"")+'</span></div>'+
     '<h3>'+esc(item.title)+'</h3><p>'+esc(item.short_description)+'</p>'+
-    '<div class="discover-card-foot"><span>'+esc(item.creator_name||"Creator")+'</span><span>Explore ↗</span></div></div></a>';
+    '<div class="discover-card-foot"><span>'+esc(item.creator_name||"Creator")+'</span><span>'+action+' ↗</span></div></div></a>';
 }
 const categoryIcons={"technology-apps":"⌘","music-audio":"♫","art-design":"✳","books-writing":"▤","video-film":"▶","products-businesses":"◇","education-projects":"✦","games-entertainment":"✧"};
 function categoryHtml(category){
@@ -443,13 +444,18 @@ async function renderStudio(){
     const list=await api("/me/discoveries",{authenticated:true});
     const items=list.discoveries||[];
     const published=items.filter(i=>i.status==="published").length;
-    const pending=items.filter(i=>i.status==="pending_review").length;
+    const pending=items.filter(i=>i.status==="pending_review"||i.pending_edit_status==="pending_review").length;
     root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Creator Studio","Área do criador")+'</h1><p>'+t("Manage your public presence and discoveries.","Gere a tua presença pública e as tuas descobertas.")+'</p></div><div><a class="discover-button discover-button-secondary" href="'+prefix+'/creators/'+encodeURIComponent(mine.creator_profile.handle)+'/">'+t("View public profile","Ver perfil público")+' ↗</a> <button class="discover-button discover-button-quiet" id="creator-signout">'+t("Sign out","Terminar sessão")+'</button></div></div>'+
     '<div class="discover-studio-grid"><aside class="discover-studio-nav"><button class="active">'+t("Overview","Visão geral")+'</button><button id="edit-public-profile">'+t("Public profile","Perfil público")+'</button><button id="new-discovery">'+t("+ Create discovery","+ Criar descoberta")+'</button></aside>'+
     '<div class="discover-panel"><h2>'+t("Welcome, ","Bem-vindo, ")+esc(mine.creator_profile.public_name)+'</h2><p class="discover-panel-intro">'+t("Your creator profile is ready. Create a discovery to introduce a product, project, service or creative work.","O teu perfil de criador está pronto. Cria uma descoberta para apresentar um produto, projeto, serviço ou trabalho criativo.")+'</p>'+
     '<div class="discover-stats"><div class="discover-stat"><strong>'+items.length+'</strong><small>'+t("Total discoveries","Total de descobertas")+'</small></div><div class="discover-stat"><strong>'+published+'</strong><small>'+t("Published","Publicadas")+'</small></div><div class="discover-stat"><strong>'+pending+'</strong><small>'+t("In review","Em revisão")+'</small></div></div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 10px"><h2>'+t("My discoveries","As minhas descobertas")+'</h2><button class="discover-button discover-button-small" id="new-discovery-inline">'+t("Create new","Criar nova")+'</button></div>'+
-    (items.length?'<table class="discover-table"><thead><tr><th>'+t("Name","Nome")+'</th><th>'+t("Type","Tipo")+'</th><th>'+t("Status","Estado")+'</th><th></th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(i.title)+'</td><td>'+esc(i.item_type.replaceAll("_"," "))+'</td><td><span class="discover-status">'+esc(i.status.replaceAll("_"," "))+'</span></td><td>'+(['draft','changes_requested'].includes(i.status)?'<a class="discover-text-link" href="'+prefix+'/studio/?edit='+encodeURIComponent(i.id)+'">'+t("Edit","Editar")+' →</a>':"")+'</td></tr>').join("")+'</tbody></table>':'<div class="discover-empty"><strong>'+t("Your first discovery starts here.","A tua primeira descoberta começa aqui.")+'</strong>'+t("Introduce the work you want people to find.","Apresenta o trabalho que queres que as pessoas encontrem.")+'</div>')+
+    (items.length?'<table class="discover-table"><thead><tr><th>'+t("Name","Nome")+'</th><th>'+t("Type","Tipo")+'</th><th>'+t("Status","Estado")+'</th><th></th></tr></thead><tbody>'+items.map(i=>{
+      const pendingEdit=i.pending_edit_status;
+      const status=i.status==="published"?(pendingEdit==="pending_review"?t("Published · changes in review","Publicado · alteração em revisão"):pendingEdit==="changes_requested"?t("Published · changes requested","Publicado · alterações pedidas"):pendingEdit==="draft"?t("Published · edit in progress","Publicado · edição em curso"):t("Published","Publicado")):i.status.replaceAll("_"," ");
+      const canEdit=["draft","changes_requested"].includes(i.status)||(i.status==="published"&&pendingEdit!=="pending_review");
+      return '<tr><td>'+esc(i.title)+'</td><td>'+esc(i.item_type.replaceAll("_"," "))+'</td><td><span class="discover-status">'+esc(status)+'</span></td><td>'+(canEdit?'<a class="discover-text-link" href="'+prefix+'/studio/?edit='+encodeURIComponent(i.id)+'">'+t("Edit","Editar")+' →</a>':"")+'</td></tr>';
+    }).join("")+'</tbody></table>':'<div class="discover-empty"><strong>'+t("Your first discovery starts here.","A tua primeira descoberta começa aqui.")+'</strong>'+t("Introduce the work you want people to find.","Apresenta o trabalho que queres que as pessoas encontrem.")+'</div>')+
     '</div></div></div>';
     document.querySelector("#creator-signout").addEventListener("click",()=>signOut(auth));
     document.querySelector("#edit-public-profile").addEventListener("click",()=>profileForm(mine.creator_profile));
@@ -497,10 +503,23 @@ function renderSchemaField(field,details={}){
 async function discoveryEditor(id){
   root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
   try{
-    const [{discovery:d},catData]=await Promise.all([
+    const [{discovery:liveDiscovery},catData]=await Promise.all([
       api("/me/discoveries/"+encodeURIComponent(id),{authenticated:true}),
       api("/public/categories")
     ]);
+    if(liveDiscovery.status==="published"&&liveDiscovery.pending_edit?.status==="pending_review"){
+      root.innerHTML='<div class="discover-info-panel"><h2>'+t("Changes under review","Alterações em revisão")+'</h2><p>'+t("Your published version remains visible while Nexauren reviews your proposed changes.","A versão publicada continua visível enquanto a Nexauren analisa as alterações propostas.")+'</p><a class="discover-text-link" href="'+prefix+'/studio/">'+t("Back to Creator Studio","Voltar à Área do Criador")+' →</a></div>';
+      return;
+    }
+    const pendingSnapshot=liveDiscovery.pending_edit?.snapshot;
+    const d=liveDiscovery.status==="published"&&pendingSnapshot?{
+      ...liveDiscovery,...(pendingSnapshot.fields||{}),
+      details:pendingSnapshot.fields?.details||liveDiscovery.details,
+      categories:pendingSnapshot.categories||liveDiscovery.categories,
+      tags:pendingSnapshot.tags||liveDiscovery.tags,
+      media:pendingSnapshot.media||liveDiscovery.media,
+      links:pendingSnapshot.links||liveDiscovery.links
+    }:liveDiscovery;
     currentDiscovery=d;categories=catData.categories||[];
     originalCoverUrl=(d.media||[]).find(m=>m.role==="cover"||m.role==="logo")?.url||"";
     originalGalleryUrls=(d.media||[]).filter(m=>m.role==="gallery"&&m.source_type==="external_url").map(m=>m.url).join("\n");
@@ -543,8 +562,9 @@ async function discoveryEditor(id){
       return field(f.key,label,val,{full:["primary_url"].includes(f.key),required:f.required,max:f.maxLength,placeholder:f.key==="primary_url"?"https://":""});
     };
     const typeSections=(typeSchema.sections||[]).map(section=>'<div class="discover-form-section"><h3>'+esc(pick(section.title))+'</h3><div class="discover-form-grid">'+(section.fields||[]).map(f=>renderSchemaField(f,d.details||{})).join("")+'</div></div>').join("");
-    root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Discovery editor","Editor de descoberta")+'</h1><p>'+t("Complete the details, save a draft and submit it when ready.","Preenche os detalhes, guarda como rascunho e envia quando estiver pronto.")+'</p></div><span class="discover-status">'+esc(d.status.replaceAll("_"," "))+'</span></div>'+
-    (d.moderation_history?.[0]?.creator_message?'<div class="discover-info-panel"><h2>'+t("Feedback from Nexauren Review","Observações da revisão Nexauren")+'</h2><p class="discover-prose">'+esc(d.moderation_history[0].creator_message)+'</p><small>'+esc(d.moderation_history[0].created_at||"")+'</small></div>':"")+
+    const publishedEdit=d.status==="published";
+    root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><h1>'+t("Discovery editor","Editor de descoberta")+'</h1><p>'+(publishedEdit?t("Edit your published discovery. The live version will stay online until approval.","Edita a tua descoberta publicada. A versão actual continuará online até à aprovação."):t("Complete the details, save a draft and submit it when ready.","Preenche os detalhes, guarda como rascunho e envia quando estiver pronto."))+'</p></div><span class="discover-status">'+(publishedEdit?t("Published · editing","Publicado · em edição"):esc(d.status.replaceAll("_"," ")))+'</span></div>'+
+    ((d.pending_edit?.creator_message||d.moderation_history?.[0]?.creator_message)?'<div class="discover-info-panel"><h2>'+t("Feedback from Nexauren Review","Observações da revisão Nexauren")+'</h2><p class="discover-prose">'+esc(d.pending_edit?.creator_message||d.moderation_history[0].creator_message)+'</p></div>':"")+
     '<section class="discover-panel"><form id="discovery-editor-form"><div class="discover-form-grid">'+
     field("title",t("Name or title","Nome ou título"),d.title,{required:true,max:80})+
     field("tagline",t("Short tagline","Frase curta"),d.tagline,{required:true,max:100})+
@@ -560,7 +580,7 @@ async function discoveryEditor(id){
     '<div class="discover-form-section"><h3>'+t("Additional destination links","Links adicionais")+'</h3><div class="discover-form-grid">'+
     '<div class="discover-field full"><label>'+t("Extra links","Links extra")+'</label><textarea name="extra_links" placeholder="'+t("One per line: label | https://address | link type","Um por linha: nome | https://endereço | tipo de link")+'">'+esc((d.links||[]).map(l=>l.label+" | "+l.url+" | "+l.type).join("\n"))+'</textarea><small>'+t("Examples: Demo | https://… | demo","Exemplo: Demonstração | https://… | demo")+'</small></div></div></div>'+
     '<div class="discover-form-section"><label class="discover-checkbox-line"><input type="checkbox" name="rights_confirmed" required> '+t("I confirm that I own or have permission to publish the content, images and links in this submission.","Confirmo que sou titular ou tenho autorização para publicar o conteúdo, imagens e links desta submissão.")+'</label></div>'+
-    '<div id="editor-message"></div><div class="discover-form-actions"><button type="button" class="discover-button discover-button-quiet" id="back-to-studio">'+t("Back to studio","Voltar à área do criador")+'</button><div><button type="button" class="discover-button discover-button-secondary" id="save-draft">'+t("Save draft","Guardar rascunho")+'</button> <button type="submit" class="discover-button">'+t("Submit for review","Enviar para revisão")+' →</button></div></div></form></section></div>';
+    '<div id="editor-message"></div><div class="discover-form-actions"><button type="button" class="discover-button discover-button-quiet" id="back-to-studio">'+t("Back to studio","Voltar à área do criador")+'</button><div><button type="button" class="discover-button discover-button-secondary" id="save-draft">'+(publishedEdit?t("Save changes","Guardar alterações"):t("Save draft","Guardar rascunho"))+'</button> <button type="submit" class="discover-button">'+(publishedEdit?t("Send changes for review","Enviar alterações para revisão"):t("Submit for review","Enviar para revisão"))+' →</button></div></div></form></section></div>';
     document.querySelector("#back-to-studio").addEventListener("click",()=>{location.href=prefix+"/studio/";});
     document.querySelector("#discovery-cover-file").addEventListener("change",event=>uploadImage(event.target.files?.[0],{purpose:"discovery_media",role:"cover",discoveryId:id}));
     document.querySelector("#discovery-gallery-files").addEventListener("change",async event=>{
@@ -597,6 +617,7 @@ function getFormValues(){
   return {fd,details,categoriesSelected,tags,links};
 }
 async function saveDiscovery(id,submit){
+  const publishedEdit=currentDiscovery?.status==="published";
   const {fd,details,categoriesSelected,tags,links}=getFormValues();
   const priceValue=fd.get("price_amount");
   const body={
@@ -623,13 +644,16 @@ async function saveDiscovery(id,submit){
     msg.innerHTML=messageHtml(submit?t("Validating submission…","A validar a submissão…"):t("Saving draft…","A guardar o rascunho…"),"success");
     await api("/me/discoveries/"+encodeURIComponent(id),{method:"PATCH",body,authenticated:true});
     if(submit){
-      await api("/me/discoveries/"+encodeURIComponent(id)+"/submit",{method:"POST",body:{rights_confirmed:fd.get("rights_confirmed")==="on"},authenticated:true});
+      await api("/me/discoveries/"+encodeURIComponent(id)+(publishedEdit?"/submit-edit":"/submit"),{method:"POST",body:{rights_confirmed:fd.get("rights_confirmed")==="on"},authenticated:true});
       location.href=prefix+"/studio/";
     }else{
-      msg.innerHTML=messageHtml(t("Draft saved. You can continue editing at any time.","Rascunho guardado. Podes continuar a editar quando quiseres."),"success");
+      msg.innerHTML=messageHtml(publishedEdit?t("Changes saved as a private proposal. The published version is unchanged.","Alterações guardadas como proposta privada. A versão publicada não foi alterada."):t("Draft saved. You can continue editing at any time.","Rascunho guardado. Podes continuar a editar quando quiseres."),"success");
       originalCoverUrl=coverUrl||originalCoverUrl;
       originalGalleryUrls=String(fd.get("gallery_urls")||"").split("\n").map(v=>v.trim()).filter(Boolean).join("\n");
-      currentDiscovery=await api("/me/discoveries/"+encodeURIComponent(id),{authenticated:true}).then(r=>r.discovery);
+      const fresh=await api("/me/discoveries/"+encodeURIComponent(id),{authenticated:true}).then(r=>r.discovery);
+      const snap=fresh.pending_edit?.snapshot;
+      currentDiscovery=fresh.status==="published"&&snap?{...fresh,...(snap.fields||{}),details:snap.fields?.details||fresh.details,
+        categories:snap.categories||fresh.categories,tags:snap.tags||fresh.tags,media:snap.media||fresh.media,links:snap.links||fresh.links}:fresh;
     }
   }catch(error){
     document.querySelector("#editor-message").innerHTML=messageHtml(friendlyError(error)+(error.details?.errors?" · "+error.details.errors.map(e=>e.field).join(", "):""));

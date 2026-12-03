@@ -364,7 +364,7 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                             scope.launch {
                                 isWorking = true
                                 try {
-                                    withContext(Dispatchers.IO) { api.decide(session!!.idToken, item.id, "approve") }
+                                    withContext(Dispatchers.IO) { api.decide(session!!.idToken, item.id, "approve", submissionType = item.submissionType) }
                                     refreshSection(session!!.idToken, selectedTab)
                                 } catch (e: Exception) {
                                     error = readableError(e.message.orEmpty())
@@ -436,7 +436,7 @@ private fun NexaurenAdminApp(googleAuthCallbacks: Flow<Uri>, initialAuthUri: Uri
                             isWorking = true
                             try {
                                 withContext(Dispatchers.IO) {
-                                    api.decide(session!!.idToken, target.id, decisionType, decisionNote.trim())
+                                    api.decide(session!!.idToken, target.id, decisionType, decisionNote.trim(), target.submissionType)
                                 }
                                 decisionTarget = null
                                 refreshSection(session!!.idToken, selectedTab)
@@ -955,13 +955,16 @@ private fun ReviewCard(
     ) {
         Column(modifier = Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(itemTypeLabel(item.itemType).uppercase(), color = Blue, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+                Text(if (item.submissionType == "edit") "ALTERAÇÃO" else "NOVA PUBLICAÇÃO", color = Blue, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 Text("PENDENTE", color = Teal, fontSize = 9.sp, letterSpacing = 1.sp)
             }
             Text(item.title, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(item.tagline, color = Color(0xFFD1DDF1), fontSize = 12.sp)
             Text(item.shortDescription, color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
+            if (item.submissionType == "edit") {
+                Text("A versão publicada continua visível até esta alteração ser aprovada.", color = Teal, fontSize = 10.sp, lineHeight = 15.sp)
+            }
             Text("Por ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (adminRole in listOf("owner", "administrator", "editor", "moderator")) {

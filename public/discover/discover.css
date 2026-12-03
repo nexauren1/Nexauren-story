@@ -358,3 +358,101 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 .discover-store-shot a{display:block;border-radius:17px;outline-offset:3px}
 .discover-store-shot a:focus-visible{outline:2px solid var(--blue)}
 :root[data-theme="light"] .discover-detail-category{color:#2859ad;background:#f2f6ff;border-color:rgba(34,82,150,.14)}
+
+
+/* Nexauren Discover — refined marketplace cards and product presentation */
+.discover-card{
+  display:grid;
+  grid-template-columns:84px minmax(0,1fr);
+  align-items:center;
+  min-height:132px;
+  border-radius:19px;
+  background:var(--surface);
+  border-color:var(--line);
+  box-shadow:0 8px 28px rgba(3,10,24,.10);
+}
+.discover-card-media{
+  width:84px;
+  height:84px;
+  margin:15px;
+  border-radius:17px;
+  background:var(--surface2);
+  border:1px solid var(--line);
+}
+.discover-card-media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:inherit;
+}
+.discover-card-placeholder{
+  width:100%;
+  height:100%;
+  border:0;
+  border-radius:inherit;
+}
+.discover-card-body{min-width:0;padding:14px 16px 14px 0}
+.discover-card-meta{font-size:9px;gap:6px;letter-spacing:.06em}
+.discover-card h3{font-size:16px;line-height:1.25;margin:9px 0 5px}
+.discover-card p{font-size:11px;line-height:1.55;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.discover-card-foot{margin-top:11px;padding-top:9px;font-size:10px}
+.discover-card-grid{gap:15px}
+.discover-card-rail{grid-auto-columns:minmax(285px,330px);gap:13px}
+.discover-card-rail .discover-card-media{width:74px;height:74px;margin:14px}
+.discover-card-rail .discover-card-body{padding:12px 14px 12px 0}
+.discover-card-rail .discover-card h3{font-size:15px;margin-top:8px}
+.discover-card-rail .discover-card p{font-size:10px}
+.discover-store-page{width:min(100%,1040px);padding:20px 0 58px}
+.discover-store-hero{
+  grid-template-columns:112px minmax(0,1fr);
+  gap:23px;
+  padding:30px;
+  border:1px solid var(--line);
+  border-radius:23px;
+  background:linear-gradient(125deg,rgba(82,127,207,.12),rgba(62,197,194,.055));
+  box-shadow:0 14px 44px rgba(0,0,0,.08);
+}
+.discover-store-icon{width:112px;height:112px;border-radius:24px}
+.discover-store-heading .discover-detail-title{font-size:clamp(27px,4vw,40px);margin-bottom:7px}
+.discover-store-tagline{max-width:720px;font-size:14px}
+.discover-store-meta span{font-size:10px}
+.discover-store-actions{padding:18px 2px 21px}
+.discover-store-primary{min-height:46px;min-width:175px;border-radius:13px}
+.discover-store-section{padding:25px 2px 27px}
+.discover-store-section .discover-section-head h2{font-size:21px}
+.discover-store-shot img{height:285px;border-radius:15px}
+.discover-store-details{gap:0 32px}
+.discover-store-detail{font-size:12px;padding:14px 0}
+.discover-category-page{max-width:1180px;margin:0 auto}
+.discover-category-hero{padding:28px 0 19px}
+.discover-category-hero h1{letter-spacing:-.045em}
+.discover-market-hero{border-radius:25px;box-shadow:0 16px 46px rgba(0,0,0,.08)}
+.discover-market-copy h1{letter-spacing:-.055em}
+.discover-category-chip{background:var(--surface);border-radius:14px}
+.discover-market-creator{border-radius:22px}
+:root[data-theme="light"] .discover-card{background:#fff;box-shadow:0 10px 28px rgba(31,48,77,.075)}
+:root[data-theme="light"] .discover-card-media{background:#eef2f8;border-color:#e5eaf2}
+:root[data-theme="light"] .discover-store-hero{background:linear-gradient(125deg,#f3f6fc,#f3fbfa);box-shadow:0 14px 40px rgba(31,48,77,.06)}
+:root[data-theme="light"] .discover-store-meta span{background:#f6f8fc;border-color:#e6ebf2;color:#53627a}
+:root[data-theme="light"] .discover-store-primary{background:linear-gradient(110deg,#315fe3,#496fdf);color:#fff}
+:root[data-theme="light"] .discover-category-chip{background:#fff}
+@media(max-width:900px){
+  .discover-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .discover-card-grid{grid-template-columns:1fr}
+  .discover-card{grid-template-columns:72px minmax(0,1fr);min-height:112px}
+  .discover-card-media{width:72px;height:72px;margin:12px;border-radius:15px}
+  .discover-card-body{padding:11px 13px 11px 0}
+  .discover-card h3{font-size:15px;margin:7px 0 4px}
+  .discover-card p{-webkit-line-clamp:2}
+  .discover-card-rail{grid-auto-columns:minmax(260px,84vw)}
+  .discover-card-rail .discover-card-media{width:68px;height:68px;margin:12px}
+  .discover-store-page{padding-top:6px}
+  .discover-store-hero{grid-template-columns:76px minmax(0,1fr);gap:14px;padding:18px;border-radius:19px}
+  .discover-store-icon{width:76px;height:76px;border-radius:17px}
+  .discover-store-heading .discover-detail-title{font-size:24px}
+  .discover-store-tagline{font-size:12px}
+  .discover-store-shot img{height:230px}
+  .discover-store-section{padding:19px 0}
+}
