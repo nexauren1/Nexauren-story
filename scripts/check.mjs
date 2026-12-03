@@ -11,6 +11,8 @@ if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.
 const discoverBinding=wrangler.d1_databases?.find(db=>db.binding==="DISCOVER_DB"&&db.database_name==="nexauren-discover"&&db.database_id==="0f463701-ec25-4415-87f2-f575bedf73d7");
 if(!discoverBinding||discoverBinding.migrations_dir!=="migrations/discover")throw new Error("Nexauren Discover D1 binding or migration directory is incomplete.");
 const discoverSql=await readFile("migrations/discover/0001_initial_discover_schema.sql","utf8");
+const discoverReviewsMigration=await readFile("migrations/discover/0007_discovery_reviews.sql","utf8");
+const discoverMediaExpansion=await readFile("migrations/discover/0008_media_policy_expand.sql","utf8");
 const discoverCategories=JSON.parse(await readFile("data/discover/categories.json","utf8"));
 const discoverForms=JSON.parse(await readFile("data/discover/form-schemas.json","utf8"));
 const discoverMediaPolicy=JSON.parse(await readFile("data/discover/media-policy.json","utf8"));
@@ -22,10 +24,12 @@ for(const category of discoverCategories.categories)if(!category.name?.en||!cate
 for(const type of ["software","website","physical_product","digital_product","music_audio","book_writing","video_film","business_service","education_project","game","art_design","other"]){
  if(!discoverForms.types?.[type])throw new Error("Discover submission form is missing type "+type);
 }
-if(discoverForms.version!==1||!Array.isArray(discoverForms.shared)||!discoverForms.shared.some(field=>field.key==="creator_rights_confirmation"))throw new Error("Discover shared form fields or rights confirmation are incomplete.");
-if(discoverMediaPolicy.storage!=="imagekit"||discoverMediaPolicy.limits?.creatorAvatarBytes!==1048576||discoverMediaPolicy.limits?.listingImageBytes!==1048576||discoverMediaPolicy.limits?.listingImageCount!==3)throw new Error("Discover image upload policy must enforce 1 MiB per image and three images total.");
+if(discoverForms.version!==1||!Array.isArray(discoverForms.shared)||!discoverForms.shared.some(field=>field.key==="creator_rights_confirmation")||!discoverForms.shared.some(field=>field.key==="primary_action_label"))throw new Error("Discover shared fields, editable action text or rights confirmation are incomplete.");
+if(!discoverReviewsMigration.includes("CREATE TABLE IF NOT EXISTS discovery_reviews")||!discoverReviewsMigration.includes("UNIQUE(discovery_id,user_id)")||!discoverReviewsMigration.includes("rating BETWEEN 1 AND 5"))throw new Error("Discover ratings and reviews migration is incomplete.");
+if(discoverMediaPolicy.storage!=="imagekit"||discoverMediaPolicy.limits?.creatorAvatarBytes!==2097152||discoverMediaPolicy.limits?.listingImageBytes!==5242880||discoverMediaPolicy.limits?.listingImageCount!==8)throw new Error("Discover image upload policy must enforce a 2 MiB avatar, 5 MiB listing images and eight images per discovery.");
 const discoverMediaMigration=await readFile("migrations/discover/0006_imagekit_media_limits.sql","utf8");
-if(!discoverMediaMigration.includes("'$.avatar_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.image_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.max_discovery_images', 3"))throw new Error("Discover D1 media-policy migration is incomplete.");
+if(!discoverMediaMigration.includes("'$.avatar_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.image_max_bytes', 1048576")||!discoverMediaMigration.includes("'$.max_discovery_images', 3"))throw new Error("Discover historical media-policy migration is incomplete.");
+if(!discoverMediaExpansion.includes("'$.avatar_max_bytes', 2097152")||!discoverMediaExpansion.includes("'$.image_max_bytes', 5242880")||!discoverMediaExpansion.includes("'$.max_discovery_images', 8"))throw new Error("Discover media-policy expansion migration is incomplete.");
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+active.tools.length);
