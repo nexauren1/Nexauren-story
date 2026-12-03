@@ -1145,6 +1145,19 @@ private fun itemTypeLabel(type: String): String = when (type.lowercase()) {
 }
 
 private fun metricLabel(metric: String): String {
+    when (metric.lowercase()) {
+        "pending_review" -> return "A aguardar revisão"
+        "published_discoveries" -> return "Descobertas publicadas"
+        "open_reports" -> return "Denúncias abertas"
+        "open_rights_requests" -> return "Pedidos de direitos em aberto"
+        "total_discoveries" -> return "Total de descobertas"
+        "total_creators" -> return "Total de criadores"
+        "total_users" -> return "Total de utilizadores"
+        "unique_visitors" -> return "Visitantes únicos"
+        "daily_visitors" -> return "Visitantes diários"
+        "weekly_visitors" -> return "Visitantes semanais"
+        "monthly_visitors" -> return "Visitantes mensais"
+    }
     val words = metric.replace('-', '_').split('_').filter { it.isNotBlank() }
     val translated = words.map { word ->
         when (word.lowercase()) {
@@ -1172,6 +1185,11 @@ private fun metricLabel(metric: String): String {
             "inactive" -> "inactivos"
             "status" -> "estado"
             "by" -> "por"
+            "daily" -> "diários"
+            "weekly" -> "semanais"
+            "monthly" -> "mensais"
+            "unique" -> "únicos"
+            "account", "accounts" -> "contas"
             else -> word
         }
     }
