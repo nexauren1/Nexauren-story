@@ -24,6 +24,12 @@ jobs:
         run: npm run verify:output
       - name: Validate Cloudflare Worker configuration
         run: npx wrangler deploy --dry-run
+      - name: Apply pending Nexauren Discover D1 migrations
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 migrations apply nexauren-discover --remote
       - name: Deploy production Worker from main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
