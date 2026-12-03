@@ -1570,9 +1570,29 @@ async function deleteDiscoveryPermanently(db,env,user,id) {
       retryable:purge.status===429||purge.status>=500
     });
     const result=await purge.json().catch(()=>({}));
-    if(!result.requestId&&!result.request_id&&!result.purgeRequestId) {
-      fail(502,"imagekit_cache_purge_incomplete",{retryable:true});
+    const purgeRequestId=result.requestId||result.request_id||result.purgeRequestId;
+    if(!purgeRequestId)fail(502,"imagekit_cache_purge_incomplete",{retryable:true});
+
+    // Do not remove the database record or source files until ImageKit confirms
+    // that the CDN and internal cache purge has completed.
+    let completed=false;
+    for(let attempt=0;attempt<8;attempt++) {
+      let statusResponse;
+      try {
+        statusResponse=await fetch("https://api.imagekit.io/v1/files/purge/"+encodeURIComponent(purgeRequestId),{
+          headers:{authorization,accept:"application/json"}
+        });
+      } catch {fail(502,"imagekit_cache_purge_status_unavailable",{retryable:true});}
+      if(!statusResponse.ok)fail(502,"imagekit_cache_purge_status_unavailable",{
+        status:statusResponse.status,
+        retryable:statusResponse.status===429||statusResponse.status>=500
+      });
+      const statusResult=await statusResponse.json().catch(()=>({}));
+      if(statusResult.status==="Completed"){completed=true;break;}
+      if(statusResult.status!=="Pending")fail(502,"imagekit_cache_purge_status_unknown",{retryable:true});
+      if(attempt<7)await new Promise(resolve=>setTimeout(resolve,750));
     }
+    if(!completed)fail(503,"imagekit_cache_purge_pending",{retryable:true});
     purgeRequests++;
   }
 
