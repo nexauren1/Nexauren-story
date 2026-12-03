@@ -174,7 +174,7 @@ async function discoveryPage(slug){
   root.innerHTML='<div class="discover-loading"><span class="discover-spinner"></span></div>';
   try{
     const {discovery:d}=await api("/public/discoveries/"+encodeURIComponent(slug));
-    const categoryNames=(d.categories||[]).map(c=>isPT?c.name_pt:c.name_en).join(" · ");
+    const categoryNames=(d.categories||[]).map(c=>'<a class="discover-detail-category" href="'+prefix+'/categories/'+encodeURIComponent(c.slug)+'/">'+esc(isPT?c.name_pt:c.name_en)+'</a>').join("");
     const actionLabel=String(d.details?.primary_action_label||t("Open link","Abrir link")).trim();
     const gallery=(d.media||[]).filter(m=>m.media_role==="gallery");
     const galleryHtml=gallery.map(m=>'<figure class="discover-store-shot"><img loading="lazy" src="'+esc(m.asset_url)+'" alt="'+esc(m.alt_text||d.title)+'"></figure>').join("");
@@ -250,7 +250,7 @@ async function discoveryPage(slug){
       '<form class="discover-review-form" id="discovery-review-form" hidden><div class="discover-field"><label>'+t("Your rating","A tua classificação")+'</label><input type="hidden" name="rating" value=""><div class="discover-star-picker" role="group" aria-label="'+t("Choose a rating from one to five stars","Escolhe uma classificação de uma a cinco estrelas")+'">'+[1,2,3,4,5].map(value=>'<button type="button" class="discover-star-choice" data-rating="'+value+'" aria-label="'+value+' / 5" aria-pressed="false">★</button>').join("")+'</div></div><div class="discover-field"><label>'+t("Your review (optional)","A tua crítica (opcional)")+'</label><textarea name="review_text" maxlength="1600" placeholder="'+t("Share what you liked or what could be better…","Partilha o que gostaste ou o que pode melhorar…")+'"></textarea></div><div id="review-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Publish review","Publicar crítica")+'</button></form>'+
       '<div class="discover-review-list">'+(reviewsHtml||'<div class="discover-review-empty">'+t("No written reviews yet. Be the first to share useful feedback.","Ainda não há críticas escritas. Sê a primeira pessoa a partilhar uma opinião útil.")+'</div>')+'</div></section>';
     root.innerHTML='<article class="discover-store-page"><header class="discover-store-hero">'+cover+
-      '<div class="discover-store-heading"><div class="discover-card-meta"><span class="discover-chip">'+esc(d.item_type.replaceAll("_"," "))+'</span><span>'+esc(categoryNames)+'</span></div>'+
+      '<div class="discover-store-heading"><div class="discover-card-meta"><span class="discover-chip">'+esc(d.item_type.replaceAll("_"," "))+'</span>'+categoryNames+'</div>'+
       '<h1 class="discover-detail-title">'+esc(d.title)+'</h1><p class="discover-store-tagline">'+esc(d.tagline)+'</p>'+
       '<p class="discover-store-creator">'+t("Created by","Criado por")+' <a class="discover-text-link" href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/">'+esc(d.creator_name)+'</a></p>'+
       '<div class="discover-store-meta">'+(priceLabel?'<span>'+esc(priceLabel)+'</span>':"")+(d.language_code?'<span>'+esc(d.language_code.toUpperCase())+'</span>':"")+'</div></div></header>'+
