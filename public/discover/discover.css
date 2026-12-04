@@ -1208,3 +1208,12 @@ body{
   .discover-side-rail .discover-nav a>.discover-nav-label{font-size:9px;text-align:center;line-height:1.1}
   .discover-header{box-shadow:0 8px 22px rgba(0,0,0,.18)}
 }
+
+/* All redesigned discovery cards keep a full-width visual, including horizontal rails on mobile. */
+.discover-card-link .discover-card-media{width:100%;height:auto;aspect-ratio:1.45/1;margin:0;border-radius:0}
+.discover-card-link .discover-card-body{padding:12px 13px}
+@media(max-width:620px){
+  .discover-card-link .discover-card-media{width:100%;height:auto;aspect-ratio:1.28/1;margin:0;border-radius:0}
+  .discover-card-link .discover-card-body{padding:10px}
+  #home-latest .discover-card-link .discover-card-media{width:100%;height:auto;aspect-ratio:1.7/1;margin:0}
+}

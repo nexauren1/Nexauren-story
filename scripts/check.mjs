@@ -39,6 +39,9 @@ for(const path of ["public/index.html","public/pt/index.html","public/site-stati
 for(const dependency of ["esbuild","qrcode","jsqr","pdf-lib","pdfjs-dist"])if(!pkg.devDependencies?.[dependency])throw new Error("Missing local browser engine dependency: "+dependency);
 const discoverUploadUi=await readFile("public/discover/discover.js","utf8");
 const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
+if(discoverPremiumShell.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
+if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
+
 const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
 if(!discoverUploadUi.includes('form.append("checks", \'"file.size" <= \'+authData.uploadContext.maxBytes);'))throw new Error("ImageKit upload checks syntax is invalid.");
 if(!discoverUploadUi.includes('if(file.size>(purpose==="avatar"?2:5)*1024*1024)')||!discoverUploadUi.includes("Math.max(0,8-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 2 MiB avatar, 5 MiB image and eight-image limits.");
@@ -130,9 +133,6 @@ for(const feature of ['property="og:image"','property="og:image:secure_url"','na
 for(const feature of ['discover-share-preview','discover-link-preview','navigator.share','clipboard.writeText'])if(!discoverClientSource.includes(feature))throw new Error("Discover is missing share or link preview functionality: "+feature);
 for(const feature of ['.discover-share-preview','.discover-link-preview',':focus-visible'])if(!discoverStyleSource.includes(feature))throw new Error("Discover preview UI is missing visual or accessibility styles: "+feature);
 if(!discoverSocialCover.includes('width="1200"')||!discoverSocialCover.includes('height="630"'))throw new Error("Discover social fallback image must be 1200 by 630.");
-if(discoverPremiumShell.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
-if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
-
 
 const discoverPremiumShell=await readFile("worker/discover/pages.js","utf8");
 for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);
