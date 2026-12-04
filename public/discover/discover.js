@@ -232,8 +232,7 @@ const browserLanguageCandidates=(navigator.languages&&navigator.languages.length
 const detectedDiscoverLanguage=browserLanguageCandidates.find(value=>supportedDiscoverLanguages.includes(value))||"en";
 const language=supportedDiscoverLanguages.includes(savedDiscoverLanguage)?savedDiscoverLanguage:detectedDiscoverLanguage;
 const isPT=language==="pt";
-const routeUsesPortuguese=location.pathname==="/pt/discover"||location.pathname.startsWith("/pt/discover/");
-const prefix=routeUsesPortuguese?"/pt/discover":"/discover";
+const prefix=language==="pt"?"/pt/discover":"/discover";
 document.documentElement.lang=language;
 document.documentElement.dir=language==="ar"?"rtl":"ltr";
 const t=(en,pt)=>language==="pt"?pt:language==="en"?en:(DISCOVER_UI[language]?.[en]||en);
@@ -1389,10 +1388,17 @@ if(languageSelect){
   languageSelect.addEventListener("change",()=>{
     if(!supportedDiscoverLanguages.includes(languageSelect.value))return;
     localStorage.setItem("nexauren-discover-language",languageSelect.value);
-    location.reload();
+    const pagePath=location.pathname.replace(/^\/pt(?=\/discover)/,"");
+    const nextPath=languageSelect.value==="pt"?"/pt"+pagePath:pagePath;
+    location.href=nextPath+location.search+location.hash;
   });
 }
 function applyDiscoverShellLanguage(){
+  document.querySelectorAll('a[href^="/discover"],a[href^="/pt/discover"]').forEach(link=>{
+    const href=link.getAttribute("href")||"";
+    const match=href.match(/^\/(?:pt\/)?discover(.*)$/);
+    if(match)link.setAttribute("href",prefix+match[1]);
+  });
   const labels={
     home:t("Home","Início"),explore:t("Explore","Pesquisar"),create:t("Create","Criar"),
     discover:t("Discover","Explorar"),popular:t("Popular","Populares"),recent:t("Recent","Recentes"),
