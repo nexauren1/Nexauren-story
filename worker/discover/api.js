@@ -1313,7 +1313,7 @@ async function handleCreatorRoutes(request,env,url,db,path) {
       db.prepare(`SELECT dm.metric_date,COALESCE(SUM(dm.page_views),0) AS views,
         COALESCE(SUM(dm.outbound_clicks),0) AS clicks,COALESCE(SUM(dm.favorites_added),0) AS favorites
         FROM discovery_daily_metrics dm JOIN discoveries d ON d.id=dm.discovery_id
-        WHERE d.creator_id=? AND d.status='published' AND dm.metric_date>=date('now','-13 days')
+        WHERE d.creator_id=? AND d.status='published' AND dm.metric_date>=date('now','-29 days')
         GROUP BY dm.metric_date ORDER BY dm.metric_date`).bind(creator.id).all(),
       db.prepare(`SELECT d.id,d.slug,d.title,COALESCE(SUM(dm.page_views),0) AS views,
         COALESCE(SUM(dm.outbound_clicks),0) AS clicks,
