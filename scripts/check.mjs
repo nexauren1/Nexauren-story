@@ -131,6 +131,13 @@ for(const feature of ['discover-share-preview','discover-link-preview','navigato
 for(const feature of ['.discover-share-preview','.discover-link-preview',':focus-visible'])if(!discoverStyleSource.includes(feature))throw new Error("Discover preview UI is missing visual or accessibility styles: "+feature);
 if(!discoverSocialCover.includes('width="1200"')||!discoverSocialCover.includes('height="630"'))throw new Error("Discover social fallback image must be 1200 by 630.");
 
+const discoverPremiumShell=await readFile("worker/discover/pages.js","utf8");
+for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);
+for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverUploadUi.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
+for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
+if(!discoverUploadUi.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
+
+
 for(const [path,lang] of [["/app-development","en"],["/pt/app-development","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
  for(const feature of ['application/ld+json','FAQPage','id="project-enquiry"','data-share-copy','wa.me','facebook.com/sharer'])if(!html.includes(feature))throw new Error("App development page is missing SEO or engagement feature "+feature+" for "+path);
