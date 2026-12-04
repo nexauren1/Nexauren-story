@@ -39,6 +39,13 @@ for(const path of ["public/index.html","public/pt/index.html","public/site-stati
 for(const dependency of ["esbuild","qrcode","jsqr","pdf-lib","pdfjs-dist"])if(!pkg.devDependencies?.[dependency])throw new Error("Missing local browser engine dependency: "+dependency);
 const discoverUploadUi=await readFile("public/discover/discover.js","utf8");
 const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
+for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);
+for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverUploadUi.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
+for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
+if(!discoverUploadUi.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
+if(discoverPremiumShell.includes("\\\\${"))throw new Error("Discover shell contains unrendered template expressions.");
+if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
+
 if(discoverPremiumShell.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
 if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
 
@@ -133,13 +140,6 @@ for(const feature of ['property="og:image"','property="og:image:secure_url"','na
 for(const feature of ['discover-share-preview','discover-link-preview','navigator.share','clipboard.writeText'])if(!discoverClientSource.includes(feature))throw new Error("Discover is missing share or link preview functionality: "+feature);
 for(const feature of ['.discover-share-preview','.discover-link-preview',':focus-visible'])if(!discoverStyleSource.includes(feature))throw new Error("Discover preview UI is missing visual or accessibility styles: "+feature);
 if(!discoverSocialCover.includes('width="1200"')||!discoverSocialCover.includes('height="630"'))throw new Error("Discover social fallback image must be 1200 by 630.");
-
-const discoverPremiumShell=await readFile("worker/discover/pages.js","utf8");
-for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);
-for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverUploadUi.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
-for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
-if(!discoverUploadUi.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
-
 
 for(const [path,lang] of [["/app-development","en"],["/pt/app-development","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
