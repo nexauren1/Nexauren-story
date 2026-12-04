@@ -130,6 +130,9 @@ for(const feature of ['property="og:image"','property="og:image:secure_url"','na
 for(const feature of ['discover-share-preview','discover-link-preview','navigator.share','clipboard.writeText'])if(!discoverClientSource.includes(feature))throw new Error("Discover is missing share or link preview functionality: "+feature);
 for(const feature of ['.discover-share-preview','.discover-link-preview',':focus-visible'])if(!discoverStyleSource.includes(feature))throw new Error("Discover preview UI is missing visual or accessibility styles: "+feature);
 if(!discoverSocialCover.includes('width="1200"')||!discoverSocialCover.includes('height="630"'))throw new Error("Discover social fallback image must be 1200 by 630.");
+if(discoverPremiumShell.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
+if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
+
 
 const discoverPremiumShell=await readFile("worker/discover/pages.js","utf8");
 for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);

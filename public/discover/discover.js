@@ -231,6 +231,20 @@ function bindFollowButtons(container=document){
     });
   });
 }
+function showTransientMessage(message){
+  let banner=document.querySelector("#discover-network-status");
+  if(!banner){
+    banner=document.createElement("div");
+    banner.id="discover-network-status";
+    banner.className="discover-network-status";
+    banner.setAttribute("role","status");
+    document.body.appendChild(banner);
+  }
+  banner.textContent=message;
+  banner.classList.remove("is-offline");
+  banner.hidden=false;
+  setTimeout(()=>{banner.hidden=true;},2600);
+}
 function showNetworkMessage(offline){
   let banner=document.querySelector("#discover-network-status");
   if(!banner){
@@ -246,7 +260,7 @@ function showNetworkMessage(offline){
   if(!offline)setTimeout(()=>{banner.hidden=true;},2600);
 }
 function renderWelcomeInterests(categoryList){
-  const choices=(categoryList||[]).map(category=>({id:category.id,label:isPT?category.name_pt:category.name_en}));
+  const choices=(categoryList||[]).map(category=>({id:category.id,label:localizedCategoryName(category)}));
   root.innerHTML='<section class="discover-welcome"><span class="discover-eyebrow"><i></i>NEXAUREN DISCOVER</span><h1>'+t("Welcome to Nexauren","Bem-vindo à Nexauren")+'</h1><p>'+t("Choose what you enjoy. We will use this to organise the discoveries you see.","Escolhe os temas de que gostas. Vamos usá-los para organizar as descobertas que aparecem.")+'</p><div class="discover-interest-grid">'+choices.map(item=>'<label class="discover-interest-option"><input type="checkbox" value="'+esc(item.id)+'"><span>'+esc(item.label)+'</span></label>').join("")+'</div><div id="welcome-message"></div><button class="discover-button" id="save-interests" type="button">'+t("Continue","Continuar")+' →</button></section>';
   document.querySelector("#save-interests").addEventListener("click",async()=>{
     const interests=[...document.querySelectorAll(".discover-interest-option input:checked")].map(input=>input.value);
@@ -416,7 +430,7 @@ async function explorePage(){
     '<div id="explore-results"><div class="discover-empty">…</div></div><div id="explore-more" class="discover-more-wrap"></div>';
   try{
     const catData=await api("/public/categories");categories=catData.categories||[];
-    document.querySelector("#explore-category").innerHTML+=[...categories].map(c=>'<option value="'+esc(c.slug)+'">'+esc(isPT?c.name_pt:c.name_en)+'</option>').join("");
+    document.querySelector("#explore-category").innerHTML+=[...categories].map(c=>'<option value="'+esc(c.slug)+'">'+esc(localizedCategoryName(c))+'</option>').join("");
     document.querySelector("#explore-category").value=url.searchParams.get("category")||"";
     document.querySelector("#explore-type").value=url.searchParams.get("type")||"";
     document.querySelector("#explore-sort").value=url.searchParams.get("sort")||"newest";
@@ -471,7 +485,7 @@ async function categoryPage(slug){
     ]);
     const category=(catData.categories||[]).find(item=>item.slug===slug);
     if(!category)throw new Error("category_not_found");
-    const name=isPT?category.name_pt:category.name_en;
+    const name=localizedCategoryName(category);
     const description=isPT?category.description_pt:category.description_en;
     root.innerHTML='<section class="discover-category-page"><a class="discover-text-link" href="'+prefix+'/">← '+t("All categories","Todas as categorias")+'</a>'+
       '<header class="discover-category-hero"><span class="discover-category-icon">'+(categoryIcons[category.id]||"✧")+'</span><div><span class="discover-eyebrow">'+t("Category","Categoria")+'</span><h1>'+esc(name)+'</h1><p>'+esc(description)+'</p></div></header>'+
@@ -571,7 +585,7 @@ async function discoveryPage(slug){
     }).join("");
     const reviewsHtml=(d.reviews||[]).map(review=>{
       const date=new Date(String(review.created_at||"").replace(" ","T")+"Z");
-      const dateText=Number.isNaN(date.getTime())?String(review.created_at||""):date.toLocaleDateString(isPT?"pt-PT":"en-GB",{year:"numeric",month:"short",day:"numeric"});
+      const dateText=Number.isNaN(date.getTime())?String(review.created_at||""):date.toLocaleDateString(localeForNumbers,{year:"numeric",month:"short",day:"numeric"});
       return '<article class="discover-review-card"><div class="discover-review-head"><strong>'+esc(review.reviewer_name||t("Nex Creator","Nex Creator"))+'</strong><time>'+esc(dateText)+'</time></div><div class="discover-review-stars" aria-label="'+Number(review.rating)+' / 5">'+ratingStars(Number(review.rating))+'</div><p>'+esc(review.review_text)+'</p></article>';
     }).join("");
     const reviewAction=currentUser
@@ -582,7 +596,7 @@ async function discoveryPage(slug){
       (currentUser?'<form id="discovery-comment-form" class="discover-comment-form"><textarea name="comment_text" maxlength="1200" placeholder="'+t("Share a useful thought or ask a question…","Partilha uma opinião útil ou faz uma pergunta…")+'" required></textarea><div id="comment-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Post comment","Publicar comentário")+'</button></form>':'<a class="discover-button discover-button-secondary" href="'+prefix+'/studio/">'+t("Sign in to join the conversation","Inicia sessão para participar")+'</a>')+
       '<div class="discover-comment-list">'+(commentCards||'<div class="discover-review-empty">'+t("No comments yet. Start a respectful conversation.","Ainda não há comentários. Começa uma conversa respeitosa.")+'</div>')+'</div></section>';
     const ratingsSection='<section class="discover-store-section discover-ratings-section"><div class="discover-section-head"><div><h2>'+t("Ratings and reviews","Classificações e críticas")+'</h2><p>'+t("Feedback from people who have explored this discovery.","Opiniões de pessoas que conheceram esta descoberta.")+'</p></div></div>'+
-      '<div class="discover-rating-overview"><div class="discover-rating-score"><strong>'+(ratingAverage==null?"—":ratingAverage.toFixed(1).replace(".",isPT?",":"."))+'</strong><span>'+ (ratingAverage==null?t("No ratings yet","Sem classificações"):ratingStars(Math.round(ratingAverage)))+'</span><small>'+ratingCount+' '+t("ratings","classificações")+'</small></div><div class="discover-rating-bars">'+ratingBars+'</div></div>'+
+      '<div class="discover-rating-overview"><div class="discover-rating-score"><strong>'+(ratingAverage==null?"—":ratingAverage.toFixed(1).replace(".",language==="pt"?",":"."))+'</strong><span>'+ (ratingAverage==null?t("No ratings yet","Sem classificações"):ratingStars(Math.round(ratingAverage)))+'</span><small>'+ratingCount+' '+t("ratings","classificações")+'</small></div><div class="discover-rating-bars">'+ratingBars+'</div></div>'+
       '<div id="review-confirmation"></div><div class="discover-review-action">'+reviewAction+'</div>'+
       '<form class="discover-review-form" id="discovery-review-form" hidden><div class="discover-field"><label>'+t("Your rating","A tua classificação")+'</label><input type="hidden" name="rating" value=""><div class="discover-star-picker" role="group" aria-label="'+t("Choose a rating from one to five stars","Escolhe uma classificação de uma a cinco estrelas")+'">'+[1,2,3,4,5].map(value=>'<button type="button" class="discover-star-choice" data-rating="'+value+'" aria-label="'+value+' / 5" aria-pressed="false">★</button>').join("")+'</div></div><div class="discover-field"><label>'+t("Your review (optional)","A tua crítica (opcional)")+'</label><textarea name="review_text" maxlength="1600" placeholder="'+t("Share what you liked or what could be better…","Partilha o que gostaste ou o que pode melhorar…")+'"></textarea></div><div id="review-message"></div><button class="discover-button discover-button-small" type="submit">'+t("Publish review","Publicar crítica")+'</button></form>'+
       '<div class="discover-review-list">'+(reviewsHtml||'<div class="discover-review-empty">'+t("No written reviews yet. Be the first to share useful feedback.","Ainda não há críticas escritas. Sê a primeira pessoa a partilhar uma opinião útil.")+'</div>')+'</div></section>';
@@ -903,7 +917,7 @@ async function renderStudio(){
     document.querySelector("#new-discovery").addEventListener("click",newDiscovery);
     document.querySelector("#new-discovery-inline").addEventListener("click",newDiscovery);
     document.querySelector("#share-creator-profile").addEventListener("click",async()=>{
-      try{await navigator.clipboard.writeText(publicProfileUrl);showNetworkMessageText(t("Profile link copied","Link do perfil copiado"));}
+      try{await navigator.clipboard.writeText(publicProfileUrl);showTransientMessage(t("Profile link copied","Link do perfil copiado"));}
       catch{window.prompt(t("Copy profile link","Copia o link do perfil"),publicProfileUrl);}
     });
   }catch(error){root.innerHTML=messageHtml(friendlyError(error));}

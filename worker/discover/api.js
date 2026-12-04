@@ -1303,12 +1303,13 @@ async function handleCreatorRoutes(request,env,url,db,path) {
         WHERE d.creator_id=? AND d.status='published'
         GROUP BY d.id,d.slug,d.title ORDER BY views DESC,clicks DESC,d.published_at DESC LIMIT 5`).bind(creator.id).all(),
       db.prepare("SELECT COUNT(*) AS total FROM discovery_favorites f JOIN discoveries d ON d.id=f.discovery_id WHERE d.creator_id=? AND d.status='published'").bind(creator.id).first(),
-      db.prepare("SELECT COUNT(*) AS total FROM discovery_comments c JOIN discoveries d ON d.id=c.discovery_id WHERE d.creator_id=? AND d.status='published' AND c.status='published'").bind(creator.id).first()
+      db.prepare("SELECT COUNT(*) AS total FROM discovery_comments c JOIN discoveries d ON d.id=c.discovery_id WHERE d.creator_id=? AND d.status='published' AND c.status='published' AND c.created_at>=datetime('now','-29 days')").bind(creator.id).first()
     ]);
     return response({
       summary:{
         ...(summary||{}),
-        favorites:Number(favorites?.total||0),
+        favorites:Number(summary?.recent_favorites||0),
+        favorites_total:Number(favorites?.total||0),
         comments:Number(comments?.total||0)
       },
       daily:resultRows(daily),
