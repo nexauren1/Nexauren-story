@@ -41,7 +41,7 @@ const discoverUploadUi=await readFile("public/discover/discover.js","utf8");
 const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
 const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
 if(!discoverUploadUi.includes('form.append("checks", \'"file.size" <= \'+authData.uploadContext.maxBytes);'))throw new Error("ImageKit upload checks syntax is invalid.");
-if(!discoverUploadUi.includes('if(file.size>(purpose==="avatar"?2:5)*1024*1024)')||!discoverUploadUi.includes("Math.max(0,8-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 2 MiB avatar, 5 MiB image and eight-image limits.");
+if(!discoverUploadUi.includes('const maxBytes=(purpose==="avatar"?2:5)*1024*1024;')||!discoverUploadUi.includes("file.size>maxBytes")||!discoverUploadUi.includes("Math.max(0,8-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 2 MiB avatar, 5 MiB image and eight-image limits.");
 if(!discoverUploadServer.includes("async function getMediaPolicy(db)")||!discoverUploadServer.includes("settings.avatar_max_bytes")||!discoverUploadServer.includes("settings.image_max_bytes")||!discoverUploadServer.includes("settings.max_discovery_images")||!discoverUploadServer.includes("mediaPolicy.maxDiscoveryImages"))throw new Error("Discover ImageKit upload API is not enforcing the D1 media policy.");
 if(!discoverMediaApi.includes("if (input.length > 8)")||!discoverMediaApi.includes("> 8) fail(422, \"too_many_images\""))throw new Error("Discover external media API does not enforce eight total images.");
 const accountSource=await readFile("public/account.js","utf8");
@@ -50,9 +50,10 @@ const qrToolsSource=await readFile("public/qr-tools.js","utf8");
 const engineSource=await readFile("public/tools-engine.js","utf8");
 const buildSource=await readFile("scripts/build.mjs","utf8");
 const workerSource=await readFile("worker.js","utf8");
-const discoverAssetRoute=workerSource.indexOf('if(normalized==="/discover/discover.css"||normalized==="/discover/discover.js")');
+const discoverAssetRoute=workerSource.indexOf('if(normalized==="/discover/discover.css"||normalized==="/discover/discover.js"||normalized==="/discover/hero-creator.webp")');
 const discoverPageRoute=workerSource.indexOf('if(normalized==="/discover"||normalized.startsWith("/discover/")');
-if(discoverAssetRoute<0||discoverPageRoute<0||discoverAssetRoute>discoverPageRoute)throw new Error("Discover CSS/JS assets must be routed to ASSETS before the dynamic Discover page handler.");
+if(discoverAssetRoute<0||discoverPageRoute<0||discoverAssetRoute>discoverPageRoute)throw new Error("Discover CSS, JS and hero artwork must be routed to ASSETS before the dynamic Discover page handler.");
+if(!workerSource.includes('normalized==="/discover/hero-creator.webp"'))throw new Error("Discover hero artwork is not exposed as a static asset.");
 const pagesSource=await readFile("worker/pages.js","utf8");
 const qrDynamicSource=await readFile("public/qr-dynamic.js","utf8");
 const appsSource=await readFile("public/apps.js","utf8");
@@ -131,13 +132,6 @@ for(const feature of ['discover-share-preview','discover-link-preview','navigato
 for(const feature of ['.discover-share-preview','.discover-link-preview',':focus-visible'])if(!discoverStyleSource.includes(feature))throw new Error("Discover preview UI is missing visual or accessibility styles: "+feature);
 if(!discoverSocialCover.includes('width="1200"')||!discoverSocialCover.includes('height="630"'))throw new Error("Discover social fallback image must be 1200 by 630.");
 
-const discoverPremiumShell=await readFile("worker/discover/pages.js","utf8");
-for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);
-for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverUploadUi.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
-for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
-if(!discoverUploadUi.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
-
-
 for(const [path,lang] of [["/app-development","en"],["/pt/app-development","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
  for(const feature of ['application/ld+json','FAQPage','id="project-enquiry"','data-share-copy','wa.me','facebook.com/sharer'])if(!html.includes(feature))throw new Error("App development page is missing SEO or engagement feature "+feature+" for "+path);
@@ -156,4 +150,28 @@ for(const tool of active.tools){
  if(authored.has(tool.id)){if(en!==null||pt!==null)throw new Error("Authored specialist tool should use its custom HTML page: "+tool.id);}
  else if(!en||!pt)throw new Error("Worker did not render generic tool in both languages: "+tool.id);
 }
+const discoverLanguageOptions=["en","pt","es","fr","de","sw","ar","hi","zh","ja"];
+if(!discoverLanguageOptions.every(code=>discoverShellSource.includes('value="'+code+'"')))throw new Error("Discover must offer ten selectable languages.");
+for(const feature of ["discover-language-select","data-discover-label","Search projects, creators, categories"])if(!discoverShellSource.includes(feature))throw new Error("Discover language selector or translated shell is missing "+feature);
+for(const feature of ['path==="/me/analytics"',"favoriteMatch=path.match","discovery_favorites","favorites_count","recent_views","recent_clicks"])if(!discoverMediaApi.includes(feature))throw new Error("Discover creator analytics or favourites are missing "+feature);
+for(const feature of ["data-discovery-favorite","inspectCreatorImage","image-compressor","image-cropper","image-convert","image-info","creatorAnalyticsHtml","discover-analytics-chart","discover-creator-tools"])if(!discoverClientSource.includes(feature))throw new Error("Discover creator functionality is missing "+feature);
+for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverShellSource.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);
+for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverClientSource.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
+for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
+if(!discoverClientSource.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
+if(!discoverClientSource.includes("data-dismiss-recommendation")||!discoverMediaApi.includes("/me/recommendation-feedback"))throw new Error("Discover recommendation feedback controls are missing.");
+if(!discoverClientSource.includes("hero-creator.svg"))throw new Error("Discover creator hero image is missing.");
+
+if(discoverShellSource.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
+const sharedBrandCss=await readFile("public/site-enhancements.css","utf8");
+for(const token of ["--brand-gradient:linear-gradient(108deg,#087FAE","#060A1C","NEXAUREN — unified cosmic brand system"])if(!sharedBrandCss.includes(token))throw new Error("Shared Nexauren cosmic brand system is missing "+token);
+
+if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
+
+const discoverHeroArtwork=await readFile("public/discover/hero-creator.webp");
+if(discoverHeroArtwork.byteLength<1000||!discoverStyleSource.includes('url("/discover/hero-creator.webp")'))throw new Error("Discover hero creator artwork is missing or not used by the banner.");
+if(!discoverClientSource.includes("File meets the technical requirements")||!discoverClientSource.includes("Content is reviewed separately after submission"))throw new Error("Discover image advisor must explain technical checks and separate content moderation.");
+if(!discoverMediaApi.includes("date('now','-29 days')")||discoverMediaApi.includes("date('now','-13 days')"))throw new Error("Discover creator analytics chart must query the full 30-day range.");
+
+
 console.log("Source check passed: 83 tools, 11 legacy tool categories, Discover D1 binding, 8 bilingual categories, 12 guided forms and no Astro/React/Tailwind website dependencies.");
