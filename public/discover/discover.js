@@ -1277,7 +1277,7 @@ async function inspectCreatorImage(file,{purpose,role}){
   if(recommendations.length){
     target.innerHTML='<div class="discover-image-advisor"><strong>✦ '+t("Image assistant","Assistente de imagem")+'</strong>'+recommendations.map(item=>'<div class="discover-image-advisor-item"><span><b>'+esc(item.title)+'</b><small>'+esc(item.detail)+'</small></span><a href="'+item.url+'" target="_blank" rel="noopener">'+t("Open tool","Abrir ferramenta")+' ↗</a></div>').join("")+'</div>';
   }else{
-    target.innerHTML='<div class="discover-image-advisor is-ready"><strong>✓ '+t("Image looks ready to upload","A imagem parece pronta para envio")+'</strong>'+(width&&height?'<small>'+width+' × '+height+' px · '+(file.size/1024/1024).toFixed(1)+' MiB</small>':"")+'</div>';
+    target.innerHTML='<div class="discover-image-advisor is-ready"><strong>✓ '+t("File meets the technical requirements","O ficheiro cumpre os requisitos técnicos")+'</strong><small>'+t("This checks format, size and dimensions. Content is reviewed separately after submission.","Esta verificação cobre formato, tamanho e dimensões. O conteúdo é revisto separadamente após o envio.")+'</small>'+(width&&height?'<small>'+width+' × '+height+' px · '+(file.size/1024/1024).toFixed(1)+' MiB</small>':"")+'</div>';
   }
   return {width,height,recommendations};
 }
