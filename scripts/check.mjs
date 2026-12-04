@@ -41,7 +41,7 @@ const discoverUploadUi=await readFile("public/discover/discover.js","utf8");
 const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
 const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
 if(!discoverUploadUi.includes('form.append("checks", \'"file.size" <= \'+authData.uploadContext.maxBytes);'))throw new Error("ImageKit upload checks syntax is invalid.");
-if(!discoverUploadUi.includes('if(file.size>(purpose==="avatar"?2:5)*1024*1024)')||!discoverUploadUi.includes("Math.max(0,8-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 2 MiB avatar, 5 MiB image and eight-image limits.");
+if(!discoverUploadUi.includes('const maxBytes=(purpose==="avatar"?2:5)*1024*1024;')||!discoverUploadUi.includes("file.size>maxBytes")||!discoverUploadUi.includes("Math.max(0,8-(currentDiscovery.media||[]).length)"))throw new Error("Discover upload UI does not enforce the 2 MiB avatar, 5 MiB image and eight-image limits.");
 if(!discoverUploadServer.includes("async function getMediaPolicy(db)")||!discoverUploadServer.includes("settings.avatar_max_bytes")||!discoverUploadServer.includes("settings.image_max_bytes")||!discoverUploadServer.includes("settings.max_discovery_images")||!discoverUploadServer.includes("mediaPolicy.maxDiscoveryImages"))throw new Error("Discover ImageKit upload API is not enforcing the D1 media policy.");
 if(!discoverMediaApi.includes("if (input.length > 8)")||!discoverMediaApi.includes("> 8) fail(422, \"too_many_images\""))throw new Error("Discover external media API does not enforce eight total images.");
 const accountSource=await readFile("public/account.js","utf8");
