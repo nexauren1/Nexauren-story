@@ -535,7 +535,7 @@ export default {
 
     // Discover's browser assets live under /discover/, alongside dynamic page routes.
     // Serve these files from the static asset binding before the page router can match them.
-    if(normalized==="/discover/discover.css"||normalized==="/discover/discover.js"){
+    if(normalized==="/discover/discover.css"||normalized==="/discover/discover.js"||normalized==="/discover/hero-creator.webp"){
       return addSecurityHeaders(await env.ASSETS.fetch(request),request);
     }
 
