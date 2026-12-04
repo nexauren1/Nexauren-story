@@ -1238,3 +1238,35 @@ body{
 
 .discover-recommended-section .discover-section-head p{display:block!important;margin:4px 0 0;color:var(--muted);font-size:10px}
 .discover-recommended-section[hidden]{display:none!important}
+
+.discover-hero-banner{background:
+  linear-gradient(90deg,rgba(13,19,74,.96) 0%,rgba(36,25,112,.88) 40%,rgba(61,23,119,.23) 78%,rgba(10,28,83,.1) 100%),
+  linear-gradient(120deg,#16266f,#5823a4 70%,#0b3978)!important}
+.discover-hero-copy{max-width:62%;z-index:3}
+.discover-hero-art{position:absolute;z-index:1;right:0;top:0;bottom:0;width:68%;height:100%;display:block;overflow:hidden;pointer-events:none}
+.discover-hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% 43%;opacity:.96;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 17%,#000 42%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 17%,#000 42%)}
+.discover-dismiss-recommendation{width:25px;height:25px;display:grid;place-items:center;flex:0 0 auto;border:1px solid rgba(151,169,255,.2);border-radius:50%;color:#C9D5F2;background:rgba(86,67,167,.18);font-size:17px;line-height:1;cursor:pointer}
+.discover-dismiss-recommendation:hover{border-color:rgba(8,213,238,.45);color:#fff;background:rgba(8,180,216,.18)}
+.discover-dismiss-recommendation:disabled{opacity:.5}
+.discover-interest-settings{margin-top:18px;padding:14px;border:1px solid rgba(148,162,255,.17);border-radius:14px;background:rgba(27,36,82,.38)}
+.discover-interest-settings strong{font-size:12px;color:#EAF0FF}
+.discover-interest-settings p{margin:5px 0 11px;font-size:10px;color:#AEBBDD}
+.discover-interest-settings .discover-button{font-size:10px;padding:9px 12px}
+@media(max-width:760px){.discover-hero-copy{max-width:70%}.discover-hero-art{width:73%}.discover-hero-art img{object-position:69% 43%;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.28) 22%,#000 53%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.28) 22%,#000 53%)}}
+@media(max-width:620px){.discover-hero-copy{max-width:75%}.discover-hero-art{width:77%;opacity:.85}.discover-hero-art img{object-position:68% 42%;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 20%,#000 62%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 20%,#000 62%)}.discover-hero-copy h1{font-size:clamp(27px,7.4vw,36px)}}
+
+.discover-hero-banner{background:
+ linear-gradient(90deg,rgba(13,19,74,.96) 0%,rgba(36,25,112,.88) 40%,rgba(61,23,119,.23) 78%,rgba(10,28,83,.1) 100%),
+ linear-gradient(120deg,#16266f,#5823a4 70%,#0b3978)!important}
+.discover-hero-copy{max-width:62%;z-index:3}
+.discover-hero-art{position:absolute;z-index:1;right:0;top:0;bottom:0;width:68%;height:100%;display:block;overflow:hidden;pointer-events:none}
+.discover-hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:70% center;opacity:1;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.34) 17%,#000 42%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.34) 17%,#000 42%)}
+.discover-dismiss-recommendation{width:25px;height:25px;display:grid;place-items:center;flex:0 0 auto;border:1px solid rgba(151,169,255,.2);border-radius:50%;color:#C9D5F2;background:rgba(86,67,167,.18);font-size:17px;line-height:1;cursor:pointer}
+.discover-dismiss-recommendation:hover{border-color:rgba(8,213,238,.45);color:#fff;background:rgba(8,180,216,.18)}
+.discover-dismiss-recommendation:disabled{opacity:.5}
+.discover-interest-settings{margin-top:18px;padding:14px;border:1px solid rgba(148,162,255,.17);border-radius:14px;background:rgba(27,36,82,.38)}
+.discover-interest-settings strong{font-size:12px;color:#EAF0FF}
+.discover-interest-settings p{margin:5px 0 11px;font-size:10px;color:#AEBBDD}
+.discover-interest-settings .discover-button{font-size:10px;padding:9px 12px}
+@media(max-width:760px){.discover-hero-copy{max-width:70%}.discover-hero-art{width:73%}.discover-hero-art img{object-position:70% center;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 22%,#000 53%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 22%,#000 53%)}}
+@media(max-width:620px){.discover-hero-copy{max-width:75%}.discover-hero-art{width:77%;opacity:.91}.discover-hero-art img{object-position:70% center;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.24) 20%,#000 62%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.24) 20%,#000 62%)}.discover-hero-copy h1{font-size:clamp(27px,7.4vw,36px)}}

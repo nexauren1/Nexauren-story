@@ -159,6 +159,9 @@ for(const feature of ["discover-top-search","discover-app-frame","discover-side-
 for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverClientSource.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
 for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
 if(!discoverClientSource.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
+if(!discoverClientSource.includes("data-dismiss-recommendation")||!discoverMediaApi.includes("/me/recommendation-feedback"))throw new Error("Discover recommendation feedback controls are missing.");
+if(!discoverClientSource.includes("hero-creator.svg"))throw new Error("Discover creator hero image is missing.");
+
 if(discoverShellSource.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
 const sharedBrandCss=await readFile("public/site-enhancements.css","utf8");
 for(const token of ["--brand-gradient:linear-gradient(108deg,#087FAE","#060A1C","NEXAUREN — unified cosmic brand system"])if(!sharedBrandCss.includes(token))throw new Error("Shared Nexauren cosmic brand system is missing "+token);

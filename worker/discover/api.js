@@ -1249,6 +1249,25 @@ async function handleCreatorRoutes(request,env,url,db,path) {
     const profile = await getCurrentProfile(db,user.id);
     return response({account:{id:user.id,email:user.email,email_verified:Boolean(user.email_verified),display_name:user.display_name},creator_profile:profile});
   }
+  if(request.method==="POST"&&path==="/me/recommendation-feedback"){
+    const body=await readJson(request);
+    const action=String(body.action||"");
+    const row=await db.prepare("SELECT preferences_json FROM discover_users WHERE id=? LIMIT 1").bind(user.id).first();
+    const preferences=parseJson(row?.preferences_json,{});
+    if(action==="reset"){
+      preferences.not_interested_slugs=[];
+    }else if(action==="not_interested"){
+      const slug=String(body.slug||"").trim().toLowerCase();
+      if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))fail(422,"invalid_recommendation_slug");
+      const published=await db.prepare("SELECT 1 FROM discoveries WHERE slug=? AND status='published' AND visibility='public' LIMIT 1").bind(slug).first();
+      if(!published)fail(404,"discovery_not_found");
+      const slugs=Array.isArray(preferences.not_interested_slugs)?preferences.not_interested_slugs:[];
+      preferences.not_interested_slugs=[...new Set([...slugs.filter(value=>typeof value==="string"),slug])].slice(-100);
+    }else fail(422,"invalid_recommendation_feedback");
+    await db.prepare("UPDATE discover_users SET preferences_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+      .bind(JSON.stringify(preferences),user.id).run();
+    return response({preferences});
+  }
   if(request.method==="GET"&&path==="/me/preferences") {
     const row=await db.prepare("SELECT preferences_json,preferences_completed_at FROM discover_users WHERE id=? LIMIT 1").bind(user.id).first();
     return response({preferences:parseJson(row?.preferences_json,{}),completed:Boolean(row?.preferences_completed_at)});
@@ -1264,7 +1283,8 @@ async function handleCreatorRoutes(request,env,url,db,path) {
     }
     const valid=interests.every(value=>ITEM_TYPES.has(value)||categoryIds.includes(value));
     if(!valid)fail(422,"invalid_interest_selection");
-    const preferences={interests};
+    const previous=await db.prepare("SELECT preferences_json FROM discover_users WHERE id=? LIMIT 1").bind(user.id).first();
+    const preferences={...parseJson(previous?.preferences_json,{}),interests};
     await db.prepare("UPDATE discover_users SET preferences_json=?,preferences_completed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?")
       .bind(JSON.stringify(preferences),user.id).run();
     return response({preferences,completed:true});

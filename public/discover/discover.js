@@ -410,7 +410,8 @@ function cardHtml(item){
       '<h3>'+esc(item.title)+'</h3><p>'+esc(item.short_description)+'</p></div>'+
     '</a>'+
     '<div class="discover-card-foot"><a class="discover-card-creator" href="'+prefix+'/creators/'+encodeURIComponent(item.creator_handle||"")+'/">'+esc(item.creator_name||"Creator")+'</a>'+
-      '<button type="button" class="discover-favorite-button" data-discovery-favorite="'+esc(item.slug)+'" data-favorited="'+String(isFavorited)+'" aria-pressed="'+String(isFavorited)+'" aria-label="'+t("Add to favorites","Adicionar aos favoritos")+'">'+(isFavorited?"♥":"♡")+' <span>'+formatCount(favoriteCount)+'</span></button></div>'+
+      '<button type="button" class="discover-favorite-button" data-discovery-favorite="'+esc(item.slug)+'" data-favorited="'+String(isFavorited)+'" aria-pressed="'+String(isFavorited)+'" aria-label="'+t("Add to favorites","Adicionar aos favoritos")+'">'+(isFavorited?"♥":"♡")+' <span>'+formatCount(favoriteCount)+'</span></button>'+
+      (item.is_recommended?'<button type="button" class="discover-dismiss-recommendation" data-dismiss-recommendation="'+esc(item.slug)+'" aria-label="'+t("Not interested","Não me interessa")+'" title="'+t("Not interested","Não me interessa")+'">×</button>':"")+'</div>'+
     '</article>';
 }
 const categoryIcons={"technology-apps":"⌘","music-audio":"♫","art-design":"✳","books-writing":"▤","video-film":"▶","products-businesses":"◇","education-projects":"✦","games-entertainment":"✧"};
@@ -440,7 +441,7 @@ function baseHome(){
           '<p>'+t("Explore remarkable projects, follow your favourite creators and find your next great idea.","Explora projectos incríveis, segue os teus criadores favoritos e encontra a tua próxima grande ideia.")+'</p>'+
           '<a class="discover-hero-cta" href="'+prefix+'/explore/">'+t("Explore now","Explorar agora")+' <span>→</span></a>'+
         '</div>'+
-        '<div class="discover-hero-art" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-monogram">N</span><i class="hero-spark one"></i><i class="hero-spark two"></i><i class="hero-spark three"></i></div>'+
+        '<div class="discover-hero-art"><img src="/discover/hero-creator.svg" alt="" fetchpriority="high" decoding="async"></div>'+
       '</section>'+
       '<nav class="discover-home-categories" id="home-categories" aria-label="'+t("Discover categories","Categorias de descoberta")+'"><span class="discover-empty">…</span></nav>'+
       '<section class="discover-market-section discover-recommended-section" id="home-recommended-section" hidden>'+
@@ -489,13 +490,16 @@ async function loadHome(){
       try{
         const prefData=await api("/me/preferences",{authenticated:true});
         const interests=(prefData.preferences?.interests||[]).slice(0,4);
+        const mutedSlugs=new Set(prefData.preferences?.not_interested_slugs||[]);
         const matchingCategories=(catData.categories||[]).filter(category=>interests.includes(category.id));
         if(matchingCategories.length){
           const recommendationLists=await Promise.all(matchingCategories.map(category=>
-            api("/public/discoveries?category="+encodeURIComponent(category.slug)+"&sort=popular&limit=6")
+            api("/public/discoveries?category="+encodeURIComponent(category.slug)+"&sort=popular&limit=10")
           ));
           const uniqueItems=[...new Map(recommendationLists.flatMap(result=>result.items||[]).map(item=>[item.slug,item])).values()]
-            .sort((a,b)=>Number(b.popularity_score||0)-Number(a.popularity_score||0)).slice(0,8);
+            .filter(item=>!mutedSlugs.has(item.slug))
+            .sort((a,b)=>Number(b.popularity_score||0)-Number(a.popularity_score||0)).slice(0,8)
+            .map(item=>({...item,is_recommended:true}));
           if(uniqueItems.length){recommendedTarget.innerHTML=cardRail(uniqueItems);recommendedSection.hidden=false;}
           else recommendedSection.hidden=true;
         }else recommendedSection.hidden=true;
@@ -942,7 +946,19 @@ async function editCreatorInterests(){
     root.innerHTML=pageHeading(t("Tune your Discover feed","Personaliza o teu feed Discover"),t("Choose the categories you want to see more often. You can change these interests at any time.","Escolhe as categorias que queres ver com mais frequência. Podes alterar estas preferências quando quiseres."))+
       '<section class="discover-panel"><form id="creator-interests-form"><div class="discover-interest-grid">'+(catData.categories||[]).map(category=>
         '<label class="discover-interest-option"><input type="checkbox" value="'+esc(category.id)+'" '+(selected.has(category.id)?"checked":"")+'><span>'+esc(localizedCategoryName(category))+'</span></label>'
-      ).join("")+'</div><div id="creator-interests-message"></div><div class="discover-form-actions"><button class="discover-button discover-button-quiet" type="button" id="cancel-creator-interests">'+t("Cancel","Cancelar")+'</button><button class="discover-button" type="submit">'+t("Save interests","Guardar interesses")+' →</button></div></form></section>';
+      ).join("")+'</div><div class="discover-interest-settings"><strong>'+t("Recommendation controls","Controlos de recomendação")+'</strong><p>'+t("Remove recommendations you do not want to see. You can start fresh at any time.","Remove recomendações que não queres ver. Podes recomeçar quando quiseres.")+'</p><button class="discover-button discover-button-quiet" type="button" id="reset-recommendations">'+t("Reset recommendations","Repor recomendações")+'</button></div><div id="creator-interests-message"></div><div class="discover-form-actions"><button class="discover-button discover-button-quiet" type="button" id="cancel-creator-interests">'+t("Cancel","Cancelar")+'</button><button class="discover-button" type="submit">'+t("Save interests","Guardar interesses")+' →</button></div></form></section>';
+    document.querySelector("#reset-recommendations").addEventListener("click",async()=>{
+      const button=document.querySelector("#reset-recommendations");
+      button.disabled=true;
+      try{
+        await api("/me/recommendation-feedback",{method:"POST",body:{action:"reset"},authenticated:true});
+        showTransientMessage(t("Recommendations have been reset.","As recomendações foram repostas."));
+        await editCreatorInterests();
+      }catch(error){
+        document.querySelector("#creator-interests-message").innerHTML=messageHtml(friendlyError(error));
+        button.disabled=false;
+      }
+    });
     document.querySelector("#cancel-creator-interests").addEventListener("click",renderStudio);
     document.querySelector("#creator-interests-form").addEventListener("submit",async event=>{
       event.preventDefault();
@@ -1474,6 +1490,22 @@ document.addEventListener("keydown",event=>{
   }
 });
 
+document.addEventListener("click",async event=>{
+  const dismissButton=event.target.closest("[data-dismiss-recommendation]");
+  if(!dismissButton)return;
+  event.preventDefault();event.stopPropagation();
+  if(!currentUser)return;
+  const slug=dismissButton.dataset.dismissRecommendation;
+  const card=dismissButton.closest(".discover-card");
+  dismissButton.disabled=true;
+  try{
+    await api("/me/recommendation-feedback",{method:"POST",body:{action:"not_interested",slug},authenticated:true});
+    card?.remove();
+    const section=document.querySelector("#home-recommended-section");
+    if(section&&!section.querySelector(".discover-card"))section.hidden=true;
+  }catch(error){dismissButton.title=friendlyError(error);}
+  finally{dismissButton.disabled=false;}
+});
 document.addEventListener("click",async event=>{
   const button=event.target.closest("[data-discovery-favorite]");
   if(!button)return;
