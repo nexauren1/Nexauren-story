@@ -1270,3 +1270,32 @@ body{
 .discover-interest-settings .discover-button{font-size:10px;padding:9px 12px}
 @media(max-width:760px){.discover-hero-copy{max-width:70%}.discover-hero-art{width:73%}.discover-hero-art img{object-position:70% center;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 22%,#000 53%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 22%,#000 53%)}}
 @media(max-width:620px){.discover-hero-copy{max-width:75%}.discover-hero-art{width:77%;opacity:.91}.discover-hero-art img{object-position:70% center;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.24) 20%,#000 62%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.24) 20%,#000 62%)}.discover-hero-copy h1{font-size:clamp(27px,7.4vw,36px)}}
+
+
+/* Official Discover hero artwork: luminous purple/cyan creator city */
+.discover-hero-banner{
+  background-image:
+    linear-gradient(90deg,rgba(5,8,23,.30) 0%,rgba(5,8,23,.18) 48%,rgba(5,8,23,.02) 100%),
+    url("/discover/hero-creator.webp");
+  background-size:cover,cover;
+  background-position:center,64% center;
+}
+.discover-hero-banner:before{
+  opacity:.28;
+  background:
+    linear-gradient(0deg,rgba(5,8,29,.34),transparent 58%),
+    repeating-linear-gradient(122deg,transparent 0 42px,rgba(255,255,255,.025) 43px,transparent 44px);
+}
+.discover-hero-art{display:none!important}
+@media(max-width:760px){
+  .discover-hero-banner{background-position:center,66% center}
+}
+@media(max-width:620px){
+  .discover-hero-banner{
+    background-image:
+      linear-gradient(90deg,rgba(5,8,23,.42) 0%,rgba(5,8,23,.25) 52%,rgba(5,8,23,.07) 100%),
+      url("/discover/hero-creator.webp");
+    background-position:center,69% center;
+  }
+  .discover-hero-copy{max-width:75%}
+}
