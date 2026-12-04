@@ -1217,3 +1217,21 @@ body{
   .discover-card-link .discover-card-body{padding:10px}
   #home-latest .discover-card-link .discover-card-media{width:100%;height:auto;aspect-ratio:1.7/1;margin:0}
 }
+
+/* Original illustrated hero artwork — copy and artwork are separately layered. */
+.discover-hero-banner{
+  background-image:
+    linear-gradient(90deg,rgba(5,8,28,.86) 0%,rgba(8,14,46,.58) 45%,rgba(8,10,38,.10) 100%),
+    url("/discover/hero-creator.webp");
+  background-size:cover;background-position:center right;
+}
+.discover-hero-art{display:none}
+@media(max-width:620px){
+  .discover-hero-banner{
+    background-image:
+      linear-gradient(90deg,rgba(5,8,28,.88) 0%,rgba(8,14,46,.65) 54%,rgba(8,10,38,.18) 100%),
+      url("/discover/hero-creator.webp");
+    background-position:61% center;
+  }
+  .discover-hero-copy{max-width:86%}
+}
