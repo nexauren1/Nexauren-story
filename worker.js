@@ -224,7 +224,9 @@ async function discoverPageMetadata(env,pathname) {
     const initialHtml='<section class="discover-category-page"><a class="discover-text-link" href="'+(lang==="pt"?"/pt":"")+'/discover/">← '+(lang==="pt"?"Todas as categorias":"All categories")+'</a><header class="discover-category-hero"><span class="discover-category-icon">'+escape(iconGlyphs[category.icon]||"✦")+'</span><div><span class="discover-eyebrow">'+(lang==="pt"?"Categoria":"Category")+'</span><h1>'+escape(name)+'</h1><p>'+escape(categoryDescription)+'</p></div></header><section class="discover-section"><div class="discover-section-head"><div><h2>'+(lang==="pt"?"Descobertas nesta categoria":"Discoveries in this category")+'</h2><p>'+items.length+' '+(lang==="pt"?"resultados":"results")+'</p></div></div><div class="discover-card-grid">'+(cards||'<div class="discover-empty">'+(lang==="pt"?"Ainda não existem descobertas publicadas nesta categoria.":"There are no published discoveries in this category yet.")+'</div>')+'</div></section></section>';
     const pageUrl=lang==="pt"?alternates.pt+"/categories/"+category.slug+"/":alternates.en+"/categories/"+category.slug+"/";
     return {
-      title,description,canonical:pageUrl,
+      title,description,image:"https://nexaurenstory.com/discover-social.svg",
+      imageAlt:lang==="pt"?"Pré-visualização de categoria no Nexauren Discover":"Nexauren Discover category preview",
+      canonical:pageUrl,
       alternateEn:alternates.en+"/categories/"+category.slug+"/",
       alternatePt:alternates.pt+"/categories/"+category.slug+"/",
       indexable:indexingEnabled,initialHtml,
@@ -253,7 +255,11 @@ async function discoverPageMetadata(env,pathname) {
     const initialHtml=`<section class="discover-creator-hero">${creator.avatar_url?`<img class="discover-avatar" src="${escape(creator.avatar_url)}" alt="">`:'<span class="discover-avatar">N</span>'}<div><h1>${escape(creator.public_name)}</h1><p>${escape(creator.headline)}</p><p>@${escape(creator.handle)} · ${escape(creator.country_code||"")}</p></div></section><section class="discover-section"><div class="discover-section-head"><h2>${lang==="pt"?"Sobre":"About"}</h2></div><p class="discover-prose">${escape(creator.biography)}</p></section><section class="discover-section"><div class="discover-section-head"><h2>${lang==="pt"?"Criações publicadas":"Published creations"}</h2></div><div class="discover-card-grid">${listing||`<div class="discover-empty">${lang==="pt"?"Ainda não há criações publicadas.":"No published creations yet."}</div>`}</div></section>`;
     const pageUrl=lang==="pt"?alternates.pt+"/creators/"+creator.handle+"/":alternates.en+"/creators/"+creator.handle+"/";
     return {
-      title,description,image:creator.avatar_url||undefined,canonical:pageUrl,
+      title,description,image:creator.avatar_url||"https://nexaurenstory.com/discover-social.svg",
+      imageAlt:creator.avatar_url
+        ? (lang==="pt"?"Perfil de "+creator.public_name:"Profile of "+creator.public_name)
+        : "Nexauren Discover creator preview",
+      canonical:pageUrl,
       alternateEn:alternates.en+"/creators/"+creator.handle+"/",
       alternatePt:alternates.pt+"/creators/"+creator.handle+"/",
       indexable:indexingEnabled,initialHtml,
@@ -323,7 +329,11 @@ async function discoverPageMetadata(env,pathname) {
     const schemaType=schemaTypes[item.item_type]||"CreativeWork";
     const price=Number(item.price_amount_minor||0)/100;
     return {
-      title,description,image:item.cover_url||undefined,canonical:pageUrl,
+      title,description,image:item.cover_url||"https://nexaurenstory.com/discover-social.svg",
+      imageAlt:item.cover_url
+        ? (lang==="pt"?"Capa de "+item.title:"Cover for "+item.title)
+        : "Nexauren Discover project preview",
+      canonical:pageUrl,
       alternateEn:alternates.en+"/"+item.slug+"/",
       alternatePt:alternates.pt+"/"+item.slug+"/",
       indexable:indexingEnabled,initialHtml,
@@ -354,7 +364,7 @@ async function discoverSitemapResponse(env,request) {
     const creatorShard=path.match(/^\/discover\/sitemaps\/creators-([1-9][0-9]*)\.xml$/);
     const coreShard=path==="/discover/sitemaps/core.xml";
     const xmlResponse=(xml)=>new Response(request.method==="HEAD"?null:xml,{
-      status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=60","x-content-type-options":"nosniff"}
+      status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=5","x-content-type-options":"nosniff"}
     });
     const urlset=(entries)=>`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`;
     const sitemapEntry=(loc)=>"<sitemap><loc>"+discoverEscapeXml(loc)+"</loc></sitemap>";

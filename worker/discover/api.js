@@ -195,7 +195,12 @@ function publicDiscoverySelect() {
     COALESCE((SELECT SUM(page_views) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_views,
     COALESCE((SELECT SUM(outbound_clicks) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_clicks,
     COALESCE((SELECT SUM(favorites_added) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_favorites,
-    (SELECT COUNT(*) FROM discovery_comments co WHERE co.discovery_id=d.id AND co.status='published') AS comments_count
+    (SELECT COUNT(*) FROM discovery_comments co WHERE co.discovery_id=d.id AND co.status='published') AS comments_count,
+    COALESCE((SELECT GROUP_CONCAT(t.name_en || ' ' || t.name_pt,' ')
+      FROM discovery_tags dt JOIN discover_tags t ON t.id=dt.tag_id WHERE dt.discovery_id=d.id),'') AS search_tags,
+    COALESCE((SELECT GROUP_CONCAT(c.name_en || ' ' || c.name_pt,' ')
+      FROM discovery_categories dc JOIN discover_categories c ON c.id=dc.category_id
+      WHERE dc.discovery_id=d.id AND c.is_active=1),'') AS search_categories
     FROM discoveries d JOIN creator_profiles cp ON cp.id=d.creator_id
     WHERE d.status='published' AND d.visibility='public' AND cp.visibility='public'`;
 }
@@ -203,6 +208,7 @@ function publicDiscoverySelect() {
 async function listPublicDiscoveries(db,url) {
   const query=(url.searchParams.get("q")||"").trim().slice(0,100);
   const category=(url.searchParams.get("category")||"").trim().slice(0,80);
+  const creatorHandle=(url.searchParams.get("creator")||"").trim().toLowerCase().slice(0,32);
   const itemType=(url.searchParams.get("type")||"").trim();
   const language=(url.searchParams.get("language")||"").trim();
   const sort=url.searchParams.get("sort")||"newest";
@@ -221,6 +227,7 @@ async function listPublicDiscoveries(db,url) {
       WHERE dc.discovery_id=d.id AND c.slug=? AND c.is_active=1)`;
     params.push(category);
   }
+  if(creatorHandle){sql+=" AND cp.handle=?";params.push(creatorHandle);}
   let orderBy="d.published_at DESC";
   if(sort==="featured")orderBy="d.is_featured DESC,COALESCE(d.featured_rank,9999),d.published_at DESC";
   if(sort==="popular")orderBy="(COALESCE(recent_views,0)+6*COALESCE(recent_clicks,0)+3*COALESCE(recent_favorites,0)+4*COALESCE(comments_count,0)) DESC,d.published_at DESC";
@@ -230,7 +237,7 @@ async function listPublicDiscoveries(db,url) {
   const rows=resultRows(await db.prepare(sql).bind(...params).all());
   let matched=rows;
   if(query)matched=rows.map(row=>({...row,_score:discoverySearchScore(query,[
-    row.title,row.tagline,row.short_description,row.description_markdown,row.details_json,row.creator_name
+    row.title,row.tagline,row.short_description,row.description_markdown,row.details_json,row.creator_name,row.search_tags,row.search_categories
   ])})).filter(row=>row._score>0).sort((a,b)=>b._score-a._score);
   const total=matched.length;
   const start=query?(page-1)*limit:0;
@@ -300,28 +307,38 @@ async function listPublicCreators(db,url,user=null) {
   const page=Math.max(1,Math.min(10000,Number(url.searchParams.get("page")||1)));
   const query=(url.searchParams.get("q")||"").trim().slice(0,100);
   let sql=`SELECT cp.id,cp.handle,cp.public_name,cp.account_kind,cp.headline,cp.biography,cp.avatar_url,
-      cp.website_url,cp.country_code,cp.social_links_json,cp.verification_status,
+      cp.website_url,cp.country_code,cp.social_links_json,cp.expertise_json,cp.verification_status,
       (SELECT COUNT(*) FROM discoveries d WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public') AS published_count,
       (SELECT COUNT(*) FROM creator_follows f WHERE f.creator_profile_id=cp.id) AS follower_count,
+      COALESCE((SELECT SUM(dm.page_views) FROM discovery_daily_metrics dm
+        JOIN discoveries d ON d.id=dm.discovery_id
+        WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public'
+          AND dm.metric_date>=date('now','-29 days')),0) AS recent_views,
+      COALESCE((SELECT SUM(dm.outbound_clicks) FROM discovery_daily_metrics dm
+        JOIN discoveries d ON d.id=dm.discovery_id
+        WHERE d.creator_id=cp.id AND d.status='published' AND d.visibility='public'
+          AND dm.metric_date>=date('now','-29 days')),0) AS recent_clicks,
       ${user?"EXISTS(SELECT 1 FROM creator_follows f WHERE f.creator_profile_id=cp.id AND f.follower_user_id=?)":"0"} AS is_following
     FROM creator_profiles cp WHERE cp.visibility='public'`;
   const params=[];
   if(user)params.push(user.id);
-  if(query){
-    sql+=" AND (cp.public_name LIKE ? OR cp.handle LIKE ? OR cp.headline LIKE ? OR cp.biography LIKE ?)";
-    const p="%"+query.replace(/[\\%_]/g,"\\$&")+"%";
-    params.push(p,p,p,p);
-  }
-  const scanLimit=query?500:limit;
-  sql+=" ORDER BY follower_count DESC,published_count DESC,cp.public_name COLLATE NOCASE LIMIT ? OFFSET ?";
+  // Score normalized text in JavaScript so accents and small typing errors are not blocked by SQL LIKE.
+  const scanLimit=query?1000:limit;
+  sql+=` ORDER BY (6*COALESCE(recent_clicks,0)+COALESCE(recent_views,0)+3*COALESCE(follower_count,0)+COALESCE(published_count,0)) DESC,
+    follower_count DESC,published_count DESC,cp.public_name COLLATE NOCASE LIMIT ? OFFSET ?`;
   params.push(scanLimit,query?0:(page-1)*limit);
   const rows=resultRows(await db.prepare(sql).bind(...params).all());
   let filtered=rows;
-  if(query)filtered=rows.map(row=>({...row,_score:discoverySearchScore(query,[row.public_name,row.handle,row.headline,row.biography])}))
+  if(query)filtered=rows.map(row=>({...row,_score:discoverySearchScore(query,[row.public_name,row.handle,row.headline,row.biography,parseJson(row.expertise_json,[]).join(" ")])}))
     .filter(row=>row._score>0).sort((a,b)=>b._score-a._score);
   const total=filtered.length;
   const start=query?(page-1)*limit:0;
-  const creators=filtered.slice(start,start+limit).map(({_score,...row})=>({...row,social_links:parseJson(row.social_links_json,{}),social_links_json:undefined}));
+  const creators=filtered.slice(start,start+limit).map(({_score,...row})=>({
+    ...row,
+    popularity_score:Number(row.recent_views||0)+6*Number(row.recent_clicks||0)+3*Number(row.follower_count||0)+Number(row.published_count||0),
+    social_links:parseJson(row.social_links_json,{}),
+    social_links_json:undefined
+  }));
   return {creators,page,limit,total,hasMore:query?total>page*limit:rows.length===limit};
 }
 
@@ -942,7 +959,7 @@ async function decideDiscoveryEdit(db,user,membership,id,body) {
       db.prepare(`INSERT INTO moderation_events(id,discovery_id,actor_user_id,from_status,to_status,decision,creator_message,internal_note)
         VALUES (?,?,?,'published','published','approve',?,?)`).bind(crypto.randomUUID(),id,user.id,"",internalNote),
       db.prepare(`INSERT INTO admin_audit_log(id,actor_user_id,action,target_type,target_id,outcome,metadata_json)
-        VALUES (?,?,?,'discovery',?,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.approve_edit",id,JSON.stringify({edit_id:edit.id}))
+        VALUES (?,?,?,'discovery',NULL,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.approve_edit",id,JSON.stringify({edit_id:edit.id}))
     ];
     await db.batch(statements);
     return {id,status:"approved",submission_type:"edit"};
@@ -1021,9 +1038,9 @@ async function handleCommunityRoutes(request,env,url,db,path) {
     if(creator.user_id===user.id)fail(403,"cannot_follow_self");
     if(request.method==="POST") {
       await db.prepare("INSERT OR IGNORE INTO creator_follows(follower_user_id,creator_profile_id) VALUES (?,?)").bind(user.id,creator.id).run();
-      await db.prepare("INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
+      await db.prepare(`INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
         SELECT ?,?,'new_follower','Novo seguidor','Alguém começou a seguir o teu perfil.','creator',?
-        WHERE NOT EXISTS(SELECT 1 FROM creator_notifications WHERE user_id=? AND notification_type='new_follower' AND related_id=? AND created_at>=datetime('now','-1 day'))")
+        WHERE NOT EXISTS(SELECT 1 FROM creator_notifications WHERE user_id=? AND notification_type='new_follower' AND related_id=? AND created_at>=datetime('now','-1 day'))`)
         .bind(crypto.randomUUID(),creator.user_id,creator.id,creator.user_id,creator.id).run();
     } else {
       await db.prepare("DELETE FROM creator_follows WHERE follower_user_id=? AND creator_profile_id=?").bind(user.id,creator.id).run();
@@ -1065,8 +1082,8 @@ async function handleCommunityRoutes(request,env,url,db,path) {
     await db.prepare("INSERT INTO discovery_comments(id,discovery_id,user_id,parent_id,comment_text,status) VALUES (?,?,?,?,?,'published')")
       .bind(id,item.id,user.id,parentId,commentText).run();
     if(item.creator_user_id!==user.id) {
-      await db.prepare("INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
-        VALUES (?,?,'new_comment','Novo comentário',?,'discovery',?)")
+      await db.prepare(`INSERT INTO creator_notifications(id,user_id,notification_type,title,body,related_type,related_id)
+        VALUES (?,?,'new_comment','Novo comentário',?,'discovery',?)`)
         .bind(crypto.randomUUID(),item.creator_user_id,commentText.slice(0,120),item.id).run();
     }
     return response({comment:{id,status:"published"}},201);
@@ -1521,6 +1538,64 @@ async function deleteDiscoveryPermanently(db,env,user,id) {
     if(page===19)fail(502,"imagekit_asset_list_truncated");
   }
 
+  // ImageKit caches delivered assets on its CDN. Request one wildcard purge per
+  // source folder before deleting the originals, so cached versions cannot outlive
+  // a successful deletion and the purge quota is not spent once per photograph.
+  const purgeUrls=new Set();
+  for(const assetUrl of assetUrls) {
+    try {
+      const parsed=new URL(assetUrl);
+      const lastSlash=parsed.pathname.lastIndexOf("/");
+      if(lastSlash<1)fail(502,"imagekit_asset_url_invalid_for_purge");
+      parsed.pathname=parsed.pathname.slice(0,lastSlash+1)+"*";
+      parsed.search="";
+      parsed.hash="";
+      purgeUrls.add(parsed.toString());
+    } catch(error) {
+      if(error instanceof ApiError)throw error;
+      fail(502,"imagekit_asset_url_invalid_for_purge");
+    }
+  }
+  let purgeRequests=0;
+  for(const purgeUrl of purgeUrls) {
+    let purge;
+    try {
+      purge=await fetch("https://api.imagekit.io/v1/files/purge",{
+        method:"POST",headers:{authorization,"content-type":"application/json",accept:"application/json"},
+        body:JSON.stringify({url:purgeUrl})
+      });
+    } catch {fail(502,"imagekit_cache_purge_incomplete",{retryable:true});}
+    if(!purge.ok)fail(502,"imagekit_cache_purge_incomplete",{
+      status:purge.status,
+      retryable:purge.status===429||purge.status>=500
+    });
+    const result=await purge.json().catch(()=>({}));
+    const purgeRequestId=result.requestId||result.request_id||result.purgeRequestId;
+    if(!purgeRequestId)fail(502,"imagekit_cache_purge_incomplete",{retryable:true});
+
+    // Do not remove the database record or source files until ImageKit confirms
+    // that the CDN and internal cache purge has completed.
+    let completed=false;
+    for(let attempt=0;attempt<8;attempt++) {
+      let statusResponse;
+      try {
+        statusResponse=await fetch("https://api.imagekit.io/v1/files/purge/"+encodeURIComponent(purgeRequestId),{
+          headers:{authorization,accept:"application/json"}
+        });
+      } catch {fail(502,"imagekit_cache_purge_status_unavailable",{retryable:true});}
+      if(!statusResponse.ok)fail(502,"imagekit_cache_purge_status_unavailable",{
+        status:statusResponse.status,
+        retryable:statusResponse.status===429||statusResponse.status>=500
+      });
+      const statusResult=await statusResponse.json().catch(()=>({}));
+      if(statusResult.status==="Completed"){completed=true;break;}
+      if(statusResult.status!=="Pending")fail(502,"imagekit_cache_purge_status_unknown",{retryable:true});
+      if(attempt<7)await new Promise(resolve=>setTimeout(resolve,750));
+    }
+    if(!completed)fail(503,"imagekit_cache_purge_pending",{retryable:true});
+    purgeRequests++;
+  }
+
   const failed=[];
   for(const fileId of fileIds) {
     let result;
@@ -1529,25 +1604,6 @@ async function deleteDiscoveryPermanently(db,env,user,id) {
     if(!result.ok&&result.status!==404)failed.push(fileId);
   }
   if(failed.length)fail(502,"imagekit_asset_cleanup_incomplete",{failedCount:failed.length,remainingFileIds:failed.slice(0,20)});
-
-  const purgeFailures=[];
-  for(const assetUrl of assetUrls) {
-    try {
-      const purge=await fetch("https://api.imagekit.io/v1/files/purge",{
-        method:"POST",headers:{authorization,"content-type":"application/json",accept:"application/json"},
-        body:JSON.stringify({url:assetUrl})
-      });
-      if(!purge.ok)purgeFailures.push(assetUrl);
-      else {
-        const result=await purge.json().catch(()=>({}));
-        if(!result.requestId&&!result.request_id&&!result.purgeRequestId)purgeFailures.push(assetUrl);
-      }
-    } catch {purgeFailures.push(assetUrl);}
-  }
-  if(purgeFailures.length)fail(502,"imagekit_cache_purge_incomplete",{
-    failedCount:purgeFailures.length,
-    retryable:true
-  });
 
   const statements=[
     db.prepare("DELETE FROM content_reports WHERE target_type='discovery' AND target_id=?").bind(id),
@@ -1564,13 +1620,14 @@ async function deleteDiscoveryPermanently(db,env,user,id) {
     db.prepare("DELETE FROM discovery_media WHERE owner_type='discovery' AND owner_id=?").bind(id),
     db.prepare("DELETE FROM discovery_categories WHERE discovery_id=?").bind(id),
     db.prepare("DELETE FROM discovery_tags WHERE discovery_id=?").bind(id),
+    db.prepare("DELETE FROM admin_audit_log WHERE target_type='discovery' AND target_id=?").bind(id),
     db.prepare("DELETE FROM discoveries WHERE id=?").bind(id),
     db.prepare(`INSERT INTO admin_audit_log(id,actor_user_id,action,target_type,target_id,outcome,metadata_json)
-      VALUES (?,?,?,'discovery',?,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.discovery.permanently_delete",id,
-        JSON.stringify({slug:item.slug,title:item.title,deletedImageKitAssets:fileIds.size,cdnPurgeFailures:purgeFailures.length}))
+      VALUES (?,?,?,'system',NULL,'success',?)`).bind(crypto.randomUUID(),user.id,"discover.discovery.permanently_delete",
+        JSON.stringify({deletedImageKitAssets:fileIds.size,cdnPurgeRequests:purgeRequests}))
   ];
   await db.batch(statements);
-  return {id,slug:item.slug,deleted:true,deletedImageKitAssets:fileIds.size,cdnPurgeRequests:assetUrls.size,cdnPurgeFailures:purgeFailures.length};
+  return {id,slug:item.slug,deleted:true,deletedImageKitAssets:fileIds.size,cdnPurgeRequests:purgeRequests,cdnPurgeFailures:0};
 }
 
 async function editAdminDiscovery(db,user,id,body) {

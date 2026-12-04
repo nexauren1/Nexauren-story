@@ -719,7 +719,16 @@ private fun AdminDashboard(
                 }
                 if (queue.isEmpty()) item { EmptyPanel("Tudo em dia", "Não existem submissões à espera de revisão.") }
                 else items(queue.take(4), key = { it.id }) { item ->
-                    ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject, onPreview)
+                    ReviewCard(
+                        item = item,
+                        adminRole = adminRole,
+                        disabled = isWorking,
+                        reviewLoaded = previewTarget?.id == item.id && previewDetail != null && !isLoadingPreview,
+                        onApprove = onApprove,
+                        onRequestChanges = onRequestChanges,
+                        onReject = onReject,
+                        onPreview = onPreview
+                    )
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
@@ -731,7 +740,16 @@ private fun AdminDashboard(
                 if (queue.isEmpty()) EmptyPanel("Sem submissões pendentes", "As novas submissões dos criadores aparecerão aqui.")
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(queue, key = { it.id }) { item ->
-                        ReviewCard(item, adminRole, isWorking, onApprove, onRequestChanges, onReject, onPreview)
+                        ReviewCard(
+                        item = item,
+                        adminRole = adminRole,
+                        disabled = isWorking,
+                        reviewLoaded = previewTarget?.id == item.id && previewDetail != null && !isLoadingPreview,
+                        onApprove = onApprove,
+                        onRequestChanges = onRequestChanges,
+                        onReject = onReject,
+                        onPreview = onPreview
+                    )
                     }
                 }
             }
@@ -747,6 +765,35 @@ private fun AdminDashboard(
                 onPermanentDelete = onPermanentDelete,
                 onCreateCategory = onCreateCategory,
                 adminRole = adminRole
+            )
+        }
+    }
+
+    if (previewTarget != null) {
+        val item = previewTarget!!
+        val detail = previewDetail
+        if (isLoadingPreview || detail == null) {
+            AlertDialog(
+                onDismissRequest = onClosePreview,
+                containerColor = Panel,
+                title = { Text("A carregar a ficha completa", color = Ink) },
+                text = { Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(color = Blue, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("A preparar textos, imagens, ligações e detalhes…", color = Muted, fontSize = 12.sp)
+                } },
+                confirmButton = { TextButton(onClick = onClosePreview) { Text("Fechar", color = Muted) } }
+            )
+        } else {
+            ReviewDetailDialog(
+                item = item,
+                detail = detail,
+                adminRole = adminRole,
+                isWorking = isWorking,
+                onDismiss = onClosePreview,
+                onApprove = { onApprove(item); onClosePreview() },
+                onRequestChanges = { onRequestChanges(item); onClosePreview() },
+                onReject = { onReject(item); onClosePreview() }
             )
         }
     }
@@ -1011,34 +1058,6 @@ private fun WorkspaceList(
         )
     }
 
-    if (previewTarget != null) {
-        val item = previewTarget!!
-        val detail = previewDetail
-        if (isLoadingPreview || detail == null) {
-            AlertDialog(
-                onDismissRequest = onClosePreview,
-                containerColor = Panel,
-                title = { Text("A carregar a ficha completa", color = Ink) },
-                text = { Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(color = Blue, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text("A preparar textos, imagens, ligações e detalhes…", color = Muted, fontSize = 12.sp)
-                } },
-                confirmButton = { TextButton(onClick = onClosePreview) { Text("Fechar", color = Muted) } }
-            )
-        } else {
-            ReviewDetailDialog(
-                item = item,
-                detail = detail,
-                adminRole = adminRole,
-                isWorking = isWorking,
-                onDismiss = onClosePreview,
-                onApprove = { onApprove(item); onClosePreview() },
-                onRequestChanges = { onRequestChanges(item); onClosePreview() },
-                onReject = { onReject(item); onClosePreview() }
-            )
-        }
-    }
 }
 
 @Composable
@@ -1192,12 +1211,12 @@ private fun ReviewCard(
     item: ReviewItem,
     adminRole: String,
     disabled: Boolean,
+    reviewLoaded: Boolean,
     onApprove: (ReviewItem) -> Unit,
     onRequestChanges: (ReviewItem) -> Unit,
     onReject: (ReviewItem) -> Unit,
     onPreview: (ReviewItem) -> Unit
 ) {
-    var fullReviewOpened by remember(item.id) { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(19.dp),
@@ -1226,19 +1245,19 @@ private fun ReviewCard(
             }
             Text("Por ${item.creatorName}  ·  @${item.creatorHandle}", color = Muted, fontSize = 10.sp)
             OutlinedButton(
-                onClick = { fullReviewOpened = true; onPreview(item) },
+                onClick = { onPreview(item) },
                 enabled = !disabled,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(11.dp)
             ) { Text("Abrir ficha completa · textos, fotografias e ligações", fontSize = 10.sp) }
-            if (!fullReviewOpened) {
+            if (!reviewLoaded) {
                 Text("A aprovação fica disponível depois de abrir a ficha completa.", color = Muted, fontSize = 10.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (adminRole in listOf("owner", "administrator", "editor", "moderator")) {
                     Button(
                         onClick = { onApprove(item) },
-                        enabled = !disabled && fullReviewOpened,
+                        enabled = !disabled && reviewLoaded,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C775F))
@@ -1247,13 +1266,13 @@ private fun ReviewCard(
                 if (adminRole in listOf("owner", "administrator", "moderator")) {
                     OutlinedButton(
                         onClick = { onRequestChanges(item) },
-                        enabled = !disabled && fullReviewOpened,
+                        enabled = !disabled && reviewLoaded,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp)
                     ) { Text("Alterações", fontSize = 11.sp) }
                     OutlinedButton(
                         onClick = { onReject(item) },
-                        enabled = !disabled && fullReviewOpened,
+                        enabled = !disabled && reviewLoaded,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)

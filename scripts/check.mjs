@@ -122,6 +122,15 @@ for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/apps","en"],["/p
 }
 for(const privateDetail of ["15 anos","15 years old","15-year-old","Quinze anos","Fifteen years old"])if(pagesSource.toLowerCase().includes(privateDetail.toLowerCase()))throw new Error("Public pages still expose a creator age detail: "+privateDetail);
 if(!pagesSource.includes('name="twitter:card"')||!pagesSource.includes('hreflang="x-default"'))throw new Error("Worker pages are missing social or language SEO metadata.");
+const discoverShellSource=await readFile("worker/discover/pages.js","utf8");
+const discoverClientSource=await readFile("public/discover/discover.js","utf8");
+const discoverStyleSource=await readFile("public/discover/discover.css","utf8");
+const discoverSocialCover=await readFile("public/discover-social.svg","utf8");
+for(const feature of ['property="og:image"','property="og:image:secure_url"','name="twitter:title"','name="twitter:image:alt"'])if(!discoverShellSource.includes(feature))throw new Error("Discover pages are missing social preview metadata: "+feature);
+for(const feature of ['discover-share-preview','discover-link-preview','navigator.share','clipboard.writeText'])if(!discoverClientSource.includes(feature))throw new Error("Discover is missing share or link preview functionality: "+feature);
+for(const feature of ['.discover-share-preview','.discover-link-preview',':focus-visible'])if(!discoverStyleSource.includes(feature))throw new Error("Discover preview UI is missing visual or accessibility styles: "+feature);
+if(!discoverSocialCover.includes('width="1200"')||!discoverSocialCover.includes('height="630"'))throw new Error("Discover social fallback image must be 1200 by 630.");
+
 for(const [path,lang] of [["/app-development","en"],["/pt/app-development","pt"]]){
  const html=renderSitePage(path,lang,active,translations);
  for(const feature of ['application/ld+json','FAQPage','id="project-enquiry"','data-share-copy','wa.me','facebook.com/sharer'])if(!html.includes(feature))throw new Error("App development page is missing SEO or engagement feature "+feature+" for "+path);
