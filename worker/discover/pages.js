@@ -60,29 +60,51 @@ ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ""}
 <body>
 <div class="discover-shell">
 <header class="discover-header">
-  <a class="discover-brand" href="${routePrefix}/" aria-label="Nexauren Discover home">
+  <a class="discover-brand" href="\${routePrefix}/" aria-label="Nexauren Discover home">
     <span class="discover-brand-mark">N</span>
     <span><strong>NEXAUREN</strong><small>DISCOVER</small></span>
   </a>
-  <nav class="discover-nav" aria-label="Primary navigation">
-    <a href="${routePrefix}/" data-nav="home">${isPortuguese?"Início":"Home"}</a>
-    <a href="${routePrefix}/explore/" data-nav="explore">${isPortuguese?"Pesquisar":"Search"}</a>
-    <a href="${routePrefix}/studio/" data-nav="create">${isPortuguese?"Criar":"Create"}</a>
-  </nav>
+  <form class="discover-top-search" id="discover-global-search" role="search">
+    <span aria-hidden="true">⌕</span>
+    <input name="q" type="search" placeholder="\${isPortuguese?"Pesquisar projectos, criadores, categorias…":"Search projects, creators, categories…"}" aria-label="\${isPortuguese?"Pesquisar no Discover":"Search Discover"}">
+    <kbd>Ctrl + K</kbd>
+  </form>
   <div class="discover-header-actions">
-    <button class="discover-language" id="discover-theme" type="button" aria-label="Toggle colour theme">☼</button>
-    <button class="discover-language" id="discover-language" type="button">${isPortuguese?"PT · EN":"EN · PT"}</button>
-
+    <button class="discover-language" id="discover-theme" type="button" aria-label="Toggle colour theme" title="Toggle theme">☼</button>
+    <button class="discover-language" id="discover-language" type="button" aria-label="Change language">\${isPortuguese?"PT":"EN"}</button>
+    <a class="discover-header-create" href="\${routePrefix}/studio/">＋ \${isPortuguese?"Criar":"Create"}</a>
   </div>
 </header>
-<main id="discover-root" data-language="${language}" data-path="${htmlEscape(pathname)}">
-${initialHtml}
-</main>
+<div class="discover-app-frame">
+  <aside class="discover-side-rail" aria-label="\${isPortuguese?"Navegação principal":"Main navigation"}">
+    <nav class="discover-nav" aria-label="Primary navigation">
+      <a href="\${routePrefix}/" data-nav="home"><span aria-hidden="true">⌂</span>\${isPortuguese?"Início":"Home"}</a>
+      <a href="\${routePrefix}/explore/" data-nav="explore"><span aria-hidden="true">⌕</span>\${isPortuguese?"Pesquisar":"Explore"}</a>
+      <a href="\${routePrefix}/studio/" data-nav="create"><span aria-hidden="true">＋</span>\${isPortuguese?"Criar":"Create"}</a>
+    </nav>
+    <div class="discover-side-label">\${isPortuguese?"Explorar":"Discover"}</div>
+    <nav class="discover-nav" aria-label="\${isPortuguese?"Atalhos de descoberta":"Discovery shortcuts"}">
+      <a href="\${routePrefix}/explore/?sort=popular"><span aria-hidden="true">🔥</span>\${isPortuguese?"Populares":"Popular"}</a>
+      <a href="\${routePrefix}/explore/?sort=newest"><span aria-hidden="true">◷</span>\${isPortuguese?"Recentes":"Recent"}</a>
+      <a href="\${routePrefix}/explore/?sort=featured"><span aria-hidden="true">↗</span>\${isPortuguese?"Em destaque":"Featured"}</a>
+      <a href="\${routePrefix}/creators/"><span aria-hidden="true">♙</span>\${isPortuguese?"Criadores":"Creators"}</a>
+    </nav>
+    <section class="discover-side-community">
+      <span class="community-symbol">✦</span>
+      <strong>\${isPortuguese?"Junta-te à comunidade!":"Join the community!"}</strong>
+      <p>\${isPortuguese?"Segue criadores, comenta projectos e descobre mais.":"Follow creators, discuss projects and discover more."}</p>
+      <a href="\${routePrefix}/studio/">\${isPortuguese?"Entrar":"Join"} →</a>
+    </section>
+  </aside>
+  <main id="discover-root" data-language="\${language}" data-path="\${htmlEscape(pathname)}">
+\${initialHtml}
+  </main>
+</div>
 <footer class="discover-footer">
   <span>© <span id="discover-year"></span> Nexauren Discover</span>
   <span>Explore. Discover. Create.</span>
-  <a href="${routePrefix}/rights/">${isPortuguese?"Direitos e remoção":"Rights & removal"}</a>
-  <a href="/privacy/">${isPortuguese?"Privacidade":"Privacy"}</a>
+  <a href="\${routePrefix}/rights/">\${isPortuguese?"Direitos e remoção":"Rights & removal"}</a>
+  <a href="/privacy/">\${isPortuguese?"Privacidade":"Privacy"}</a>
 </footer>
 </div>
 <script type="module" src="/discover/discover.js"></script>

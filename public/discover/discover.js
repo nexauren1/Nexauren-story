@@ -178,19 +178,42 @@ function pageHeading(title,description){
 }
 function baseHome(){
   root.innerHTML=
-  '<section class="discover-market-hero"><div class="discover-market-copy"><span class="discover-eyebrow"><i></i>'+t("NEXAUREN DISCOVER","NEXAUREN DISCOVER")+'</span>'+
-  '<h1>'+t('Find your next <span class="discover-gradient-text">discovery.</span>','Encontra a tua próxima <span class="discover-gradient-text">descoberta.</span>')+'</h1>'+
-  '<p>'+t("Explore useful apps, tools, products, creative work and independent creators in one place.","Explora aplicações, ferramentas, produtos, trabalhos criativos e criadores independentes num só lugar.")+'</p>'+
-  '<form class="discover-search" id="home-search"><input name="q" placeholder="'+t("Search apps, products or creators…","Pesquisar aplicações, produtos ou criadores…")+'" aria-label="'+t("Search","Pesquisar")+'"><button class="discover-button" type="submit">'+t("Search","Pesquisar")+'</button></form></div></section>'+
-  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Explore categories","Explorar categorias")+'</h2><p>'+t("Browse by the kind of thing you are looking for.","Explora pelo tipo de conteúdo que procuras.")+'</p></div><a class="discover-text-link" href="'+prefix+'/explore/">'+t("All categories","Todas as categorias")+' →</a></div><div class="discover-category-strip" id="home-categories"><div class="discover-empty">…</div></div></section>'+
-  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Featured discoveries","Descobertas em destaque")+'</h2><p>'+t("Selected projects and useful finds.","Projectos seleccionados e descobertas úteis.")+'</p></div><a class="discover-text-link" href="'+prefix+'/explore/?sort=featured">'+t("See more","Ver mais")+' →</a></div><div id="home-featured"><div class="discover-empty">…</div></div></section>'+
-  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Popular discoveries","Descobertas populares")+'</h2><p>'+t("Projects people are viewing and exploring most.","Projectos que as pessoas mais visitam e exploram.")+'</p></div><a class="discover-text-link" href="'+prefix+'/explore/?sort=popular">'+t("See more","Ver mais")+' →</a></div><div id="home-popular"><div class="discover-empty">…</div></div></section>'+
-  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Recently published","Publicações recentes")+'</h2><p>'+t("The latest additions to Nexauren Discover.","As novidades da Nexauren Discover.")+'</p></div><a class="discover-text-link" href="'+prefix+'/explore/">'+t("Explore all","Explorar tudo")+' →</a></div><div id="home-latest"><div class="discover-empty">…</div></div></section>'+
-  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Creators to follow","Criadores para seguir")+'</h2><p>'+t("Meet people and teams creating interesting work.","Conhece pessoas e equipas que criam trabalhos interessantes.")+'</p></div><a class="discover-text-link" href="'+prefix+'/creators/">'+t("All creators","Todos os criadores")+' →</a></div><div id="home-creators"><div class="discover-empty">…</div></div></section>'+
-  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Technology and apps","Tecnologia e aplicações")+'</h2><p>'+t("Apps, software and online tools.","Aplicações, software e ferramentas online.")+'</p></div><a class="discover-text-link" href="'+prefix+'/categories/technology-apps/">'+t("Explore category","Explorar categoria")+' →</a></div><div id="home-technology"><div class="discover-empty">…</div></div></section>'+
-  '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Games and entertainment","Jogos e entretenimento")+'</h2><p>'+t("Games and interactive experiences.","Jogos e experiências interactivas.")+'</p></div><a class="discover-text-link" href="'+prefix+'/categories/games-entertainment/">'+t("Explore category","Explorar categoria")+' →</a></div><div id="home-games"><div class="discover-empty">…</div></div></section>'+
-  '<section class="discover-market-creator"><div><span class="discover-eyebrow">'+t("FOR CREATORS","PARA CRIADORES")+'</span><h2>'+t("Give your work a place to be discovered.","Dá ao teu trabalho um espaço para ser descoberto.")+'</h2><p>'+t("Create a Nex Creator profile and present your app, product or project to a wider audience.","Cria um perfil Nex Creator e apresenta a tua aplicação, produto ou projecto a mais pessoas.")+'</p></div><a class="discover-button" href="'+prefix+'/studio/">'+t("Become a Nex Creator","Tornar-me Nex Creator")+' →</a></section>';
-  document.querySelector("#home-search")?.addEventListener("submit",event=>{
+  '<div class="discover-home-layout">'+
+    '<div class="discover-home-main">'+
+      '<section class="discover-hero-banner">'+
+        '<div class="discover-hero-copy">'+
+          '<span class="discover-hero-kicker"><i></i>NEXAUREN DISCOVER</span>'+
+          '<h1>'+t('Discover. <span>Create.</span> Share.<br>Everything in one place.','Descobre. <span>Cria.</span> Partilha.<br>Tudo num só lugar.')+'</h1>'+
+          '<p>'+t("Explore remarkable projects, follow your favourite creators and find your next great idea.","Explora projectos incríveis, segue os teus criadores favoritos e encontra a tua próxima grande ideia.")+'</p>'+
+          '<a class="discover-hero-cta" href="'+prefix+'/explore/">'+t("Explore now","Explorar agora")+' <span>→</span></a>'+
+        '</div>'+
+        '<div class="discover-hero-art" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-monogram">N</span><i class="hero-spark one"></i><i class="hero-spark two"></i><i class="hero-spark three"></i></div>'+
+      '</section>'+
+      '<nav class="discover-home-categories" id="home-categories" aria-label="'+t("Discover categories","Categorias de descoberta")+'"><span class="discover-empty">…</span></nav>'+
+      '<section class="discover-market-section">'+
+        '<div class="discover-section-head"><div><h2><span class="discover-section-flame">🔥</span>'+t("Featured projects","Projectos em destaque")+'</h2></div><a class="discover-text-link" href="'+prefix+'/explore/?sort=featured">'+t("See all","Ver todos")+' →</a></div>'+
+        '<div id="home-featured"><div class="discover-empty">…</div></div>'+
+      '</section>'+
+      '<section class="discover-market-section">'+
+        '<div class="discover-section-head"><div><h2><span class="discover-section-flame">◷</span>'+t("Recent discoveries","Descobertas recentes")+'</h2></div><a class="discover-text-link" href="'+prefix+'/explore/?sort=newest">'+t("See all","Ver todos")+' →</a></div>'+
+        '<div id="home-latest"><div class="discover-empty">…</div></div>'+
+      '</section>'+
+      '<section class="discover-market-section">'+
+        '<div class="discover-section-head"><div><h2><span class="discover-section-flame">↗</span>'+t("Trending now","Em alta agora")+'</h2></div><a class="discover-text-link" href="'+prefix+'/explore/?sort=popular">'+t("See all","Ver todos")+' →</a></div>'+
+        '<div id="home-popular"><div class="discover-empty">…</div></div>'+
+      '</section>'+
+      '<div class="discover-home-lower">'+
+        '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Technology & apps","Tecnologia e aplicações")+'</h2></div><a class="discover-text-link" href="'+prefix+'/categories/technology-apps/">'+t("Explore","Explorar")+' →</a></div><div id="home-technology"><div class="discover-empty">…</div></div></section>'+
+        '<section class="discover-market-section"><div class="discover-section-head"><div><h2>'+t("Games & entertainment","Jogos e entretenimento")+'</h2></div><a class="discover-text-link" href="'+prefix+'/categories/games-entertainment/">'+t("Explore","Explorar")+' →</a></div><div id="home-games"><div class="discover-empty">…</div></div></section>'+
+      '</div>'+
+    '</div>'+
+    '<aside class="discover-home-aside">'+
+      '<section class="discover-aside-panel"><div class="discover-aside-panel-head"><h3>👥 '+t("Creators to follow","Criadores para seguir")+'</h3><a href="'+prefix+'/creators/">'+t("See all","Ver todos")+' →</a></div><div id="home-creators"><div class="discover-empty">…</div></div></section>'+
+      '<section class="discover-aside-feature"><small>'+t("CREATOR SPOTLIGHT","DESTAQUE PARA CRIADORES")+'</small><strong>'+t("Make every image stand out.","Dá destaque a cada imagem.")+'</strong><p>'+t("Discover creative tools made to help you do more.","Descobre ferramentas criativas para fazeres mais.")+'</p><a href="/apps/image-tools/">'+t("Explore Image Tools","Explorar Image Tools")+' →</a></section>'+
+      '<section class="discover-aside-community"><span class="community-star">⭐</span><h3>'+t("Share your talent!","Partilha o teu talento!")+'</h3><p>'+t("Create, inspire and grow with the Nexauren community.","Cria, inspira e cresce com a comunidade Nexauren.")+'</p><a class="discover-button" href="'+prefix+'/studio/">'+t("Create now","Criar agora")+' →</a></section>'+
+    '</aside>'+
+  '</div>';
+  document.querySelector("#discover-global-search")?.addEventListener("submit",event=>{
     event.preventDefault();
     const q=new FormData(event.currentTarget).get("q")||"";
     location.href=prefix+"/explore/?q="+encodeURIComponent(q);
@@ -999,7 +1022,7 @@ function route(){
   baseHome();
 }
 const savedTheme=localStorage.getItem("nexauren-discover-theme");
-const initialTheme=savedTheme|| (window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+const initialTheme=savedTheme||"dark";
 document.documentElement.dataset.theme=initialTheme;
 const themeButton=document.querySelector("#discover-theme");
 if(themeButton){
@@ -1016,6 +1039,19 @@ document.querySelector("#discover-language")?.addEventListener("click",()=>{
   const next=isPT?location.pathname.replace(/^\/pt/,""):"/pt"+location.pathname;
   location.href=next+location.search;
 });
+
+document.querySelector("#discover-global-search")?.addEventListener("submit",event=>{
+  event.preventDefault();
+  const q=new FormData(event.currentTarget).get("q")||"";
+  location.href=prefix+"/explore/?q="+encodeURIComponent(q);
+});
+document.addEventListener("keydown",event=>{
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){
+    event.preventDefault();
+    document.querySelector("#discover-global-search input")?.focus();
+  }
+});
+
 document.querySelector("#discover-year").textContent=String(new Date().getFullYear());
 window.addEventListener("offline",()=>showNetworkMessage(true));
 window.addEventListener("online",()=>showNetworkMessage(false));
