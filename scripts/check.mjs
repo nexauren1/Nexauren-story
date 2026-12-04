@@ -168,4 +168,10 @@ for(const token of ["--brand-gradient:linear-gradient(108deg,#087FAE","#060A1C",
 
 if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
 
+const discoverHeroArtwork=await readFile("public/discover/hero-creator.webp");
+if(discoverHeroArtwork.byteLength<1000||!discoverStyleSource.includes('url("/discover/hero-creator.webp")'))throw new Error("Discover hero creator artwork is missing or not used by the banner.");
+if(!discoverClientSource.includes("File meets the technical requirements")||!discoverClientSource.includes("Content is reviewed separately after submission"))throw new Error("Discover image advisor must explain technical checks and separate content moderation.");
+if(!discoverMediaApi.includes("date('now','-29 days')")||discoverMediaApi.includes("date('now','-13 days')"))throw new Error("Discover creator analytics chart must query the full 30-day range.");
+
+
 console.log("Source check passed: 83 tools, 11 legacy tool categories, Discover D1 binding, 8 bilingual categories, 12 guided forms and no Astro/React/Tailwind website dependencies.");
