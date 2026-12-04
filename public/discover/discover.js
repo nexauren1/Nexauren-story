@@ -356,7 +356,26 @@ async function discoveryPage(slug){
     const primary=d.primary_url
       ?'<a class="discover-store-primary" href="'+esc(d.primary_url)+'" target="_blank" rel="noopener noreferrer">'+esc(actionLabel)+' <span>↗</span></a>'
       :"";
-    const otherLinks=(d.links||[]).map(link=>'<a class="discover-button discover-button-secondary" href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.label)+' ↗</a>').join("");
+    const linkSymbols={website:"↗",demo:"▶",download:"↓",video:"▶",store:"▣",source:"⌘",social:"◎",portfolio:"✦"};
+    const otherLinks=(d.links||[]).map(link=>{
+      let host="";
+      try{host=new URL(link.url).hostname.replace(/^www\\./,"");}catch{}
+      const kind=String(link.link_type||"link").toLowerCase();
+      const symbol=linkSymbols[kind]||"↗";
+      const thumbnail=d.cover_url
+        ?'<img loading="lazy" decoding="async" src="'+esc(optimizedImage(d.cover_url,256))+'" alt="">'
+        :'<span aria-hidden="true">'+symbol+'</span>';
+      return '<a class="discover-link-preview" href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(link.label)+' — '+esc(host)+'">'+
+        '<span class="discover-link-thumb">'+thumbnail+'</span>'+
+        '<span class="discover-link-copy"><small>'+esc(kind.replaceAll("_"," "))+'</small><strong>'+esc(link.label)+'</strong><span>'+esc(host)+'</span></span>'+
+        '<span class="discover-link-arrow" aria-hidden="true">↗</span></a>';
+    }).join("");
+    const sharePreview='<section class="discover-share-preview" aria-label="'+t("Share preview","Pré-visualização da partilha")+'">'+
+      '<div class="discover-share-art"><img loading="lazy" decoding="async" src="'+esc(optimizedImage(d.cover_url||"/discover-social.svg",640))+'" alt="'+esc(d.title)+'"></div>'+
+      '<div class="discover-share-copy"><span class="discover-share-kicker">NEXAUREN DISCOVER</span>'+
+      '<strong>'+esc(d.seo?.title||d.title)+'</strong><p>'+esc(d.seo?.description||d.tagline||d.short_description||"")+'</p>'+
+      '<div class="discover-share-footer"><span>nexaurenstory.com</span><button class="discover-button discover-button-small" id="share-discovery" type="button">'+t("Share link","Partilhar link")+' ↗</button></div>'+
+      '<div id="share-message" aria-live="polite"></div></div></section>';
     const detailsHtml=detailItems
       ?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Information and features","Informações e características")+'</h2></div></div><dl class="discover-store-details">'+detailItems+'</dl></section>'
       :"";
@@ -393,6 +412,7 @@ async function discoveryPage(slug){
       '<div class="discover-store-creator-line"><a href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/"><img class="discover-store-creator-avatar" src="'+esc(optimizedImage(d.creator_avatar||"",128))+'" alt=""><span><small>'+t("Created by","Criado por")+'</small><strong>'+esc(d.creator_name)+'</strong></span></a><a class="discover-text-link" href="'+prefix+'/creators/'+encodeURIComponent(d.creator_handle)+'/">'+t("More work","Mais trabalhos")+' →</a></div>'+
       '<div class="discover-store-meta">'+(priceLabel?'<span>'+esc(priceLabel)+'</span>':"")+(d.language_code?'<span>'+esc(d.language_code.toUpperCase())+'</span>':"")+'</div></div></header>'+
       '<div class="discover-store-actions">'+primary+otherLinks+'</div>'+
+      sharePreview+
       (galleryHtml?'<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("Screenshots and gallery","Capturas de ecrã e galeria")+'</h2><p>'+t("Images from this creation","Imagens desta criação")+'</p></div></div><div class="discover-store-gallery">'+galleryHtml+'</div></section>':"")+
       '<section class="discover-store-section"><div class="discover-section-head"><div><h2>'+t("About this creation","Acerca desta criação")+'</h2></div></div><p class="discover-store-short-description">'+esc(d.short_description)+'</p><div class="discover-store-description">'+description+'</div></section>'+
       detailsHtml+
@@ -416,7 +436,7 @@ async function discoveryPage(slug){
         if(confirmation)confirmation.innerHTML=messageHtml(t("Your comment has been published.","O teu comentário foi publicado."),"success");
       }catch(error){message.innerHTML=messageHtml(friendlyError(error));button.disabled=false;}
     });
-    document.querySelectorAll(".discover-store-actions a[target='_blank']").forEach(link=>{
+    document.querySelectorAll(".discover-store-actions a[target='_blank'],.discover-link-preview[target='_blank']").forEach(link=>{
       link.addEventListener("click",()=>fetch(API+"/public/discoveries/"+encodeURIComponent(slug)+"/click",{
         method:"POST",keepalive:true,credentials:"same-origin"
       }).catch(()=>{}),{once:true});
@@ -454,6 +474,31 @@ async function discoveryPage(slug){
         if(submit)submit.disabled=false;
         message.innerHTML=messageHtml(friendlyError(error));
       }
+    });
+    const shareButton=document.querySelector("#share-discovery");
+    shareButton?.addEventListener("click",async()=>{
+      const shareUrl=new URL(location.pathname,location.origin).toString();
+      const shareData={title:d.seo?.title||d.title,text:d.tagline||d.short_description||"",url:shareUrl};
+      const message=document.querySelector("#share-message");
+      shareButton.disabled=true;
+      try{
+        if(navigator.share){
+          await navigator.share(shareData);
+          if(message)message.innerHTML=messageHtml(t("Share sheet opened.","Menu de partilha aberto."),"success");
+        }else if(navigator.clipboard?.writeText){
+          await navigator.clipboard.writeText(shareUrl);
+          if(message)message.innerHTML=messageHtml(t("Link copied. Share it anywhere.","Link copiado. Partilha-o onde quiseres."),"success");
+        }else{
+          const field=document.createElement("textarea");
+          field.value=shareUrl;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";
+          document.body.appendChild(field);field.select();
+          const copied=document.execCommand("copy");field.remove();
+          if(!copied)throw new Error("clipboard_unavailable");
+          if(message)message.innerHTML=messageHtml(t("Link copied. Share it anywhere.","Link copiado. Partilha-o onde quiseres."),"success");
+        }
+      }catch(error){
+        if(error?.name!=="AbortError"&&message)message.innerHTML=messageHtml(t("Could not share automatically. Copy the page address from your browser.","Não foi possível partilhar automaticamente. Copia o endereço da página no navegador."));
+      }finally{shareButton.disabled=false;}
     });
     const reportButton=document.querySelector("#report-discovery");
     const reportForm=document.querySelector("#discovery-report-form");
