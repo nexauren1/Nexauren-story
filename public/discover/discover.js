@@ -359,7 +359,7 @@ async function discoveryPage(slug){
     const linkSymbols={website:"↗",demo:"▶",download:"↓",video:"▶",store:"▣",source:"⌘",social:"◎",portfolio:"✦"};
     const otherLinks=(d.links||[]).map(link=>{
       let host="";
-      try{host=new URL(link.url).hostname.replace(/^www\\./,"");}catch{}
+      try{host=new URL(link.url).hostname.replace(/^www\./,"");}catch{}
       const kind=String(link.link_type||"link").toLowerCase();
       const symbol=linkSymbols[kind]||"↗";
       const thumbnail=d.cover_url
