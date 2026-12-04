@@ -60,51 +60,53 @@ ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ""}
 <body>
 <div class="discover-shell">
 <header class="discover-header">
-  <a class="discover-brand" href="\${routePrefix}/" aria-label="Nexauren Discover home">
+  <a class="discover-brand" href="${routePrefix}/" aria-label="Nexauren Discover home">
     <span class="discover-brand-mark">N</span>
     <span><strong>NEXAUREN</strong><small>DISCOVER</small></span>
   </a>
   <form class="discover-top-search" id="discover-global-search" role="search">
     <span aria-hidden="true">⌕</span>
-    <input name="q" type="search" placeholder="\${isPortuguese?"Pesquisar projectos, criadores, categorias…":"Search projects, creators, categories…"}" aria-label="\${isPortuguese?"Pesquisar no Discover":"Search Discover"}">
+    <input name="q" type="search" placeholder="${isPortuguese?"Pesquisar projectos, criadores, categorias…":"Search projects, creators, categories…"}" aria-label="${isPortuguese?"Pesquisar no Discover":"Search Discover"}">
     <kbd>Ctrl + K</kbd>
   </form>
   <div class="discover-header-actions">
     <button class="discover-language" id="discover-theme" type="button" aria-label="Toggle colour theme" title="Toggle theme">☼</button>
-    <button class="discover-language" id="discover-language" type="button" aria-label="Change language">\${isPortuguese?"PT":"EN"}</button>
-    <a class="discover-header-create" href="\${routePrefix}/studio/">＋ \${isPortuguese?"Criar":"Create"}</a>
+    <select class="discover-language-select" id="discover-language" aria-label="Choose language" title="Choose language">
+      <option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="sw">Kiswahili</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="ja">日本語</option>
+    </select>
+    <a class="discover-header-create" href="${routePrefix}/studio/">＋ <span>${isPortuguese?"Criar":"Create"}</span></a>
   </div>
 </header>
 <div class="discover-app-frame">
-  <aside class="discover-side-rail" aria-label="\${isPortuguese?"Navegação principal":"Main navigation"}">
+  <aside class="discover-side-rail" aria-label="${isPortuguese?"Navegação principal":"Main navigation"}">
     <nav class="discover-nav" aria-label="Primary navigation">
-      <a href="\${routePrefix}/" data-nav="home"><span aria-hidden="true">⌂</span>\${isPortuguese?"Início":"Home"}</a>
-      <a href="\${routePrefix}/explore/" data-nav="explore"><span aria-hidden="true">⌕</span>\${isPortuguese?"Pesquisar":"Explore"}</a>
-      <a href="\${routePrefix}/studio/" data-nav="create"><span aria-hidden="true">＋</span>\${isPortuguese?"Criar":"Create"}</a>
+      <a href="${routePrefix}/" data-nav="home"><span aria-hidden="true">⌂</span><span class="discover-nav-label" data-discover-label="home">${isPortuguese?"Início":"Home"}</span></a>
+      <a href="${routePrefix}/explore/" data-nav="explore"><span aria-hidden="true">⌕</span><span class="discover-nav-label" data-discover-label="explore">${isPortuguese?"Pesquisar":"Explore"}</span></a>
+      <a href="${routePrefix}/studio/" data-nav="create"><span aria-hidden="true">＋</span><span class="discover-nav-label" data-discover-label="create">${isPortuguese?"Criar":"Create"}</span></a>
     </nav>
-    <div class="discover-side-label">\${isPortuguese?"Explorar":"Discover"}</div>
-    <nav class="discover-nav" aria-label="\${isPortuguese?"Atalhos de descoberta":"Discovery shortcuts"}">
-      <a href="\${routePrefix}/explore/?sort=popular"><span aria-hidden="true">🔥</span>\${isPortuguese?"Populares":"Popular"}</a>
-      <a href="\${routePrefix}/explore/?sort=newest"><span aria-hidden="true">◷</span>\${isPortuguese?"Recentes":"Recent"}</a>
-      <a href="\${routePrefix}/explore/?sort=featured"><span aria-hidden="true">↗</span>\${isPortuguese?"Em destaque":"Featured"}</a>
-      <a href="\${routePrefix}/creators/"><span aria-hidden="true">♙</span>\${isPortuguese?"Criadores":"Creators"}</a>
+    <div class="discover-side-label" data-discover-label="discover">${isPortuguese?"Explorar":"Discover"}</div>
+    <nav class="discover-nav" aria-label="${isPortuguese?"Atalhos de descoberta":"Discovery shortcuts"}">
+      <a href="${routePrefix}/explore/?sort=popular"><span aria-hidden="true">🔥</span><span class="discover-nav-label" data-discover-label="popular">${isPortuguese?"Populares":"Popular"}</span></a>
+      <a href="${routePrefix}/explore/?sort=newest"><span aria-hidden="true">◷</span><span class="discover-nav-label" data-discover-label="recent">${isPortuguese?"Recentes":"Recent"}</span></a>
+      <a href="${routePrefix}/explore/?sort=featured"><span aria-hidden="true">↗</span><span class="discover-nav-label" data-discover-label="featured">${isPortuguese?"Em destaque":"Featured"}</span></a>
+      <a href="${routePrefix}/creators/"><span aria-hidden="true">♙</span><span class="discover-nav-label" data-discover-label="creators">${isPortuguese?"Criadores":"Creators"}</span></a>
     </nav>
     <section class="discover-side-community">
       <span class="community-symbol">✦</span>
-      <strong>\${isPortuguese?"Junta-te à comunidade!":"Join the community!"}</strong>
-      <p>\${isPortuguese?"Segue criadores, comenta projectos e descobre mais.":"Follow creators, discuss projects and discover more."}</p>
-      <a href="\${routePrefix}/studio/">\${isPortuguese?"Entrar":"Join"} →</a>
+      <strong data-discover-label="community">${isPortuguese?"Junta-te à comunidade!":"Join the community!"}</strong>
+      <p data-discover-label="communityCopy">${isPortuguese?"Segue criadores, comenta projectos e descobre mais.":"Follow creators, discuss projects and discover more."}</p>
+      <a href="${routePrefix}/studio/"><span data-discover-label="join">${isPortuguese?"Entrar":"Join"}</span> →</a>
     </section>
   </aside>
-  <main id="discover-root" data-language="\${language}" data-path="\${htmlEscape(pathname)}">
-\${initialHtml}
+  <main id="discover-root" data-language="${language}" data-path="${htmlEscape(pathname)}">
+${initialHtml}
   </main>
 </div>
 <footer class="discover-footer">
   <span>© <span id="discover-year"></span> Nexauren Discover</span>
   <span>Explore. Discover. Create.</span>
-  <a href="\${routePrefix}/rights/">\${isPortuguese?"Direitos e remoção":"Rights & removal"}</a>
-  <a href="/privacy/">\${isPortuguese?"Privacidade":"Privacy"}</a>
+  <a href="${routePrefix}/rights/"><span data-discover-label="rights">${isPortuguese?"Direitos e remoção":"Rights & removal"}</span></a>
+  <a href="/privacy/"><span data-discover-label="privacy">${isPortuguese?"Privacidade":"Privacy"}</span></a>
 </footer>
 </div>
 <script type="module" src="/discover/discover.js"></script>

@@ -156,4 +156,14 @@ for(const tool of active.tools){
  if(authored.has(tool.id)){if(en!==null||pt!==null)throw new Error("Authored specialist tool should use its custom HTML page: "+tool.id);}
  else if(!en||!pt)throw new Error("Worker did not render generic tool in both languages: "+tool.id);
 }
+const discoverPremiumShell=await readFile("worker/discover/pages.js","utf8");
+const discoverClientSource=await readFile("public/discover/discover.js","utf8");
+const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
+const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
+const discoverLanguageOptions=["en","pt","es","fr","de","sw","ar","hi","zh","ja"];
+if(!discoverLanguageOptions.every(code=>discoverPremiumShell.includes('value="'+code+'"')))throw new Error("Discover must offer ten selectable languages.");
+for(const feature of ["discover-language-select","data-discover-label","Search projects, creators, categories"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover language selector or translated shell is missing "+feature);
+for(const feature of ["/me/analytics","/public/discoveries/","discovery_favorites","favorites_count","recent_views","recent_clicks"])if(!discoverUploadServer.includes(feature)&&!discoverMediaApi.includes(feature))throw new Error("Discover creator analytics or favourites are missing "+feature);
+for(const feature of ["data-discovery-favorite","inspectCreatorImage","image-compressor","image-cropper","image-convert","image-info","creatorAnalyticsHtml","discover-analytics-chart","discover-creator-tools"])if(!discoverClientSource.includes(feature))throw new Error("Discover creator functionality is missing "+feature);
+
 console.log("Source check passed: 83 tools, 11 legacy tool categories, Discover D1 binding, 8 bilingual categories, 12 guided forms and no Astro/React/Tailwind website dependencies.");

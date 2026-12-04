@@ -195,6 +195,7 @@ function publicDiscoverySelect() {
     COALESCE((SELECT SUM(page_views) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_views,
     COALESCE((SELECT SUM(outbound_clicks) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_clicks,
     COALESCE((SELECT SUM(favorites_added) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_favorites,
+    (SELECT COUNT(*) FROM discovery_favorites fav WHERE fav.discovery_id=d.id) AS favorites_count,
     (SELECT COUNT(*) FROM discovery_comments co WHERE co.discovery_id=d.id AND co.status='published') AS comments_count,
     COALESCE((SELECT GROUP_CONCAT(t.name_en || ' ' || t.name_pt,' ')
       FROM discovery_tags dt JOIN discover_tags t ON t.id=dt.tag_id WHERE dt.discovery_id=d.id),'') AS search_tags,
@@ -205,7 +206,7 @@ function publicDiscoverySelect() {
     WHERE d.status='published' AND d.visibility='public' AND cp.visibility='public'`;
 }
 
-async function listPublicDiscoveries(db,url) {
+async function listPublicDiscoveries(db,url,user=null) {
   const query=(url.searchParams.get("q")||"").trim().slice(0,100);
   const category=(url.searchParams.get("category")||"").trim().slice(0,80);
   const creatorHandle=(url.searchParams.get("creator")||"").trim().toLowerCase().slice(0,32);
@@ -244,6 +245,12 @@ async function listPublicDiscoveries(db,url) {
   const items=matched.slice(start,start+limit).map(({_score,...row})=>({
     ...row,popularity_score:Number(row.recent_views||0)+6*Number(row.recent_clicks||0)+3*Number(row.recent_favorites||0)+4*Number(row.comments_count||0)
   }));
+  if(user&&items.length){
+    const favoriteRows=resultRows(await db.prepare("SELECT discovery_id FROM discovery_favorites WHERE user_id=? AND discovery_id IN ("+items.map(()=>"?").join(",")+")")
+      .bind(user.id,...items.map(item=>item.id)).all());
+    const favoriteIds=new Set(favoriteRows.map(row=>row.discovery_id));
+    for(const item of items)item.is_favorited=favoriteIds.has(item.id);
+  }
   return {items,page,limit,total,hasMore:query?total>page*limit:rows.length===limit};
 }
 
@@ -1188,7 +1195,29 @@ async function handlePublicRoutes(request,env,url,db,path) {
   }
   const communityResponse=await handleCommunityRoutes(request,env,url,db,path);
   if(communityResponse)return communityResponse;
-  if(request.method==="GET"&&path==="/public/discoveries")return response(await listPublicDiscoveries(db,url));
+  if(request.method==="GET"&&path==="/public/discoveries"){
+    const user=await optionalDiscoverUser(request,env,db);
+    return response(await listPublicDiscoveries(db,url,user));
+  }
+  const favoriteMatch=path.match(/^\/public\/discoveries\/([a-z0-9-]+)\/favorite$/);
+  if(favoriteMatch&&(request.method==="POST"||request.method==="DELETE")){
+    const user=await requireDiscoverUser(request,env);
+    const discovery=await db.prepare("SELECT id FROM discoveries WHERE slug=? AND status='published' AND visibility='public' LIMIT 1").bind(favoriteMatch[1]).first();
+    if(!discovery)return response({error:"discovery_not_found"},404);
+    if(request.method==="POST"){
+      const existing=await db.prepare("SELECT 1 FROM discovery_favorites WHERE user_id=? AND discovery_id=? LIMIT 1").bind(user.id,discovery.id).first();
+      if(!existing){
+        await db.prepare("INSERT OR IGNORE INTO discovery_favorites(user_id,discovery_id) VALUES (?,?)").bind(user.id,discovery.id).run();
+        await recordDiscoveryMetric(db,discovery.id,"favorites_added");
+      }
+    }else{
+      await db.prepare("DELETE FROM discovery_favorites WHERE user_id=? AND discovery_id=?").bind(user.id,discovery.id).run();
+    }
+    const favorite=Boolean(await db.prepare("SELECT 1 FROM discovery_favorites WHERE user_id=? AND discovery_id=? LIMIT 1").bind(user.id,discovery.id).first());
+    const count=await db.prepare("SELECT COUNT(*) AS total FROM discovery_favorites WHERE discovery_id=?").bind(discovery.id).first();
+    return response({favorited:favorite,favorites_count:Number(count?.total||0)});
+  }
+
   const discoveryMatch=path.match(/^\/public\/discoveries\/([a-z0-9-]+)$/);
   if(request.method==="GET"&&discoveryMatch) {
     const row=await db.prepare("SELECT id FROM discoveries WHERE slug=? AND status='published' AND visibility='public' LIMIT 1").bind(discoveryMatch[1]).first();
@@ -1250,10 +1279,49 @@ async function handleCreatorRoutes(request,env,url,db,path) {
   if (request.method === "PATCH" && path === "/me/creator-profile") {
     return response({creator_profile:await updateCreatorProfile(db,user,await readJson(request))});
   }
+  if(request.method==="GET"&&path==="/me/analytics"){
+    const creator=await ensureCreator(db,user.id);
+    const [summary,daily,top,favorites,comments]=await Promise.all([
+      db.prepare(`SELECT COUNT(DISTINCT d.id) AS total_discoveries,
+        COUNT(DISTINCT CASE WHEN d.status='published' THEN d.id END) AS published_discoveries,
+        COALESCE(SUM(dm.page_views),0) AS views,
+        COALESCE(SUM(dm.outbound_clicks),0) AS clicks,
+        COALESCE(SUM(dm.favorites_added),0) AS recent_favorites
+        FROM discoveries d LEFT JOIN discovery_daily_metrics dm
+          ON dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')
+        WHERE d.creator_id=? AND d.status<>'removed'`).bind(creator.id).first(),
+      db.prepare(`SELECT dm.metric_date,COALESCE(SUM(dm.page_views),0) AS views,
+        COALESCE(SUM(dm.outbound_clicks),0) AS clicks,COALESCE(SUM(dm.favorites_added),0) AS favorites
+        FROM discovery_daily_metrics dm JOIN discoveries d ON d.id=dm.discovery_id
+        WHERE d.creator_id=? AND d.status='published' AND dm.metric_date>=date('now','-13 days')
+        GROUP BY dm.metric_date ORDER BY dm.metric_date`).bind(creator.id).all(),
+      db.prepare(`SELECT d.id,d.slug,d.title,COALESCE(SUM(dm.page_views),0) AS views,
+        COALESCE(SUM(dm.outbound_clicks),0) AS clicks,
+        (SELECT COUNT(*) FROM discovery_favorites f WHERE f.discovery_id=d.id) AS favorites_count
+        FROM discoveries d LEFT JOIN discovery_daily_metrics dm
+          ON dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')
+        WHERE d.creator_id=? AND d.status='published'
+        GROUP BY d.id,d.slug,d.title ORDER BY views DESC,clicks DESC,d.published_at DESC LIMIT 5`).bind(creator.id).all(),
+      db.prepare("SELECT COUNT(*) AS total FROM discovery_favorites f JOIN discoveries d ON d.id=f.discovery_id WHERE d.creator_id=? AND d.status='published'").bind(creator.id).first(),
+      db.prepare("SELECT COUNT(*) AS total FROM discovery_comments c JOIN discoveries d ON d.id=c.discovery_id WHERE d.creator_id=? AND d.status='published' AND c.status='published'").bind(creator.id).first()
+    ]);
+    return response({
+      summary:{
+        ...(summary||{}),
+        favorites:Number(favorites?.total||0),
+        comments:Number(comments?.total||0)
+      },
+      daily:resultRows(daily),
+      top_discoveries:resultRows(top)
+    });
+  }
   if (request.method === "GET" && path === "/me/discoveries") {
     const creator = await ensureCreator(db,user.id);
     const result = await db.prepare(`SELECT d.id,d.slug,d.item_type,d.title,d.tagline,d.short_description,d.status,
       d.submitted_at,d.published_at,d.created_at,d.updated_at,
+      COALESCE((SELECT SUM(dm.page_views) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_views,
+      COALESCE((SELECT SUM(dm.outbound_clicks) FROM discovery_daily_metrics dm WHERE dm.discovery_id=d.id AND dm.metric_date>=date('now','-29 days')),0) AS recent_clicks,
+      (SELECT COUNT(*) FROM discovery_favorites f WHERE f.discovery_id=d.id) AS favorites_count,
       (SELECT e.status FROM discovery_edit_submissions e WHERE e.discovery_id=d.id
         AND e.status IN ('draft','pending_review','changes_requested') ORDER BY e.created_at DESC LIMIT 1) AS pending_edit_status
       FROM discoveries d WHERE d.creator_id=? AND d.status<>'removed' ORDER BY d.updated_at DESC LIMIT 100`)
