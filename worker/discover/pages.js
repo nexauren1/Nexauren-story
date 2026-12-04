@@ -17,6 +17,10 @@ export function renderDiscoverPage(pathname="/discover/",meta={}) {
   const jsonLd = meta.jsonLd
     ? JSON.stringify(meta.jsonLd).replace(/</g,"\\u003c")
     : "";
+  const socialImage = meta.image || "https://nexaurenstory.com/discover-social.svg";
+  const socialImageAlt = meta.imageAlt || (isPortuguese
+    ? title + " — pré-visualização no Nexauren Discover"
+    : title + " — preview on Nexauren Discover");
   const initialHtml = meta.initialHtml || `<section class="discover-loading">
     <span class="discover-spinner"></span>
     <p>${isPortuguese?"A preparar o espaço de descoberta…":"Preparing the discovery space…"}</p>
@@ -31,10 +35,19 @@ export function renderDiscoverPage(pathname="/discover/",meta={}) {
 <meta name="description" content="${htmlEscape(description)}">
 <meta property="og:title" content="${htmlEscape(title)}">
 <meta property="og:description" content="${htmlEscape(description)}">
+<meta property="og:site_name" content="Nexauren Discover">
+<meta property="og:locale" content="${isPortuguese ? "pt_PT" : "en_US"}">
 <meta property="og:type" content="${meta.ogType || "website"}">
 <meta property="og:url" content="${htmlEscape(canonical)}">
-${meta.image ? `<meta property="og:image" content="${htmlEscape(meta.image)}"><meta name="twitter:image" content="${htmlEscape(meta.image)}">` : ""}
+<meta property="og:image" content="${htmlEscape(socialImage)}">
+<meta property="og:image:secure_url" content="${htmlEscape(socialImage)}">
+<meta property="og:image:alt" content="${htmlEscape(socialImageAlt)}">
+${meta.image ? "" : `<meta property="og:image:type" content="image/svg+xml"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${htmlEscape(title)}">
+<meta name="twitter:description" content="${htmlEscape(description)}">
+<meta name="twitter:image" content="${htmlEscape(socialImage)}">
+<meta name="twitter:image:alt" content="${htmlEscape(socialImageAlt)}">
 <link rel="canonical" href="${htmlEscape(canonical)}">
 <link rel="alternate" hreflang="en" href="${htmlEscape(meta.alternateEn || canonical)}">
 <link rel="alternate" hreflang="pt" href="${htmlEscape(meta.alternatePt || canonical)}">
@@ -47,7 +60,7 @@ ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ""}
 <body>
 <div class="discover-shell">
 <header class="discover-header">
-  <a class="discover-brand" href="/discover/" aria-label="Nexauren Discover home">
+  <a class="discover-brand" href="${routePrefix}/" aria-label="Nexauren Discover home">
     <span class="discover-brand-mark">N</span>
     <span><strong>NEXAUREN</strong><small>DISCOVER</small></span>
   </a>
@@ -68,7 +81,7 @@ ${initialHtml}
 <footer class="discover-footer">
   <span>© <span id="discover-year"></span> Nexauren Discover</span>
   <span>Explore. Discover. Create.</span>
-  <a href="/discover/rights/">${isPortuguese?"Direitos e remoção":"Rights & removal"}</a>
+  <a href="${routePrefix}/rights/">${isPortuguese?"Direitos e remoção":"Rights & removal"}</a>
   <a href="/privacy/">${isPortuguese?"Privacidade":"Privacy"}</a>
 </footer>
 </div>
