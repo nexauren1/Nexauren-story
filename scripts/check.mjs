@@ -160,6 +160,9 @@ for(const feature of ["discover-hero-banner","discover-home-layout","discover-ho
 for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
 if(!discoverClientSource.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
 if(discoverShellSource.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
+const sharedBrandCss=await readFile("public/site-enhancements.css","utf8");
+for(const token of ["--brand-gradient:linear-gradient(108deg,#087FAE","#060A1C","NEXAUREN — unified cosmic brand system"])if(!sharedBrandCss.includes(token))throw new Error("Shared Nexauren cosmic brand system is missing "+token);
+
 if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
 
 console.log("Source check passed: 83 tools, 11 legacy tool categories, Discover D1 binding, 8 bilingual categories, 12 guided forms and no Astro/React/Tailwind website dependencies.");
