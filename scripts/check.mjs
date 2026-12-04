@@ -159,7 +159,7 @@ for(const feature of ["discover-top-search","discover-app-frame","discover-side-
 for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverClientSource.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
 for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
 if(!discoverClientSource.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
-if(discoverShellSource.includes("\${"))throw new Error("Discover shell contains unrendered template expressions.");
+if(discoverShellSource.includes("\\${"))throw new Error("Discover shell contains unrendered template expressions.");
 if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
 
 console.log("Source check passed: 83 tools, 11 legacy tool categories, Discover D1 binding, 8 bilingual categories, 12 guided forms and no Astro/React/Tailwind website dependencies.");

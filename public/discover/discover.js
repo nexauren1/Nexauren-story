@@ -147,6 +147,84 @@ const DISCOVER_UI = {
     "Creator profile":"クリエイタープロフィール","No published discoveries yet":"公開済みの作品はまだありません"
   }
 };
+
+const DISCOVER_UI_EXTRA={
+  es:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"Descubre. <span>Crea.</span> Comparte.<br>Todo en un solo lugar.",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"Explora proyectos increíbles, sigue a tus creadores favoritos y encuentra tu próxima gran idea.",
+    "Explore now":"Explorar ahora","Featured projects":"Proyectos destacados","Recent discoveries":"Descubrimientos recientes","Trending now":"Tendencias ahora","See all":"Ver todo","All":"Todo",
+    "Image assistant":"Asistente de imagen","Compress this image":"Comprimir esta imagen","The selected file is above the upload limit. Reduce its size before trying again.":"El archivo supera el límite. Reduce su tamaño antes de volver a intentarlo.",
+    "Convert the image format":"Convertir el formato de imagen","Use a supported JPG, PNG, WebP or AVIF format.":"Usa un formato JPG, PNG, WebP o AVIF compatible.",
+    "Crop this cover to a landscape shape":"Recortar la portada en formato horizontal","Choose a higher-resolution original":"Elegir una imagen original de mayor resolución","Open tool":"Abrir herramienta",
+    "Image looks ready to upload":"La imagen está lista para subir","Views over time":"Visualizaciones a lo largo del tiempo","Daily views":"Visualizaciones diarias","Live metrics":"Métricas actualizadas"
+  },
+  fr:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"Découvrir. <span>Créer.</span> Partager.<br>Tout au même endroit.",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"Explorez des projets remarquables, suivez vos créateurs préférés et trouvez votre prochaine idée.",
+    "Explore now":"Explorer","Featured projects":"Projets à la une","Recent discoveries":"Découvertes récentes","Trending now":"Tendances","See all":"Tout voir","All":"Tout",
+    "Image assistant":"Assistant image","Compress this image":"Compresser cette image","The selected file is above the upload limit. Reduce its size before trying again.":"Le fichier dépasse la limite. Réduisez sa taille avant de réessayer.",
+    "Convert the image format":"Convertir le format de l’image","Use a supported JPG, PNG, WebP or AVIF format.":"Utilisez un format JPG, PNG, WebP ou AVIF compatible.",
+    "Crop this cover to a landscape shape":"Recadrer cette couverture au format paysage","Choose a higher-resolution original":"Choisir une image originale de meilleure résolution","Open tool":"Ouvrir l’outil",
+    "Image looks ready to upload":"L’image semble prête à être envoyée","Views over time":"Vues au fil du temps","Daily views":"Vues quotidiennes","Live metrics":"Mesures actualisées"
+  },
+  de:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"Entdecken. <span>Erstellen.</span> Teilen.<br>Alles an einem Ort.",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"Entdecke besondere Projekte, folge deinen Lieblings-Creators und finde deine nächste gute Idee.",
+    "Explore now":"Jetzt entdecken","Featured projects":"Ausgewählte Projekte","Recent discoveries":"Neueste Entdeckungen","Trending now":"Im Trend","See all":"Alle ansehen","All":"Alle",
+    "Image assistant":"Bild-Assistent","Compress this image":"Dieses Bild komprimieren","The selected file is above the upload limit. Reduce its size before trying again.":"Die Datei überschreitet das Upload-Limit. Verkleinere sie und versuche es erneut.",
+    "Convert the image format":"Bildformat umwandeln","Use a supported JPG, PNG, WebP or AVIF format.":"Verwende ein unterstütztes JPG-, PNG-, WebP- oder AVIF-Format.",
+    "Crop this cover to a landscape shape":"Titelbild ins Querformat zuschneiden","Choose a higher-resolution original":"Ein Original mit höherer Auflösung wählen","Open tool":"Tool öffnen",
+    "Image looks ready to upload":"Das Bild ist bereit zum Hochladen","Views over time":"Aufrufe im Zeitverlauf","Daily views":"Tägliche Aufrufe","Live metrics":"Aktuelle Kennzahlen"
+  },
+  sw:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"Gundua. <span>Unda.</span> Shiriki.<br>Kila kitu sehemu moja.",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"Gundua miradi mizuri, wafuate wabunifu unaowapenda na upate wazo lako linalofuata.",
+    "Explore now":"Gundua sasa","Featured projects":"Miradi iliyoangaziwa","Recent discoveries":"Vilivyogunduliwa hivi karibuni","Trending now":"Vinavyopewa kipaumbele","See all":"Ona vyote","All":"Vyote",
+    "Image assistant":"Msaidizi wa picha","Compress this image":"Punguza ukubwa wa picha","The selected file is above the upload limit. Reduce its size before trying again.":"Faili limezidi kikomo cha kupakia. Punguza ukubwa wake kisha ujaribu tena.",
+    "Convert the image format":"Badilisha umbizo la picha","Use a supported JPG, PNG, WebP or AVIF format.":"Tumia umbizo linalokubaliwa la JPG, PNG, WebP au AVIF.",
+    "Crop this cover to a landscape shape":"Punguza picha ya jalada iwe ya mlalo","Choose a higher-resolution original":"Chagua picha asili yenye ubora wa juu","Open tool":"Fungua zana",
+    "Image looks ready to upload":"Picha iko tayari kupakiwa","Views over time":"Mionekano kwa muda","Daily views":"Mionekano ya kila siku","Live metrics":"Takwimu za sasa"
+  },
+  ar:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"اكتشف. <span>أنشئ.</span> شارك.<br>كل شيء في مكان واحد.",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"اكتشف مشاريع مميزة، وتابع المبدعين المفضلين لديك، واعثر على فكرتك التالية.",
+    "Explore now":"استكشف الآن","Featured projects":"مشاريع مميزة","Recent discoveries":"أحدث الاكتشافات","Trending now":"الرائج الآن","See all":"عرض الكل","All":"الكل",
+    "Image assistant":"مساعد الصور","Compress this image":"ضغط هذه الصورة","The selected file is above the upload limit. Reduce its size before trying again.":"حجم الملف يتجاوز حد الرفع. قلّل حجمه ثم حاول مجددًا.",
+    "Convert the image format":"تحويل تنسيق الصورة","Use a supported JPG, PNG, WebP or AVIF format.":"استخدم تنسيق JPG أو PNG أو WebP أو AVIF مدعومًا.",
+    "Crop this cover to a landscape shape":"قص الغلاف ليصبح أفقيًا","Choose a higher-resolution original":"اختر صورة أصلية بدقة أعلى","Open tool":"فتح الأداة",
+    "Image looks ready to upload":"الصورة جاهزة للرفع","Views over time":"المشاهدات بمرور الوقت","Daily views":"المشاهدات اليومية","Live metrics":"إحصاءات محدثة"
+  },
+  hi:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"खोजें। <span>बनाएँ।</span> साझा करें।<br>सब कुछ एक जगह।",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"बेहतरीन प्रोजेक्ट खोजें, पसंदीदा क्रिएटर्स को फ़ॉलो करें और अपना अगला विचार पाएँ।",
+    "Explore now":"अभी खोजें","Featured projects":"विशेष प्रोजेक्ट","Recent discoveries":"हाल की खोजें","Trending now":"ट्रेंडिंग","See all":"सभी देखें","All":"सभी",
+    "Image assistant":"इमेज सहायक","Compress this image":"इस छवि को संपीड़ित करें","The selected file is above the upload limit. Reduce its size before trying again.":"चुनी गई फ़ाइल अपलोड सीमा से बड़ी है। फिर से प्रयास करने से पहले इसका आकार कम करें।",
+    "Convert the image format":"छवि प्रारूप बदलें","Use a supported JPG, PNG, WebP or AVIF format.":"समर्थित JPG, PNG, WebP या AVIF प्रारूप इस्तेमाल करें।",
+    "Crop this cover to a landscape shape":"कवर को लैंडस्केप आकार में क्रॉप करें","Choose a higher-resolution original":"अधिक रिज़ॉल्यूशन वाली मूल छवि चुनें","Open tool":"टूल खोलें",
+    "Image looks ready to upload":"छवि अपलोड के लिए तैयार लगती है","Views over time":"समय के साथ व्यू","Daily views":"दैनिक व्यू","Live metrics":"लाइव आँकड़े"
+  },
+  zh:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"发现。<span>创作。</span>分享。<br>一切尽在一处。",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"探索精彩项目，关注喜爱的创作者，寻找下一个灵感。",
+    "Explore now":"立即探索","Featured projects":"精选项目","Recent discoveries":"最新发现","Trending now":"热门趋势","See all":"查看全部","All":"全部",
+    "Image assistant":"图片助手","Compress this image":"压缩此图片","The selected file is above the upload limit. Reduce its size before trying again.":"所选文件超过上传大小限制，请压缩后重试。",
+    "Convert the image format":"转换图片格式","Use a supported JPG, PNG, WebP or AVIF format.":"请使用支持的 JPG、PNG、WebP 或 AVIF 格式。",
+    "Crop this cover to a landscape shape":"将封面裁剪为横向比例","Choose a higher-resolution original":"选择分辨率更高的原图","Open tool":"打开工具",
+    "Image looks ready to upload":"图片已准备好上传","Views over time":"浏览量趋势","Daily views":"每日浏览量","Live metrics":"实时数据"
+  },
+  ja:{
+    "Discover. <span>Create.</span> Share.<br>Everything in one place.":"発見。<span>創作。</span>共有。<br>すべてをひとつの場所に。",
+    "Explore remarkable projects, follow your favourite creators and find your next great idea.":"魅力的なプロジェクトを見つけ、お気に入りのクリエイターをフォローし、次のアイデアを見つけましょう。",
+    "Explore now":"今すぐ探す","Featured projects":"注目のプロジェクト","Recent discoveries":"最近の発見","Trending now":"トレンド","See all":"すべて見る","All":"すべて",
+    "Image assistant":"画像アシスタント","Compress this image":"画像を圧縮","The selected file is above the upload limit. Reduce its size before trying again.":"選択したファイルはアップロード上限を超えています。サイズを小さくして再試行してください。",
+    "Convert the image format":"画像形式を変換","Use a supported JPG, PNG, WebP or AVIF format.":"対応しているJPG、PNG、WebP、AVIF形式を使用してください。",
+    "Crop this cover to a landscape shape":"カバーを横長にトリミング","Choose a higher-resolution original":"より高解像度の元画像を選択","Open tool":"ツールを開く",
+    "Image looks ready to upload":"画像をアップロードする準備ができました","Views over time":"閲覧数の推移","Daily views":"日別閲覧数","Live metrics":"最新の指標"
+  }
+};
+for(const [code,entries] of Object.entries(DISCOVER_UI_EXTRA))Object.assign(DISCOVER_UI[code],entries);
+const localizedAllText={es:"Todo",fr:"Tout",de:"Alle",sw:"Vyote",ar:"الكل",hi:"सभी",zh:"全部",ja:"すべて"};
+
 const savedDiscoverLanguage=localStorage.getItem("nexauren-discover-language");
 const supportedDiscoverLanguages=Object.keys(DISCOVER_LANGUAGES);
 const browserLanguageCandidates=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"])
@@ -403,7 +481,7 @@ async function loadHome(){
       api("/public/creators?limit=10")
     ]);
     categories=catData.categories||[];
-    document.querySelector("#home-categories").innerHTML=categories.map(categoryHtml).join("");
+    document.querySelector("#home-categories").innerHTML='<a class="discover-category-chip is-all" href="'+prefix+'/explore/"><span>▦</span>'+esc(language==="pt"?"Todos":language==="en"?"All":localizedAllText[language]||"All")+'</a>'+categories.map(categoryHtml).join("");
     document.querySelector("#home-featured").innerHTML=cardRail(featured.items||[]);
     document.querySelector("#home-popular").innerHTML=cardRail(popular.items||[]);
     document.querySelector("#home-latest").innerHTML=cardRail(latest.items||[]);
