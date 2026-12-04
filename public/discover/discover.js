@@ -213,11 +213,6 @@ function baseHome(){
       '<section class="discover-aside-community"><span class="community-star">⭐</span><h3>'+t("Share your talent!","Partilha o teu talento!")+'</h3><p>'+t("Create, inspire and grow with the Nexauren community.","Cria, inspira e cresce com a comunidade Nexauren.")+'</p><a class="discover-button" href="'+prefix+'/studio/">'+t("Create now","Criar agora")+' →</a></section>'+
     '</aside>'+
   '</div>';
-  document.querySelector("#discover-global-search")?.addEventListener("submit",event=>{
-    event.preventDefault();
-    const q=new FormData(event.currentTarget).get("q")||"";
-    location.href=prefix+"/explore/?q="+encodeURIComponent(q);
-  });
   loadHome();
 }
 async function loadHome(){
@@ -1002,6 +997,12 @@ function creatorDirectory(){
 
 function route(){
   const pathname=location.pathname.replace(/\/$/,"")||"/discover";
+  const activeNav=pathname==="/discover"||pathname==="/pt/discover"?"home":
+    pathname.includes("/studio")?"create":pathname.includes("/explore")||pathname.includes("/categories")||pathname.includes("/creators")?"explore":"";
+  document.querySelectorAll(".discover-nav [data-nav]").forEach(link=>{
+    if(link.dataset.nav===activeNav)link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  });
   if(pathname==="/discover"||pathname==="/pt/discover"){
     if(pathname==="/discover"&&navigator.language.toLowerCase().startsWith("pt")&&!sessionStorage.getItem("discover-language-picked")){location.replace("/pt"+location.pathname+location.search);return;}
     baseHome();return;
