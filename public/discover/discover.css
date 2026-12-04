@@ -1235,3 +1235,6 @@ body{
   }
   .discover-hero-copy{max-width:86%}
 }
+
+.discover-recommended-section .discover-section-head p{display:block!important;margin:4px 0 0;color:var(--muted);font-size:10px}
+.discover-recommended-section[hidden]{display:none!important}

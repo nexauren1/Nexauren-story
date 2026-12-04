@@ -443,6 +443,10 @@ function baseHome(){
         '<div class="discover-hero-art" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-monogram">N</span><i class="hero-spark one"></i><i class="hero-spark two"></i><i class="hero-spark three"></i></div>'+
       '</section>'+
       '<nav class="discover-home-categories" id="home-categories" aria-label="'+t("Discover categories","Categorias de descoberta")+'"><span class="discover-empty">…</span></nav>'+
+      '<section class="discover-market-section discover-recommended-section" id="home-recommended-section" hidden>'+
+        '<div class="discover-section-head"><div><h2><span class="discover-section-flame">✦</span>'+t("Recommended for you","Recomendado para ti")+'</h2><p>'+t("Based on the topics you chose","Com base nos temas que escolheste")+'</p></div><a class="discover-text-link" href="'+prefix+'/studio/">'+t("Edit interests","Alterar interesses")+' →</a></div>'+
+        '<div id="home-recommended"></div>'+
+      '</section>'+
       '<section class="discover-market-section">'+
         '<div class="discover-section-head"><div><h2><span class="discover-section-flame">🔥</span>'+t("Featured projects","Projectos em destaque")+'</h2></div><a class="discover-text-link" href="'+prefix+'/explore/?sort=featured">'+t("See all","Ver todos")+' →</a></div>'+
         '<div id="home-featured"><div class="discover-empty">…</div></div>'+
@@ -479,6 +483,24 @@ async function loadHome(){
       api("/public/discoveries?category=games-entertainment&sort=popular&limit=8"),
       api("/public/creators?limit=10")
     ]);
+    const recommendedSection=document.querySelector("#home-recommended-section");
+    const recommendedTarget=document.querySelector("#home-recommended");
+    if(recommendedSection&&recommendedTarget&&currentUser){
+      try{
+        const prefData=await api("/me/preferences",{authenticated:true});
+        const interests=(prefData.preferences?.interests||[]).slice(0,4);
+        const matchingCategories=(catData.categories||[]).filter(category=>interests.includes(category.id));
+        if(matchingCategories.length){
+          const recommendationLists=await Promise.all(matchingCategories.map(category=>
+            api("/public/discoveries?category="+encodeURIComponent(category.slug)+"&sort=popular&limit=6")
+          ));
+          const uniqueItems=[...new Map(recommendationLists.flatMap(result=>result.items||[]).map(item=>[item.slug,item])).values()]
+            .sort((a,b)=>Number(b.popularity_score||0)-Number(a.popularity_score||0)).slice(0,8);
+          if(uniqueItems.length){recommendedTarget.innerHTML=cardRail(uniqueItems);recommendedSection.hidden=false;}
+          else recommendedSection.hidden=true;
+        }else recommendedSection.hidden=true;
+      }catch{recommendedSection.hidden=true;}
+    }else if(recommendedSection)recommendedSection.hidden=true;
     categories=catData.categories||[];
     document.querySelector("#home-categories").innerHTML='<a class="discover-category-chip is-all" href="'+prefix+'/explore/"><span>▦</span>'+esc(language==="pt"?"Todos":language==="en"?"All":localizedAllText[language]||"All")+'</a>'+categories.map(categoryHtml).join("");
     document.querySelector("#home-featured").innerHTML=cardRail(featured.items||[]);
@@ -913,6 +935,25 @@ function textareaField(name,label,value="",opts={}){
 function selectField(name,label,options,value,opts={}){
   return '<div class="discover-field '+(opts.full?"full":"")+'"><label for="field-'+esc(name)+'">'+esc(label)+'</label><select id="field-'+esc(name)+'" name="'+esc(name)+'">'+options.map(option=>'<option value="'+esc(option)+'" '+(option===value?"selected":"")+'>'+esc(option.replaceAll("_"," "))+'</option>').join("")+'</select></div>';
 }
+async function editCreatorInterests(){
+  try{
+    const [prefData,catData]=await Promise.all([api("/me/preferences",{authenticated:true}),api("/public/categories")]);
+    const selected=new Set(prefData.preferences?.interests||[]);
+    root.innerHTML=pageHeading(t("Tune your Discover feed","Personaliza o teu feed Discover"),t("Choose the categories you want to see more often. You can change these interests at any time.","Escolhe as categorias que queres ver com mais frequência. Podes alterar estas preferências quando quiseres."))+
+      '<section class="discover-panel"><form id="creator-interests-form"><div class="discover-interest-grid">'+(catData.categories||[]).map(category=>
+        '<label class="discover-interest-option"><input type="checkbox" value="'+esc(category.id)+'" '+(selected.has(category.id)?"checked":"")+'><span>'+esc(localizedCategoryName(category))+'</span></label>'
+      ).join("")+'</div><div id="creator-interests-message"></div><div class="discover-form-actions"><button class="discover-button discover-button-quiet" type="button" id="cancel-creator-interests">'+t("Cancel","Cancelar")+'</button><button class="discover-button" type="submit">'+t("Save interests","Guardar interesses")+' →</button></div></form></section>';
+    document.querySelector("#cancel-creator-interests").addEventListener("click",renderStudio);
+    document.querySelector("#creator-interests-form").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const interests=[...event.currentTarget.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value).slice(0,12);
+      const message=document.querySelector("#creator-interests-message");
+      if(!interests.length){message.innerHTML=messageHtml(t("Choose at least one interest.","Escolhe pelo menos um tema."));return;}
+      try{await api("/me/preferences",{method:"PUT",body:{interests},authenticated:true});await renderStudio();}
+      catch(error){message.innerHTML=messageHtml(friendlyError(error));}
+    });
+  }catch(error){root.innerHTML=messageHtml(friendlyError(error));}
+}
 function creatorAnalyticsHtml(analytics){
   const summary=analytics?.summary||{};
   const daily=analytics?.daily||[];
@@ -976,7 +1017,7 @@ async function renderStudio(){
     const pending=items.filter(i=>i.status==="pending_review"||i.pending_edit_status==="pending_review").length;
     const profile=mine.creator_profile;
     const publicProfileUrl=location.origin+prefix+"/creators/"+encodeURIComponent(profile.handle)+"/";
-    root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><span class="discover-eyebrow"><i></i>NEX CREATOR</span><h1>'+t("Creator Studio","Área do criador")+'</h1><p>'+t("Manage your public presence and discoveries.","Gere a tua presença pública e as tuas descobertas.")+'</p></div><div class="discover-studio-actions"><a class="discover-button discover-button-secondary" href="'+prefix+'/creators/'+encodeURIComponent(profile.handle)+'/">'+t("View public profile","Ver perfil público")+' ↗</a> <button class="discover-button discover-button-quiet" id="share-creator-profile">↗ '+t("Share profile","Partilhar perfil")+'</button> <button class="discover-button discover-button-quiet" id="creator-signout">'+t("Sign out","Terminar sessão")+'</button></div></div>'+
+    root.innerHTML='<div class="discover-studio"><div class="discover-studio-head"><div><span class="discover-eyebrow"><i></i>NEX CREATOR</span><h1>'+t("Creator Studio","Área do criador")+'</h1><p>'+t("Manage your public presence and discoveries.","Gere a tua presença pública e as tuas descobertas.")+'</p></div><div class="discover-studio-actions"><a class="discover-button discover-button-secondary" href="'+prefix+'/creators/'+encodeURIComponent(profile.handle)+'/">'+t("View public profile","Ver perfil público")+' ↗</a> <button class="discover-button discover-button-quiet" id="edit-discover-interests">✦ '+t("Edit interests","Alterar interesses")+'</button> <button class="discover-button discover-button-quiet" id="share-creator-profile">↗ '+t("Share profile","Partilhar perfil")+'</button> <button class="discover-button discover-button-quiet" id="creator-signout">'+t("Sign out","Terminar sessão")+'</button></div></div>'+
     '<div class="discover-studio-grid"><aside class="discover-studio-nav"><button class="active">'+t("Overview","Visão geral")+'</button><button id="edit-public-profile">'+t("Public profile","Perfil público")+'</button><button id="new-discovery">'+t("+ Create discovery","+ Criar descoberta")+'</button></aside>'+
     '<div class="discover-panel"><h2>'+t("Welcome, ","Bem-vindo, ")+esc(profile.public_name)+'</h2><p class="discover-panel-intro">'+t("Your creator profile is ready. Create a discovery to introduce a product, project, service or creative work.","O teu perfil de criador está pronto. Cria uma descoberta para apresentar um produto, projeto, serviço ou trabalho criativo.")+'</p>'+
     '<div class="discover-stats"><div class="discover-stat"><strong>'+items.length+'</strong><small>'+t("Total discoveries","Total de descobertas")+'</small></div><div class="discover-stat"><strong>'+published+'</strong><small>'+t("Published","Publicadas")+'</small></div><div class="discover-stat"><strong>'+pending+'</strong><small>'+t("In review","Em revisão")+'</small></div></div>'+
@@ -993,6 +1034,7 @@ async function renderStudio(){
     document.querySelector("#edit-public-profile").addEventListener("click",()=>profileForm(profile));
     document.querySelector("#new-discovery").addEventListener("click",newDiscovery);
     document.querySelector("#new-discovery-inline").addEventListener("click",newDiscovery);
+    document.querySelector("#edit-discover-interests").addEventListener("click",editCreatorInterests);
     document.querySelector("#share-creator-profile").addEventListener("click",async()=>{
       try{await navigator.clipboard.writeText(publicProfileUrl);showTransientMessage(t("Profile link copied","Link do perfil copiado"));}
       catch{window.prompt(t("Copy profile link","Copia o link do perfil"),publicProfileUrl);}
