@@ -159,14 +159,16 @@ for(const tool of active.tools){
  if(authored.has(tool.id)){if(en!==null||pt!==null)throw new Error("Authored specialist tool should use its custom HTML page: "+tool.id);}
  else if(!en||!pt)throw new Error("Worker did not render generic tool in both languages: "+tool.id);
 }
-const discoverPremiumShell=await readFile("worker/discover/pages.js","utf8");
-const discoverClientSource=await readFile("public/discover/discover.js","utf8");
-const discoverMediaApi=await readFile("worker/discover/api.js","utf8");
-const discoverUploadServer=await readFile("worker/discover/uploads.js","utf8");
 const discoverLanguageOptions=["en","pt","es","fr","de","sw","ar","hi","zh","ja"];
-if(!discoverLanguageOptions.every(code=>discoverPremiumShell.includes('value="'+code+'"')))throw new Error("Discover must offer ten selectable languages.");
-for(const feature of ["discover-language-select","data-discover-label","Search projects, creators, categories"])if(!discoverPremiumShell.includes(feature))throw new Error("Discover language selector or translated shell is missing "+feature);
+if(!discoverLanguageOptions.every(code=>discoverShellSource.includes('value="'+code+'"')))throw new Error("Discover must offer ten selectable languages.");
+for(const feature of ["discover-language-select","data-discover-label","Search projects, creators, categories"])if(!discoverShellSource.includes(feature))throw new Error("Discover language selector or translated shell is missing "+feature);
 for(const feature of ["/me/analytics","/public/discoveries/","discovery_favorites","favorites_count","recent_views","recent_clicks"])if(!discoverUploadServer.includes(feature)&&!discoverMediaApi.includes(feature))throw new Error("Discover creator analytics or favourites are missing "+feature);
 for(const feature of ["data-discovery-favorite","inspectCreatorImage","image-compressor","image-cropper","image-convert","image-info","creatorAnalyticsHtml","discover-analytics-chart","discover-creator-tools"])if(!discoverClientSource.includes(feature))throw new Error("Discover creator functionality is missing "+feature);
+for(const feature of ["discover-top-search","discover-app-frame","discover-side-rail","discover-header-create","discover-global-search"])if(!discoverShellSource.includes(feature))throw new Error("Discover premium shared shell is missing "+feature);
+for(const feature of ["discover-hero-banner","discover-home-layout","discover-home-aside","home-featured","home-creators","discover-aside-community"])if(!discoverClientSource.includes(feature))throw new Error("Discover premium home experience is missing "+feature);
+for(const feature of ["discover-top-search","discover-home-layout","discover-hero-banner","discover-side-rail","@media(max-width:620px)","safe-area-inset-bottom"])if(!discoverStyleSource.includes(feature))throw new Error("Discover responsive visual system is missing "+feature);
+if(!discoverClientSource.includes('event.key.toLowerCase()==="k"'))throw new Error("Discover global search keyboard shortcut is missing.");
+if(discoverShellSource.includes("\${"))throw new Error("Discover shell contains unrendered template expressions.");
+if(discoverClientSource.includes("showNetworkMessageText("))throw new Error("Discover references an undefined notification helper.");
 
 console.log("Source check passed: 83 tools, 11 legacy tool categories, Discover D1 binding, 8 bilingual categories, 12 guided forms and no Astro/React/Tailwind website dependencies.");
