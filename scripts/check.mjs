@@ -91,7 +91,7 @@ if(!unit.includes('data-param="b"')||!unit.includes("Kilometres → Miles"))thro
 for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"],["/faq","en"],["/pt/faq","pt"],["/story","en"],["/pt/story","pt"],["/privacy","en"],["/pt/privacy","pt"],["/cookies","en"],["/pt/cookies","pt"],["/terms","en"],["/pt/terms","pt"],["/legal-notice","en"],["/pt/legal-notice","pt"],["/contact","en"],["/pt/contact","pt"]]){
   const html=renderSitePage(path,lang,active,translations);
   if(typeof html!=="string"||!html.includes("<!doctype html>"))throw new Error("Worker page failed to render: "+path);
-  const title=(html.match(/<title>(.*?)<\\/title>/i)||[])[1]||"";
+  const title=html.split("<title>")[1]?.split("</title>")[0]||"";
   if(lang==="pt"&&/[ãõçáéíóúàâêô]/i.test(title))throw new Error("SEO title is not English for "+path+": "+title);
   if(!html.includes('property="og:title"')||!html.includes('application/ld+json'))throw new Error("Social metadata or structured data is missing on "+path);
 }

@@ -124,11 +124,11 @@ async function walk(folder){
     for(const href of ["/site-static.css","/site-enhancements.css"]){
       if(!html.includes('href="'+href+'"'))html=html.replace("</head>",'<link rel="stylesheet" href="'+href+'">\n</head>');
     }
-    if(html.includes("qr-tools.css")&&!html.includes('href="/qr-theme.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/qr-theme.css">\\n</head>');
+    if(html.includes("qr-tools.css")&&!html.includes('href="/qr-theme.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/qr-theme.css"></head>');
     for(const src of ["/site-static.js","/language-sync.js"]){
       if(!html.includes('src="'+src+'"'))html=html.replace("</body>",'<script src="'+src+'" defer></script>\n</body>');
     }
-    if(!html.includes('type="module" src="/account.js"')&&!html.includes('src="/apps.js"')&&!html.includes('src="/qr-tools.js"')&&!html.includes('src="/qr-dynamic.js"')){
+    if(rel!=="index.html"&&rel!=="pt/index.html"&&!html.includes('type="module" src="/account.js"')&&!html.includes('src="/qr-tools.js"')&&!html.includes('src="/qr-dynamic.js"')){
       html=html.replace("</body>",'<script type="module" src="/account.js"></script>\n</body>');
     }
     if(!html.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js")){

@@ -427,7 +427,7 @@ function accountPage(lang){
   if(localPath==="/tools")return directory(lang);
   if(localPath==="/account")return accountPage(lang);
   const infoSlug=localPath.slice(1);
-  if(["about","contact","privacy","terms","cookies","faq","story","app-development","legal-notice"].includes(infoSlug)&&localPath==="/"+infoSlug)return infoPage(infoSlug,lang);
+  if(["about","contact","privacy","terms","cookies","faq","story","legal-notice"].includes(infoSlug)&&localPath==="/"+infoSlug)return infoPage(infoSlug,lang);
   if(localPath.startsWith("/tools/")){
     const category=cats.find(item=>localPath==="/tools/"+item.id);
     if(category)return categoryPage(category,lang);
