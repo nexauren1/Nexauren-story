@@ -4,7 +4,7 @@ Nexauren is a browser-first platform of practical online tools for documents, im
 
 ## Website architecture
 
-The public site uses **HTML, CSS and vanilla JavaScript**.
+The public Tools site is served at **https://tools.nexaurenstory.com/** and uses **HTML, CSS and vanilla JavaScript**.
 
 - `worker.js` is the Cloudflare Worker runtime and serves dynamic tool pages.
 - `worker/pages.js` renders the searchable tools directory, 11 tool categories, 83 tool pages, account pages and essential information pages on demand.
@@ -28,7 +28,10 @@ The old Discover product and Android app catalogue are retired from the public w
 
 Legacy `/apps/` links redirect to the tools directory. Legacy `/discover/` routes return HTTP 410. App-development pages redirect to Contact.
 
-The editorial blog remains separate at https://www.nexaurenstory.com/.
+The editorial blog remains at https://www.nexaurenstory.com/.
+
+- Nexauren Discover is connected at https://discover.nexaurenstory.com/.
+- `https://nexaurenstory.com/` redirects to Tools; `www.nexaurenstory.com` remains the editorial blog.
 
 ## Local development
 
@@ -52,7 +55,7 @@ In Workers Builds, configure:
 - Production branch: `main`.
 - Node.js version: `24.12.0` or newer.
 
-`wrangler.jsonc` declares `worker.js` as the entry point and binds `dist/` as `ASSETS`. The build must run before Wrangler deploys.
+`wrangler.jsonc` declares `worker.js` as the entry point, binds `dist/` as `ASSETS`, and configures the apex and `tools.nexaurenstory.com` custom domains. The build must run before Wrangler deploys.
 
 ## Firebase
 

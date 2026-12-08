@@ -8,7 +8,7 @@ const errors=[];
 const check=async path=>{try{await access(path);}catch{errors.push("Missing: "+path);}};
 const exists=async path=>{try{await access(path);return true;}catch{return false;}};
 
-for(const file of ["dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg","dist/data/activeTools.json","dist/site-static.css","dist/site-enhancements.css","dist/home-redesign.css","dist/qr-theme.css","dist/vendor/qrcode.min.js","dist/vendor/jsQR.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.mjs","dist/vendor/pdf.worker.mjs","dist/r/index.html"])await check(file);
+for(const file of ["dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/tools-engine.js","dist/account.js","dist/nexauren-symbol.svg","dist/data/activeTools.json","dist/site-static.css","dist/site-enhancements.css","dist/home-redesign.css","dist/home-tools.js","dist/qr-theme.css","dist/vendor/qrcode.min.js","dist/vendor/jsQR.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.mjs","dist/vendor/pdf.worker.mjs","dist/r/index.html"])await check(file);
 for(const slug of ["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"])for(const locale of ["","pt/"])await check(join("dist",locale,"tools",slug,"index.html"));
 if(await exists("dist/discover")||await exists("dist/data/discover")||await exists("dist/discover-social.svg"))errors.push("Discover assets are still included in production output.");
 if(await exists("dist/apps")||await exists("dist/pt/apps")||await exists("dist/apps.js")||await exists("dist/store-catalog.js"))errors.push("Android app catalogue assets are still included in production output.");
@@ -18,6 +18,9 @@ const ptHome=await readFile("dist/pt/index.html","utf8").catch(()=>"");
 for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese homepage",ptHome,"pt-PT"]]){
   if(!html.includes('class="nr-hero"'))errors.push(label+" is missing the redesigned hero.");
   if(!html.includes('href="/home-redesign.css"'))errors.push(label+" is missing the new homepage stylesheet.");
+  if(!html.includes('data-home-tools')||!html.includes("/home-tools.js"))errors.push(label+" is missing the data-driven Top 10.");
+  if(!html.includes("nr-ecosystem")||!html.includes("discover.nexaurenstory.com")||!html.includes("www.nexaurenstory.com"))errors.push(label+" is missing ecosystem navigation.");
+  if(!html.includes("https://tools.nexaurenstory.com/"))errors.push(label+" does not use the Tools canonical host.");
   if(!html.includes('name="description" content="Use free online tools'))errors.push(label+" has non-English SEO description.");
   if(!html.includes('name="robots" content="index,follow,max-image-preview:large"'))errors.push(label+" is missing indexing metadata.");
   if(!html.includes('lang="'+language+'"'))errors.push(label+" language declaration is incorrect.");
@@ -31,8 +34,9 @@ if(!home.includes("The right tools.")||!home.includes("Less friction."))errors.p
 const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=>"");
 const robots=await readFile("dist/robots.txt","utf8").catch(()=>"");
 if(sitemap.includes("/discover/")||sitemap.includes("/apps/")||sitemap.includes("/app-development/"))errors.push("Sitemap contains a retired route.");
-if(!sitemap.includes("https://nexaurenstory.com/tools/")||!sitemap.includes("https://nexaurenstory.com/pt/tools/"))errors.push("Sitemap is missing the two tool directories.");
-if(!robots.includes("Disallow: /api/")||!robots.includes("Sitemap: https://nexaurenstory.com/sitemap.xml"))errors.push("robots.txt is missing API exclusion or sitemap URL.");
+if(!sitemap.includes("https://tools.nexaurenstory.com/tools/")||!sitemap.includes("https://tools.nexaurenstory.com/pt/tools/"))errors.push("Sitemap is missing the two Tools-domain directories.");
+if(sitemap.includes("https://nexaurenstory.com/"))errors.push("Sitemap still contains apex canonical URLs.");
+if(!robots.includes("Disallow: /api/")||!robots.includes("Sitemap: https://tools.nexaurenstory.com/sitemap.xml"))errors.push("robots.txt is missing API exclusion or sitemap URL.");
 if((sitemap.match(/<url>/g)||[]).length<190)errors.push("Sitemap contains fewer than 190 canonical pages.");
 
 for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/account","en"],["/pt/account","pt"],["/about","en"],["/pt/about","pt"],["/contact","en"],["/pt/contact","pt"],["/faq","en"],["/pt/faq","pt"],["/story","en"],["/pt/story","pt"],["/privacy","en"],["/pt/privacy","pt"],["/cookies","en"],["/pt/cookies","pt"],["/terms","en"],["/pt/terms","pt"],["/legal-notice","en"],["/pt/legal-notice","pt"]]){
@@ -75,4 +79,4 @@ const ptWifi=await readFile("dist/pt/tools/wifi-qr-code-generator/index.html","u
 if(!ptWifi.includes("<title>Free Wi-Fi QR Code Generator | Nexauren</title>"))errors.push("Portuguese Wi-Fi QR SEO title must be in English.");
 
 if(errors.length){console.error(errors.join("\\n"));process.exit(1);}
-console.log("Output verification passed: 83 tools, 11 categories, bilingual routes, English SEO, unified visuals and no public Apps/Discover assets.");
+console.log("Output verification passed: 83 tools, 11 categories, ranked Top 10, Tools-domain SEO, bilingual routes and no public Apps/Discover assets.");

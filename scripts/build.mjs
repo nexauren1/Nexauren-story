@@ -11,7 +11,7 @@ await rm(dist,{recursive:true,force:true});
 await cp("public",dist,{recursive:true});
 // Retired products remain in Git for history, but are no longer part of production output.
 for(const retired of ["apps","pt/apps","discover"])await rm(join(dist,retired),{recursive:true,force:true});
-for(const obsolete of ["discover-social.svg","apps.js","store-catalog.js","app-detail.css","image-tools-page.css","home-conversation.css"])await rm(join(dist,obsolete),{force:true});
+for(const obsolete of ["discover-social.svg","apps.js","store-catalog.js","app-detail.css","image-tools-page.css","home-conversation.css","data/toolCatalog.json"])await rm(join(dist,obsolete),{force:true});
 const vendor=join(dist,"vendor");
 await mkdir(vendor,{recursive:true});
 await bundleJavaScript({
