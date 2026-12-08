@@ -82,7 +82,9 @@ if(!qr.includes("setActionsEnabled(true)")||!qr.includes("setActionsEnabled(fals
 if(!dynamicQr.includes("downloadDataUrl(lastPng")&&!dynamicQr.includes("downloadDataUrl(image.src"))throw new Error("Dynamic QR download helper is missing.");
 for(const item of ['if(id==="pdf-compressor")return compressPdf(files[0])',"async function compressPdf(file)",'if(id==="contrast-checker")','if(id==="image-watermark")'])if(!engine.includes(item))throw new Error("Missing online tool implementation: "+item);
 if(!engine.includes('uploadPanel.addEventListener("drop"')||!engine.includes("new DataTransfer()"))throw new Error("File upload drag-and-drop support is missing.");
-if(!engine.includes(String.raw`/.pdf$/i.test(file.name)`)||!engine.includes(String.raw`/.(wav|mp3|m4a|ogg|aac|flac|opus)$/i.test(file.name)`))throw new Error("PDF/audio extension matching in drag-and-drop is broken.");
+const backslash=String.fromCharCode(92);
+if(!engine.includes("/"+backslash+".pdf$/i.test(file.name)")||!engine.includes("/"+backslash+".(wav|mp3|m4a|ogg|aac|flac|opus)$/i.test(file.name)"))throw new Error("PDF/audio extension matching in drag-and-drop is broken.");
+if(!engine.includes("file.name.replace(/"+backslash+".pdf$/i,\"\" )"))throw new Error("PDF output filename extension handling is broken.");
 if(!engine.includes(String.raw`file.name.replace(/.pdf$/i,"")`))throw new Error("PDF output filename extension handling is broken.");
 
 const toolPage=id=>{const tool=active.tools.find(item=>item.id===id);if(!tool)throw new Error("Unknown test tool: "+id);return renderSitePage(tool.path,"en",active,translations);};
