@@ -1,7 +1,7 @@
 import { renderSitePage } from "./worker/pages.js";
 
 const FIREBASE_PROJECT = "nexauren-story-e8327";
-const VERSION = "3.0.0";
+const VERSION = "3.1.0";
 const STATIC_TOOL_PAGES = new Set([
   "dynamic-qr-code-generator-free",
   "qr-code-generator",
@@ -124,6 +124,10 @@ export default {
         headers
       });
     }
+    if(url.hostname.toLowerCase()==="nexaurenstory.com") {
+      return Response.redirect(new URL(url.pathname+url.search,"https://tools.nexaurenstory.com"),301);
+    }
+
     if(request.method==="OPTIONS") {
       const origin=request.headers.get("origin");
       if(origin&&origin!==url.origin)return json({error:"origin_not_allowed"},403);

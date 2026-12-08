@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { build as bundleJavaScript } from "esbuild";
 
-const SITE="https://nexaurenstory.com";
+const SITE="https://tools.nexaurenstory.com";
 const dist=join(process.cwd(),"dist");
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const put=async(path,content)=>{await mkdir(join(path,".."),{recursive:true});await writeFile(path,content,"utf8");};
@@ -95,6 +95,7 @@ async function walk(folder){
     if(rel==="r/index.html")continue;
     let html=await readFile(path,"utf8");
     html=applyStaticSeo(html,rel);
+    html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
     const isPortuguese=html.includes('<html lang="pt-PT"');
     html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#060A1C">');
     if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#060A1C">\n</head>');
