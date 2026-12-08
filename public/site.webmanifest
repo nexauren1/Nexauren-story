@@ -1,11 +1,11 @@
 {
   "name": "Nexauren",
   "short_name": "Nexauren",
-  "description": "Digital tools, Android apps and practical technology.",
+  "description": "Online tools for PDFs, images, QR codes, text, audio and everyday digital work.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EAF7FF",
-  "theme_color": "#8CCEFF",
+  "background_color": "#060A1C",
+  "theme_color": "#060A1C",
   "icons": [
     {
       "src": "/nexauren-symbol.svg",

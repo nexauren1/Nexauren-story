@@ -300,12 +300,12 @@ async function compressPdf(file){
 
   return {
    text:tr("PDF compressed: ","PDF comprimido: ")+sizeLabel(file.size)+" → "+sizeLabel(bytes.length)+
-    " ("+saving+"% "+tr("smaller","mais pequeno")+")\\n"+
+    " ("+saving+"% "+tr("smaller","mais pequeno")+")\n"+
     tr("Pages: ","Páginas: ")+source.numPages+"\\n"+
     tr("Image quality: ","Qualidade de imagem: ")+Math.round(quality*100)+"%\\n"+
     tr("Important: text is not selectable in this compressed copy.","Importante: o texto não é seleccionável nesta cópia comprimida."),
    blob:new Blob([bytes],{type:"application/pdf"}),
-   name:file.name.replace(/\\.pdf$/i,"")+"-compressed.pdf"
+   name:file.name.replace(/\.pdf$/i,"")+"-compressed.pdf"
   };
  }finally{
   await source.destroy().catch(()=>{});
@@ -424,8 +424,8 @@ const uploadPanel=fileInput?.closest(".upload-panel");
 if(uploadPanel&&fileInput){
  const validDroppedFiles=files=>files.filter(file=>{
   if(kind==="image")return file.type.startsWith("image/");
-  if(kind==="pdf")return file.type==="application/pdf"||/\\.pdf$/i.test(file.name);
-  if(kind==="audio")return file.type.startsWith("audio/")||/\\.(wav|mp3|m4a|ogg|aac|flac|opus)$/i.test(file.name);
+  if(kind==="pdf")return file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+  if(kind==="audio")return file.type.startsWith("audio/")||/\.(wav|mp3|m4a|ogg|aac|flac|opus)$/i.test(file.name);
   return true;
  });
  ["dragenter","dragover"].forEach(type=>uploadPanel.addEventListener(type,event=>{

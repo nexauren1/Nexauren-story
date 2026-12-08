@@ -95,7 +95,8 @@
       "category": "qr",
       "path": "/tools/qr-code-generator",
       "icon": "▦",
-      "featured": true
+      "featured": true,
+      "priority": 5
     },
     {
       "id": "wifi-qr-code-generator",
@@ -104,7 +105,8 @@
       "category": "qr",
       "path": "/tools/wifi-qr-code-generator",
       "icon": "WiFi",
-      "featured": true
+      "featured": true,
+      "priority": 7
     },
     {
       "id": "qr-code-scanner",
@@ -113,7 +115,8 @@
       "category": "qr",
       "path": "/tools/qr-code-scanner",
       "icon": "⌕",
-      "featured": false
+      "featured": true,
+      "priority": 6
     },
     {
       "id": "uid-generator",
@@ -131,7 +134,8 @@
       "category": "image",
       "path": "/tools/image-resizer",
       "icon": "↔",
-      "featured": true
+      "featured": true,
+      "priority": 1
     },
     {
       "id": "image-cropper",
@@ -149,7 +153,8 @@
       "category": "pdf",
       "path": "/tools/pdf-compressor",
       "icon": "PDF",
-      "featured": true
+      "featured": true,
+      "priority": 2
     },
     {
       "id": "pdf-merger",
@@ -158,7 +163,8 @@
       "category": "pdf",
       "path": "/tools/pdf-merger",
       "icon": "＋",
-      "featured": true
+      "featured": true,
+      "priority": 3
     },
     {
       "id": "pdf-splitter",
@@ -167,7 +173,8 @@
       "category": "pdf",
       "path": "/tools/pdf-splitter",
       "icon": "⇥",
-      "featured": false
+      "featured": true,
+      "priority": 4
     },
     {
       "id": "pdf-rotator",
@@ -185,7 +192,8 @@
       "category": "text",
       "path": "/tools/text-toolbox",
       "icon": "T",
-      "featured": true
+      "featured": true,
+      "priority": 8
     },
     {
       "id": "audio-cutter",
@@ -491,7 +499,8 @@
       "description": "Valida e organiza JSON com indentação legível para facilitar a leitura e edição.",
       "path": "/tools/json-formatter",
       "icon": "{ }",
-      "featured": true
+      "featured": true,
+      "priority": 9
     },
     {
       "category": "text",
@@ -599,7 +608,8 @@
       "category": "text",
       "path": "/tools/password-generator",
       "icon": "⌑",
-      "featured": true
+      "featured": true,
+      "priority": 10
     },
     {
       "id": "uuid-generator",

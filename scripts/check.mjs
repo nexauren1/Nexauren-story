@@ -8,11 +8,14 @@ if(pkg.devDependencies&&Object.keys(pkg.devDependencies).some(x=>/astro|react|ta
 const wrangler=JSON.parse(await readFile("wrangler.jsonc","utf8"));
 if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.assets?.run_worker_first!==true)throw new Error("Cloudflare Worker runtime configuration is incomplete.");
 if(wrangler.d1_databases?.length)throw new Error("The retired Discover database must not be bound to the live Worker.");
+if(!wrangler.routes?.some(route=>route.pattern==="tools.nexaurenstory.com"&&route.custom_domain===true))throw new Error("The Tools custom domain is missing from Wrangler.");
 
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+active.tools.length);
 if(active.categories.length!==11)throw new Error("Expected 11 tool categories, found "+active.categories.length);
+const priorityTools=active.tools.filter(tool=>Number.isInteger(Number(tool.priority))&&Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority));
+if(priorityTools.length!==10||priorityTools.some((tool,index)=>Number(tool.priority)!==index+1))throw new Error("Exactly ten priority tools with unique ranks 1–10 are required.");
 const ids=new Set(),paths=new Set();
 for(const tool of active.tools){
   if(ids.has(tool.id))throw new Error("Duplicate tool id "+tool.id);
@@ -20,7 +23,7 @@ for(const tool of active.tools){
   ids.add(tool.id);paths.add(tool.path);
   if(!tool.path.startsWith("/tools/"))throw new Error("Invalid tool path "+tool.path);
 }
-for(const file of ["public/index.html","public/pt/index.html","public/home-redesign.css","public/qr-theme.css","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/qr-tools.css","public/qr-tools.js","public/qr-dynamic.js","public/tools-engine.js","public/account.js","scripts/build.mjs","worker.js","worker/pages.js","wrangler.jsonc",".github/workflows/build.yml"])await readFile(file);
+for(const file of ["public/index.html","public/pt/index.html","public/home-tools.js","public/home-redesign.css","public/qr-theme.css","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/qr-tools.css","public/qr-tools.js","public/qr-dynamic.js","public/tools-engine.js","public/account.js","scripts/build.mjs","worker.js","worker/pages.js","wrangler.jsonc",".github/workflows/build.yml"])await readFile(file);
 for(const dependency of ["esbuild","qrcode","jsqr","pdf-lib","pdfjs-dist"])if(!pkg.devDependencies?.[dependency])throw new Error("Missing browser engine dependency: "+dependency);
 
 const worker=await readFile("worker.js","utf8");
@@ -48,6 +51,8 @@ for(const [label,html] of [["English home",home],["Portuguese home",ptHome]]){
   if(!html.includes('href="/home-redesign.css"'))throw new Error(label+" is missing the redesigned homepage stylesheet.");
   if(!html.includes('name="description" content="Use free online tools'))throw new Error(label+" SEO description must be English.");
   if(!html.includes('class="nr-hero"'))throw new Error(label+" is missing the tools-first homepage hero.");
+  if(!html.includes('data-home-tools')||!html.includes("/home-tools.js"))throw new Error(label+" is missing the data-driven Top 10.");
+  if(!html.includes("nr-ecosystem")||!html.includes("discover.nexaurenstory.com")||!html.includes("www.nexaurenstory.com"))throw new Error(label+" is missing one or more ecosystem links.");
   if(html.includes("/apps/")||html.includes("/discover/"))throw new Error(label+" still contains legacy product links.");
 }
 if(!home.includes("<title>Free Online Tools for Everyday Tasks | Nexauren</title>"))throw new Error("English homepage SEO title is missing.");
@@ -77,6 +82,9 @@ if(!qr.includes("setActionsEnabled(true)")||!qr.includes("setActionsEnabled(fals
 if(!dynamicQr.includes("downloadDataUrl(lastPng")&&!dynamicQr.includes("downloadDataUrl(image.src"))throw new Error("Dynamic QR download helper is missing.");
 for(const item of ['if(id==="pdf-compressor")return compressPdf(files[0])',"async function compressPdf(file)",'if(id==="contrast-checker")','if(id==="image-watermark")'])if(!engine.includes(item))throw new Error("Missing online tool implementation: "+item);
 if(!engine.includes('uploadPanel.addEventListener("drop"')||!engine.includes("new DataTransfer()"))throw new Error("File upload drag-and-drop support is missing.");
+const backslash=String.fromCharCode(92);
+if(!engine.includes("/"+backslash+".pdf$/i.test(file.name)")||!engine.includes("/"+backslash+".(wav|mp3|m4a|ogg|aac|flac|opus)$/i.test(file.name)"))throw new Error("PDF/audio extension matching in drag-and-drop is broken.");
+if(!engine.includes("file.name.replace(")||!engine.includes("-compressed.pdf"))throw new Error("PDF output filename extension handling is broken.");
 
 const toolPage=id=>{const tool=active.tools.find(item=>item.id===id);if(!tool)throw new Error("Unknown test tool: "+id);return renderSitePage(tool.path,"en",active,translations);};
 const contrast=toolPage("contrast-checker");
@@ -113,4 +121,4 @@ for(const file of ["worker.js","worker/pages.js","scripts/build.mjs","scripts/ch
   const result=spawnSync(process.execPath,["--check",file],{encoding:"utf8"});
   if(result.status!==0)throw new Error("JavaScript syntax check failed for "+file+"\\n"+(result.stderr||result.stdout||""));
 }
-console.log("Source check passed: 83 tools, 11 categories, bilingual routes, English SEO, unified design and retired Apps/Discover.");
+console.log("Source check passed: 83 tools, 11 categories, ranked Top 10, bilingual routes, Tools-domain SEO, ecosystem navigation and retired Apps/Discover.");
