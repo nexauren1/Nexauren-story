@@ -243,9 +243,16 @@ await walk(dist);
 
 const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060A1C"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
 await put(join(dist,"404.html"),notFound);
-const sitemap=[...routes].sort().map(route=>'  <url><loc>'+SITE+route+'</loc></url>').join("\n");
-await put(join(dist,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemap+'\n</urlset>\n');
-await put(join(dist,"robots.txt"),"User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /pt/account/\nDisallow: /r/\nDisallow: /api/\nSitemap: "+SITE+"/sitemap.xml\n");
+const sitemap=[...routes].sort().map(route=>{
+  const enRoute=route.startsWith("/pt/")?route.slice(3)||"/":route;
+  const ptRoute=route.startsWith("/pt/")?route:"/pt"+route;
+  return '  <url><loc>'+SITE+route+'</loc>'+
+    '<xhtml:link rel="alternate" hreflang="en" href="'+SITE+enRoute+'"/>'+
+    '<xhtml:link rel="alternate" hreflang="pt-PT" href="'+SITE+ptRoute+'"/>'+
+    '<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE+enRoute+'"/>'+
+    '</url>';
+}).join("\n");
+await put(join(dist,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+sitemap+'\n</urlset>\n');
 const redirects=await readFile(join(dist,"_redirects"),"utf8").catch(()=>"");
 if(!redirects.includes("https://www.nexaurenstory.com/"))await put(join(dist,"_redirects"),redirects+"\n/blog https://www.nexaurenstory.com/ 301\n/blog/* https://www.nexaurenstory.com/ 301\n");
 console.log("Prepared dynamic Worker assets:",active.tools.length,"tools,",active.categories.length,"categories,",routes.size,"canonical routes; generated HTML pages are rendered by worker.js.");
