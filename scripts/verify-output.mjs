@@ -31,8 +31,8 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
 }
 if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))errors.push("English homepage SEO title is incorrect.");
 if(!ptHome.includes("<title>83 Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
-if(!ptHome.includes("As ferramentas certas.")||!ptHome.includes("Menos complicação."))errors.push("Portuguese homepage copy was not retained.");
-if(!home.includes("The right tools.")||!home.includes("Less friction."))errors.push("English homepage copy is missing.");
+if(!ptHome.includes("83 ferramentas online grátis.")||!ptHome.includes("Para tarefas do dia a dia."))errors.push("Portuguese homepage copy was not retained.");
+if(!home.includes("83 free online tools.")||!home.includes("For everyday tasks."))errors.push("English homepage copy is missing.");
 const socialPreview=await readFile("dist/og-cover.svg","utf8").catch(()=>"");
 if(!socialPreview.includes("83 Free Online")||socialPreview.includes("Android apps")||socialPreview.includes("Tools. Apps."))errors.push("Tools social preview must focus on free online tools.");
 
