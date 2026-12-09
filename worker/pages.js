@@ -8,7 +8,9 @@ export function renderSitePage(pathname,language,activeCatalog,translations){
   const cats=active.categories,tools=active.tools;
 function seoFor(canonical,title,description,lang){
   const pt=lang==="pt";
-  const path=new URL(canonical).pathname.replace(/^\\/pt(?=\\/)/,"").replace(/\\/+$/,"")||"/";
+  let path=new URL(canonical).pathname;
+  if(path.startsWith("/pt/"))path=path.slice(3);
+  while(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
     if(parts.length===1)return pt
@@ -49,9 +51,9 @@ function seoFor(canonical,title,description,lang){
         };
         const pageTitle=pt?(ptTitles[tool.id]||name+" Grátis Online"):(enTitles[tool.id]||"Free "+name+" Online");
         const suffix=pt?"Utiliza grátis no navegador, sem instalação.":"Use it free in your browser, with no installation.";
-        const base=detail.length>112?detail.slice(0,109).replace(/\\s+\\S*$/,"")+"…":detail;
+        const base=detail.length>112?detail.slice(0,109).trimEnd()+"…":detail;
         const full=(base.endsWith(".")?base:base+".")+" "+suffix;
-        const clipped=full.length>160?full.slice(0,157).replace(/\\s+\\S*$/,"")+"…":full;
+        const clipped=full.length>160?full.slice(0,157).trimEnd()+"…":full;
         return {title:pageTitle+" | Nexauren",description:clipped};
       }
     }
