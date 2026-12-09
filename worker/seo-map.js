@@ -1,4 +1,4 @@
-// Search-intent SEO map for the published catalogue. Keyword phrases are targets, not verified volumes.
+// Search-intent SEO map for the published catalogue. Keyword phrases are targets, not claimed search volumes.
 export const SEO_MAP = {
   "version": "2026-12-09",
   "categories": {
@@ -25,8 +25,8 @@ export const SEO_MAP = {
           "cortar imagem online",
           "converter JPG PNG WebP"
         ],
-        "title": "Ferramentas de imagem grátis online | Nexauren",
-        "h1": "Ferramentas de imagem grátis online",
+        "title": "Ferramentas de Imagem Online Grátis | Nexauren",
+        "h1": "Ferramentas de Imagem Online Grátis",
         "description": "Explora ferramentas grátis para redimensionar, comprimir, cortar, rodar e converter imagens JPG, PNG e WebP no navegador.",
         "intro": "Explora ferramentas grátis para redimensionar, comprimir, cortar, rodar e converter imagens JPG, PNG e WebP no navegador."
       }
@@ -56,8 +56,8 @@ export const SEO_MAP = {
           "extrair páginas PDF",
           "rodar PDF"
         ],
-        "title": "Ferramentas PDF grátis online | Nexauren",
-        "h1": "Ferramentas PDF grátis online",
+        "title": "Ferramentas PDF Online Grátis | Nexauren",
+        "h1": "Ferramentas PDF Online Grátis",
         "description": "Utiliza ferramentas PDF grátis para comprimir, juntar, dividir e rodar documentos, organizar páginas e consultar informações.",
         "intro": "Utiliza ferramentas PDF grátis para comprimir, juntar, dividir e rodar documentos, organizar páginas e consultar informações."
       }
@@ -85,8 +85,8 @@ export const SEO_MAP = {
           "leitor de QR Code online",
           "QR Code dinâmico"
         ],
-        "title": "Ferramentas de QR Code grátis online | Nexauren",
-        "h1": "Ferramentas de QR Code grátis online",
+        "title": "Ferramentas de QR Code Grátis Online | Nexauren",
+        "h1": "Ferramentas de QR Code Grátis Online",
         "description": "Cria, lê e gere códigos QR para websites, redes Wi-Fi, contactos, mensagens e outras utilizações.",
         "intro": "Cria, lê e gere códigos QR para websites, redes Wi-Fi, contactos, mensagens e outras utilizações."
       }
@@ -116,8 +116,8 @@ export const SEO_MAP = {
           "remover linhas duplicadas",
           "formatar JSON"
         ],
-        "title": "Ferramentas de texto online grátis | Nexauren",
-        "h1": "Ferramentas de texto online grátis",
+        "title": "Ferramentas de Texto Online Grátis | Nexauren",
+        "h1": "Ferramentas de Texto Online Grátis",
         "description": "Utiliza ferramentas grátis para contar palavras e caracteres, alterar maiúsculas e minúsculas, limpar linhas, codificar texto e formatar dados.",
         "intro": "Utiliza ferramentas grátis para contar palavras e caracteres, alterar maiúsculas e minúsculas, limpar linhas, codificar texto e formatar dados."
       }
@@ -147,8 +147,8 @@ export const SEO_MAP = {
           "ajustar volume",
           "alterar velocidade do áudio"
         ],
-        "title": "Ferramentas de áudio grátis online | Nexauren",
-        "h1": "Ferramentas de áudio grátis online",
+        "title": "Ferramentas de Áudio Online Grátis | Nexauren",
+        "h1": "Ferramentas de Áudio Online Grátis",
         "description": "Corta áudio, ajusta o volume, normaliza o som, remove silêncio, altera a velocidade e consulta informações dos ficheiros.",
         "intro": "Corta áudio, ajusta o volume, normaliza o som, remove silêncio, altera a velocidade e consulta informações dos ficheiros."
       }
@@ -178,8 +178,8 @@ export const SEO_MAP = {
           "codificar Base64",
           "descodificar URL"
         ],
-        "title": "Conversores online grátis | Nexauren",
-        "h1": "Conversores online grátis",
+        "title": "Conversores Online Grátis | Nexauren",
+        "h1": "Conversores Online Grátis",
         "description": "Converte JSON para CSV, codifica ou descodifica HTML e URLs e transforma texto em binário ou texto legível.",
         "intro": "Converte JSON para CSV, codifica ou descodifica HTML e URLs e transforma texto em binário ou texto legível."
       }
@@ -209,8 +209,8 @@ export const SEO_MAP = {
           "gerador SHA-256",
           "gerador Lorem Ipsum"
         ],
-        "title": "Geradores online grátis | Nexauren",
-        "h1": "Geradores online grátis",
+        "title": "Geradores Online Grátis | Nexauren",
+        "h1": "Geradores Online Grátis",
         "description": "Gera UUIDs, palavras-passe, números aleatórios, hashes SHA-256 e texto de preenchimento diretamente no navegador.",
         "intro": "Gera UUIDs, palavras-passe, números aleatórios, hashes SHA-256 e texto de preenchimento diretamente no navegador."
       }
@@ -240,8 +240,8 @@ export const SEO_MAP = {
           "conversor de temperatura",
           "conversor de massa"
         ],
-        "title": "Calculadoras online grátis | Nexauren",
-        "h1": "Calculadoras online grátis",
+        "title": "Calculadoras Online Grátis | Nexauren",
+        "h1": "Calculadoras Online Grátis",
         "description": "Calcula percentagens e converte unidades de comprimento, massa e temperatura com calculadoras simples no navegador.",
         "intro": "Calcula percentagens e converte unidades de comprimento, massa e temperatura com calculadoras simples no navegador."
       }
@@ -271,8 +271,8 @@ export const SEO_MAP = {
           "testador RegEx",
           "minificar CSS"
         ],
-        "title": "Ferramentas de programador grátis online | Nexauren",
-        "h1": "Ferramentas de programador grátis online",
+        "title": "Ferramentas de Programador Online Grátis | Nexauren",
+        "h1": "Ferramentas de Programador Online Grátis",
         "description": "Valida JSON, descodifica tokens JWT, testa expressões regulares, analisa URLs, minifica CSS e converte timestamps.",
         "intro": "Valida JSON, descodifica tokens JWT, testa expressões regulares, analisa URLs, minifica CSS e converte timestamps."
       }
@@ -300,8 +300,8 @@ export const SEO_MAP = {
           "conversor RGB para HEX",
           "contraste WCAG"
         ],
-        "title": "Ferramentas de cor grátis online | Nexauren",
-        "h1": "Ferramentas de cor grátis online",
+        "title": "Ferramentas de Cor Online Grátis | Nexauren",
+        "h1": "Ferramentas de Cor Online Grátis",
         "description": "Verifica o contraste entre cores e converte códigos HEX e RGB com ferramentas práticas para design.",
         "intro": "Verifica o contraste entre cores e converte códigos HEX e RGB com ferramentas práticas para design."
       }
@@ -329,8 +329,8 @@ export const SEO_MAP = {
           "quantos dias tem o mês",
           "número da semana ISO"
         ],
-        "title": "Calculadoras de datas e tempo grátis | Nexauren",
-        "h1": "Calculadoras de datas e tempo grátis",
+        "title": "Calculadoras de Datas e Tempo Grátis | Nexauren",
+        "h1": "Calculadoras de Datas e Tempo Grátis",
         "description": "Calcula diferenças entre datas, descobre dias da semana, consulta dias de um mês e identifica semanas ISO.",
         "intro": "Calcula diferenças entre datas, descobre dias da semana, consulta dias de um mês e identifica semanas ISO."
       }
@@ -360,8 +360,8 @@ export const SEO_MAP = {
           "alterar destino de QR Code",
           "gerir ligações QR"
         ],
-        "title": "Gerador De QR Code Dinâmico Grátis | Nexauren",
-        "h1": "Gerador De QR Code Dinâmico Grátis",
+        "title": "Gerador de QR Code Dinâmico Grátis | Nexauren",
+        "h1": "Gerador de QR Code Dinâmico Grátis",
         "description": "Cria um QR Code dinâmico e altera o endereço de destino depois de o imprimir, com gestão segura através da tua conta Nexauren. Utiliza esta ferramenta…"
       }
     },
@@ -392,8 +392,8 @@ export const SEO_MAP = {
           "QR Code WhatsApp",
           "QR Code contacto"
         ],
-        "title": "Gerador De QR Code Grátis Online | Nexauren",
-        "h1": "Gerador De QR Code Grátis Online",
+        "title": "Gerador de QR Code Grátis Online | Nexauren",
+        "h1": "Gerador de QR Code Grátis Online",
         "description": "Cria códigos QR para websites, texto, Wi-Fi, e-mail, telefone, SMS, contactos e WhatsApp, com exportação PNG e SVG. Utiliza esta ferramenta grátis no…"
       }
     },
@@ -419,8 +419,8 @@ export const SEO_MAP = {
           "partilhar palavra-passe Wi-Fi",
           "código QR de rede sem fios"
         ],
-        "title": "Gerador De QR Code Wi-Fi Grátis | Nexauren",
-        "h1": "Gerador De QR Code Wi-Fi Grátis",
+        "title": "Gerador de QR Code Wi-Fi Grátis | Nexauren",
+        "h1": "Gerador de QR Code Wi-Fi Grátis",
         "description": "Cria um QR Code Wi-Fi para partilhar o nome e a palavra-passe da rede sem obrigar as pessoas a escrever os dados manualmente. Utiliza esta ferramenta grátis…"
       }
     },
@@ -465,8 +465,8 @@ export const SEO_MAP = {
           "ULID generator",
           "Nano ID generator"
         ],
-        "title": "UID And UUID Generator Online | Nexauren",
-        "h1": "UID And UUID Generator Online",
+        "title": "UID and UUID Generator Online | Nexauren",
+        "h1": "UID and UUID Generator Online",
         "description": "Generate UUID v4, UUID v7, ULID and Nano ID identifiers for applications, databases, APIs and testing. Use this free online tool in your browser, with no…"
       },
       "pt": {
@@ -477,8 +477,8 @@ export const SEO_MAP = {
           "gerador ULID",
           "gerador Nano ID"
         ],
-        "title": "Gerador UID E UUID Online | Nexauren",
-        "h1": "Gerador UID E UUID Online",
+        "title": "Gerador UID e UUID Online | Nexauren",
+        "h1": "Gerador UID e UUID Online",
         "description": "Gera identificadores únicos UUID v4, UUID v7, ULID e Nano ID para aplicações, bases de dados, APIs e testes. Utiliza esta ferramenta grátis no navegador,…"
       }
     },
@@ -648,8 +648,8 @@ export const SEO_MAP = {
           "rodar PDF 180 graus",
           "rodar páginas selecionadas"
         ],
-        "title": "Rodar Páginas De PDF Online | Nexauren",
-        "h1": "Rodar Páginas De PDF Online",
+        "title": "Rodar Páginas de PDF Online | Nexauren",
+        "h1": "Rodar Páginas de PDF Online",
         "description": "Roda todas as páginas ou intervalos seleccionados, com rotação de 90° à esquerda, 90° à direita ou 180°. Utiliza esta ferramenta grátis no navegador, sem…"
       }
     },
@@ -677,8 +677,8 @@ export const SEO_MAP = {
           "limpar texto",
           "contador de linhas"
         ],
-        "title": "Ferramentas De Texto Online Grátis | Nexauren",
-        "h1": "Ferramentas De Texto Online Grátis",
+        "title": "Ferramentas de Texto Online Grátis | Nexauren",
+        "h1": "Ferramentas de Texto Online Grátis",
         "description": "Conta palavras, caracteres e linhas, limpa espaços repetidos e linhas vazias e indica o número de linhas únicas. Utiliza esta ferramenta grátis no…"
       }
     },
@@ -750,8 +750,8 @@ export const SEO_MAP = {
           "watermark JPG",
           "watermark PNG"
         ],
-        "title": "Add Watermark To Image Online | Nexauren",
-        "h1": "Add Watermark To Image Online",
+        "title": "Add Watermark to Image Online | Nexauren",
+        "h1": "Add Watermark to Image Online",
         "description": "Add text to images with 9 positions, colour, opacity, size and PNG, JPG or WebP export. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -761,8 +761,8 @@ export const SEO_MAP = {
           "adicionar texto à imagem",
           "proteger imagem"
         ],
-        "title": "Adicionar Marca De Água Em Imagem Online | Nexauren",
-        "h1": "Adicionar Marca De Água Em Imagem Online",
+        "title": "Adicionar Marca de Água em Imagem Online | Nexauren",
+        "h1": "Adicionar Marca de Água em Imagem Online",
         "description": "Adiciona texto às imagens com 9 posições, cor, opacidade, tamanho e exportação PNG, JPG ou WebP. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -819,8 +819,8 @@ export const SEO_MAP = {
           "dimensões de páginas PDF",
           "relatório PDF JSON CSV"
         ],
-        "title": "Analisar Informação De PDF Online | Nexauren",
-        "h1": "Analisar Informação De PDF Online",
+        "title": "Analisar Informação de PDF Online | Nexauren",
+        "h1": "Analisar Informação de PDF Online",
         "description": "Consulta páginas, dimensões, orientação e metadados; exporta relatórios em JSON e CSV. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -848,8 +848,8 @@ export const SEO_MAP = {
           "conversor snake_case",
           "converter texto"
         ],
-        "title": "Conversor De Formato De Texto Online | Nexauren",
-        "h1": "Conversor De Formato De Texto Online",
+        "title": "Conversor de Formato de Texto Online | Nexauren",
+        "h1": "Conversor de Formato de Texto Online",
         "description": "Converte texto para camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case e formatos de frase. Utiliza esta ferramenta grátis no navegador,…"
       }
     },
@@ -864,8 +864,8 @@ export const SEO_MAP = {
           "replace words in text",
           "find text occurrences"
         ],
-        "title": "Find And Replace Text Online | Nexauren",
-        "h1": "Find And Replace Text Online",
+        "title": "Find and Replace Text Online | Nexauren",
+        "h1": "Find and Replace Text Online",
         "description": "Counts matches and replaces text with case, whole-word and first-match controls. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -875,8 +875,8 @@ export const SEO_MAP = {
           "encontrar texto online",
           "contar ocorrências de texto"
         ],
-        "title": "Localizar E Substituir Texto Online | Nexauren",
-        "h1": "Localizar E Substituir Texto Online",
+        "title": "Localizar e Substituir Texto Online | Nexauren",
+        "h1": "Localizar e Substituir Texto Online",
         "description": "Conta ocorrências e substitui texto com controlo de maiúsculas, palavras completas e primeira ocorrência. Utiliza esta ferramenta grátis no navegador, sem…"
       }
     },
@@ -902,8 +902,8 @@ export const SEO_MAP = {
           "verificar resolução",
           "informação da imagem"
         ],
-        "title": "Verificar Dimensões De Imagem Online | Nexauren",
-        "h1": "Verificar Dimensões De Imagem Online",
+        "title": "Verificar Dimensões de Imagem Online | Nexauren",
+        "h1": "Verificar Dimensões de Imagem Online",
         "description": "Consulta nome, formato, dimensões em píxeis e tamanho de qualquer imagem. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -918,8 +918,8 @@ export const SEO_MAP = {
           "black and white image",
           "make photo black and white"
         ],
-        "title": "Convert Image To Grayscale Online | Nexauren",
-        "h1": "Convert Image To Grayscale Online",
+        "title": "Convert Image to Grayscale Online | Nexauren",
+        "h1": "Convert Image to Grayscale Online",
         "description": "Removes image colour and creates a grayscale version ready to download. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -929,8 +929,8 @@ export const SEO_MAP = {
           "escala de cinzentos",
           "remover cor da imagem"
         ],
-        "title": "Converter Imagem Para Preto E Branco Online | Nexauren",
-        "h1": "Converter Imagem Para Preto E Branco Online",
+        "title": "Converter Imagem para Preto e Branco Online | Nexauren",
+        "h1": "Converter Imagem para Preto e Branco Online",
         "description": "Remove a cor da imagem e cria uma versão em tons de cinzento, pronta para descarregar. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -956,8 +956,8 @@ export const SEO_MAP = {
           "negativo de imagem online",
           "criar negativo"
         ],
-        "title": "Inverter Cores Da Imagem Online | Nexauren",
-        "h1": "Inverter Cores Da Imagem Online",
+        "title": "Inverter Cores da Imagem Online | Nexauren",
+        "h1": "Inverter Cores da Imagem Online",
         "description": "Inverte as cores da imagem com pré-visualização do resultado e exportação WebP. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -985,8 +985,8 @@ export const SEO_MAP = {
           "converter WebP",
           "conversor de imagens"
         ],
-        "title": "Converter Formato De Imagem Online Grátis | Nexauren",
-        "h1": "Converter Formato De Imagem Online Grátis",
+        "title": "Converter Formato de Imagem Online Grátis | Nexauren",
+        "h1": "Converter Formato de Imagem Online Grátis",
         "description": "Converte imagens entre WebP, JPG e PNG no navegador, sem enviar os ficheiros. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1028,8 +1028,8 @@ export const SEO_MAP = {
           "image data URL",
           "Base64 image encoder"
         ],
-        "title": "Image To Base64 Converter Online | Nexauren",
-        "h1": "Image To Base64 Converter Online",
+        "title": "Image to Base64 Converter Online | Nexauren",
+        "h1": "Image to Base64 Converter Online",
         "description": "Reads an image and converts it to a Base64 Data URL for use in code and documents. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1039,8 +1039,8 @@ export const SEO_MAP = {
           "gerar Data URL de imagem",
           "codificar imagem Base64"
         ],
-        "title": "Converter Imagem Para Base64 Online | Nexauren",
-        "h1": "Converter Imagem Para Base64 Online",
+        "title": "Converter Imagem para Base64 Online | Nexauren",
+        "h1": "Converter Imagem para Base64 Online",
         "description": "Lê uma imagem e converte-a numa Data URL Base64 para usar em código e documentos. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1066,8 +1066,8 @@ export const SEO_MAP = {
           "número de páginas PDF",
           "verificar páginas de PDF"
         ],
-        "title": "Contar Páginas De PDF Online | Nexauren",
-        "h1": "Contar Páginas De PDF Online",
+        "title": "Contar Páginas de PDF Online | Nexauren",
+        "h1": "Contar Páginas de PDF Online",
         "description": "Conta páginas e consulta o tamanho do ficheiro, título e autor do documento PDF. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1093,8 +1093,8 @@ export const SEO_MAP = {
           "ver autor do PDF",
           "propriedades de PDF online"
         ],
-        "title": "Ver Metadados De PDF Online | Nexauren",
-        "h1": "Ver Metadados De PDF Online",
+        "title": "Ver Metadados de PDF Online | Nexauren",
+        "h1": "Ver Metadados de PDF Online",
         "description": "Consulta título, autor, assunto, criador, produtor e palavras-chave guardados no PDF. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1109,8 +1109,8 @@ export const SEO_MAP = {
           "PDF page range extractor",
           "save selected PDF pages"
         ],
-        "title": "Extract PDF Pages By Range Online | Nexauren",
-        "h1": "Extract PDF Pages By Range Online",
+        "title": "Extract PDF Pages by Range Online | Nexauren",
+        "h1": "Extract PDF Pages by Range Online",
         "description": "Extracts selected pages or multiple ranges into a new PDF document. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1120,8 +1120,8 @@ export const SEO_MAP = {
           "selecionar páginas PDF",
           "intervalo de páginas PDF"
         ],
-        "title": "Extrair Páginas De PDF Por Intervalo Online | Nexauren",
-        "h1": "Extrair Páginas De PDF Por Intervalo Online",
+        "title": "Extrair Páginas de PDF por Intervalo Online | Nexauren",
+        "h1": "Extrair Páginas de PDF por Intervalo Online",
         "description": "Extrai páginas específicas ou vários intervalos e guarda-os num novo documento PDF. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1136,8 +1136,8 @@ export const SEO_MAP = {
           "delete selected PDF pages",
           "PDF page remover"
         ],
-        "title": "Delete Pages From PDF Online | Nexauren",
-        "h1": "Delete Pages From PDF Online",
+        "title": "Delete Pages from PDF Online | Nexauren",
+        "h1": "Delete Pages from PDF Online",
         "description": "Removes selected pages and creates a new copy without changing the original document. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1147,8 +1147,8 @@ export const SEO_MAP = {
           "apagar páginas de PDF",
           "remover páginas selecionadas"
         ],
-        "title": "Remover Páginas De PDF Online | Nexauren",
-        "h1": "Remover Páginas De PDF Online",
+        "title": "Remover Páginas de PDF Online | Nexauren",
+        "h1": "Remover Páginas de PDF Online",
         "description": "Remove páginas seleccionadas e cria uma nova cópia sem alterar o documento original. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1174,8 +1174,8 @@ export const SEO_MAP = {
           "reorganizar páginas PDF",
           "ordenar páginas de PDF"
         ],
-        "title": "Reordenar Páginas De PDF Online | Nexauren",
-        "h1": "Reordenar Páginas De PDF Online",
+        "title": "Reordenar Páginas de PDF Online | Nexauren",
+        "h1": "Reordenar Páginas de PDF Online",
         "description": "Define uma sequência de páginas personalizada e reorganiza o PDF numa nova cópia. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1228,8 +1228,8 @@ export const SEO_MAP = {
           "duplicar páginas PDF",
           "inserir página repetida em PDF"
         ],
-        "title": "Duplicar Página De PDF Online | Nexauren",
-        "h1": "Duplicar Página De PDF Online",
+        "title": "Duplicar Página de PDF Online | Nexauren",
+        "h1": "Duplicar Página de PDF Online",
         "description": "Duplica uma página indicada e insere a cópia logo a seguir à página original. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1255,8 +1255,8 @@ export const SEO_MAP = {
           "remover autor do PDF",
           "apagar propriedades de PDF"
         ],
-        "title": "Remover Metadados De PDF Online | Nexauren",
-        "h1": "Remover Metadados De PDF Online",
+        "title": "Remover Metadados de PDF Online | Nexauren",
+        "h1": "Remover Metadados de PDF Online",
         "description": "Remove metadados básicos como autor, título, assunto, criador e palavras-chave. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1282,8 +1282,8 @@ export const SEO_MAP = {
           "letras maiúsculas online",
           "converter para caixa alta"
         ],
-        "title": "Converter Texto Para Maiúsculas Online | Nexauren",
-        "h1": "Converter Texto Para Maiúsculas Online",
+        "title": "Converter Texto para Maiúsculas Online | Nexauren",
+        "h1": "Converter Texto para Maiúsculas Online",
         "description": "Converte todas as letras do texto para maiúsculas, preservando números e pontuação. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1309,8 +1309,8 @@ export const SEO_MAP = {
           "letras minúsculas online",
           "converter para caixa baixa"
         ],
-        "title": "Converter Texto Para Minúsculas Online | Nexauren",
-        "h1": "Converter Texto Para Minúsculas Online",
+        "title": "Converter Texto para Minúsculas Online | Nexauren",
+        "h1": "Converter Texto para Minúsculas Online",
         "description": "Converte o texto para minúsculas e mantém a estrutura das linhas e parágrafos. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1336,8 +1336,8 @@ export const SEO_MAP = {
           "converter texto para título",
           "maiúscula inicial de palavras"
         ],
-        "title": "Converter Texto Para Formato De Título Online | Nexauren",
-        "h1": "Converter Texto Para Formato De Título Online",
+        "title": "Converter Texto para Formato de Título Online | Nexauren",
+        "h1": "Converter Texto para Formato de Título Online",
         "description": "Coloca a primeira letra de cada palavra em maiúscula para criar títulos consistentes. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1352,8 +1352,8 @@ export const SEO_MAP = {
           "delete blank lines",
           "clean whitespace in text"
         ],
-        "title": "Remove Extra Spaces From Text Online | Nexauren",
-        "h1": "Remove Extra Spaces From Text Online",
+        "title": "Remove Extra Spaces from Text Online | Nexauren",
+        "h1": "Remove Extra Spaces from Text Online",
         "description": "Removes repeated spaces, surrounding whitespace and unnecessary blank lines. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1363,8 +1363,8 @@ export const SEO_MAP = {
           "limpar espaços em branco",
           "eliminar linhas vazias"
         ],
-        "title": "Remover Espaços Extra Do Texto Online | Nexauren",
-        "h1": "Remover Espaços Extra Do Texto Online",
+        "title": "Remover Espaços Extra do Texto Online | Nexauren",
+        "h1": "Remover Espaços Extra do Texto Online",
         "description": "Remove espaços repetidos, espaços nas extremidades e linhas vazias desnecessárias. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1444,8 +1444,8 @@ export const SEO_MAP = {
           "inverter lista",
           "mudar ordem das linhas"
         ],
-        "title": "Inverter Ordem Das Linhas Online | Nexauren",
-        "h1": "Inverter Ordem Das Linhas Online",
+        "title": "Inverter Ordem das Linhas Online | Nexauren",
+        "h1": "Inverter Ordem das Linhas Online",
         "description": "Inverte a sequência das linhas do texto sem alterar o conteúdo de cada linha. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1471,8 +1471,8 @@ export const SEO_MAP = {
           "gerador de URL amigável",
           "slug SEO"
         ],
-        "title": "Gerador De Slug URL Online | Nexauren",
-        "h1": "Gerador De Slug URL Online",
+        "title": "Gerador de Slug URL Online | Nexauren",
+        "h1": "Gerador de Slug URL Online",
         "description": "Transforma títulos em slugs curtos, sem acentos e adequados para endereços web. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1498,8 +1498,8 @@ export const SEO_MAP = {
           "converter texto para Base64",
           "codificar UTF-8 Base64"
         ],
-        "title": "Codificar Texto Para Base64 Online | Nexauren",
-        "h1": "Codificar Texto Para Base64 Online",
+        "title": "Codificar Texto para Base64 Online | Nexauren",
+        "h1": "Codificar Texto para Base64 Online",
         "description": "Codifica texto para Base64 usando UTF-8, incluindo caracteres acentuados. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1652,8 +1652,8 @@ export const SEO_MAP = {
           "CSV parser",
           "CSV data to JSON array"
         ],
-        "title": "CSV To JSON Converter Online | Nexauren",
-        "h1": "CSV To JSON Converter Online",
+        "title": "CSV to JSON Converter Online | Nexauren",
+        "h1": "CSV to JSON Converter Online",
         "description": "Converts CSV tables into JSON lists while respecting headers, quoted fields and separators. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1663,8 +1663,8 @@ export const SEO_MAP = {
           "transformar CSV em JSON",
           "converter tabela CSV para JSON"
         ],
-        "title": "Converter CSV Para JSON Online | Nexauren",
-        "h1": "Converter CSV Para JSON Online",
+        "title": "Converter CSV para JSON Online | Nexauren",
+        "h1": "Converter CSV para JSON Online",
         "description": "Converte tabelas CSV em listas JSON, respeitando cabeçalhos, aspas e campos separados. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1692,8 +1692,8 @@ export const SEO_MAP = {
           "frequência de amostragem",
           "canais de áudio"
         ],
-        "title": "Consultar Informação De Áudio Online | Nexauren",
-        "h1": "Consultar Informação De Áudio Online",
+        "title": "Consultar Informação de Áudio Online | Nexauren",
+        "h1": "Consultar Informação de Áudio Online",
         "description": "Consulta duração, número de canais, frequência de amostragem e total de amostras. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1708,8 +1708,8 @@ export const SEO_MAP = {
           "trim silent parts",
           "remove silence at beginning and end"
         ],
-        "title": "Remove Silence From Audio Online | Nexauren",
-        "h1": "Remove Silence From Audio Online",
+        "title": "Remove Silence from Audio Online | Nexauren",
+        "h1": "Remove Silence from Audio Online",
         "description": "Detects silence at the beginning and end of audio and creates a WAV containing the useful segment. Use this free online tool in your browser, with no…"
       },
       "pt": {
@@ -1719,8 +1719,8 @@ export const SEO_MAP = {
           "remover pausas no início",
           "remover silêncio no fim do áudio"
         ],
-        "title": "Remover Silêncio Do Áudio Online | Nexauren",
-        "h1": "Remover Silêncio Do Áudio Online",
+        "title": "Remover Silêncio do Áudio Online | Nexauren",
+        "h1": "Remover Silêncio do Áudio Online",
         "description": "Detecta silêncio no início e no fim do áudio e cria um WAV com o trecho útil. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1747,8 +1747,8 @@ export const SEO_MAP = {
           "baixar volume de áudio",
           "ajustar ganho de áudio"
         ],
-        "title": "Ajustar Volume Do Áudio Online | Nexauren",
-        "h1": "Ajustar Volume Do Áudio Online",
+        "title": "Ajustar Volume do Áudio Online | Nexauren",
+        "h1": "Ajustar Volume do Áudio Online",
         "description": "Aumenta ou reduz o ganho do áudio e exporta uma versão WAV com o nível ajustado. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1763,8 +1763,8 @@ export const SEO_MAP = {
           "gradual audio volume increase",
           "audio intro fade"
         ],
-        "title": "Audio Fade In Online | Nexauren",
-        "h1": "Audio Fade In Online",
+        "title": "Audio Fade in Online | Nexauren",
+        "h1": "Audio Fade in Online",
         "description": "Applies a gradual volume fade-in to smooth the beginning of the audio file. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1774,8 +1774,8 @@ export const SEO_MAP = {
           "aumentar volume gradualmente",
           "fade in som"
         ],
-        "title": "Aplicar Fade In De Áudio Online | Nexauren",
-        "h1": "Aplicar Fade In De Áudio Online",
+        "title": "Aplicar Fade In de Áudio Online | Nexauren",
+        "h1": "Aplicar Fade In de Áudio Online",
         "description": "Aplica uma entrada gradual de volume ao áudio para suavizar o início do ficheiro. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1801,8 +1801,8 @@ export const SEO_MAP = {
           "diminuir volume gradualmente",
           "fade out som"
         ],
-        "title": "Aplicar Fade Out De Áudio Online | Nexauren",
-        "h1": "Aplicar Fade Out De Áudio Online",
+        "title": "Aplicar Fade Out de Áudio Online | Nexauren",
+        "h1": "Aplicar Fade Out de Áudio Online",
         "description": "Aplica uma saída gradual de volume ao áudio para terminar o som suavemente. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1857,8 +1857,8 @@ export const SEO_MAP = {
           "mudar velocidade de som",
           "velocidade de áudio"
         ],
-        "title": "Alterar Velocidade Do Áudio Online | Nexauren",
-        "h1": "Alterar Velocidade Do Áudio Online",
+        "title": "Alterar Velocidade do Áudio Online | Nexauren",
+        "h1": "Alterar Velocidade do Áudio Online",
         "description": "Acelera ou abranda o áudio entre 0,5× e 2×, ajustando a duração do ficheiro. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1917,8 +1917,8 @@ export const SEO_MAP = {
           "contar parágrafos",
           "contador de texto"
         ],
-        "title": "Contador De Palavras Online Grátis | Nexauren",
-        "h1": "Contador De Palavras Online Grátis",
+        "title": "Contador de Palavras Online Grátis | Nexauren",
+        "h1": "Contador de Palavras Online Grátis",
         "description": "Conta palavras, caracteres, linhas e parágrafos e apresenta estatísticas do texto. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1944,8 +1944,8 @@ export const SEO_MAP = {
           "criar palavra-passe segura",
           "gerar senha aleatória"
         ],
-        "title": "Gerador De Palavras-passe Grátis Online | Nexauren",
-        "h1": "Gerador De Palavras-passe Grátis Online",
+        "title": "Gerador de Palavras-passe Grátis Online | Nexauren",
+        "h1": "Gerador de Palavras-passe Grátis Online",
         "description": "Cria palavras-passe aleatórias com comprimento ajustável diretamente no navegador. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1971,8 +1971,8 @@ export const SEO_MAP = {
           "criar UUID aleatório",
           "UUID v4 gratuito"
         ],
-        "title": "Gerador De UUID V4 Online | Nexauren",
-        "h1": "Gerador De UUID V4 Online",
+        "title": "Gerador de UUID V4 Online | Nexauren",
+        "h1": "Gerador de UUID V4 Online",
         "description": "Gera identificadores UUID aleatórios para aplicações, bases de dados e testes. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1998,8 +1998,8 @@ export const SEO_MAP = {
           "contador de caracteres com espaços",
           "contador sem espaços"
         ],
-        "title": "Contador De Caracteres Online Grátis | Nexauren",
-        "h1": "Contador De Caracteres Online Grátis",
+        "title": "Contador de Caracteres Online Grátis | Nexauren",
+        "h1": "Contador de Caracteres Online Grátis",
         "description": "Conta caracteres com e sem espaços. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2068,8 +2068,8 @@ export const SEO_MAP = {
           "JSON array to CSV",
           "export JSON data as CSV"
         ],
-        "title": "JSON To CSV Converter Online | Nexauren",
-        "h1": "JSON To CSV Converter Online",
+        "title": "JSON to CSV Converter Online | Nexauren",
+        "h1": "JSON to CSV Converter Online",
         "description": "Convert an array of JSON objects into a CSV table. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2079,8 +2079,8 @@ export const SEO_MAP = {
           "transformar JSON em CSV",
           "exportar dados JSON para CSV"
         ],
-        "title": "Converter JSON Para CSV Online | Nexauren",
-        "h1": "Converter JSON Para CSV Online",
+        "title": "Converter JSON para CSV Online | Nexauren",
+        "h1": "Converter JSON para CSV Online",
         "description": "Converte uma lista de objetos em CSV. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2095,8 +2095,8 @@ export const SEO_MAP = {
           "text to bits",
           "UTF-8 binary encoder"
         ],
-        "title": "Text To Binary Converter Online | Nexauren",
-        "h1": "Text To Binary Converter Online",
+        "title": "Text to Binary Converter Online | Nexauren",
+        "h1": "Text to Binary Converter Online",
         "description": "Convert UTF-8 text into a binary sequence. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2106,8 +2106,8 @@ export const SEO_MAP = {
           "codificar texto binário",
           "conversor UTF-8 para binário"
         ],
-        "title": "Converter Texto Para Binário Online | Nexauren",
-        "h1": "Converter Texto Para Binário Online",
+        "title": "Converter Texto para Binário Online | Nexauren",
+        "h1": "Converter Texto para Binário Online",
         "description": "Converte texto UTF-8 em bits. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2122,8 +2122,8 @@ export const SEO_MAP = {
           "binary decoder",
           "bits to readable text"
         ],
-        "title": "Binary To Text Converter Online | Nexauren",
-        "h1": "Binary To Text Converter Online",
+        "title": "Binary to Text Converter Online | Nexauren",
+        "h1": "Binary to Text Converter Online",
         "description": "Decode binary sequences into readable UTF-8 text. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2133,8 +2133,8 @@ export const SEO_MAP = {
           "converter bits em texto",
           "descodificador binário"
         ],
-        "title": "Converter Binário Para Texto Online | Nexauren",
-        "h1": "Converter Binário Para Texto Online",
+        "title": "Converter Binário para Texto Online | Nexauren",
+        "h1": "Converter Binário para Texto Online",
         "description": "Converte sequências binárias em texto. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2160,8 +2160,8 @@ export const SEO_MAP = {
           "checksum SHA-256",
           "converter texto em SHA-256"
         ],
-        "title": "Gerador De Hash SHA-256 Online | Nexauren",
-        "h1": "Gerador De Hash SHA-256 Online",
+        "title": "Gerador de Hash SHA-256 Online | Nexauren",
+        "h1": "Gerador de Hash SHA-256 Online",
         "description": "Calcula o resumo criptográfico SHA-256. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2187,8 +2187,8 @@ export const SEO_MAP = {
           "número aleatório entre dois valores",
           "sorteador de números"
         ],
-        "title": "Gerador De Números Aleatórios Online Grátis | Nexauren",
-        "h1": "Gerador De Números Aleatórios Online Grátis",
+        "title": "Gerador de Números Aleatórios Online Grátis | Nexauren",
+        "h1": "Gerador de Números Aleatórios Online Grátis",
         "description": "Gera sequências numéricas aleatórias. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2245,8 +2245,8 @@ export const SEO_MAP = {
           "km para milhas",
           "kg para libras"
         ],
-        "title": "Conversor De Unidades Online Grátis | Nexauren",
-        "h1": "Conversor De Unidades Online Grátis",
+        "title": "Conversor de Unidades Online Grátis | Nexauren",
+        "h1": "Conversor de Unidades Online Grátis",
         "description": "Converte distância, massa e temperatura. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2272,8 +2272,8 @@ export const SEO_MAP = {
           "percentagem de um número",
           "calculadora percentual"
         ],
-        "title": "Calculadora De Percentagem Online Grátis | Nexauren",
-        "h1": "Calculadora De Percentagem Online Grátis",
+        "title": "Calculadora de Percentagem Online Grátis | Nexauren",
+        "h1": "Calculadora de Percentagem Online Grátis",
         "description": "Calcula percentagens de um valor. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2443,8 +2443,8 @@ export const SEO_MAP = {
           "calculadora de contraste",
           "acessibilidade de cores"
         ],
-        "title": "Verificador De Contraste De Cores Online | Nexauren",
-        "h1": "Verificador De Contraste De Cores Online",
+        "title": "Verificador de Contraste de Cores Online | Nexauren",
+        "h1": "Verificador de Contraste de Cores Online",
         "description": "Calcula contraste entre duas cores. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2459,8 +2459,8 @@ export const SEO_MAP = {
           "hexadecimal colour converter",
           "HEX colour code to RGB"
         ],
-        "title": "HEX To RGB Converter Online | Nexauren",
-        "h1": "HEX To RGB Converter Online",
+        "title": "HEX to RGB Converter Online | Nexauren",
+        "h1": "HEX to RGB Converter Online",
         "description": "Convert a hexadecimal color code into red, green and blue channels. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2470,8 +2470,8 @@ export const SEO_MAP = {
           "código HEX para RGB",
           "converter cor HEX"
         ],
-        "title": "Converter HEX Para RGB Online | Nexauren",
-        "h1": "Converter HEX Para RGB Online",
+        "title": "Converter HEX para RGB Online | Nexauren",
+        "h1": "Converter HEX para RGB Online",
         "description": "Converte códigos HEX em valores RGB. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2486,8 +2486,8 @@ export const SEO_MAP = {
           "RGB colour code converter",
           "red green blue to hexadecimal"
         ],
-        "title": "RGB To HEX Converter Online | Nexauren",
-        "h1": "RGB To HEX Converter Online",
+        "title": "RGB to HEX Converter Online | Nexauren",
+        "h1": "RGB to HEX Converter Online",
         "description": "Convert red, green and blue channel values into a hexadecimal color code. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2497,8 +2497,8 @@ export const SEO_MAP = {
           "código RGB para HEX",
           "converter cor RGB"
         ],
-        "title": "Converter RGB Para HEX Online | Nexauren",
-        "h1": "Converter RGB Para HEX Online",
+        "title": "Converter RGB para HEX Online | Nexauren",
+        "h1": "Converter RGB para HEX Online",
         "description": "Converte canais RGB em HEX. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2524,8 +2524,8 @@ export const SEO_MAP = {
           "diferença de dias entre datas",
           "duração entre datas"
         ],
-        "title": "Calculadora De Diferença Entre Datas | Nexauren",
-        "h1": "Calculadora De Diferença Entre Datas",
+        "title": "Calculadora de Diferença entre Datas | Nexauren",
+        "h1": "Calculadora de Diferença entre Datas",
         "description": "Calcula dias, semanas e meses de calendário entre duas datas. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2569,8 +2569,8 @@ export const SEO_MAP = {
           "find weekday by date",
           "weekday from date"
         ],
-        "title": "Day Of The Week Calculator Online | Nexauren",
-        "h1": "Day Of The Week Calculator Online",
+        "title": "Day of The Week Calculator Online | Nexauren",
+        "h1": "Day of The Week Calculator Online",
         "description": "Find the weekday and calendar details for a selected date. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2580,8 +2580,8 @@ export const SEO_MAP = {
           "calcular dia da semana",
           "dia da semana de uma data"
         ],
-        "title": "Descobrir O Dia Da Semana De Uma Data | Nexauren",
-        "h1": "Descobrir O Dia Da Semana De Uma Data",
+        "title": "Descobrir o Dia da Semana de Uma Data | Nexauren",
+        "h1": "Descobrir o Dia da Semana de Uma Data",
         "description": "Descobre o dia da semana de uma data. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2596,8 +2596,8 @@ export const SEO_MAP = {
           "how many days in month",
           "month length calculator"
         ],
-        "title": "Days In Month Calculator Online | Nexauren",
-        "h1": "Days In Month Calculator Online",
+        "title": "Days in Month Calculator Online | Nexauren",
+        "h1": "Days in Month Calculator Online",
         "description": "Calculate the number of days in a selected month. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2607,8 +2607,8 @@ export const SEO_MAP = {
           "dias de cada mês",
           "calcular dias do mês"
         ],
-        "title": "Quantos Dias Tem O Mês Calculadora | Nexauren",
-        "h1": "Quantos Dias Tem O Mês Calculadora",
+        "title": "Quantos Dias Tem o Mês Calculadora | Nexauren",
+        "h1": "Quantos Dias Tem o Mês Calculadora",
         "description": "Conta os dias de um mês. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2634,8 +2634,8 @@ export const SEO_MAP = {
           "semana ISO",
           "calcular semana do ano"
         ],
-        "title": "Calculadora De Número Da Semana ISO Online | Nexauren",
-        "h1": "Calculadora De Número Da Semana ISO Online",
+        "title": "Calculadora de Número da Semana ISO Online | Nexauren",
+        "h1": "Calculadora de Número da Semana ISO Online",
         "description": "Calcula a semana ISO do ano. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     }
