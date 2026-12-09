@@ -30,7 +30,7 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
   if(html.includes('href="/apps/')||html.includes('href="/discover/'))errors.push(label+" still links to retired sections.");
 }
 if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))errors.push("English homepage SEO title is incorrect.");
-if(!ptHome.includes("<title>83 Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
+if(!ptHome.includes("<title>83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
 if(!ptHome.includes("83 ferramentas online grátis.")||!ptHome.includes("Para tarefas do dia a dia."))errors.push("Portuguese homepage copy was not retained.");
 if(!home.includes("83 free online tools.")||!home.includes("For everyday tasks."))errors.push("English homepage copy is missing.");
 const socialPreview=await readFile("dist/og-cover.svg","utf8").catch(()=>"");
