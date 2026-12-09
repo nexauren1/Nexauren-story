@@ -47,7 +47,7 @@ if(pages.includes("Our Android apps are developed"))throw new Error("Public Abou
 
 const home=await readFile("public/index.html","utf8");
 const ptHome=await readFile("public/pt/index.html","utf8");
-for(const [label,html] of [["English home",home],["Portuguese home",ptHome]]){
+for(const [label,html,language] of [["English home",home,"en"],["Portuguese home",ptHome,"pt-PT"]]){
   if(!html.includes('href="/home-redesign.css"'))throw new Error(label+" is missing the redesigned homepage stylesheet.");
   if(language==="en"&&!html.includes('name="description" content="Use 83 free online tools'))throw new Error(label+" English SEO description is missing.");
   if(language==="pt-PT"&&!html.includes('name="description" content="Utiliza 83 ferramentas online grátis'))throw new Error(label+" Portuguese SEO description is missing.");
