@@ -17,6 +17,15 @@ if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+a
 if(active.categories.length!==11)throw new Error("Expected 11 tool categories, found "+active.categories.length);
 if(Object.keys(SEO_MAP.tools).length!==active.tools.length)throw new Error("SEO keyword map does not cover all active tools.");
 if(Object.keys(SEO_MAP.categories).length!==active.categories.length)throw new Error("SEO keyword map does not cover all tool categories.");
+for(const category of active.categories){
+  const entry=SEO_MAP.categories[category.id];
+  if(!entry)throw new Error("SEO keyword map is missing category "+category.id);
+  for(const lang of ["en","pt"]){
+    const localized=entry[lang];
+    if(!localized?.primary||!Array.isArray(localized.secondary)||localized.secondary.length<3||!localized.title||!localized.h1||!localized.description||!localized.intro)throw new Error("Incomplete "+lang+" category SEO for "+category.id);
+    if(localized.title.length>75||localized.description.length>160)throw new Error("Category SEO metadata is too long for "+category.id+" ("+lang+").");
+  }
+}
 for(const tool of active.tools){
   const entry=SEO_MAP.tools[tool.id];
   if(!entry||entry.path!==tool.path||entry.category!==tool.category)throw new Error("SEO keyword map is missing or misaligned for "+tool.id);
@@ -79,7 +88,7 @@ for(const token of ["--nr-bg:#060A1C","--nr-violet:#7043FF","--nr-cyan:#08D5EE",
 const qrTheme=await readFile("public/qr-theme.css","utf8");
 if(!qrTheme.includes("--brand-gradient:linear-gradient(108deg,#087FAE")||!qrTheme.includes(".nxq-panel"))throw new Error("QR tool theme is not aligned with the shared Nexauren palette.");
 const build=await readFile("scripts/build.mjs","utf8");
-for(const token of ['["apps","pt/apps","discover"]',"function applyStaticSeo(","applyStaticSeo(html,rel)","qr-theme.css","Disallow: /api/"])if(!build.includes(token))throw new Error("Build is missing the new production cleanup or SEO rule: "+token);
+for(const token of ['["apps","pt/apps","discover"]',"function applyStaticSeo(","applyStaticSeo(html,rel)","SEO_MAP.tools[slug]","const routePath=",'xmlns:xhtml="http://www.w3.org/1999/xhtml"',"qr-theme.css","Disallow: /api/"])if(!build.includes(token))throw new Error("Build is missing the new production cleanup or SEO rule: "+token);
 if(build.includes('cp("data/discover"'))throw new Error("Build must not copy old Discover data.");
 const rules=await readFile("firestore.rules","utf8");
 if(!rules.includes("isVerifiedUser()"))throw new Error("Firestore account security rules must remain in place.");
