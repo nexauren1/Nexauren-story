@@ -419,8 +419,8 @@ export const SEO_MAP = {
           "partilhar palavra-passe Wi-Fi",
           "código QR de rede sem fios"
         ],
-        "title": "Gerador de QR Code wi-fi grátis | Nexauren",
-        "h1": "Gerador de QR Code wi-fi grátis",
+        "title": "Gerador de QR Code Wi-Fi grátis | Nexauren",
+        "h1": "Gerador de QR Code Wi-Fi grátis",
         "description": "Cria um QR Code Wi-Fi para partilhar o nome e a palavra-passe da rede sem obrigar as pessoas a escrever os dados manualmente. Utiliza esta ferramenta grátis…"
       }
     },
@@ -593,8 +593,8 @@ export const SEO_MAP = {
           "combinar vários PDFs",
           "juntar documentos PDF"
         ],
-        "title": "Juntar pdfs online grátis | Nexauren",
-        "h1": "Juntar pdfs online grátis",
+        "title": "Juntar PDFs online grátis | Nexauren",
+        "h1": "Juntar PDFs online grátis",
         "description": "Combina vários PDFs e permite alterar a ordem dos documentos antes de gerar o ficheiro final. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -1765,8 +1765,8 @@ export const SEO_MAP = {
           "gradual audio volume increase",
           "audio intro fade"
         ],
-        "title": "Audio Fade in Online | Nexauren",
-        "h1": "Audio Fade in Online",
+        "title": "Audio Fade-In Online | Nexauren",
+        "h1": "Audio Fade-In Online",
         "description": "Applies a gradual volume fade-in to smooth the beginning of the audio file. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1792,8 +1792,8 @@ export const SEO_MAP = {
           "gradual audio volume decrease",
           "audio ending fade"
         ],
-        "title": "Audio Fade Out Online | Nexauren",
-        "h1": "Audio Fade Out Online",
+        "title": "Audio Fade-Out Online | Nexauren",
+        "h1": "Audio Fade-Out Online",
         "description": "Applies a gradual volume fade-out to end the audio smoothly. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -1962,8 +1962,8 @@ export const SEO_MAP = {
           "random UUID generator",
           "UUID generator free"
         ],
-        "title": "UUID V4 Generator Online | Nexauren",
-        "h1": "UUID V4 Generator Online",
+        "title": "UUID v4 Generator Online | Nexauren",
+        "h1": "UUID v4 Generator Online",
         "description": "Generate random UUID identifiers for applications, databases and testing. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2216,8 +2216,8 @@ export const SEO_MAP = {
           "texto de preenchimento",
           "texto fictício para design"
         ],
-        "title": "Gerador lorem ipsum online | Nexauren",
-        "h1": "Gerador lorem ipsum online",
+        "title": "Gerador Lorem Ipsum online | Nexauren",
+        "h1": "Gerador Lorem Ipsum online",
         "description": "Gera texto de preenchimento. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2555,8 +2555,8 @@ export const SEO_MAP = {
           "conversor epoch",
           "hora Unix"
         ],
-        "title": "Converter timestamp unix online | Nexauren",
-        "h1": "Converter timestamp unix online",
+        "title": "Converter Unix timestamp online | Nexauren",
+        "h1": "Converter Unix timestamp online",
         "description": "Converte Unix timestamp para data. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
@@ -2571,8 +2571,8 @@ export const SEO_MAP = {
           "find weekday by date",
           "weekday from date"
         ],
-        "title": "Day of The Week Calculator Online | Nexauren",
-        "h1": "Day of The Week Calculator Online",
+        "title": "Day of the Week Calculator Online | Nexauren",
+        "h1": "Day of the Week Calculator Online",
         "description": "Find the weekday and calendar details for a selected date. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2598,8 +2598,8 @@ export const SEO_MAP = {
           "how many days in month",
           "month length calculator"
         ],
-        "title": "Days in Month Calculator Online | Nexauren",
-        "h1": "Days in Month Calculator Online",
+        "title": "Days in a Month Calculator Online | Nexauren",
+        "h1": "Days in a Month Calculator Online",
         "description": "Calculate the number of days in a selected month. Use this free online tool in your browser, with no installation."
       },
       "pt": {
@@ -2609,8 +2609,8 @@ export const SEO_MAP = {
           "dias de cada mês",
           "calcular dias do mês"
         ],
-        "title": "Quantos dias tem o mês calculadora | Nexauren",
-        "h1": "Quantos dias tem o mês calculadora",
+        "title": "Quantos dias tem o mês? | Nexauren",
+        "h1": "Quantos dias tem o mês?",
         "description": "Conta os dias de um mês. Utiliza esta ferramenta grátis no navegador, sem instalação."
       }
     },
