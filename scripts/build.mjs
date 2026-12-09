@@ -52,24 +52,55 @@ for(const slug of ["about","contact","privacy","terms","cookies","faq","story","
 }
 
 const staticSeoBySlug={
-  index:["Free Online Tools for Everyday Tasks | Nexauren","Use free online tools for PDFs, images, QR codes, text, audio and more. Fast, simple browser-based utilities from Nexauren."],
-  tools:["Free Online Tools for Everyday Tasks | Nexauren","Browse free online tools for PDFs, images, QR codes, text, audio, conversions and everyday productivity. No installation required."],
-  "qr-code-generator":["Free QR Code Generator | Nexauren","Create QR codes for websites, text, Wi-Fi, email, phone numbers and more. Customise and download QR codes online."],
-  "qr-code-scanner":["Free QR Code Scanner | Nexauren","Scan QR codes with your camera or an image. Read the result and copy or open its contents with care."],
-  "dynamic-qr-code-generator-free":["Free Dynamic QR Code Generator | Nexauren","Create a dynamic QR code and update its destination later. Manage your QR links with a Nexauren account."],
-  "wifi-qr-code-generator":["Free Wi-Fi QR Code Generator | Nexauren","Create a Wi-Fi QR code so guests can connect to your network without typing the password."],
-  "uid-generator":["Free UUID and UID Generator | Nexauren","Generate UUID v4, UUID v7, ULID and Nano ID identifiers for software, APIs, databases and testing."],
-  generators:["Free Online Generators | Nexauren","Explore practical online generators for identifiers, text, codes and useful digital resources."],
-  qr:["Free QR Code Tools | Nexauren","Create, scan and manage QR codes with practical online QR utilities from Nexauren."]
+  index:{
+    en:["83 Free Online Tools for PDF, Images & More | Nexauren","Use 83 free online tools for PDFs, images, QR codes, text, audio and more. Create, convert and organise files in your browser, with no installation required."],
+    pt:["83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren","Utiliza 83 ferramentas online grátis para PDF, imagens, códigos QR, texto, áudio e muito mais. Cria, converte e organiza ficheiros no navegador, sem instalação."]
+  },
+  tools:{
+    en:["Free Online Tools for PDF, Images, QR Codes & More | Nexauren","Browse free online tools for PDF documents, images, QR codes, text, audio, conversions and everyday tasks. Use practical browser-based utilities with no installation."],
+    pt:["Ferramentas Online Grátis para PDF, Imagens, QR Codes e Mais | Nexauren","Explora ferramentas online grátis para documentos PDF, imagens, códigos QR, texto, áudio, conversões e tarefas do dia a dia. Utiliza ferramentas no navegador, sem instalação."]
+  },
+  "qr-code-generator":{
+    en:["Free QR Code Generator Online | Nexauren","Create free QR codes for websites, text, Wi-Fi, email, phone numbers, SMS, contacts and WhatsApp. Customise and download PNG or SVG codes."],
+    pt:["Gerador de QR Code Gratuito Online | Nexauren","Cria QR Codes grátis para websites, texto, Wi-Fi, e-mail, telefone, SMS, contactos e WhatsApp. Personaliza e descarrega em PNG ou SVG."]
+  },
+  "qr-code-scanner":{
+    en:["Free QR Code Scanner Online | Nexauren","Scan QR codes online with your camera or an image. Read the decoded content, then copy or open the result safely."],
+    pt:["Leitor de QR Code Grátis Online | Nexauren","Lê QR Codes online com a câmara ou através de uma imagem. Descodifica o conteúdo e copia ou abre o resultado com segurança."]
+  },
+  "dynamic-qr-code-generator-free":{
+    en:["Free Dynamic QR Code Generator | Nexauren","Create a dynamic QR code and update its destination later. Manage your QR links securely with a Nexauren account."],
+    pt:["Gerador de QR Code Dinâmico Grátis | Nexauren","Cria um QR Code dinâmico e altera o endereço de destino mais tarde. Gere as tuas ligações QR através de uma conta Nexauren."]
+  },
+  "wifi-qr-code-generator":{
+    en:["Free Wi-Fi QR Code Generator | Nexauren","Create a free Wi-Fi QR code so guests can join your network without typing the network name or password."],
+    pt:["Gerador de QR Code Wi-Fi Grátis | Nexauren","Cria um QR Code Wi-Fi grátis para que outras pessoas se liguem à tua rede sem escrever o nome ou a palavra-passe."]
+  },
+  "uid-generator":{
+    en:["Free UUID and UID Generator Online | Nexauren","Generate UUID v4, UUID v7, ULID and Nano ID values for software, APIs, databases and testing. Copy identifiers instantly."],
+    pt:["Gerador de UUID e UID Grátis Online | Nexauren","Gera identificadores UUID v4, UUID v7, ULID e Nano ID para software, APIs, bases de dados e testes. Copia os resultados."]
+  },
+  generators:{
+    en:["Free Online Generators | Nexauren","Explore free online generators for identifiers, text, QR codes and useful digital resources. Create results directly in your browser."],
+    pt:["Geradores Online Grátis | Nexauren","Explora geradores online grátis para identificadores, texto, QR Codes e outros recursos digitais. Cria resultados diretamente no navegador."]
+  },
+  qr:{
+    en:["Free QR Code Tools Online | Nexauren","Create, scan and manage QR codes with free online QR tools. Generate website, Wi-Fi, contact and other QR codes in your browser."],
+    pt:["Ferramentas de QR Code Grátis Online | Nexauren","Cria, lê e gere códigos QR com ferramentas online grátis. Gera QR Codes para websites, Wi-Fi, contactos e outras utilizações."]
+  }
 };
 function applyStaticSeo(html,relativePath){
-  const clean=relativePath.replace(/^pt\//,"");
+  const clean=relativePath.replace(/^pt\\//,"");
   const parts=clean.split("/");
   const slug=parts.length>1?parts[parts.length-2]:"index";
-  const data=staticSeoBySlug[slug]||[slug==="index"?"Free Online Tools | Nexauren":slug.replaceAll("-"," ").replace(/\b\w/g,c=>c.toUpperCase())+" Online Tool | Nexauren","Use this Nexauren online tool for practical digital tasks. Open the tool in your browser and get started without installing software."];
+  const lang=html.includes('<html lang="pt-PT"')?"pt":"en";
+  const generic=lang==="pt"
+    ? [slug==="index"?"Ferramentas Online Grátis | Nexauren":slug.replaceAll("-"," ").replace(/\\b\\w/g,c=>c.toUpperCase())+" Grátis Online | Nexauren","Utiliza esta ferramenta online grátis da Nexauren para realizar tarefas digitais diretamente no navegador, sem instalar software."]
+    : [slug==="index"?"Free Online Tools | Nexauren":"Free "+slug.replaceAll("-"," ").replace(/\\b\\w/g,c=>c.toUpperCase())+" Online Tool | Nexauren","Use this free Nexauren online tool for practical digital tasks. Get started in your browser without installing software."];
+  const data=staticSeoBySlug[slug]?.[lang]||generic;
   const [title,description]=data;
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  html=html.replace(/<title>[\s\S]*?<\/title>/i,"<title>"+esc(title)+"</title>");
+  html=html.replace(/<title>[\\s\\S]*?<\\/title>/i,"<title>"+esc(title)+"</title>");
   for(const [pattern,attr] of [
     [/<meta name="description" content="[^"]*">/i,'<meta name="description" content="'+esc(description)+'">'],
     [/<meta property="og:title" content="[^"]*">/i,'<meta property="og:title" content="'+esc(title)+'">'],
@@ -77,7 +108,7 @@ function applyStaticSeo(html,relativePath){
     [/<meta name="twitter:title" content="[^"]*">/i,'<meta name="twitter:title" content="'+esc(title)+'">'],
     [/<meta name="twitter:description" content="[^"]*">/i,'<meta name="twitter:description" content="'+esc(description)+'">']
   ])html=html.replace(pattern,attr);
-  html=html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi,(match,raw)=>{
+  html=html.replace(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/gi,(match,raw)=>{
     try{
       const schema=JSON.parse(raw),nodes=Array.isArray(schema["@graph"])?schema["@graph"]:[schema];
       for(const node of nodes)if(["WebPage","SoftwareApplication","WebApplication","CollectionPage"].includes(node["@type"])){node.name=title;node.description=description;}
@@ -85,6 +116,35 @@ function applyStaticSeo(html,relativePath){
     }catch{return match;}
   });
   return html;
+}
+const topToolEn={
+  "image-resizer":["Free Image Compressor & Resizer","Resize and compress JPG, PNG and WebP images online."],
+  "pdf-compressor":["Free PDF Compressor","Optimise a PDF in your browser; actual size reduction depends on its contents."],
+  "pdf-merger":["Free PDF Merger","Combine multiple PDF files and arrange their order before downloading."],
+  "pdf-splitter":["Free PDF Page Extractor","Extract selected PDF pages or page ranges in your browser."],
+  "qr-code-generator":["Free QR Code Generator","Create QR codes for websites, Wi-Fi, contacts, text and more."],
+  "qr-code-scanner":["Free QR Code Scanner","Scan a QR code with your camera or upload an image to read it."],
+  "wifi-qr-code-generator":["Free Wi-Fi QR Code Generator","Share Wi-Fi access with a scannable QR code."],
+  "text-toolbox":["Free Online Text Tools","Count words and characters, clean spaces and organise text."],
+  "json-formatter":["Free JSON Formatter","Validate and format JSON with readable indentation."],
+  "password-generator":["Free Password Generator","Generate random passwords with an adjustable length."]
+};
+const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",audio:"Audio",converters:"Converters",generators:"Generators",calculators:"Calculators",developer:"Developer",colors:"Colour tools",dates:"Date & time"};
+function renderHomeTools(lang){
+  const pt=lang==="pt";
+  const top=active.tools.filter(tool=>Number.isInteger(Number(tool.priority))&&Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,10);
+  if(top.length!==10||top.some((tool,index)=>Number(tool.priority)!==index+1))throw new Error("The homepage Top 10 is incomplete.");
+  const categoryLabel=tool=>pt?(active.categories.find(item=>item.id===tool.category)?.name||"Ferramentas"):(topToolCategoryEn[tool.category]||"Tools");
+  const card=tool=>{
+    const entry=topToolEn[tool.id];
+    const name=pt?tool.name:(entry?.[0]||tool.name);
+    const description=pt?tool.description:(entry?.[1]||tool.description);
+    const href=(pt?"/pt":"")+tool.path+"/";
+    const icon=esc(tool.icon||"✦");
+    return '<a class="nr-popular-card" href="'+esc(href)+'"><span class="nr-popular-icon">'+icon+'</span><span class="nr-popular-copy"><b>'+esc(name)+'</b><small>'+esc(description)+'</small><em>'+esc(categoryLabel(tool))+' · '+(pt?"GRÁTIS":"FREE")+'</em></span><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
+  };
+  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  return '<div class="nr-popular-grid" data-home-tools>'+top.map(card).join("")+'</div>';
 }
 async function walk(folder){
   for(const entry of await readdir(folder,{withFileTypes:true})){
@@ -95,6 +155,8 @@ async function walk(folder){
     if(rel==="r/index.html")continue;
     let html=await readFile(path,"utf8");
     html=applyStaticSeo(html,rel);
+    if(rel==="index.html")html=html.replace(/<div class="nr-popular-grid" data-home-tools>[\\s\\S]*?<\\/div>/,renderHomeTools("en"));
+    if(rel==="pt/index.html")html=html.replace(/<div class="nr-popular-grid" data-home-tools>[\\s\\S]*?<\\/div>/,renderHomeTools("pt"));
     html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
     const isPortuguese=html.includes('<html lang="pt-PT"');
     html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#060A1C">');
