@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Nexauren">
-<defs><linearGradient id="spectrum" x1="15" y1="20" x2="112" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#278BE2"/><stop offset=".25" stop-color="#20B877"/><stop offset=".5" stop-color="#F5C143"/><stop offset=".75" stop-color="#EF5962"/><stop offset="1" stop-color="#8B674F"/></linearGradient></defs>
-<rect x="5" y="5" width="118" height="118" rx="34" fill="#EAF7FF"/>
-<path d="M28 37h14M48 37h14M68 37h14M88 37h12" stroke="url(#spectrum)" stroke-width="5" stroke-linecap="round"/>
-<path d="M34 93V51l60 42V51" fill="none" stroke="url(#spectrum)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Nexauren Tools">
+<defs>
+ <linearGradient id="blue" x1="12" y1="12" x2="78" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#08D8F5"/><stop offset="1" stop-color="#164BFF"/></linearGradient>
+ <linearGradient id="red" x1="58" y1="18" x2="116" y2="84" gradientUnits="userSpaceOnUse"><stop stop-color="#FF334B"/><stop offset="1" stop-color="#E7009B"/></linearGradient>
+ <linearGradient id="green" x1="12" y1="64" x2="78" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#2CFF42"/><stop offset="1" stop-color="#05A95A"/></linearGradient>
+ <linearGradient id="gold" x1="60" y1="80" x2="116" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE53B"/><stop offset="1" stop-color="#FF9500"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter>
+</defs>
+<rect width="128" height="128" rx="29" fill="#03040A"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M24 54C24 25 47 12 72 13" stroke="url(#blue)" stroke-width="10"/>
+ <path d="M70 13C101 13 116 36 115 61" stroke="url(#red)" stroke-width="10"/>
+ <path d="M15 68C13 97 38 115 64 115" stroke="url(#green)" stroke-width="10"/>
+ <path d="M72 115C101 113 116 91 115 66" stroke="url(#gold)" stroke-width="10"/>
+ <path d="M24 54C24 25 47 12 72 13M70 13C101 13 116 36 115 61M15 68C13 97 38 115 64 115M72 115C101 113 116 91 115 66" stroke="#fff" stroke-opacity=".35" stroke-width="2" filter="url(#glow)"/>
+</g>
+<path d="M40 89V39h10l29 34V39h10v50H79L50 55v34z" fill="#F8FBFF"/>
+<path d="M40 89V39" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
 </svg>
