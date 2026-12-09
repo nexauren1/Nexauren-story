@@ -107,7 +107,7 @@ function applyStaticSeo(html,relativePath){
   const titleStart=html.indexOf("<title>");
   const titleEnd=titleStart>=0?html.indexOf("</title>",titleStart):-1;
   if(titleStart>=0&&titleEnd>=0)html=html.slice(0,titleStart)+"<title>"+esc(title)+"</title>"+html.slice(titleEnd+8);
-  const routePath=clean==="index.html"?"/":"/"+clean.replace(/index\\.html$/,"");
+  const routePath=clean==="index.html"?"/":"/"+clean.replace(/index\.html$/,"");
   const canonical=SITE+routePath;
   const alternateEn=canonical;
   const alternatePt=SITE+"/pt"+routePath;
@@ -143,7 +143,7 @@ function applyStaticSeo(html,relativePath){
         if(node["@type"]==="BreadcrumbList"&&Array.isArray(node.itemListElement)){
           for(const item of node.itemListElement){
             if(typeof item.item==="string"&&item.item.startsWith("https://nexaurenstory.com/")){
-              const url=new URL(item.item);item.item=SITE+url.pathname.replace(/\\/?$/,"/");
+              const url=new URL(item.item);item.item=SITE+url.pathname.replace(/\/?$/,"/");
             }
           }
         }
