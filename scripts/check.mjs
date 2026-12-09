@@ -69,7 +69,7 @@ for(const [label,html,language] of [["English home",home,"en"],["Portuguese home
   if(html.includes("/apps/")||html.includes("/discover/"))throw new Error(label+" still contains legacy product links.");
 }
 if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))throw new Error("English homepage SEO title is missing.");
-if(!ptHome.includes("<title>83 Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren</title>"))throw new Error("Portuguese homepage SEO title is missing.");
+if(!ptHome.includes("<title>83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))throw new Error("Portuguese homepage SEO title is missing.");
 if(!ptHome.includes("83 ferramentas online grátis.")||!ptHome.includes("Para tarefas do dia a dia."))throw new Error("Portuguese homepage content must remain Portuguese.");
 if(!home.includes("83 free online tools.")||!home.includes("For everyday tasks."))throw new Error("English homepage copy is incomplete.");
 if(!home.includes("SearchAction")||!home.includes("search_term_string"))throw new Error("Homepage search structured data is missing.");
