@@ -170,8 +170,6 @@ async function walk(folder){
     const ptTopPlaceholder='<div class="nr-popular-grid" data-home-tools><div class="nr-home-tools-loading">A carregar as ferramentas essenciais…</div></div>';
     if(rel==="index.html")html=html.replace(enTopPlaceholder,renderHomeTools("en"));
     if(rel==="pt/index.html")html=html.replace(ptTopPlaceholder,renderHomeTools("pt"));
-    if(rel==="index.html")html=html.replace(/<div class="nr-popular-grid" data-home-tools>[\\s\\S]*?<\\/div>/,renderHomeTools("en"));
-    if(rel==="pt/index.html")html=html.replace(/<div class="nr-popular-grid" data-home-tools>[\\s\\S]*?<\\/div>/,renderHomeTools("pt"));
     html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
     const isPortuguese=html.includes('<html lang="pt-PT"');
     html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#060A1C">');
