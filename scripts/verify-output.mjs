@@ -19,17 +19,21 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
   if(!html.includes('class="nr-hero"'))errors.push(label+" is missing the redesigned hero.");
   if(!html.includes('href="/home-redesign.css"'))errors.push(label+" is missing the new homepage stylesheet.");
   if(!html.includes('data-home-tools')||!html.includes("/home-tools.js"))errors.push(label+" is missing the data-driven Top 10.");
+  if((html.match(/class="nr-popular-card"/g)||[]).length!==10)errors.push(label+" must prerender exactly ten crawlable tool cards.");
   if(!html.includes("nr-ecosystem")||!html.includes("discover.nexaurenstory.com")||!html.includes("www.nexaurenstory.com"))errors.push(label+" is missing ecosystem navigation.");
   if(!html.includes("https://tools.nexaurenstory.com/"))errors.push(label+" does not use the Tools canonical host.");
-  if(!html.includes('name="description" content="Use free online tools'))errors.push(label+" has non-English SEO description.");
+  if(language==="en"&&!html.includes('name="description" content="Use 83 free online tools'))errors.push(label+" is missing its English free-tools description.");
+  if(language==="pt-PT"&&!html.includes('name="description" content="Utiliza 83 ferramentas online grátis'))errors.push(label+" is missing its Portuguese free-tools description.");
   if(!html.includes('name="robots" content="index,follow,max-image-preview:large"'))errors.push(label+" is missing indexing metadata.");
   if(!html.includes('lang="'+language+'"'))errors.push(label+" language declaration is incorrect.");
   if(html.includes('href="/apps/')||html.includes('href="/discover/'))errors.push(label+" still links to retired sections.");
 }
-if(!home.includes("<title>Free Online Tools for Everyday Tasks | Nexauren</title>"))errors.push("English homepage SEO title is incorrect.");
-if(!ptHome.includes("<title>Free Online Tools for Everyday Tasks | Nexauren</title>"))errors.push("Portuguese homepage SEO title is not English.");
+if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))errors.push("English homepage SEO title is incorrect.");
+if(!ptHome.includes("<title>83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
 if(!ptHome.includes("As ferramentas certas.")||!ptHome.includes("Menos complicação."))errors.push("Portuguese homepage copy was not retained.");
 if(!home.includes("The right tools.")||!home.includes("Less friction."))errors.push("English homepage copy is missing.");
+const socialPreview=await readFile("dist/og-cover.svg","utf8").catch(()=>"");
+if(!socialPreview.includes("83 Free Online")||socialPreview.includes("Android apps")||socialPreview.includes("Tools. Apps."))errors.push("Tools social preview must focus on free online tools.");
 
 const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=>"");
 const robots=await readFile("dist/robots.txt","utf8").catch(()=>"");
@@ -43,12 +47,12 @@ for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/account","en"],[
   const html=renderSitePage(path,lang,active,translations);
   if(!html||!html.includes("<!doctype html>"))errors.push("Worker failed to render "+path);
   const title=html?.split("<title>")[1]?.split("</title>")[0]||"";
-  if(lang==="pt"&&/[ãõçáéíóúàâêô]/i.test(title))errors.push("Portuguese route has non-English SEO title: "+path);
+
 }
 const ptTools=renderSitePage("/pt/tools","pt",active,translations);
-if(!ptTools.includes("<title>Free Online Tools for Everyday Tasks | Nexauren</title>"))errors.push("Portuguese directory SEO title is not English.");
+if(!ptTools.includes("<title>Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese directory SEO title is missing.");
 const ptTool=renderSitePage("/pt/tools/image-resizer","pt",active,translations);
-if(!ptTool.includes("<title>Image Compressor &amp; Resizer | Nexauren</title>"))errors.push("Portuguese tool SEO title is not English.");
+if(!ptTool.includes("<title>Compressor e Redimensionador de Imagens Grátis | Nexauren</title>"))errors.push("Portuguese tool SEO title is missing.");
 
 for(const category of active.categories)for(const [path,lang] of [["/tools/"+category.id,"en"],["/pt/tools/"+category.id,"pt"]])if(!renderSitePage(path,lang,active,translations))errors.push("Category route failed: "+path);
 const specialist=new Set(["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"]);
@@ -74,9 +78,9 @@ async function inspectStaticHtml(folder){
 }
 await inspectStaticHtml("dist");
 const ptQr=await readFile("dist/pt/tools/qr-code-generator/index.html","utf8").catch(()=>"");
-if(!ptQr.includes("<title>Free QR Code Generator | Nexauren</title>"))errors.push("Portuguese QR page SEO title must be in English.");
+if(!ptQr.includes("<title>Gerador de QR Code Gratuito Online | Nexauren</title>"))errors.push("Portuguese QR page SEO title is missing.");
 const ptWifi=await readFile("dist/pt/tools/wifi-qr-code-generator/index.html","utf8").catch(()=>"");
-if(!ptWifi.includes("<title>Free Wi-Fi QR Code Generator | Nexauren</title>"))errors.push("Portuguese Wi-Fi QR SEO title must be in English.");
+if(!ptWifi.includes("<title>Gerador de QR Code Wi-Fi Grátis | Nexauren</title>"))errors.push("Portuguese Wi-Fi QR SEO title is missing.");
 
 if(errors.length){console.error(errors.join("\\n"));process.exit(1);}
 console.log("Output verification passed: 83 tools, 11 categories, ranked Top 10, Tools-domain SEO, bilingual routes and no public Apps/Discover assets.");

@@ -47,16 +47,17 @@ if(pages.includes("Our Android apps are developed"))throw new Error("Public Abou
 
 const home=await readFile("public/index.html","utf8");
 const ptHome=await readFile("public/pt/index.html","utf8");
-for(const [label,html] of [["English home",home],["Portuguese home",ptHome]]){
+for(const [label,html,language] of [["English home",home,"en"],["Portuguese home",ptHome,"pt-PT"]]){
   if(!html.includes('href="/home-redesign.css"'))throw new Error(label+" is missing the redesigned homepage stylesheet.");
-  if(!html.includes('name="description" content="Use free online tools'))throw new Error(label+" SEO description must be English.");
+  if(language==="en"&&!html.includes('name="description" content="Use 83 free online tools'))throw new Error(label+" English SEO description is missing.");
+  if(language==="pt-PT"&&!html.includes('name="description" content="Utiliza 83 ferramentas online grátis'))throw new Error(label+" Portuguese SEO description is missing.");
   if(!html.includes('class="nr-hero"'))throw new Error(label+" is missing the tools-first homepage hero.");
   if(!html.includes('data-home-tools')||!html.includes("/home-tools.js"))throw new Error(label+" is missing the data-driven Top 10.");
   if(!html.includes("nr-ecosystem")||!html.includes("discover.nexaurenstory.com")||!html.includes("www.nexaurenstory.com"))throw new Error(label+" is missing one or more ecosystem links.");
   if(html.includes("/apps/")||html.includes("/discover/"))throw new Error(label+" still contains legacy product links.");
 }
-if(!home.includes("<title>Free Online Tools for Everyday Tasks | Nexauren</title>"))throw new Error("English homepage SEO title is missing.");
-if(!ptHome.includes("<title>Free Online Tools for Everyday Tasks | Nexauren</title>"))throw new Error("Portuguese homepage SEO title must be English.");
+if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))throw new Error("English homepage SEO title is missing.");
+if(!ptHome.includes("<title>83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))throw new Error("Portuguese homepage SEO title is missing.");
 if(!ptHome.includes("As ferramentas certas.")||!ptHome.includes("Menos complicação."))throw new Error("Portuguese homepage content must remain Portuguese.");
 if(!home.includes("The right tools.")||!home.includes("Less friction."))throw new Error("English homepage copy is incomplete.");
 if(!home.includes("SearchAction")||!home.includes("search_term_string"))throw new Error("Homepage search structured data is missing.");
@@ -100,13 +101,13 @@ for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/account","en"],[
   const html=renderSitePage(path,lang,active,translations);
   if(typeof html!=="string"||!html.includes("<!doctype html>"))throw new Error("Worker page failed to render: "+path);
   const title=html.split("<title>")[1]?.split("</title>")[0]||"";
-  if(lang==="pt"&&/[ãõçáéíóúàâêô]/i.test(title))throw new Error("SEO title is not English for "+path+": "+title);
+
   if(!html.includes('property="og:title"')||!html.includes('application/ld+json'))throw new Error("Social metadata or structured data is missing on "+path);
 }
 const ptDirectory=renderSitePage("/pt/tools","pt",active,translations);
-if(!ptDirectory.includes("<title>Free Online Tools for Everyday Tasks | Nexauren</title>"))throw new Error("Portuguese directory SEO title must be English.");
+if(!ptDirectory.includes("<title>Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))throw new Error("Portuguese directory SEO title is missing.");
 const ptTool=renderSitePage("/pt/tools/image-resizer","pt",active,translations);
-if(!ptTool.includes("<title>Image Compressor &amp; Resizer | Nexauren</title>"))throw new Error("Portuguese tool SEO title must be English.");
+if(!ptTool.includes("<title>Compressor e Redimensionador de Imagens Grátis | Nexauren</title>"))throw new Error("Portuguese tool SEO title is missing.");
 
 for(const category of active.categories)for(const [path,lang] of [["/tools/"+category.id,"en"],["/pt/tools/"+category.id,"pt"]]){
   if(!renderSitePage(path,lang,active,translations))throw new Error("Category route failed: "+path);

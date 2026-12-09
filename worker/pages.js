@@ -7,40 +7,59 @@ export function renderSitePage(pathname,language,activeCatalog,translations){
   const active=activeCatalog;
   const cats=active.categories,tools=active.tools;
 function seoFor(canonical,title,description,lang){
-  const path=new URL(canonical).pathname.replace(/^\/pt(?=\/)/,"").replace(/\/+$/,"")||"/";
+  const pt=lang==="pt";
+  let path=new URL(canonical).pathname;
+  if(path.startsWith("/pt/"))path=path.slice(3);
+  while(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);
   const parts=path.split("/").filter(Boolean);
-  const fixed={
-    about:["About Nexauren | Free Online Tools","Learn about Nexauren, a digital platform focused on practical online tools for PDF, image, QR code, text and everyday tasks."],
-    contact:["Contact Nexauren | Help and Feedback","Contact Nexauren with questions, feedback or reports about the online tools and website."],
-    privacy:["Privacy Policy | Nexauren","Read how Nexauren handles website data, browser storage, account features and privacy requests."],
-    terms:["Terms of Use | Nexauren","Review the terms for using Nexauren online tools, website features and related services."],
-    cookies:["Cookie Policy | Nexauren","Learn how Nexauren uses cookies and similar browser storage for essential site features and preferences."],
-    faq:["Frequently Asked Questions | Nexauren","Find answers about free online tools, browser processing, supported devices, accounts and website features."],
-    story:["The Nexauren Story | Online Tools","Learn about the independent project behind Nexauren and its focus on accessible, useful online tools."],
-    "legal-notice":["Legal Notice | Nexauren","Read the legal information and ownership details for the Nexauren website and online tools."],
-    account:["Nexauren Account | Sign In and Saved Tools","Manage your Nexauren account, saved tools and QR code features."]
-  };
   if(parts[0]==="tools"){
-    if(parts.length===1)return {title:"Free Online Tools for Everyday Tasks | Nexauren",description:"Browse free online tools for PDFs, images, QR codes, text, audio, conversions and everyday productivity. No installation required."};
+    if(parts.length===1)return pt
+      ? {title:"Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren",description:"Explora ferramentas online grátis para PDF, imagens, QR Codes, texto, áudio, conversões e tarefas do dia a dia. Utiliza ferramentas no navegador, sem instalação."}
+      : {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren",description:"Browse free online tools for PDF documents, images, QR codes, text, audio, conversions and everyday tasks. Use practical browser-based utilities with no installation."};
     if(parts.length===2){
       const category=cats.find(item=>item.id===parts[1]);
       if(category){
-        const name=english(category.name);
-        return {title:name+" Tools | Nexauren",description:"Explore free online "+name.toLowerCase()+" tools from Nexauren. Find practical utilities for everyday tasks and use them directly in your browser."};
+        const name=pt?category.name:english(category.name);
+        const detail=pt?category.description:english(category.description);
+        return {
+          title:pt?"Ferramentas Grátis de "+name+" Online | Nexauren":"Free "+name+" Tools Online | Nexauren",
+          description:pt
+            ? "Explora ferramentas grátis de "+name.toLowerCase()+": "+detail.charAt(0).toLowerCase()+detail.slice(1)+" Utiliza-as no navegador, sem instalação."
+            : "Explore free online "+name.toLowerCase()+" tools. "+detail+" Use them directly in your browser, with no installation."
+        };
       }
       const tool=tools.find(item=>item.path.split("/").pop()===parts[1]);
       if(tool){
-        const name=english(tool.name),detail=english(tool.description);
-        const full=detail+" Use this online tool directly in your browser.";
-        const clipped=full.length>160?full.slice(0,157).replace(/\s+\S*$/,"")+"…":full;
-        return {title:name+" | Nexauren",description:clipped};
+        const name=pt?toolName(tool,"pt"):english(tool.name);
+        const detail=pt?toolDesc(tool,"pt"):english(tool.description);
+        const enTitles={
+          "image-resizer":"Free Image Compressor & Resizer","pdf-compressor":"Free PDF Compressor",
+          "pdf-merger":"Free PDF Merger","pdf-splitter":"Free PDF Page Extractor",
+          "qr-code-generator":"Free QR Code Generator","qr-code-scanner":"Free QR Code Scanner",
+          "wifi-qr-code-generator":"Free Wi-Fi QR Code Generator","text-toolbox":"Free Online Text Tools",
+          "json-formatter":"Free JSON Formatter","password-generator":"Free Password Generator"
+        };
+        const ptTitles={
+          "image-resizer":"Compressor e Redimensionador de Imagens Grátis",
+          "pdf-compressor":"Comprimir PDF Grátis","pdf-merger":"Juntar PDFs Grátis",
+          "pdf-splitter":"Extrair Páginas de PDF Grátis",
+          "qr-code-generator":"Gerador de QR Code Gratuito",
+          "qr-code-scanner":"Leitor de QR Code Grátis",
+          "wifi-qr-code-generator":"Gerador de QR Code Wi-Fi Grátis",
+          "text-toolbox":"Ferramentas de Texto Grátis Online",
+          "json-formatter":"Formatar JSON Grátis","password-generator":"Gerador de Palavras-passe Grátis"
+        };
+        const pageTitle=pt?(ptTitles[tool.id]||name+" Grátis Online"):(enTitles[tool.id]||"Free "+name+" Online");
+        const suffix=pt?"Utiliza grátis no navegador, sem instalação.":"Use it free in your browser, with no installation.";
+        const base=detail.length>112?detail.slice(0,109).trimEnd()+"…":detail;
+        const full=(base.endsWith(".")?base:base+".")+" "+suffix;
+        const clipped=full.length>160?full.slice(0,157).trimEnd()+"…":full;
+        return {title:pageTitle+" | Nexauren",description:clipped};
       }
     }
   }
-  const meta=fixed[parts[0]];
-  if(meta)return {title:meta[0],description:meta[1],noIndex:parts[0]==="account"};
+  if(parts[0]==="account")return {title:pt?"Conta Nexauren | Iniciar sessão":"Nexauren Account | Sign In",description:pt?"Inicia sessão para guardar ferramentas favoritas e consultar a tua actividade.":"Sign in to save favourite tools and review your recent activity.",noIndex:true};
   const translatedTitle=english(title),translatedDescription=english(description);
-  if(lang==="pt"&&translatedDescription===description)return {title:"Nexauren Online Tools | "+english(title),description:"Explore Nexauren online tools and practical resources for everyday digital tasks."};
   return {title:translatedTitle,description:translatedDescription};
 }
 function head(title,desc,canonical,lang,altEn,altPt){
@@ -49,7 +68,7 @@ function head(title,desc,canonical,lang,altEn,altPt){
   const seo=seoFor(canonical,title,desc,lang);
   const robots=seo.noIndex?"noindex,nofollow":"index,follow,max-image-preview:large";
   const schema=JSON.stringify({"@context":"https://schema.org","@type":"WebPage","name":seo.title,"description":seo.description,"url":canonical,"inLanguage":locale,"isPartOf":{"@type":"WebSite","name":"Nexauren","url":SITE+"/"}});
-  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060A1C"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'"><link rel="alternate" hreflang="en" href="'+(altEn||canonical)+'"><link rel="alternate" hreflang="pt-PT" href="'+(altPt||canonical)+'"><link rel="alternate" hreflang="x-default" href="'+(altEn||canonical)+'"><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'"><meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.svg"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script><script src="/analytics-consent.js" defer></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2381605116846917" crossorigin="anonymous"></script></head>';
+  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060A1C"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'"><link rel="alternate" hreflang="en" href="'+(altEn||canonical)+'"><link rel="alternate" hreflang="pt-PT" href="'+(altPt||canonical)+'"><link rel="alternate" hreflang="x-default" href="'+(altEn||canonical)+'"><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'"><meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.svg"><meta property="og:image:alt" content="'+esc(lang==="pt"?"83 ferramentas online grátis para PDF, imagens e mais — Nexauren":"83 free online tools for PDF, images and more — Nexauren")+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image:alt" content="'+esc(lang==="pt"?"83 ferramentas online grátis — Nexauren":"83 free online tools — Nexauren")+'"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.svg"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script><script src="/analytics-consent.js" defer></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2381605116846917" crossorigin="anonymous"></script></head>';
 }
 function header(lang,current,alternate){
  const pt=lang==="pt",p=prefix(lang);
