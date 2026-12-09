@@ -1,6 +1,7 @@
 import { access, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { renderSitePage } from "../worker/pages.js";
+import { SEO_MAP } from "../worker/seo-map.js";
 
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
@@ -30,8 +31,8 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
 }
 if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))errors.push("English homepage SEO title is incorrect.");
 if(!ptHome.includes("<title>83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
-if(!ptHome.includes("As ferramentas certas.")||!ptHome.includes("Menos complicação."))errors.push("Portuguese homepage copy was not retained.");
-if(!home.includes("The right tools.")||!home.includes("Less friction."))errors.push("English homepage copy is missing.");
+if(!ptHome.includes("83 ferramentas online grátis.")||!ptHome.includes("Para tarefas do dia a dia."))errors.push("Portuguese homepage copy was not retained.");
+if(!home.includes("83 free online tools.")||!home.includes("For everyday tasks."))errors.push("English homepage copy is missing.");
 const socialPreview=await readFile("dist/og-cover.svg","utf8").catch(()=>"");
 if(!socialPreview.includes("83 Free Online")||socialPreview.includes("Android apps")||socialPreview.includes("Tools. Apps."))errors.push("Tools social preview must focus on free online tools.");
 
@@ -39,6 +40,8 @@ const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=>"");
 const robots=await readFile("dist/robots.txt","utf8").catch(()=>"");
 if(sitemap.includes("/discover/")||sitemap.includes("/apps/")||sitemap.includes("/app-development/"))errors.push("Sitemap contains a retired route.");
 if(!sitemap.includes("https://tools.nexaurenstory.com/tools/")||!sitemap.includes("https://tools.nexaurenstory.com/pt/tools/"))errors.push("Sitemap is missing the two Tools-domain directories.");
+if(!sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"')||!sitemap.includes('hreflang="en"')||!sitemap.includes('hreflang="pt-PT"')||!sitemap.includes('hreflang="x-default"'))errors.push("Sitemap is missing language alternates.");
+if(!sitemap.includes("<loc>https://tools.nexaurenstory.com/tools/qr-code-generator/</loc>")||!sitemap.includes("<loc>https://tools.nexaurenstory.com/pt/tools/qr-code-generator/</loc>"))errors.push("Sitemap QR routes are not using canonical trailing-slash URLs.");
 if(sitemap.includes("https://nexaurenstory.com/"))errors.push("Sitemap still contains apex canonical URLs.");
 if(!robots.includes("Disallow: /api/")||!robots.includes("Sitemap: https://tools.nexaurenstory.com/sitemap.xml"))errors.push("robots.txt is missing API exclusion or sitemap URL.");
 if((sitemap.match(/<url>/g)||[]).length<190)errors.push("Sitemap contains fewer than 190 canonical pages.");
@@ -50,9 +53,9 @@ for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/account","en"],[
 
 }
 const ptTools=renderSitePage("/pt/tools","pt",active,translations);
-if(!ptTools.includes("<title>Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese directory SEO title is missing.");
+if(!ptTools.includes("<title>Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren</title>"))errors.push("Portuguese directory SEO title is missing.");
 const ptTool=renderSitePage("/pt/tools/image-resizer","pt",active,translations);
-if(!ptTool.includes("<title>Compressor e Redimensionador de Imagens Grátis | Nexauren</title>"))errors.push("Portuguese tool SEO title is missing.");
+if(!ptTool.includes("<title>"+SEO_MAP.tools["image-resizer"].pt.title+"</title>"))errors.push("Portuguese tool SEO title is missing.");
 
 for(const category of active.categories)for(const [path,lang] of [["/tools/"+category.id,"en"],["/pt/tools/"+category.id,"pt"]])if(!renderSitePage(path,lang,active,translations))errors.push("Category route failed: "+path);
 const specialist=new Set(["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"]);
@@ -60,6 +63,13 @@ for(const tool of active.tools){
   const en=renderSitePage(tool.path,"en",active,translations),pt=renderSitePage("/pt"+tool.path,"pt",active,translations);
   if(specialist.has(tool.id)){if(en!==null||pt!==null)errors.push("Specialist QR page should use authored HTML: "+tool.id);}
   else if(!en||!pt)errors.push("Missing tool page in both languages: "+tool.id);
+  else{
+    const mapped=SEO_MAP.tools[tool.id];
+    for(const [html,locale] of [[en,"en"],[pt,"pt"]]){
+      if(!mapped||!html.includes("<title>"+mapped[locale].title+"</title>")||!html.includes("<h1>"+mapped[locale].h1+"</h1>"))errors.push("Search-intent title or H1 is missing for "+tool.id+" ("+locale+").");
+      if(!html.includes('class="tool-seo-content"')||!html.includes('class="tool-related-links"'))errors.push("Useful SEO guide or related links are missing for "+tool.id+" ("+locale+").");
+    }
+  }
 }
 async function inspectStaticHtml(folder){
   for(const entry of await readdir(folder,{withFileTypes:true})){
@@ -78,9 +88,17 @@ async function inspectStaticHtml(folder){
 }
 await inspectStaticHtml("dist");
 const ptQr=await readFile("dist/pt/tools/qr-code-generator/index.html","utf8").catch(()=>"");
-if(!ptQr.includes("<title>Gerador de QR Code Gratuito Online | Nexauren</title>"))errors.push("Portuguese QR page SEO title is missing.");
+if(!ptQr.includes("<title>"+SEO_MAP.tools["qr-code-generator"].pt.title+"</title>"))errors.push("Portuguese QR page SEO title is missing.");
+const enQr=await readFile("dist/tools/qr-code-generator/index.html","utf8").catch(()=>"");
+if(!enQr.includes('rel="canonical" href="https://tools.nexaurenstory.com/tools/qr-code-generator/"'))errors.push("Static English QR canonical URL is not normalized.");
+if(!enQr.includes('hreflang="pt-PT" href="https://tools.nexaurenstory.com/pt/tools/qr-code-generator/"'))errors.push("Static English QR Portuguese alternate URL is incorrect.");
+if(!ptQr.includes('rel="canonical" href="https://tools.nexaurenstory.com/pt/tools/qr-code-generator/"'))errors.push("Static Portuguese QR canonical URL is not self-referencing.");
+if(!ptQr.includes('hreflang="en" href="https://tools.nexaurenstory.com/tools/qr-code-generator/"'))errors.push("Static Portuguese QR English alternate URL is incorrect.");
+const ptHomeStatic=await readFile("dist/pt/index.html","utf8").catch(()=>"");
+if(!ptHomeStatic.includes('rel="canonical" href="https://tools.nexaurenstory.com/pt/"'))errors.push("Portuguese homepage canonical URL is not self-referencing.");
+if(!ptHomeStatic.includes('hreflang="en" href="https://tools.nexaurenstory.com/"'))errors.push("Portuguese homepage English alternate URL is incorrect.");
 const ptWifi=await readFile("dist/pt/tools/wifi-qr-code-generator/index.html","utf8").catch(()=>"");
-if(!ptWifi.includes("<title>Gerador de QR Code Wi-Fi Grátis | Nexauren</title>"))errors.push("Portuguese Wi-Fi QR SEO title is missing.");
+if(!ptWifi.includes("<title>"+SEO_MAP.tools["wifi-qr-code-generator"].pt.title+"</title>"))errors.push("Portuguese Wi-Fi QR SEO title is missing.");
 
 if(errors.length){console.error(errors.join("\\n"));process.exit(1);}
-console.log("Output verification passed: 83 tools, 11 categories, ranked Top 10, Tools-domain SEO, bilingual routes and no public Apps/Discover assets.");
+console.log("Output verification passed: 83 tools, 11 categories, bilingual search-intent SEO, canonical language alternates and production assets.");
