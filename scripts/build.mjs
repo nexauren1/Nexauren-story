@@ -90,7 +90,7 @@ const staticSeoBySlug={
   }
 };
 function applyStaticSeo(html,relativePath){
-  const clean=relativePath.replace(/^pt\\//,"");
+  const clean=relativePath.startsWith("pt/")?relativePath.slice(3):relativePath;
   const parts=clean.split("/");
   const slug=parts.length>1?parts[parts.length-2]:"index";
   const lang=html.includes('<html lang="pt-PT"')?"pt":"en";
@@ -100,21 +100,32 @@ function applyStaticSeo(html,relativePath){
   const data=staticSeoBySlug[slug]?.[lang]||generic;
   const [title,description]=data;
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  html=html.replace(/<title>[\\s\\S]*?<\\/title>/i,"<title>"+esc(title)+"</title>");
-  for(const [pattern,attr] of [
-    [/<meta name="description" content="[^"]*">/i,'<meta name="description" content="'+esc(description)+'">'],
-    [/<meta property="og:title" content="[^"]*">/i,'<meta property="og:title" content="'+esc(title)+'">'],
-    [/<meta property="og:description" content="[^"]*">/i,'<meta property="og:description" content="'+esc(description)+'">'],
-    [/<meta name="twitter:title" content="[^"]*">/i,'<meta name="twitter:title" content="'+esc(title)+'">'],
-    [/<meta name="twitter:description" content="[^"]*">/i,'<meta name="twitter:description" content="'+esc(description)+'">']
-  ])html=html.replace(pattern,attr);
-  html=html.replace(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/gi,(match,raw)=>{
+  const titleStart=html.indexOf("<title>");
+  const titleEnd=titleStart>=0?html.indexOf("</title>",titleStart):-1;
+  if(titleStart>=0&&titleEnd>=0)html=html.slice(0,titleStart)+"<title>"+esc(title)+"</title>"+html.slice(titleEnd+8);
+  const replaceMeta=(attribute,name,content)=>{
+    const needle='<meta '+attribute+'="'+name+'"';
+    const index=html.toLowerCase().indexOf(needle.toLowerCase());
+    if(index<0)return;
+    const end=html.indexOf(">",index);
+    if(end>=0)html=html.slice(0,index)+'<meta '+attribute+'="'+name+'" content="'+esc(content)+'">'+html.slice(end+1);
+  };
+  replaceMeta("name","description",description);
+  replaceMeta("property","og:title",title);
+  replaceMeta("property","og:description",description);
+  replaceMeta("name","twitter:title",title);
+  replaceMeta("name","twitter:description",description);
+  const marker='<script type="application/ld+json">';
+  const schemaStart=html.indexOf(marker);
+  const schemaEnd=schemaStart>=0?html.indexOf("</script>",schemaStart):-1;
+  if(schemaStart>=0&&schemaEnd>=0){
     try{
+      const raw=html.slice(schemaStart+marker.length,schemaEnd);
       const schema=JSON.parse(raw),nodes=Array.isArray(schema["@graph"])?schema["@graph"]:[schema];
       for(const node of nodes)if(["WebPage","SoftwareApplication","WebApplication","CollectionPage"].includes(node["@type"])){node.name=title;node.description=description;}
-      return '<script type="application/ld+json">'+JSON.stringify(schema)+'</script>';
-    }catch{return match;}
-  });
+      html=html.slice(0,schemaStart)+marker+JSON.stringify(schema)+"</script>"+html.slice(schemaEnd+9);
+    }catch{}
+  }
   return html;
 }
 const topToolEn={
@@ -134,17 +145,16 @@ function renderHomeTools(lang){
   const pt=lang==="pt";
   const top=active.tools.filter(tool=>Number.isInteger(Number(tool.priority))&&Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,10);
   if(top.length!==10||top.some((tool,index)=>Number(tool.priority)!==index+1))throw new Error("The homepage Top 10 is incomplete.");
+  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   const categoryLabel=tool=>pt?(active.categories.find(item=>item.id===tool.category)?.name||"Ferramentas"):(topToolCategoryEn[tool.category]||"Tools");
-  const card=tool=>{
+  const cards=top.map(tool=>{
     const entry=topToolEn[tool.id];
     const name=pt?tool.name:(entry?.[0]||tool.name);
     const description=pt?tool.description:(entry?.[1]||tool.description);
     const href=(pt?"/pt":"")+tool.path+"/";
-    const icon=esc(tool.icon||"✦");
-    return '<a class="nr-popular-card" href="'+esc(href)+'"><span class="nr-popular-icon">'+icon+'</span><span class="nr-popular-copy"><b>'+esc(name)+'</b><small>'+esc(description)+'</small><em>'+esc(categoryLabel(tool))+' · '+(pt?"GRÁTIS":"FREE")+'</em></span><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
-  };
-  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-  return '<div class="nr-popular-grid" data-home-tools>'+top.map(card).join("")+'</div>';
+    return '<a class="nr-popular-card" href="'+esc(href)+'"><span class="nr-popular-icon">'+esc(tool.icon||"✦")+'</span><span class="nr-popular-copy"><b>'+esc(name)+'</b><small>'+esc(description)+'</small><em>'+esc(categoryLabel(tool))+' · '+(pt?"GRÁTIS":"FREE")+'</em></span><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
+  }).join("");
+  return '<div class="nr-popular-grid" data-home-tools>'+cards+'</div>';
 }
 async function walk(folder){
   for(const entry of await readdir(folder,{withFileTypes:true})){
@@ -155,6 +165,10 @@ async function walk(folder){
     if(rel==="r/index.html")continue;
     let html=await readFile(path,"utf8");
     html=applyStaticSeo(html,rel);
+    const enTopPlaceholder='<div class="nr-popular-grid" data-home-tools><div class="nr-home-tools-loading">Loading the essential tools…</div></div>';
+    const ptTopPlaceholder='<div class="nr-popular-grid" data-home-tools><div class="nr-home-tools-loading">A carregar as ferramentas essenciais…</div></div>';
+    if(rel==="index.html")html=html.replace(enTopPlaceholder,renderHomeTools("en"));
+    if(rel==="pt/index.html")html=html.replace(ptTopPlaceholder,renderHomeTools("pt"));
     if(rel==="index.html")html=html.replace(/<div class="nr-popular-grid" data-home-tools>[\\s\\S]*?<\\/div>/,renderHomeTools("en"));
     if(rel==="pt/index.html")html=html.replace(/<div class="nr-popular-grid" data-home-tools>[\\s\\S]*?<\\/div>/,renderHomeTools("pt"));
     html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
