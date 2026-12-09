@@ -107,10 +107,13 @@ function applyStaticSeo(html,relativePath){
   const titleStart=html.indexOf("<title>");
   const titleEnd=titleStart>=0?html.indexOf("</title>",titleStart):-1;
   if(titleStart>=0&&titleEnd>=0)html=html.slice(0,titleStart)+"<title>"+esc(title)+"</title>"+html.slice(titleEnd+8);
-  const routePath=clean==="index.html"?"/":"/"+clean.replace(/index\.html$/,"");
+  const routePath=relativePath==="index.html"?"/":"/"+relativePath.replace(/index\.html$/,"");
+  const isPortuguese=relativePath.startsWith("pt/");
+  const englishPath=isPortuguese?(routePath.slice(3)||"/"):routePath;
+  const portuguesePath=isPortuguese?routePath:"/pt"+routePath;
   const canonical=SITE+routePath;
-  const alternateEn=canonical;
-  const alternatePt=SITE+"/pt"+routePath;
+  const alternateEn=SITE+englishPath;
+  const alternatePt=SITE+portuguesePath;
   html=html.replace(/<link rel="canonical" href="[^"]*">/i,'<link rel="canonical" href="'+canonical+'">');
   html=html.replace(/<link rel="alternate" hreflang="en" href="[^"]*">/i,'<link rel="alternate" hreflang="en" href="'+alternateEn+'">');
   html=html.replace(/<link rel="alternate" hreflang="pt-PT" href="[^"]*">/i,'<link rel="alternate" hreflang="pt-PT" href="'+alternatePt+'">');
@@ -253,6 +256,19 @@ const sitemap=[...routes].sort().map(route=>{
     '</url>';
 }).join("\n");
 await put(join(dist,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+sitemap+'\n</urlset>\n');
+
+const robotsText=[
+  "User-agent: *",
+  "Allow: /",
+  "Disallow: /account/",
+  "Disallow: /pt/account/",
+  "Disallow: /api/",
+  "Disallow: /r/",
+  "",
+  "Sitemap: "+SITE+"/sitemap.xml",
+  ""
+].join("\n");
+await put(join(dist,"robots.txt"),robotsText);
 const redirects=await readFile(join(dist,"_redirects"),"utf8").catch(()=>"");
 if(!redirects.includes("https://www.nexaurenstory.com/"))await put(join(dist,"_redirects"),redirects+"\n/blog https://www.nexaurenstory.com/ 301\n/blog/* https://www.nexaurenstory.com/ 301\n");
 console.log("Prepared dynamic Worker assets:",active.tools.length,"tools,",active.categories.length,"categories,",routes.size,"canonical routes; generated HTML pages are rendered by worker.js.");
