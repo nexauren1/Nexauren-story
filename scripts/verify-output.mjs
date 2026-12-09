@@ -30,7 +30,7 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
   if(html.includes('href="/apps/')||html.includes('href="/discover/'))errors.push(label+" still links to retired sections.");
 }
 if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))errors.push("English homepage SEO title is incorrect.");
-if(!ptHome.includes("<title>83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
+if(!ptHome.includes("<title>83 Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
 if(!ptHome.includes("As ferramentas certas.")||!ptHome.includes("Menos complicação."))errors.push("Portuguese homepage copy was not retained.");
 if(!home.includes("The right tools.")||!home.includes("Less friction."))errors.push("English homepage copy is missing.");
 const socialPreview=await readFile("dist/og-cover.svg","utf8").catch(()=>"");
@@ -53,7 +53,7 @@ for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/account","en"],[
 
 }
 const ptTools=renderSitePage("/pt/tools","pt",active,translations);
-if(!ptTools.includes("<title>Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese directory SEO title is missing.");
+if(!ptTools.includes("<title>Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren</title>"))errors.push("Portuguese directory SEO title is missing.");
 const ptTool=renderSitePage("/pt/tools/image-resizer","pt",active,translations);
 if(!ptTool.includes("<title>"+SEO_MAP.tools["image-resizer"].pt.title+"</title>"))errors.push("Portuguese tool SEO title is missing.");
 
