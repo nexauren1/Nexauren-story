@@ -98,8 +98,9 @@ function applyStaticSeo(html,relativePath){
   const generic=lang==="pt"
     ? [slug==="index"?"Ferramentas Online Grátis | Nexauren":friendlySlug+" Grátis Online | Nexauren","Utiliza esta ferramenta online grátis da Nexauren para realizar tarefas digitais diretamente no navegador, sem instalar software."]
     : [slug==="index"?"Free Online Tools | Nexauren":"Free "+friendlySlug+" Online Tool | Nexauren","Use this free Nexauren online tool for practical digital tasks. Get started in your browser without installing software."]
-  const data=staticSeoBySlug[slug]?.[lang]||generic;
-  const [title,description]=data;
+  const data=staticSeoBySlug[slug]?.[lang];
+  if(!data&&!clean.startsWith("tools/"))return html;
+  const [title,description]=data||generic;
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const titleStart=html.indexOf("<title>");
   const titleEnd=titleStart>=0?html.indexOf("</title>",titleStart):-1;
@@ -127,6 +128,8 @@ function applyStaticSeo(html,relativePath){
       html=html.slice(0,schemaStart)+marker+JSON.stringify(schema)+"</script>"+html.slice(schemaEnd+9);
     }catch{}
   }
+  if(!html.includes('property="og:image:alt"'))html=html.replace("</head>",'<meta property="og:image:alt" content="'+esc(lang==="pt"?"Pré-visualização da Nexauren — ferramentas online grátis":"Nexauren — free online tools preview")+'"></head>');
+  if(!html.includes('name="twitter:image:alt"'))html=html.replace("</head>",'<meta name="twitter:image:alt" content="'+esc(lang==="pt"?"Nexauren Tools — ferramentas grátis":"Nexauren Tools — free tools")+'"></head>');
   return html;
 }
 const topToolEn={
