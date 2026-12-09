@@ -1,6 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { renderSitePage } from "../worker/pages.js";
+import { SEO_MAP } from "../worker/seo-map.js";
 
 const pkg=JSON.parse(await readFile("package.json","utf8"));
 if(pkg.dependencies&&Object.keys(pkg.dependencies).length)throw new Error("Unexpected website runtime dependencies.");
@@ -14,6 +15,17 @@ const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 if(active.tools.length!==83)throw new Error("Expected 83 active tools, found "+active.tools.length);
 if(active.categories.length!==11)throw new Error("Expected 11 tool categories, found "+active.categories.length);
+if(Object.keys(SEO_MAP.tools).length!==active.tools.length)throw new Error("SEO keyword map does not cover all active tools.");
+if(Object.keys(SEO_MAP.categories).length!==active.categories.length)throw new Error("SEO keyword map does not cover all tool categories.");
+for(const tool of active.tools){
+  const entry=SEO_MAP.tools[tool.id];
+  if(!entry||entry.path!==tool.path||entry.category!==tool.category)throw new Error("SEO keyword map is missing or misaligned for "+tool.id);
+  for(const lang of ["en","pt"]){
+    const localized=entry[lang];
+    if(!localized?.primary||!Array.isArray(localized.secondary)||localized.secondary.length<2||!localized.title||!localized.h1||!localized.description)throw new Error("Incomplete "+lang+" search intent metadata for "+tool.id);
+    if(localized.title.length>75||localized.description.length>160)throw new Error("SEO metadata is too long for "+tool.id+" ("+lang+").");
+  }
+}
 const priorityTools=active.tools.filter(tool=>Number.isInteger(Number(tool.priority))&&Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority));
 if(priorityTools.length!==10||priorityTools.some((tool,index)=>Number(tool.priority)!==index+1))throw new Error("Exactly ten priority tools with unique ranks 1–10 are required.");
 const ids=new Set(),paths=new Set();
@@ -23,7 +35,7 @@ for(const tool of active.tools){
   ids.add(tool.id);paths.add(tool.path);
   if(!tool.path.startsWith("/tools/"))throw new Error("Invalid tool path "+tool.path);
 }
-for(const file of ["public/index.html","public/pt/index.html","public/home-tools.js","public/home-redesign.css","public/qr-theme.css","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/qr-tools.css","public/qr-tools.js","public/qr-dynamic.js","public/tools-engine.js","public/account.js","scripts/build.mjs","worker.js","worker/pages.js","wrangler.jsonc",".github/workflows/build.yml"])await readFile(file);
+for(const file of ["worker/seo-map.js","public/index.html","public/pt/index.html","public/home-tools.js","public/home-redesign.css","public/qr-theme.css","public/site-static.css","public/site-enhancements.css","public/site-static.js","public/qr-tools.css","public/qr-tools.js","public/qr-dynamic.js","public/tools-engine.js","public/account.js","scripts/build.mjs","worker.js","worker/pages.js","wrangler.jsonc",".github/workflows/build.yml"])await readFile(file);
 for(const dependency of ["esbuild","qrcode","jsqr","pdf-lib","pdfjs-dist"])if(!pkg.devDependencies?.[dependency])throw new Error("Missing browser engine dependency: "+dependency);
 
 const worker=await readFile("worker.js","utf8");
@@ -42,7 +54,7 @@ for(const file of [".github/workflows/discover-admin-android.yml",".github/workf
 const pages=await readFile("worker/pages.js","utf8");
 if(pages.includes('href="/apps/')||pages.includes('href="/app-development/'))throw new Error("Public navigation still links to old app pages.");
 if(pages.includes("function appDirectory("))throw new Error("The old public app catalogue renderer remains.");
-if(!pages.includes("function seoFor(")||!pages.includes('name="twitter:card"')||!pages.includes('hreflang="x-default"'))throw new Error("Worker pages are missing English SEO or language metadata.");
+if(!pages.includes("function seoFor(")||!pages.includes("SEO_MAP.categories")||!pages.includes("tool-seo-content")||!pages.includes('name="twitter:card"')||!pages.includes('hreflang="x-default"'))throw new Error("Worker pages are missing English SEO or language metadata.");
 if(pages.includes("Our Android apps are developed"))throw new Error("Public About copy still describes Android apps as the core platform.");
 
 const home=await readFile("public/index.html","utf8");
@@ -107,7 +119,13 @@ for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/account","en"],[
 const ptDirectory=renderSitePage("/pt/tools","pt",active,translations);
 if(!ptDirectory.includes("<title>Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))throw new Error("Portuguese directory SEO title is missing.");
 const ptTool=renderSitePage("/pt/tools/image-resizer","pt",active,translations);
-if(!ptTool.includes("<title>Compressor e Redimensionador de Imagens Grátis | Nexauren</title>"))throw new Error("Portuguese tool SEO title is missing.");
+if(!ptTool.includes("<title>"+SEO_MAP.tools["image-resizer"].pt.title+"</title>"))throw new Error("Portuguese tool SEO title is missing.");
+if(!ptTool.includes("<h1>"+SEO_MAP.tools["image-resizer"].pt.h1+"</h1>")||!ptTool.includes('class="tool-seo-content"'))throw new Error("Portuguese tool page is missing its search-intent H1 or useful guide content.");
+const audioPage=renderSitePage("/tools/audio-cutter","en",active,translations);
+if(!audioPage.includes("<title>"+SEO_MAP.tools["audio-cutter"].en.title+"</title>")||!audioPage.includes("<h1>"+SEO_MAP.tools["audio-cutter"].en.h1+"</h1>"))throw new Error("English audio page is not aligned with its search-intent map.");
+const categoryAudio=renderSitePage("/pt/tools/audio","pt",active,translations);
+if(!categoryAudio.includes("<h1>"+SEO_MAP.categories.audio.pt.h1+"</h1>")||!categoryAudio.includes('class="category-seo-content"'))throw new Error("Portuguese audio category is missing its search-intent content.");
+
 
 for(const category of active.categories)for(const [path,lang] of [["/tools/"+category.id,"en"],["/pt/tools/"+category.id,"pt"]]){
   if(!renderSitePage(path,lang,active,translations))throw new Error("Category route failed: "+path);
@@ -122,4 +140,4 @@ for(const file of ["worker.js","worker/pages.js","scripts/build.mjs","scripts/ch
   const result=spawnSync(process.execPath,["--check",file],{encoding:"utf8"});
   if(result.status!==0)throw new Error("JavaScript syntax check failed for "+file+"\\n"+(result.stderr||result.stdout||""));
 }
-console.log("Source check passed: 83 tools, 11 categories, ranked Top 10, bilingual routes, Tools-domain SEO, ecosystem navigation and retired Apps/Discover.");
+console.log("Source check passed: 83 tools, 11 categories, 176 localized keyword targets, page-specific SEO, bilingual routes and existing tool engines.");
