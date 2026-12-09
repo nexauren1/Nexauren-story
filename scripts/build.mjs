@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { build as bundleJavaScript } from "esbuild";
+import { SEO_MAP } from "../worker/seo-map.js";
 
 const SITE="https://tools.nexaurenstory.com";
 const dist=join(process.cwd(),"dist");
@@ -98,13 +99,22 @@ function applyStaticSeo(html,relativePath){
   const generic=lang==="pt"
     ? [slug==="index"?"Ferramentas Online Grátis | Nexauren":friendlySlug+" Grátis Online | Nexauren","Utiliza esta ferramenta online grátis da Nexauren para realizar tarefas digitais diretamente no navegador, sem instalar software."]
     : [slug==="index"?"Free Online Tools | Nexauren":"Free "+friendlySlug+" Online Tool | Nexauren","Use this free Nexauren online tool for practical digital tasks. Get started in your browser without installing software."]
-  const data=staticSeoBySlug[slug]?.[lang];
+  const mapped=SEO_MAP.tools[slug]?.[lang]||SEO_MAP.categories[slug]?.[lang];
+  const data=mapped?[mapped.title,mapped.description]:staticSeoBySlug[slug]?.[lang];
   if(!data&&!clean.startsWith("tools/"))return html;
   const [title,description]=data||generic;
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const titleStart=html.indexOf("<title>");
   const titleEnd=titleStart>=0?html.indexOf("</title>",titleStart):-1;
   if(titleStart>=0&&titleEnd>=0)html=html.slice(0,titleStart)+"<title>"+esc(title)+"</title>"+html.slice(titleEnd+8);
+  const routePath=clean==="index.html"?"/":"/"+clean.replace(/index\\.html$/,"");
+  const canonical=SITE+routePath;
+  const alternateEn=canonical;
+  const alternatePt=SITE+"/pt"+routePath;
+  html=html.replace(/<link rel="canonical" href="[^"]*">/i,'<link rel="canonical" href="'+canonical+'">');
+  html=html.replace(/<link rel="alternate" hreflang="en" href="[^"]*">/i,'<link rel="alternate" hreflang="en" href="'+alternateEn+'">');
+  html=html.replace(/<link rel="alternate" hreflang="pt-PT" href="[^"]*">/i,'<link rel="alternate" hreflang="pt-PT" href="'+alternatePt+'">');
+  html=html.replace(/<link rel="alternate" hreflang="x-default" href="[^"]*">/i,'<link rel="alternate" hreflang="x-default" href="'+alternateEn+'">');
   const replaceMeta=(attribute,name,content)=>{
     const needle='<meta '+attribute+'="'+name+'"';
     const index=html.toLowerCase().indexOf(needle.toLowerCase());
@@ -113,6 +123,7 @@ function applyStaticSeo(html,relativePath){
     if(end>=0)html=html.slice(0,index)+'<meta '+attribute+'="'+name+'" content="'+esc(content)+'">'+html.slice(end+1);
   };
   replaceMeta("name","description",description);
+  replaceMeta("property","og:url",canonical);
   replaceMeta("property","og:title",title);
   replaceMeta("property","og:description",description);
   replaceMeta("name","twitter:title",title);
@@ -124,7 +135,19 @@ function applyStaticSeo(html,relativePath){
     try{
       const raw=html.slice(schemaStart+marker.length,schemaEnd);
       const schema=JSON.parse(raw),nodes=Array.isArray(schema["@graph"])?schema["@graph"]:[schema];
-      for(const node of nodes)if(["WebPage","SoftwareApplication","WebApplication","CollectionPage"].includes(node["@type"])){node.name=title;node.description=description;}
+      for(const node of nodes){
+        if(["WebPage","SoftwareApplication","WebApplication","CollectionPage"].includes(node["@type"])){
+          node.name=title;node.description=description;
+          if(node["@type"]==="WebPage"){node.url=canonical;node["@id"]=canonical+"#webpage";node.inLanguage=lang==="pt"?"pt-PT":"en";}
+        }
+        if(node["@type"]==="BreadcrumbList"&&Array.isArray(node.itemListElement)){
+          for(const item of node.itemListElement){
+            if(typeof item.item==="string"&&item.item.startsWith("https://nexaurenstory.com/")){
+              const url=new URL(item.item);item.item=SITE+url.pathname.replace(/\\/?$/,"/");
+            }
+          }
+        }
+      }
       html=html.slice(0,schemaStart)+marker+JSON.stringify(schema)+"</script>"+html.slice(schemaEnd+9);
     }catch{}
   }
