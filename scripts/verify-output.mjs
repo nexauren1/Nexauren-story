@@ -19,6 +19,7 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
   if(!html.includes('class="nr-hero"'))errors.push(label+" is missing the redesigned hero.");
   if(!html.includes('href="/home-redesign.css"'))errors.push(label+" is missing the new homepage stylesheet.");
   if(!html.includes('data-home-tools')||!html.includes("/home-tools.js"))errors.push(label+" is missing the data-driven Top 10.");
+  if((html.match(/class="nr-popular-card"/g)||[]).length!==10)errors.push(label+" must prerender exactly ten crawlable tool cards.");
   if(!html.includes("nr-ecosystem")||!html.includes("discover.nexaurenstory.com")||!html.includes("www.nexaurenstory.com"))errors.push(label+" is missing ecosystem navigation.");
   if(!html.includes("https://tools.nexaurenstory.com/"))errors.push(label+" does not use the Tools canonical host.");
   if(language==="en"&&!html.includes('name="description" content="Use 83 free online tools'))errors.push(label+" is missing its English free-tools description.");
@@ -31,6 +32,8 @@ if(!home.includes("<title>83 Free Online Tools for PDF, Images &amp; More | Nexa
 if(!ptHome.includes("<title>83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese homepage SEO title is missing.");
 if(!ptHome.includes("As ferramentas certas.")||!ptHome.includes("Menos complicação."))errors.push("Portuguese homepage copy was not retained.");
 if(!home.includes("The right tools.")||!home.includes("Less friction."))errors.push("English homepage copy is missing.");
+const socialPreview=await readFile("dist/og-cover.svg","utf8").catch(()=>"");
+if(!socialPreview.includes("83 Free Online")||socialPreview.includes("Android apps")||socialPreview.includes("Tools. Apps."))errors.push("Tools social preview must focus on free online tools.");
 
 const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=>"");
 const robots=await readFile("dist/robots.txt","utf8").catch(()=>"");
