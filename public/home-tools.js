@@ -19,7 +19,7 @@
       const description=pt?tool.description:(enDescriptions[tool.id]||tool.description);
       const categoryName=pt?(category?.name||"Ferramentas"):(enCategories[tool.category]||"Tools");
       const href=(pt?"/pt":"")+tool.path+"/";
-      return '<a class="nr-popular-card" href="'+esc(href)+'"><span class="nr-popular-icon">'+esc(tool.icon||"✦")+'</span><span class="nr-popular-copy"><b>'+esc(name)+'</b><small>'+esc(description)+'</small><em>'+esc(categoryName)+' · '+(pt?"DESTAQUE":"FEATURED")+' #'+String(index+1).padStart(2,"0")+'</em></span><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
+      return '<a class="nr-popular-card" href="'+esc(href)+'"><span class="nr-popular-icon">'+esc(tool.icon||"✦")+'</span><span class="nr-popular-copy"><b>'+esc(name)+'</b><small>'+esc(description)+'</small><em>'+esc(categoryName)+' · '+(pt?"GRÁTIS":"FREE")+' #'+String(index+1).padStart(2,"0")+'</em></span><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
     }).join("");
   }).catch(error=>{console.warn("Nexauren top tools unavailable",error);fail();});
 })();
