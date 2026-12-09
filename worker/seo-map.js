@@ -458,27 +458,29 @@ export const SEO_MAP = {
       "category": "generators",
       "intent": "Functional — perform a code, data or developer operation.",
       "en": {
-        "primary": "UID and UUID generator online",
+        "primary": "unique ID generator online",
         "secondary": [
+          "UID generator",
           "UUID v4 generator",
           "UUID v7 generator",
           "ULID generator",
           "Nano ID generator"
         ],
-        "title": "UID and UUID Generator Online | Nexauren",
-        "h1": "UID and UUID Generator Online",
+        "title": "Unique ID Generator Online | Nexauren",
+        "h1": "Unique ID Generator Online",
         "description": "Generate UUID v4, UUID v7, ULID and Nano ID identifiers for applications, databases, APIs and testing. Use this free online tool in your browser, with no…"
       },
       "pt": {
-        "primary": "gerador UID e UUID online",
+        "primary": "gerador de identificadores únicos online",
         "secondary": [
+          "gerador UID",
           "gerador UUID v4",
           "gerador UUID v7",
           "gerador ULID",
           "gerador Nano ID"
         ],
-        "title": "Gerador UID e UUID online | Nexauren",
-        "h1": "Gerador UID e UUID online",
+        "title": "Gerador de identificadores únicos online | Nexauren",
+        "h1": "Gerador de identificadores únicos online",
         "description": "Gera identificadores únicos UUID v4, UUID v7, ULID e Nano ID para aplicações, bases de dados, APIs e testes. Utiliza esta ferramenta grátis no navegador,…"
       }
     },
@@ -658,27 +660,27 @@ export const SEO_MAP = {
       "category": "text",
       "intent": "Task completion — the visitor wants to complete a specific action online.",
       "en": {
-        "primary": "free online text tools",
+        "primary": "clean text online",
         "secondary": [
-          "text tools online",
-          "word and character counter",
-          "clean text",
-          "line counter"
+          "online text cleaner",
+          "remove extra spaces from text",
+          "remove blank lines from text",
+          "count words and lines online"
         ],
-        "title": "Free Online Text Tools | Nexauren",
-        "h1": "Free Online Text Tools",
+        "title": "Clean Text Online | Nexauren",
+        "h1": "Clean Text Online",
         "description": "Count words, characters and lines, clean repeated spaces and blank lines, and find unique lines. Use this free online tool in your browser, with no…"
       },
       "pt": {
-        "primary": "ferramentas de texto online grátis",
+        "primary": "limpar texto online",
         "secondary": [
-          "ferramentas de texto online",
-          "contador de palavras e caracteres",
-          "limpar texto",
-          "contador de linhas"
+          "ferramenta para limpar texto",
+          "remover espaços repetidos",
+          "eliminar linhas vazias",
+          "contar palavras e linhas"
         ],
-        "title": "Ferramentas de texto online grátis | Nexauren",
-        "h1": "Ferramentas de texto online grátis",
+        "title": "Limpar texto online | Nexauren",
+        "h1": "Limpar texto online",
         "description": "Conta palavras, caracteres e linhas, limpa espaços repetidos e linhas vazias e indica o número de linhas únicas. Utiliza esta ferramenta grátis no…"
       }
     },
@@ -687,15 +689,15 @@ export const SEO_MAP = {
       "category": "audio",
       "intent": "Task completion — the visitor wants to complete a specific action online.",
       "en": {
-        "primary": "audio cutter online free",
+        "primary": "audio trimmer online",
         "secondary": [
-          "audio trimmer online",
-          "trim audio online",
-          "cut audio file",
-          "WAV audio cutter"
+          "free audio trimmer",
+          "audio trimmer online free",
+          "audio cutter online free",
+          "trim audio online"
         ],
-        "title": "Audio Cutter Online Free | Nexauren",
-        "h1": "Audio Cutter Online Free",
+        "title": "Audio Trimmer Online | Nexauren",
+        "h1": "Audio Trimmer Online",
         "description": "Cuts a selected section of an audio file and exports the result as WAV PCM. Use this free online tool in your browser, with no installation."
       },
       "pt": {
