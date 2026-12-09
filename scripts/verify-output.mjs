@@ -92,6 +92,11 @@ if(!ptQr.includes("<title>"+SEO_MAP.tools["qr-code-generator"].pt.title+"</title
 const enQr=await readFile("dist/tools/qr-code-generator/index.html","utf8").catch(()=>"");
 if(!enQr.includes('rel="canonical" href="https://tools.nexaurenstory.com/tools/qr-code-generator/"'))errors.push("Static English QR canonical URL is not normalized.");
 if(!enQr.includes('hreflang="pt-PT" href="https://tools.nexaurenstory.com/pt/tools/qr-code-generator/"'))errors.push("Static English QR Portuguese alternate URL is incorrect.");
+if(!ptQr.includes('rel="canonical" href="https://tools.nexaurenstory.com/pt/tools/qr-code-generator/"'))errors.push("Static Portuguese QR canonical URL is not self-referencing.");
+if(!ptQr.includes('hreflang="en" href="https://tools.nexaurenstory.com/tools/qr-code-generator/"'))errors.push("Static Portuguese QR English alternate URL is incorrect.");
+const ptHomeStatic=await readFile("dist/pt/index.html","utf8").catch(()=>"");
+if(!ptHomeStatic.includes('rel="canonical" href="https://tools.nexaurenstory.com/pt/"'))errors.push("Portuguese homepage canonical URL is not self-referencing.");
+if(!ptHomeStatic.includes('hreflang="en" href="https://tools.nexaurenstory.com/"'))errors.push("Portuguese homepage English alternate URL is incorrect.");
 const ptWifi=await readFile("dist/pt/tools/wifi-qr-code-generator/index.html","utf8").catch(()=>"");
 if(!ptWifi.includes("<title>"+SEO_MAP.tools["wifi-qr-code-generator"].pt.title+"</title>"))errors.push("Portuguese Wi-Fi QR SEO title is missing.");
 
