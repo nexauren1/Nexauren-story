@@ -16,7 +16,7 @@ function seoFor(canonical,title,description,lang){
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
     if(parts.length===1)return pt
-      ? {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren".replace("Free Online Tools for PDF, Images, QR Codes & More","Ferramentas online grátis para PDF, imagens, QR Codes e mais"),description:"Explora 83 ferramentas online grátis para comprimir e organizar PDFs, editar imagens, criar QR Codes, contar e transformar texto e trabalhar com áudio. Utiliza-as no navegador, sem instalar software."}
+      ? {title:"Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren",description:"Explora 83 ferramentas online grátis para comprimir e organizar PDFs, editar imagens, criar QR Codes, contar e transformar texto e trabalhar com áudio. Utiliza-as no navegador, sem instalar software."}
       : {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren",description:"Explore 83 free online tools to compress and organise PDFs, edit images, create QR codes, count and transform text, and work with audio. Use them in your browser without installing software."};
     if(parts.length===2){
       const categorySeo=SEO_MAP.categories[parts[1]]?.[locale];
