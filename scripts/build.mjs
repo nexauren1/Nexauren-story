@@ -94,9 +94,10 @@ function applyStaticSeo(html,relativePath){
   const parts=clean.split("/");
   const slug=parts.length>1?parts[parts.length-2]:"index";
   const lang=html.includes('<html lang="pt-PT"')?"pt":"en";
+  const friendlySlug=slug.split("-").map(word=>word?word[0].toUpperCase()+word.slice(1):"").join(" ");
   const generic=lang==="pt"
-    ? [slug==="index"?"Ferramentas Online Grátis | Nexauren":slug.replaceAll("-"," ").replace(/\\b\\w/g,c=>c.toUpperCase())+" Grátis Online | Nexauren","Utiliza esta ferramenta online grátis da Nexauren para realizar tarefas digitais diretamente no navegador, sem instalar software."]
-    : [slug==="index"?"Free Online Tools | Nexauren":"Free "+slug.replaceAll("-"," ").replace(/\\b\\w/g,c=>c.toUpperCase())+" Online Tool | Nexauren","Use this free Nexauren online tool for practical digital tasks. Get started in your browser without installing software."];
+    ? [slug==="index"?"Ferramentas Online Grátis | Nexauren":friendlySlug+" Grátis Online | Nexauren","Utiliza esta ferramenta online grátis da Nexauren para realizar tarefas digitais diretamente no navegador, sem instalar software."]
+    : [slug==="index"?"Free Online Tools | Nexauren":"Free "+friendlySlug+" Online Tool | Nexauren","Use this free Nexauren online tool for practical digital tasks. Get started in your browser without installing software."]
   const data=staticSeoBySlug[slug]?.[lang]||generic;
   const [title,description]=data;
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
