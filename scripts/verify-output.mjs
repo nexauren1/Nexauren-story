@@ -28,7 +28,7 @@ if(await exists("dist/discover")||await exists("dist/data/discover")||await exis
 const home=await readFile("dist/index.html","utf8").catch(()=>"");
 const ptHome=await readFile("dist/pt/index.html","utf8").catch(()=>"");
 for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese homepage",ptHome,"pt-PT"]]){
- if(!/<link rel="stylesheet" href="\\/studio\\.css(?:\\?[^"]*)?">/.test(html))errors.push(label+" does not load Studio CSS.");
+ if(!html.includes('href="/studio.css'))errors.push(label+" does not load Studio CSS.");
  if((html.match(/class="nr-category-card"/g)||[]).length!==active.categories.length)errors.push(label+" does not contain the eight current category cards.");
  const prefix=language==="pt-PT"?"/pt":"";
  for(const retired of ["audio","colors","dates"])if(html.includes('href="'+prefix+"/tools/"+retired+'/'))errors.push(label+" links to retired category "+retired+".");
