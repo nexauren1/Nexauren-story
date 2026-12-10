@@ -48,7 +48,7 @@ function footer(lang){
  const pt=lang==="pt";
  return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Ferramentas digitais úteis, sem complicar.":"Useful digital tools, without the clutter.")+'</span></div></div><nav><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+(pt?"Blog":"News")+'</a><a href="'+(pt?"/pt/about/":"/about/")+'">'+(pt?"Sobre":"About")+'</a><a href="'+(pt?"/pt/contact/":"/contact/")+'">'+(pt?"Contacto":"Contact")+'</a><a href="'+(pt?"/pt/faq/":"/faq/")+'">FAQ</a><a href="'+(pt?"/pt/privacy/":"/privacy/")+'">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+(pt?"/pt/terms/":"/terms/")+'">'+(pt?"Termos":"Terms")+'</a></nav><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script></body></html>';
 }
-function catName(cat,lang){return lang==="pt"?cat.name:english(cat.name);}
+function catName(cat,lang){return lang==="pt"?cat.name:(cat.name_en||english(cat.name));}
 function toolName(tool,lang){return lang==="pt"?tool.name:(tool.name_en||english(tool.name));}
 function toolDesc(tool,lang){return lang==="pt"?tool.description:(tool.description_en||english(tool.description));}
 function toolCard(tool,lang){
@@ -75,7 +75,7 @@ function directory(lang){
 }
 function categoryPage(cat,lang){
  const pt=lang==="pt",locale=pt?"pt":"en",seo=SEO_MAP.categories[cat.id]?.[locale];
- const name=catName(cat,lang),desc=pt?cat.description:english(cat.description),subset=tools.filter(t=>t.category===cat.id),route=(pt?"/pt/tools/":"/tools/")+cat.id+"/";
+ const name=catName(cat,lang),desc=pt?cat.description:(cat.description_en||english(cat.description)),subset=tools.filter(t=>t.category===cat.id),route=(pt?"/pt/tools/":"/tools/")+cat.id+"/";
  const h1=seo?.h1||name,intro=seo?.intro||desc;
  const introHeading=pt?"Ferramentas para tarefas específicas":"Tools for specific tasks";
  const related=subset.slice(0,6).map(tool=>'<li><a href="'+prefix(lang)+tool.path+'/">'+esc(toolName(tool,lang))+'</a></li>').join("");
