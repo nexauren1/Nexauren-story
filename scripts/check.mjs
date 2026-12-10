@@ -10,6 +10,7 @@ const active=JSON.parse(await read("data/activeTools.json"));
 const translations=JSON.parse(await read("public/translations/en.json"));
 const errors=[];
 const fail=message=>errors.push(message);
+const htmlEscape=value=>String(value).replace(/[&<>"\']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "\\'":"&#39;"}[char]));
 
 if(pkg.dependencies&&Object.keys(pkg.dependencies).length)fail("Unexpected production npm dependencies.");
 for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","jszip","wasm-feature-detect","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
@@ -96,7 +97,7 @@ for(const tool of active.tools){
  for(const [html,locale] of [[en,"en"],[pt,"pt"]]){
   const meta=SEO_MAP.tools[tool.id]?.[locale];
   if(!html||!html.includes("<!doctype html>"))fail("Tool route failed to render: "+tool.id+" ("+locale+").");
-  if(!html?.includes("<title>"+meta?.title+"</title>")||!html?.includes("<h1>"+meta?.h1+"</h1>"))fail("SEO title or H1 missing: "+tool.id+" ("+locale+").");
+  if(!html?.includes("<title>"+htmlEscape(meta?.title)+"</title>")||!html?.includes("<h1>"+htmlEscape(meta?.h1)+"</h1>"))fail("SEO title or H1 missing: "+tool.id+" ("+locale+").");
   if(!html?.includes('data-tool-id="'+tool.id+'"')||!html?.includes('src="/tools-engine.js"'))fail("Tool workspace missing for "+tool.id+" ("+locale+").");
  }
 }
