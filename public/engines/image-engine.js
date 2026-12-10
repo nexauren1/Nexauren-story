@@ -66,6 +66,17 @@ function canvasFromData(data){
  return canvas;
 }
 
+function flattenAlpha(data){
+ const pixels=new Uint8ClampedArray(data.data);
+ for(let i=0;i<pixels.length;i+=4){
+  const alpha=pixels[i+3]/255;
+  pixels[i]=Math.round(pixels[i]*alpha+255*(1-alpha));
+  pixels[i+1]=Math.round(pixels[i+1]*alpha+255*(1-alpha));
+  pixels[i+2]=Math.round(pixels[i+2]*alpha+255*(1-alpha));
+  pixels[i+3]=255;
+ }
+ return new ImageData(pixels,data.width,data.height);
+}
 async function encodePng(data){
  const png=await new Promise((resolve,reject)=>{
   canvasFromData(data).toBlob(blob=>blob?resolve(blob):reject(new Error("PNG export failed.")),"image/png");
@@ -156,7 +167,7 @@ export async function runImageTool(id,file,param,progress,language="en"){
  let mime=id==="image-compressor"||id==="image-resizer"?(param("d")||"image/webp"):
   id==="image-cropper"?(param("b")||"image/webp"):
   id==="image-converter"?(param("a")||"image/webp"):(param("f")||"image/webp");
- const qualityKey=id==="image-compressor"?"a":id==="image-resizer"?"e":id==="image-cropper"?"c":id==="image-converter"?"b":"d";
+ const qualityKey=id==="image-compressor"?"a":id==="image-resizer"?"e":id==="image-cropper"?"c":id==="image-converter"?"b":"quality";
  let quality=Math.max(35,Math.min(95,Number(param(qualityKey))||80));
  progress(58,language==="pt"?"A codificar com o motor seleccionado…":"Encoding with the selected codec…");
 
@@ -166,7 +177,7 @@ export async function runImageTool(id,file,param,progress,language="en"){
  }else if(compressor){
   for(let attempt=0;attempt<6;attempt++){
    const q=Math.max(30,quality-attempt*10);
-   blob=mime==="image/jpeg"?await encodeJpeg(data,q):await encodeWebp(data,q);
+   blob=mime==="image/jpeg"?await encodeJpeg(flattenAlpha(data),q):await encodeWebp(data,q);
    if(blob.size<file.size)break;
   }
   if(!blob||blob.size>=file.size){
@@ -175,7 +186,7 @@ export async function runImageTool(id,file,param,progress,language="en"){
     :"These settings did not reduce the file. Choose WebP, lower the quality or reduce dimensions. Your original is unchanged.");
   }
  }else{
-  blob=mime==="image/jpeg"?await encodeJpeg(data,quality):await encodeWebp(data,quality);
+  blob=mime==="image/jpeg"?await encodeJpeg(flattenAlpha(data),quality):await encodeWebp(data,quality);
  }
  if(compressor&&mime==="image/png"&&blob.size>=file.size){
   throw new Error(language==="pt"
