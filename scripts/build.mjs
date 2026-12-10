@@ -37,6 +37,7 @@ for(const [source,name] of [
 }
 
 await cp("node_modules/jszip/dist/jszip.min.js",join(vendor,"jszip.min.js"));
+await cp("node_modules/wasm-feature-detect",join(vendor,"wasm-feature-detect"),{recursive:true});
 await mkdir(join(vendor,"codecs"),{recursive:true});
 for(const name of ["webp","jpeg","oxipng","resize"]){
   await cp(join("node_modules","@jsquash",name),join(vendor,"codecs",name),{recursive:true});
