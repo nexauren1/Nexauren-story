@@ -35,6 +35,11 @@ for(const [source,name] of [
   await cp(source,join(vendor,name));
 }
 
+await cp("node_modules/jszip/dist/jszip.min.js",join(vendor,"jszip.min.js"));
+await mkdir(join(vendor,"codecs"),{recursive:true});
+for(const name of ["webp","jpeg","oxipng","resize"]){
+  await cp(join("node_modules","@jsquash",name),join(vendor,"codecs",name),{recursive:true});
+}
 await mkdir(join(dist,"data"),{recursive:true});
 await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
 
