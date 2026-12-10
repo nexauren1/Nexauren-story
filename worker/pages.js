@@ -16,8 +16,8 @@ function seoFor(canonical,title,description,lang){
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
     if(parts.length===1)return pt
-      ? {title:"Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren",description:"Explora 20 ferramentas online grátis para comprimir e organizar PDFs, editar imagens, criar QR Codes, contar e transformar texto e trabalhar com áudio. Utiliza-as no navegador, sem instalar software."}
-      : {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren",description:"Explore 20 free online tools to compress and organise PDFs, edit images, create QR codes, count and transform text, and work with audio. Use them in your browser without installing software."};
+      ? {title:"Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren",description:"Explora 20 ferramentas online grátis para imagens, documentos PDF, QR Codes, texto, JSON, palavras-passe e conversão de unidades. Utiliza-as no navegador, sem instalar software."}
+      : {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren",description:"Explore 20 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use them in your browser without installing software."};
     if(parts.length===2){
       const categorySeo=SEO_MAP.categories[parts[1]]?.[locale];
       if(categorySeo)return {title:categorySeo.title,description:categorySeo.description};
