@@ -15,7 +15,8 @@ for(const path of [
  "dist/vendor/qrcode.min.js","dist/vendor/jsQR.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.mjs",
  "dist/vendor/pdf.worker.mjs","dist/vendor/jszip.min.js",
  "dist/vendor/codecs/webp/index.js","dist/vendor/codecs/jpeg/index.js",
- "dist/vendor/codecs/oxipng/index.js","dist/vendor/codecs/resize/index.js"
+ "dist/vendor/codecs/oxipng/index.js","dist/vendor/codecs/resize/index.js",
+ "dist/vendor/wasm-feature-detect/dist/esm/index.js"
 ])await requireFile(path);
 
 if(active.tools.length!==20)errors.push("The published catalogue does not contain exactly 20 tools.");
