@@ -10,7 +10,7 @@ const active=JSON.parse(await read("data/activeTools.json"));
 const translations=JSON.parse(await read("public/translations/en.json"));
 const errors=[];
 const fail=message=>errors.push(message);
-const htmlEscape=value=>String(value).replace(/[&<>"\']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "\\'":"&#39;"}[char]));
+const htmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 
 if(pkg.dependencies&&Object.keys(pkg.dependencies).length)fail("Unexpected production npm dependencies.");
 for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","jszip","wasm-feature-detect","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
