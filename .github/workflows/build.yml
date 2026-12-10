@@ -28,3 +28,65 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+      - name: Smoke-test image and text tools in Chromium
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+          node --input-type=module <<'NODE'
+          import { chromium } from "playwright";
+
+          const browser = await chromium.launch({ headless: true });
+          const failures = [];
+          const target = "https://tools.nexaurenstory.com";
+
+          async function openTool(path) {
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+            const errors = [];
+            page.on("pageerror", error => errors.push(error.message));
+            const response = await page.goto(target + path, { waitUntil: "domcontentloaded", timeout: 30000 });
+            if (response?.status() !== 200) throw new Error(path + " returned HTTP " + response?.status());
+            await page.waitForSelector("form[data-tool-form] .run-button", { timeout: 15000 });
+            return { page, errors };
+          }
+
+          try {
+            const imageTest = await openTool("/tools/image-compressor/");
+            const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJklEQVR4nGPUqDjBQEvARFPTRy0YtWDUglELRi0YtELRi0YtGDUglELqAYAqmsBmDRSTgkAAAAASUVORK5CYII=", "base64");
+            await imageTest.page.locator("input[data-file]").setInputFiles({
+              name: "nexauren-smoke-test.png",
+              mimeType: "image/png",
+              buffer: png
+            });
+            await imageTest.page.locator(".run-button").click();
+            await imageTest.page.locator("[data-download-row]").waitFor({ state: "visible", timeout: 15000 });
+            const imageSummary = await imageTest.page.locator("[data-tool-output]").innerText();
+            console.log(JSON.stringify({ tool: "image-compressor", summary: imageSummary, pageErrors: imageTest.errors }));
+            if (!imageSummary.includes("Image processed:") || imageTest.errors.length) {
+              failures.push("Image compressor did not complete successfully.");
+            }
+            await imageTest.page.close();
+
+            const textTest = await openTool("/tools/text-uppercase/");
+            await textTest.page.locator("textarea[data-main-input]").fill("nexauren tools work");
+            await textTest.page.locator(".run-button").click();
+            await textTest.page.locator("[data-tool-output]").waitFor({ state: "visible", timeout: 10000 });
+            const textOutput = await textTest.page.locator("[data-tool-output]").innerText();
+            console.log(JSON.stringify({ tool: "text-uppercase", output: textOutput, pageErrors: textTest.errors }));
+            if (!textOutput.includes("NEXAUREN TOOLS WORK") || textTest.errors.length) {
+              failures.push("Text uppercase did not return the expected output.");
+            }
+            await textTest.page.close();
+          } catch (error) {
+            failures.push(error?.stack || String(error));
+          } finally {
+            await browser.close();
+          }
+
+          if (failures.length) {
+            for (const failure of failures) console.error(failure);
+            process.exit(1);
+          }
+          console.log("Image compression and text conversion smoke tests passed in a mobile-sized browser.");
+          NODE
