@@ -193,6 +193,21 @@ function renderHomeTools(lang){
   }).join("");
   return '<div class="nr-popular-grid" data-home-tools>'+cards+'</div>';
 }
+
+function renderHomeCategories(lang){
+  const pt=lang==="pt";
+  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  const cards=active.categories.map(category=>{
+    const tools=active.tools.filter(tool=>tool.category===category.id);
+    const name=pt?category.name:(category.name_en||category.id);
+    const description=pt?category.description:(category.description_en||category.description||"");
+    const href=(pt?"/pt":"")+"/tools/"+category.id+"/";
+    const count=String(tools.length).padStart(2,"0")+" "+(pt?"FERRAMENTAS":"TOOLS");
+    return '<a class="nr-category-card" href="'+esc(href)+'"><span class="nr-category-icon">'+esc(category.icon||"✦")+'</span><span class="nr-category-meta">'+count+'</span><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
+  }).join("");
+  return '<div class="nr-category-grid" data-home-categories>'+cards+'</div>';
+}
+
 async function walk(folder){
   for(const entry of await readdir(folder,{withFileTypes:true})){
     const path=join(folder,entry.name);
@@ -206,6 +221,8 @@ async function walk(folder){
     const ptTopPlaceholder='<div class="nr-popular-grid" data-home-tools><div class="nr-home-tools-loading">A carregar as ferramentas essenciais…</div></div>';
     if(rel==="index.html")html=html.replace(enTopPlaceholder,renderHomeTools("en"));
     if(rel==="pt/index.html")html=html.replace(ptTopPlaceholder,renderHomeTools("pt"));
+    if(rel==="index.html")html=html.replace('<div class="nr-category-grid" data-home-categories></div>',renderHomeCategories("en"));
+    if(rel==="pt/index.html")html=html.replace('<div class="nr-category-grid" data-home-categories></div>',renderHomeCategories("pt"));
     html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
     const isPortuguese=html.includes('<html lang="pt-PT"');
     html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#17251F">');
@@ -235,6 +252,7 @@ async function walk(folder){
     html=html.replace(/<(span|div) class="(?:nxs-brand-mark|ns-brand-mark|app-brand-mark|nxq-brand-mark)">N\.?<\/\1>/g,'<span class="brand-symbol-wrap"><img src="/nexauren-symbol.svg" alt=""></span>');
     html=html.replace(/<link rel="stylesheet" href="\/(?:site-static|site-enhancements|home-redesign|qr-theme)\.css">/g,"");
     if(!html.includes('href="/studio.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/studio.css">\n</head>');
+    html=html.replaceAll('href="/studio.css"','href="/studio.css?v=20261210-homefix');
     html=html.replace(/<script[^>]+src="\/(?:home-tools|account|language-sync|analytics-consent)\.js"[^>]*><\/script>/g,"");
     html=html.replace(/<script\b(?=[^>]*pagead2\.googlesyndication\.com)[^>]*>\s*<\/script>/g,"");
     if(!html.includes('src="/site-static.js"'))html=html.replace("</body>",'<script src="/site-static.js" defer></script>\n</body>');
@@ -242,6 +260,17 @@ async function walk(folder){
   }
 }
 await walk(dist);
+
+for(const [file,language] of [["index.html","en"],["pt/index.html","pt"]]){
+  const html=await readFile(join(dist,file),"utf8");
+  const cards=(html.match(/class="nr-category-card"/g)||[]).length;
+  if(cards!==active.categories.length)throw new Error(language+" homepage has "+cards+" category cards; expected "+active.categories.length+".");
+  if(!html.includes("studio.css?v=20261210-homefix"))throw new Error(language+" homepage stylesheet cache version is missing.");
+  const retired=["audio","colors","dates"];
+  const prefix=language==="pt"?"/pt":"";
+  for(const id of retired)if(html.includes('href="'+prefix+"/tools/"+id+'/'))throw new Error(language+" homepage still links to retired category "+id+".");
+}
+
 
 const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251F"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
 await put(join(dist,"404.html"),notFound);
