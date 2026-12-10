@@ -26,6 +26,7 @@ async function imagePixels(file){
 function escapeWifi(value){return String(value).replace(/([\\;,:"])/g,"\\$1");}
 export async function runQrTool(id,file,text,param,language="en",progress=()=>{}){
  const pt=language==="pt",t=(en,ptText)=>pt?ptText:en;
+ if(!["qr-code-generator","qr-code-scanner","wifi-qr-code-generator"].includes(id))throw new Error("Unknown QR operation.");
  if(id==="qr-code-scanner"){
   if(!file)throw new Error(t("Choose an image or open the camera.","Escolhe uma imagem ou abre a câmara."));
   const data=await imagePixels(file);
