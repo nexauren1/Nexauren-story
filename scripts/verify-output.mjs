@@ -5,6 +5,7 @@ import { SEO_MAP } from "../worker/seo-map.js";
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
 const errors=[];
+const htmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const exists=async path=>{try{await access(path);return true;}catch{return false;}};
 const requireFile=async path=>{if(!await exists(path))errors.push("Missing production asset: "+path);};
 
@@ -55,7 +56,7 @@ for(const tool of active.tools){
  for(const [html,locale] of [[en,"en"],[pt,"pt"]]){
   const seo=SEO_MAP.tools[tool.id]?.[locale];
   if(!html||!html.includes('data-tool-id="'+tool.id+'"'))errors.push("Worker-rendered workspace is missing "+tool.id+" ("+locale+").");
-  if(!html?.includes("<title>"+seo?.title+"</title>")||!html?.includes("<h1>"+seo?.h1+"</h1>"))errors.push("Tool SEO metadata missing: "+tool.id+" ("+locale+").");
+  if(!html?.includes("<title>"+htmlEscape(seo?.title)+"</title>")||!html?.includes("<h1>"+htmlEscape(seo?.h1)+"</h1>"))errors.push("Tool SEO metadata missing: "+tool.id+" ("+locale+").");
  }
 }
 for(const category of active.categories){
