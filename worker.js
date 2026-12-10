@@ -2,13 +2,8 @@ import { renderSitePage } from "./worker/pages.js";
 
 const FIREBASE_PROJECT = "nexauren-story-e8327";
 const VERSION = "3.1.0";
-const STATIC_TOOL_PAGES = new Set([
-  "dynamic-qr-code-generator-free",
-  "qr-code-generator",
-  "qr-code-scanner",
-  "uid-generator",
-  "wifi-qr-code-generator"
-]);
+// Every active tool is rendered by the new universal Worker page renderer.
+const STATIC_TOOL_PAGES = new Set();
 const INFORMATION_PAGES = new Set(["about","contact","privacy","terms","cookies","faq","story","legal-notice"]);
 let siteDataCache;
 
