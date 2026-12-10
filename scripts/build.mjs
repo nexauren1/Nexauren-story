@@ -207,8 +207,8 @@ async function walk(folder){
     if(rel==="pt/index.html")html=html.replace(ptTopPlaceholder,renderHomeTools("pt"));
     html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
     const isPortuguese=html.includes('<html lang="pt-PT"');
-    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#060A1C">');
-    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#060A1C">\n</head>');
+    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#17251F">');
+    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#17251F">\n</head>');
     html=html.replaceAll('<link rel="icon" href="/favicon.png" type="image/png">',"");
     html=html.replaceAll('<link rel="icon" href="/favicon.svg" type="image/svg+xml">',"");
     if(!html.includes('href="/nexauren-symbol.svg"'))html=html.replace("</head>",'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml">\n</head>');
@@ -232,25 +232,17 @@ async function walk(folder){
         .replaceAll('aria-label="Primary navigation"','aria-label="Navegação principal"');
     }
     html=html.replace(/<(span|div) class="(?:nxs-brand-mark|ns-brand-mark|app-brand-mark|nxq-brand-mark)">N\.?<\/\1>/g,'<span class="brand-symbol-wrap"><img src="/nexauren-symbol.svg" alt=""></span>');
-    for(const href of ["/site-static.css","/site-enhancements.css"]){
-      if(!html.includes('href="'+href+'"'))html=html.replace("</head>",'<link rel="stylesheet" href="'+href+'">\n</head>');
-    }
-    if(html.includes("qr-tools.css")&&!html.includes('href="/qr-theme.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/qr-theme.css"></head>');
-    for(const src of ["/site-static.js","/language-sync.js"]){
-      if(!html.includes('src="'+src+'"'))html=html.replace("</body>",'<script src="'+src+'" defer></script>\n</body>');
-    }
-    if(rel!=="index.html"&&rel!=="pt/index.html"&&!html.includes('type="module" src="/account.js"')&&!html.includes('src="/qr-tools.js"')&&!html.includes('src="/qr-dynamic.js"')){
-      html=html.replace("</body>",'<script type="module" src="/account.js"></script>\n</body>');
-    }
-    if(!html.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js")){
-      html=html.replace("</head>",'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2381605116846917" crossorigin="anonymous"></script>\n</head>');
-    }
+    html=html.replace(/<link rel="stylesheet" href="\/(?:site-static|site-enhancements|home-redesign|qr-theme)\.css">/g,"");
+    if(!html.includes('href="/studio.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/studio.css">\n</head>');
+    html=html.replace(/<script[^>]+src="\/(?:home-tools|account|language-sync|analytics-consent)\.js"[^>]*><\/script>/g,"");
+    html=html.replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^"]*><\/script>/g,"");
+    if(!html.includes('src="/site-static.js"'))html=html.replace("</body>",'<script src="/site-static.js" defer></script>\n</body>');
     await writeFile(path,html,"utf8");
   }
 }
 await walk(dist);
 
-const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060A1C"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
+const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251F"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
 await put(join(dist,"404.html"),notFound);
 const sitemap=[...routes].sort().map(route=>{
   const enRoute=route.startsWith("/pt/")?route.slice(3)||"/":route;
