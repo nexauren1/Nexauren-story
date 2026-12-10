@@ -138,14 +138,61 @@ function dateOperation(v){
  default:throw new Error(tr("Unknown date operation.","Operação de data desconhecida."));
  }
 }
-function decodeImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not read this image. Try JPG, PNG or WebP."));};img.src=url;});}
+function decodeImageElement(source){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.decoding="async";
+  img.onload=()=>img.naturalWidth>0&&img.naturalHeight>0?resolve(img):reject(new Error("empty_image"));
+  img.onerror=()=>reject(new Error("image_decode_failed"));
+  img.src=source;
+ });
+}
+function readImageDataUrl(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("image_read_failed"));
+  reader.onerror=()=>reject(new Error("image_read_failed"));
+  reader.readAsDataURL(file);
+ });
+}
+async function decodeImage(file){
+ const message=tr(
+  "Unable to decode this image. Choose a valid JPG, PNG or WebP file.",
+  "Não foi possível descodificar esta imagem. Escolhe um ficheiro JPG, PNG ou WebP válido."
+ );
+ if(!file||!file.size)throw new Error(message);
+ if(typeof createImageBitmap==="function"){
+  try{
+   const bitmap=await createImageBitmap(file);
+   if(bitmap.width>0&&bitmap.height>0){
+    return {img:bitmap,release:()=>{try{bitmap.close?.();}catch{}}};
+   }
+   try{bitmap.close?.();}catch{}
+  }catch{}
+ }
+ let objectUrl="";
+ try{
+  objectUrl=URL.createObjectURL(file);
+  const img=await decodeImageElement(objectUrl);
+  return {img,release:()=>URL.revokeObjectURL(objectUrl)};
+ }catch{
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+ }
+ try{
+  const dataUrl=await readImageDataUrl(file);
+  const img=await decodeImageElement(dataUrl);
+  return {img,release:()=>{}};
+ }catch{
+  throw new Error(message);
+ }
+}
 function canvasBlob(canvas,mime,quality){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not export image.")),mime,quality));}
 async function imageOperation(file){
  if(!file)throw new Error(pt?"Seleciona uma imagem.":"Choose an image.");
  if(id==="image-base64")return {text:await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error("Could not read image."));r.readAsDataURL(file);})};
- const {img,url}=await decodeImage(file);
+ const {img,release}=await decodeImage(file);
  try{
-  const w=img.naturalWidth,h=img.naturalHeight;
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
   if(id==="image-info")return {text:tr("Name: ","Nome: ")+file.name+"\n"+tr("Format: ","Formato: ")+(file.type||"unknown")+"\n"+tr("Dimensions: ","Dimensões: ")+w+" × "+h+" px\n"+tr("Size: ","Tamanho: ")+sizeLabel(file.size)};
   let width=w,height=h,sx=0,sy=0,sw=w,sh=h;
   if(id==="image-resizer"||id==="image-compressor"){
@@ -202,7 +249,7 @@ async function imageOperation(file){
   const quality=["image-compressor","image-resizer"].includes(id)?Math.max(.1,Math.min(1,(Number(param(id==="image-compressor"?"a":"c"))||80)/100)):.86;
   const blob=await canvasBlob(canvas,mime,quality),ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
   return {text:tr("Image processed: ","Imagem processada: ")+width+" × "+height+" px\n"+tr("Format: ","Formato: ")+mime.replace("image/","").toUpperCase()+"\n"+tr("Original: ","Original: ")+sizeLabel(file.size)+"\n"+tr("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.[^.]+$/,"")+"-nexauren."+ext};
- }finally{URL.revokeObjectURL(url);}
+ }finally{release?.();}
 }
 function loadLocalLibrary(src,globalName){
  if(window[globalName])return Promise.resolve(window[globalName]);
