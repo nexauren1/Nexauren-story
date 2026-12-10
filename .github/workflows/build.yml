@@ -28,7 +28,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
-      - name: Smoke-test image and text tools in Chromium
+      - name: Smoke-test all four local engines in Chromium
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
@@ -36,13 +36,19 @@ jobs:
           npx playwright install chromium
           node --input-type=module <<'NODE'
           import { chromium } from "playwright";
+          import { PDFDocument } from "pdf-lib";
 
           const browser = await chromium.launch({ headless: true });
           const failures = [];
           const target = "https://tools.nexaurenstory.com";
 
           async function openTool(path) {
-            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+            const page = await browser.newPage({
+              viewport: { width: 390, height: 844 },
+              deviceScaleFactor: 2,
+              isMobile: true,
+              hasTouch: true
+            });
             const errors = [];
             page.on("pageerror", error => errors.push(error.message));
             const response = await page.goto(target + path, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -52,32 +58,87 @@ jobs:
           }
 
           try {
+            // IMAGE ENGINE — generate a noisy PNG so WebP has meaningful work to compress.
             const imageTest = await openTool("/tools/image-compressor/");
-            const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJklEQVR4nGPUqDjBQEvARFPTRy0YtWDUglELRi0YtWDUglELqAYAqmsBmDRSTgkAAAAASUVORK5CYII=", "base64");
+            const pngDataUrl = await imageTest.page.evaluate(() => {
+              const canvas = document.createElement("canvas");
+              canvas.width = 768;
+              canvas.height = 768;
+              const context = canvas.getContext("2d");
+              const pixels = context.createImageData(canvas.width, canvas.height);
+              let seed = 20261210;
+              for (let i = 0; i < pixels.data.length; i += 4) {
+                seed = (seed * 1664525 + 1013904223) >>> 0;
+                pixels.data[i] = (seed >>> 24) & 255;
+                pixels.data[i + 1] = (seed >>> 16) & 255;
+                pixels.data[i + 2] = (seed >>> 8) & 255;
+                pixels.data[i + 3] = 255;
+              }
+              context.putImageData(pixels, 0, 0);
+              return canvas.toDataURL("image/png");
+            });
+            const png = Buffer.from(pngDataUrl.split(",")[1], "base64");
             await imageTest.page.locator("input[data-file]").setInputFiles({
               name: "nexauren-smoke-test.png",
               mimeType: "image/png",
               buffer: png
             });
             await imageTest.page.locator(".run-button").click();
-            await imageTest.page.locator("[data-download-row]").waitFor({ state: "visible", timeout: 15000 });
+            await imageTest.page.locator("[data-download-row]").waitFor({ state: "visible", timeout: 30000 });
             const imageSummary = await imageTest.page.locator("[data-tool-output]").innerText();
-            console.log(JSON.stringify({ tool: "image-compressor", summary: imageSummary, pageErrors: imageTest.errors }));
-            if (!imageSummary.includes("Image processed:") || imageTest.errors.length) {
-              failures.push("Image compressor did not complete successfully.");
+            console.log(JSON.stringify({ engine: "image/WASM", inputBytes: png.length, summary: imageSummary, pageErrors: imageTest.errors }));
+            if (!imageSummary.includes("Image processed:") || !imageSummary.includes("Saved:") || imageTest.errors.length) {
+              failures.push("Image compressor failed or did not prove a smaller output.");
             }
             await imageTest.page.close();
 
-            const textTest = await openTool("/tools/text-uppercase/");
+            // PDF ENGINE — create a two-page PDF and extract both pages.
+            const sourcePdf = await PDFDocument.create();
+            sourcePdf.addPage([300, 400]);
+            sourcePdf.addPage([300, 400]);
+            const sourcePdfBytes = Buffer.from(await sourcePdf.save());
+            const pdfTest = await openTool("/tools/pdf-splitter/");
+            await pdfTest.page.locator("input[data-file]").setInputFiles({
+              name: "nexauren-two-pages.pdf",
+              mimeType: "application/pdf",
+              buffer: sourcePdfBytes
+            });
+            await pdfTest.page.locator('[data-param="a"]').fill("1-2");
+            await pdfTest.page.locator(".run-button").click();
+            await pdfTest.page.locator("[data-download-row]").waitFor({ state: "visible", timeout: 20000 });
+            const pdfSummary = await pdfTest.page.locator("[data-tool-output]").innerText();
+            console.log(JSON.stringify({ engine: "PDF", summary: pdfSummary, pageErrors: pdfTest.errors }));
+            if (!pdfSummary.includes("Extracted pages: 1, 2") || pdfTest.errors.length) failures.push("PDF splitter did not extract the selected pages.");
+            await pdfTest.page.close();
+
+            // QR ENGINE — create an actual scannable code.
+            const qrTest = await openTool("/tools/qr-code-generator/");
+            await qrTest.page.locator("textarea[data-main-input]").fill("https://nexaurenstory.com/");
+            await qrTest.page.locator(".run-button").click();
+            await qrTest.page.locator("[data-download-row]").waitFor({ state: "visible", timeout: 15000 });
+            const qrSummary = await qrTest.page.locator("[data-tool-output]").innerText();
+            console.log(JSON.stringify({ engine: "QR", summary: qrSummary, pageErrors: qrTest.errors }));
+            if (!qrSummary.includes("QR code created successfully") || qrTest.errors.length) failures.push("QR code generator did not create an image.");
+            await qrTest.page.close();
+
+            // TEXT ENGINE — convert text and validate JSON.
+            const textTest = await openTool("/tools/text-case-converter/");
             await textTest.page.locator("textarea[data-main-input]").fill("nexauren tools work");
             await textTest.page.locator(".run-button").click();
             await textTest.page.locator("[data-tool-output]").waitFor({ state: "visible", timeout: 10000 });
             const textOutput = await textTest.page.locator("[data-tool-output]").innerText();
-            console.log(JSON.stringify({ tool: "text-uppercase", output: textOutput, pageErrors: textTest.errors }));
-            if (!textOutput.includes("NEXAUREN TOOLS WORK") || textTest.errors.length) {
-              failures.push("Text uppercase did not return the expected output.");
-            }
+            console.log(JSON.stringify({ engine: "text", output: textOutput, pageErrors: textTest.errors }));
+            if (textOutput !== "NEXAUREN TOOLS WORK" || textTest.errors.length) failures.push("Text case conversion returned an unexpected result.");
             await textTest.page.close();
+
+            const jsonTest = await openTool("/tools/json-formatter/");
+            await jsonTest.page.locator("textarea[data-main-input]").fill('{"name":"Nexauren","tools":20}');
+            await jsonTest.page.locator(".run-button").click();
+            await jsonTest.page.locator("[data-tool-output]").waitFor({ state: "visible", timeout: 10000 });
+            const jsonOutput = await jsonTest.page.locator("[data-tool-output]").innerText();
+            console.log(JSON.stringify({ engine: "JSON", output: jsonOutput, pageErrors: jsonTest.errors }));
+            if (!jsonOutput.includes('"name": "Nexauren"') || jsonTest.errors.length) failures.push("JSON formatter did not format the test object.");
+            await jsonTest.page.close();
           } catch (error) {
             failures.push(error?.stack || String(error));
           } finally {
@@ -88,5 +149,5 @@ jobs:
             for (const failure of failures) console.error(failure);
             process.exit(1);
           }
-          console.log("Image compression and text conversion smoke tests passed in a mobile-sized browser.");
+          console.log("Image, PDF, QR and text engines passed mobile-browser smoke tests.");
           NODE
