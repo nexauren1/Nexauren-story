@@ -12,6 +12,7 @@ await rm(dist,{recursive:true,force:true});
 await cp("public",dist,{recursive:true});
 // Retired products remain in Git for history, but are no longer part of production output.
 for(const retired of ["apps","pt/apps","discover"])await rm(join(dist,retired),{recursive:true,force:true});
+for(const retired of ["tools","pt/tools"])await rm(join(dist,retired),{recursive:true,force:true});
 for(const obsolete of ["discover-social.svg","apps.js","store-catalog.js","app-detail.css","image-tools-page.css","home-conversation.css","data/toolCatalog.json"])await rm(join(dist,obsolete),{force:true});
 const vendor=join(dist,"vendor");
 await mkdir(vendor,{recursive:true});
@@ -35,6 +36,12 @@ for(const [source,name] of [
   await cp(source,join(vendor,name));
 }
 
+await cp("node_modules/jszip/dist/jszip.min.js",join(vendor,"jszip.min.js"));
+await cp("node_modules/wasm-feature-detect",join(vendor,"wasm-feature-detect"),{recursive:true});
+await mkdir(join(vendor,"codecs"),{recursive:true});
+for(const name of ["webp","jpeg","oxipng","resize"]){
+  await cp(join("node_modules","@jsquash",name),join(vendor,"codecs",name),{recursive:true});
+}
 await mkdir(join(dist,"data"),{recursive:true});
 await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
 
@@ -54,12 +61,12 @@ for(const slug of ["about","contact","privacy","terms","cookies","faq","story","
 
 const staticSeoBySlug={
   index:{
-    en:["83 Free Online Tools for PDF, Images & More | Nexauren","Use 83 free online tools for PDFs, images, QR codes, text, audio and more. Create, convert and organise files in your browser, with no installation required."],
-    pt:["83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren","Utiliza 83 ferramentas online grátis para PDF, imagens, códigos QR, texto, áudio e muito mais. Cria, converte e organiza ficheiros no navegador, sem instalação."]
+    en:["20 Free Online Tools for PDF, Images & More | Nexauren","Use 20 free online tools for images, PDF documents, QR codes, text, JSON, passwords and unit conversions. Work directly in your browser, with no installation."],
+    pt:["20 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren","Utiliza 20 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Trabalha directamente no navegador, sem instalação."]
   },
   tools:{
-    en:["Free Online Tools for PDF, Images, QR Codes & More | Nexauren","Browse free online tools for PDF documents, images, QR codes, text, audio, conversions and everyday tasks. Use practical browser-based utilities with no installation."],
-    pt:["Ferramentas Online Grátis para PDF, Imagens, QR Codes e Mais | Nexauren","Explora ferramentas online grátis para documentos PDF, imagens, códigos QR, texto, áudio, conversões e tarefas do dia a dia. Utiliza ferramentas no navegador, sem instalação."]
+    en:["Free Online Tools for PDF, Images, QR Codes & More | Nexauren","Browse 20 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use practical browser-based tools with no installation."],
+    pt:["Ferramentas Online Grátis para PDF, Imagens, QR Codes e Mais | Nexauren","Explora 20 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Utiliza ferramentas no navegador, sem instalação."]
   },
   "qr-code-generator":{
     en:["Free QR Code Generator Online | Nexauren","Create free QR codes for websites, text, Wi-Fi, email, phone numbers, SMS, contacts and WhatsApp. Customise and download PNG or SVG codes."],
@@ -159,18 +166,18 @@ function applyStaticSeo(html,relativePath){
   return html;
 }
 const topToolEn={
-  "image-resizer":["Free Image Compressor & Resizer","Resize and compress JPG, PNG and WebP images online."],
-  "pdf-compressor":["Free PDF Compressor","Optimise a PDF in your browser; actual size reduction depends on its contents."],
-  "pdf-merger":["Free PDF Merger","Combine multiple PDF files and arrange their order before downloading."],
-  "pdf-splitter":["Free PDF Page Extractor","Extract selected PDF pages or page ranges in your browser."],
-  "qr-code-generator":["Free QR Code Generator","Create QR codes for websites, Wi-Fi, contacts, text and more."],
-  "qr-code-scanner":["Free QR Code Scanner","Scan a QR code with your camera or upload an image to read it."],
-  "wifi-qr-code-generator":["Free Wi-Fi QR Code Generator","Share Wi-Fi access with a scannable QR code."],
-  "text-toolbox":["Free Online Text Tools","Count words and characters, clean spaces and organise text."],
-  "json-formatter":["Free JSON Formatter","Validate and format JSON with readable indentation."],
-  "password-generator":["Free Password Generator","Generate random passwords with an adjustable length."]
+  "image-compressor":["Free Image Compressor","Compress JPG, PNG and WebP with modern browser codecs."],
+  "pdf-compressor":["Free PDF Compressor","Reduce PDF file size while keeping the original unchanged."],
+  "pdf-merger":["Merge PDF Files Online","Combine multiple PDF documents into one file."],
+  "pdf-splitter":["Split PDF and Extract Pages","Extract selected pages or ranges from a PDF."],
+  "qr-code-generator":["Free QR Code Generator","Create QR codes for websites, text and contacts."],
+  "qr-code-scanner":["QR Code Scanner Online","Read QR codes with your camera or an image."],
+  "wifi-qr-code-generator":["Wi-Fi QR Code Generator","Share Wi-Fi access with one scannable code."],
+  "text-word-counter":["Word Counter Online","Count words, characters, lines and paragraphs."],
+  "json-formatter":["JSON Formatter and Validator","Format JSON and find syntax errors."],
+  "password-generator":["Secure Password Generator","Generate strong random passwords on your device."]
 };
-const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",audio:"Audio",converters:"Converters",generators:"Generators",calculators:"Calculators",developer:"Developer",colors:"Colour tools",dates:"Date & time"};
+const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",converters:"Converters",generators:"Generators",calculators:"Units",developer:"Developer"};
 function renderHomeTools(lang){
   const pt=lang==="pt";
   const top=active.tools.filter(tool=>Number.isInteger(Number(tool.priority))&&Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,10);
@@ -201,8 +208,8 @@ async function walk(folder){
     if(rel==="pt/index.html")html=html.replace(ptTopPlaceholder,renderHomeTools("pt"));
     html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
     const isPortuguese=html.includes('<html lang="pt-PT"');
-    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#060A1C">');
-    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#060A1C">\n</head>');
+    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#17251F">');
+    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#17251F">\n</head>');
     html=html.replaceAll('<link rel="icon" href="/favicon.png" type="image/png">',"");
     html=html.replaceAll('<link rel="icon" href="/favicon.svg" type="image/svg+xml">',"");
     if(!html.includes('href="/nexauren-symbol.svg"'))html=html.replace("</head>",'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml">\n</head>');
@@ -226,25 +233,17 @@ async function walk(folder){
         .replaceAll('aria-label="Primary navigation"','aria-label="Navegação principal"');
     }
     html=html.replace(/<(span|div) class="(?:nxs-brand-mark|ns-brand-mark|app-brand-mark|nxq-brand-mark)">N\.?<\/\1>/g,'<span class="brand-symbol-wrap"><img src="/nexauren-symbol.svg" alt=""></span>');
-    for(const href of ["/site-static.css","/site-enhancements.css"]){
-      if(!html.includes('href="'+href+'"'))html=html.replace("</head>",'<link rel="stylesheet" href="'+href+'">\n</head>');
-    }
-    if(html.includes("qr-tools.css")&&!html.includes('href="/qr-theme.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/qr-theme.css"></head>');
-    for(const src of ["/site-static.js","/language-sync.js"]){
-      if(!html.includes('src="'+src+'"'))html=html.replace("</body>",'<script src="'+src+'" defer></script>\n</body>');
-    }
-    if(rel!=="index.html"&&rel!=="pt/index.html"&&!html.includes('type="module" src="/account.js"')&&!html.includes('src="/qr-tools.js"')&&!html.includes('src="/qr-dynamic.js"')){
-      html=html.replace("</body>",'<script type="module" src="/account.js"></script>\n</body>');
-    }
-    if(!html.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js")){
-      html=html.replace("</head>",'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2381605116846917" crossorigin="anonymous"></script>\n</head>');
-    }
+    html=html.replace(/<link rel="stylesheet" href="\/(?:site-static|site-enhancements|home-redesign|qr-theme)\.css">/g,"");
+    if(!html.includes('href="/studio.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/studio.css">\n</head>');
+    html=html.replace(/<script[^>]+src="\/(?:home-tools|account|language-sync|analytics-consent)\.js"[^>]*><\/script>/g,"");
+    html=html.replace(/<script\b(?=[^>]*pagead2\.googlesyndication\.com)[^>]*>\s*<\/script>/g,"");
+    if(!html.includes('src="/site-static.js"'))html=html.replace("</body>",'<script src="/site-static.js" defer></script>\n</body>');
     await writeFile(path,html,"utf8");
   }
 }
 await walk(dist);
 
-const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060A1C"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/site-static.css"><link rel="stylesheet" href="/site-enhancements.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
+const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251F"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
 await put(join(dist,"404.html"),notFound);
 const sitemap=[...routes].sort().map(route=>{
   const enRoute=route.startsWith("/pt/")?route.slice(3)||"/":route;

@@ -1,54 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-<title id="title">Nexauren Tools — 83 Free Online Tools</title>
-<desc id="desc">Free online tools for PDF files, images, QR codes, text, audio and everyday digital tasks.</desc>
+<title id="title">Nexauren Tools — 20 Free Online Tools</title>
+<desc id="desc">Twenty focused online tools for image compression, PDF documents, QR codes, text and everyday digital work.</desc>
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#05091b"/><stop offset=".55" stop-color="#10245a"/><stop offset="1" stop-color="#092c49"/></linearGradient>
-  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16d5f4"/><stop offset=".48" stop-color="#5868ff"/><stop offset="1" stop-color="#d83cff"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#1d83ff" stop-opacity=".38"/><stop offset="1" stop-color="#1d83ff" stop-opacity="0"/></radialGradient>
-  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10271E"/><stop offset="1" stop-color="#245A41"/></linearGradient>
+ <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E5F895"/><stop offset="1" stop-color="#B9E95C"/></linearGradient>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#D7F36A" stroke-opacity=".07"/></pattern>
 </defs>
 <rect width="1200" height="630" fill="url(#bg)"/>
-<circle cx="1000" cy="260" r="380" fill="url(#glow)"/>
-<circle cx="190" cy="590" r="210" fill="#1ad9ee" opacity=".08" filter="url(#blur)"/>
-<g fill="none" stroke="#90b8ff" stroke-opacity=".12"><circle cx="1000" cy="310" r="270"/><circle cx="1000" cy="310" r="215" stroke-dasharray="5 15"/><path d="M720 42V590M780 42V590M840 42V590"/></g>
-<g transform="translate(82 70)">
-  <rect width="60" height="60" rx="18" fill="url(#accent)"/>
-  <path d="M17 42V18h6l14 16V18h6v24h-6L23 25v17z" fill="#061126"/>
-  <text x="82" y="27" fill="#fff" font-family="Arial,sans-serif" font-weight="800" font-size="24" letter-spacing="4">NEXAUREN</text>
-  <text x="82" y="53" fill="#9cbcff" font-family="Arial,sans-serif" font-weight="700" font-size="15" letter-spacing="7">TOOLS</text>
+<rect width="1200" height="630" fill="url(#grid)"/>
+<circle cx="1010" cy="300" r="350" fill="none" stroke="#D7F36A" stroke-opacity=".14" stroke-width="2"/>
+<circle cx="1010" cy="300" r="275" fill="none" stroke="#D7F36A" stroke-opacity=".12" stroke-width="2" stroke-dasharray="7 14"/>
+<g transform="translate(80 64)">
+ <rect width="62" height="62" rx="18" fill="url(#lime)"/>
+ <path d="M17 43V19h7l14 16V19h7v24h-7L24 27v16z" fill="#174D3A"/>
+ <text x="82" y="28" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="4">NEXAUREN</text>
+ <text x="83" y="53" fill="#D7F36A" font-family="Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="7">TOOLS</text>
 </g>
-<text x="82" y="245" fill="#fff" font-family="Arial,sans-serif" font-size="70" font-weight="800">83 Free Online</text>
-<text x="82" y="326" fill="url(#accent)" font-family="Arial,sans-serif" font-size="76" font-weight="900">Tools.</text>
-<text x="86" y="383" fill="#c5d8ff" font-family="Arial,sans-serif" font-size="25">Useful tools for files, images and everyday tasks.</text>
-<g font-family="Arial,sans-serif" font-size="18" font-weight="700">
-  <rect x="84" y="430" width="132" height="44" rx="22" fill="#173c74" stroke="#4777c5"/><text x="150" y="458" text-anchor="middle" fill="#eaf4ff">PDF Tools</text>
-  <rect x="229" y="430" width="142" height="44" rx="22" fill="#173c74" stroke="#4777c5"/><text x="300" y="458" text-anchor="middle" fill="#eaf4ff">Image Tools</text>
-  <rect x="384" y="430" width="138" height="44" rx="22" fill="#173c74" stroke="#4777c5"/><text x="453" y="458" text-anchor="middle" fill="#eaf4ff">QR Codes</text>
-  <rect x="535" y="430" width="112" height="44" rx="22" fill="#173c74" stroke="#4777c5"/><text x="591" y="458" text-anchor="middle" fill="#eaf4ff">Text</text>
-  <rect x="660" y="430" width="116" height="44" rx="22" fill="#173c74" stroke="#4777c5"/><text x="718" y="458" text-anchor="middle" fill="#eaf4ff">Audio</text>
+<text x="80" y="249" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="72" font-weight="800" letter-spacing="-3">20 focused</text>
+<text x="80" y="330" fill="url(#lime)" font-family="Arial,sans-serif" font-size="82" font-weight="900" letter-spacing="-4">online tools.</text>
+<text x="86" y="388" fill="#D8E5DC" font-family="Arial,sans-serif" font-size="24">Image · PDF · QR · Text · Developer</text>
+<g font-family="Arial,sans-serif" font-size="17" font-weight="700">
+ <rect x="84" y="433" width="140" height="45" rx="22" fill="#F4F5EE"/><text x="154" y="462" text-anchor="middle" fill="#174D3A">Image tools</text>
+ <rect x="238" y="433" width="120" height="45" rx="22" fill="#D7F36A"/><text x="298" y="462" text-anchor="middle" fill="#174D3A">PDF tools</text>
+ <rect x="372" y="433" width="130" height="45" rx="22" fill="#F4F5EE"/><text x="437" y="462" text-anchor="middle" fill="#174D3A">QR codes</text>
+ <rect x="516" y="433" width="105" height="45" rx="22" fill="#F4F5EE"/><text x="568" y="462" text-anchor="middle" fill="#174D3A">Text</text>
+ <rect x="635" y="433" width="130" height="45" rx="22" fill="#F4F5EE"/><text x="700" y="462" text-anchor="middle" fill="#174D3A">Converters</text>
 </g>
-<g transform="translate(805 125)">
-  <rect width="310" height="350" rx="34" fill="#0b1534" stroke="#6c91fa" stroke-opacity=".65" stroke-width="2"/>
-  <rect x="22" y="22" width="266" height="48" rx="15" fill="#172b57"/>
-  <circle cx="47" cy="46" r="5" fill="#38d4ee"/><circle cx="65" cy="46" r="5" fill="#7775ff"/><circle cx="83" cy="46" r="5" fill="#dc5eea"/>
-  <text x="108" y="52" fill="#c6d8ff" font-family="Arial,sans-serif" font-size="14" font-weight="700">YOUR TOOLKIT</text>
-  <g transform="translate(25 92)">
-    <rect width="118" height="104" rx="20" fill="#123f79" stroke="#47a9f6"/>
-    <path d="M40 27h40v51H40zM48 40h24M48 52h24M48 64h16" fill="none" stroke="#e2f6ff" stroke-width="5" stroke-linecap="round"/>
-    <text x="59" y="92" fill="#d7efff" font-family="Arial,sans-serif" font-size="12" text-anchor="middle">PDF</text>
-    <rect x="142" width="118" height="104" rx="20" fill="#292b79" stroke="#8e8bf9"/>
-    <circle cx="201" cy="49" r="24" fill="none" stroke="#e8eaff" stroke-width="5"/><path d="M184 57l13-17 13 18" fill="none" stroke="#e8eaff" stroke-width="5" stroke-linejoin="round"/>
-    <text x="201" y="92" fill="#e5e8ff" font-family="Arial,sans-serif" font-size="12" text-anchor="middle">IMAGES</text>
-  </g>
-  <g transform="translate(25 211)">
-    <rect width="118" height="104" rx="20" fill="#075c72" stroke="#42d6e8"/>
-    <path d="M36 34h18v18H36zM66 34h18v18H66zM36 64h18v18H36zM66 64h18v18H66z" fill="none" stroke="#e1fcff" stroke-width="5"/>
-    <text x="59" y="95" fill="#e1fcff" font-family="Arial,sans-serif" font-size="12" text-anchor="middle">QR CODES</text>
-    <rect x="142" width="118" height="104" rx="20" fill="#513080" stroke="#bf8bff"/>
-    <path d="M175 48h49M175 61h38M175 74h45" stroke="#f3e7ff" stroke-width="6" stroke-linecap="round"/>
-    <text x="201" y="95" fill="#f3e7ff" font-family="Arial,sans-serif" font-size="12" text-anchor="middle">TEXT</text>
-  </g>
+<g transform="translate(842 112)">
+ <rect width="275" height="377" rx="31" fill="#F4F5EE" stroke="#D7F36A" stroke-width="3"/>
+ <rect x="19" y="19" width="237" height="48" rx="14" fill="#174D3A"/>
+ <circle cx="43" cy="43" r="5" fill="#D7F36A"/><circle cx="61" cy="43" r="5" fill="#A8CDB6"/><circle cx="79" cy="43" r="5" fill="#F08D70"/>
+ <text x="103" y="49" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="2">TOOL WORKSPACE</text>
+ <g transform="translate(21 88)">
+  <rect width="108" height="112" rx="18" fill="#CDEFE0"/>
+  <path d="M32 31h44v51H32zM40 44h28M40 56h28M40 68h20" fill="none" stroke="#174D3A" stroke-width="5" stroke-linecap="round"/>
+  <text x="54" y="101" fill="#174D3A" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" font-weight="800">PDF</text>
+  <rect x="124" width="108" height="112" rx="18" fill="#FBE0D3"/>
+  <circle cx="178" cy="53" r="25" fill="none" stroke="#924B35" stroke-width="5"/><path d="M161 63l17-21 18 21" fill="none" stroke="#924B35" stroke-width="5" stroke-linecap="round"/>
+  <text x="178" y="101" fill="#924B35" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" font-weight="800">IMAGE</text>
+ </g>
+ <g transform="translate(21 218)">
+  <rect width="108" height="112" rx="18" fill="#E4E8FF"/>
+  <path d="M30 32h22v22H30zM66 32h22v22H66zM30 68h22v22H30zM66 68h22v22H66z" fill="none" stroke="#4258B6" stroke-width="5"/>
+  <text x="54" y="101" fill="#4258B6" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" font-weight="800">QR CODE</text>
+  <rect x="124" width="108" height="112" rx="18" fill="#D7F36A"/>
+  <path d="M150 43h54M150 58h39M150 73h49" stroke="#174D3A" stroke-width="6" stroke-linecap="round"/>
+  <text x="178" y="101" fill="#174D3A" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" font-weight="800">TEXT</text>
+ </g>
 </g>
-<text x="85" y="565" fill="#9fb6de" font-family="Arial,sans-serif" font-size="21" font-weight="700">FREE TO USE  ·  NO INSTALLATION  ·  11 CATEGORIES</text>
-<text x="86" y="602" fill="#7899cf" font-family="Arial,sans-serif" font-size="17">tools.nexaurenstory.com</text>
+<text x="84" y="568" fill="#D7F36A" font-family="Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="1">LOCAL PROCESSING · NO INSTALLATION · 20 TOOLS</text>
+<text x="84" y="601" fill="#B6CCC0" font-family="Arial,sans-serif" font-size="16">tools.nexaurenstory.com</text>
 </svg>

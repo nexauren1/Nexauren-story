@@ -1,840 +1,281 @@
 {
+  "version": "2026-12-10",
   "categories": [
     {
       "id": "image",
       "name": "Imagem",
-      "description": "Edita, recorta, transforma, converte e prepara imagens para qualquer utilização.",
-      "icon": "◈",
-      "tone": "blue"
+      "name_en": "Image",
+      "description": "Comprime, redimensiona, recorta e converte imagens com controlo real da qualidade.",
+      "description_en": "Compress, resize, crop and convert images with real control over output quality.",
+      "icon": "▧"
     },
     {
       "id": "pdf",
       "name": "PDF",
-      "description": "Organiza, extrai, roda, analisa e optimiza documentos PDF.",
-      "icon": "▤",
-      "tone": "rose"
+      "name_en": "PDF",
+      "description": "Comprime, junta, divide e converte documentos PDF no navegador.",
+      "description_en": "Compress, merge, split and convert PDF documents in your browser.",
+      "icon": "▤"
     },
     {
       "id": "qr",
-      "name": "QR Codes",
-      "description": "Cria, personaliza, lê e gere códigos QR para links, redes Wi-Fi, contactos e campanhas digitais.",
-      "icon": "▦",
-      "tone": "cyan"
+      "name": "Códigos QR",
+      "name_en": "QR Codes",
+      "description": "Cria códigos QR, lê códigos com a câmara e partilha redes Wi-Fi.",
+      "description_en": "Create QR codes, scan with your camera and share Wi-Fi networks.",
+      "icon": "▦"
     },
     {
       "id": "text",
       "name": "Texto",
-      "description": "Escreve, transforma, codifica, valida e organiza texto e dados.",
-      "icon": "Aa",
-      "tone": "green"
+      "name_en": "Text",
+      "description": "Conta, transforma e substitui texto com ferramentas directas e úteis.",
+      "description_en": "Count, transform and replace text with focused, practical tools.",
+      "icon": "T"
     },
     {
-      "id": "audio",
-      "name": "Áudio",
-      "description": "Corta, transforma, ajusta e analisa ficheiros de áudio.",
-      "icon": "♫",
-      "tone": "violet"
-    },
-    {
-      "id": "converters",
-      "name": "Conversores",
-      "description": "Converter dados, codificações e formatos comuns.",
-      "icon": "⇄",
-      "tone": "cyan"
+      "id": "developer",
+      "name": "Programação",
+      "name_en": "Developer",
+      "description": "Formata e valida dados JSON para desenvolvimento e trabalho técnico.",
+      "description_en": "Format and validate JSON for development and technical work.",
+      "icon": "{ }"
     },
     {
       "id": "generators",
       "name": "Geradores",
-      "description": "Criar identificadores, textos, códigos e recursos.",
-      "icon": "✧",
-      "tone": "orange"
+      "name_en": "Generators",
+      "description": "Cria palavras-passe fortes com aleatoriedade criptográfica no dispositivo.",
+      "description_en": "Create strong passwords with cryptographic randomness on your device.",
+      "icon": "✳"
+    },
+    {
+      "id": "converters",
+      "name": "Conversores",
+      "name_en": "Converters",
+      "description": "Codifica e descodifica Base64 com suporte completo para UTF-8.",
+      "description_en": "Encode and decode Base64 with full UTF-8 support.",
+      "icon": "⇄"
     },
     {
       "id": "calculators",
-      "name": "Calculadoras",
-      "description": "Resolver cálculos úteis de forma rápida e clara.",
-      "icon": "∑",
-      "tone": "blue"
-    },
-    {
-      "id": "developer",
-      "name": "Programador",
-      "description": "Ferramentas práticas para código, dados e depuração.",
-      "icon": "</>",
-      "tone": "purple"
-    },
-    {
-      "id": "colors",
-      "name": "Cores e design",
-      "description": "Criar paletas, verificar contraste e gerar estilos.",
-      "icon": "◉",
-      "tone": "purple"
-    },
-    {
-      "id": "dates",
-      "name": "Data e tempo",
-      "description": "Calcular intervalos, datas, horas e calendários.",
-      "icon": "◷",
-      "tone": "green"
+      "name": "Unidades",
+      "name_en": "Units",
+      "description": "Converte medidas de comprimento, massa, temperatura e armazenamento.",
+      "description_en": "Convert length, mass, temperature and digital storage units.",
+      "icon": "↔"
     }
   ],
   "tools": [
     {
-      "id": "dynamic-qr-code-generator-free",
-      "name": "Gerador de QR Code Dinâmico Grátis",
-      "description": "Cria um QR Code dinâmico e altera o endereço de destino depois de o imprimir, com gestão segura através da tua conta Nexauren.",
-      "category": "qr",
-      "path": "/tools/dynamic-qr-code-generator-free",
-      "icon": "↗",
-      "featured": true
-    },
-    {
-      "id": "qr-code-generator",
-      "name": "Gerador de QR Code Gratuito",
-      "description": "Cria códigos QR para websites, texto, Wi-Fi, e-mail, telefone, SMS, contactos e WhatsApp, com exportação PNG e SVG.",
-      "category": "qr",
-      "path": "/tools/qr-code-generator",
-      "icon": "▦",
-      "featured": true,
-      "priority": 5
-    },
-    {
-      "id": "wifi-qr-code-generator",
-      "name": "Gerador de QR Code Wi-Fi",
-      "description": "Cria um QR Code Wi-Fi para partilhar o nome e a palavra-passe da rede sem obrigar as pessoas a escrever os dados manualmente.",
-      "category": "qr",
-      "path": "/tools/wifi-qr-code-generator",
-      "icon": "WiFi",
-      "featured": true,
-      "priority": 7
-    },
-    {
-      "id": "qr-code-scanner",
-      "name": "Leitor e Scanner de QR Code",
-      "description": "Lê QR Codes através da câmara ou de uma imagem, descodifica o conteúdo e permite copiar ou abrir o resultado com segurança.",
-      "category": "qr",
-      "path": "/tools/qr-code-scanner",
-      "icon": "⌕",
-      "featured": true,
-      "priority": 6
-    },
-    {
-      "id": "uid-generator",
-      "name": "Gerador de UID e UUID",
-      "description": "Gera identificadores únicos UUID v4, UUID v7, ULID e Nano ID para aplicações, bases de dados, APIs e testes.",
-      "category": "generators",
-      "path": "/tools/uid-generator",
-      "icon": "UID",
-      "featured": true
-    },
-    {
-      "id": "image-resizer",
-      "name": "Compressor e redimensionador de imagens",
-      "description": "Comprime e redimensiona imagens JPG, PNG e WebP, ajusta dimensões máximas, preserva a proporção, controla a qualidade e escolhe o formato de exportação.",
+      "id": "image-compressor",
+      "name": "Comprimir imagem",
+      "name_en": "Image Compressor",
+      "description": "Reduz o tamanho de imagens JPG, PNG e WebP. Usa WebP e MozJPEG para compressão com qualidade; o modo PNG é optimizado sem perdas.",
+      "description_en": "Reduce JPG, PNG and WebP file sizes. Uses WebP and MozJPEG for lossy compression, plus lossless PNG optimisation.",
       "category": "image",
-      "path": "/tools/image-resizer",
-      "icon": "↔",
-      "featured": true,
+      "path": "/tools/image-compressor",
+      "icon": "▧",
       "priority": 1
-    },
-    {
-      "id": "image-cropper",
-      "name": "Cortar imagem",
-      "description": "Recorta o centro da imagem ou aplica proporções rápidas (1:1, 4:5, 16:9 e 3:2). Permite escolher o formato PNG, JPG ou WebP.",
-      "category": "image",
-      "path": "/tools/image-cropper",
-      "icon": "⌗",
-      "featured": true
     },
     {
       "id": "pdf-compressor",
       "name": "Comprimir PDF",
-      "description": "Optimiza a estrutura do documento no navegador. A redução do tamanho depende do conteúdo do PDF.",
+      "name_en": "PDF Compressor",
+      "description": "Reduz o tamanho de PDFs pesados através da optimização das páginas. A cópia comprimida fica rasterizada; o original permanece intacto.",
+      "description_en": "Reduce large PDF files by optimising page images. The compressed copy is rasterised; your original stays untouched.",
       "category": "pdf",
       "path": "/tools/pdf-compressor",
-      "icon": "PDF",
-      "featured": true,
+      "icon": "▤",
       "priority": 2
     },
     {
       "id": "pdf-merger",
       "name": "Juntar PDFs",
-      "description": "Combina vários PDFs e permite alterar a ordem dos documentos antes de gerar o ficheiro final.",
+      "name_en": "Merge PDF",
+      "description": "Combina vários ficheiros PDF num só documento, mantendo a ordem escolhida no dispositivo.",
+      "description_en": "Combine multiple PDF files into one document, preserving the selected file order on your device.",
       "category": "pdf",
       "path": "/tools/pdf-merger",
-      "icon": "＋",
-      "featured": true,
+      "icon": "⇥",
       "priority": 3
     },
     {
       "id": "pdf-splitter",
       "name": "Extrair páginas PDF",
-      "description": "Extrai páginas e intervalos; inclui atalhos para todas, pares, ímpares, primeira e última página.",
+      "name_en": "Split PDF",
+      "description": "Extrai páginas ou intervalos específicos e cria um novo PDF sem alterar o documento original.",
+      "description_en": "Extract selected pages or page ranges into a new PDF without changing the original document.",
       "category": "pdf",
       "path": "/tools/pdf-splitter",
-      "icon": "⇥",
-      "featured": true,
+      "icon": "⋮",
       "priority": 4
     },
     {
-      "id": "pdf-rotator",
-      "name": "Rodar PDF",
-      "description": "Roda todas as páginas ou intervalos seleccionados, com rotação de 90° à esquerda, 90° à direita ou 180°.",
-      "category": "pdf",
-      "path": "/tools/pdf-rotator",
-      "icon": "↻",
-      "featured": false
+      "id": "qr-code-generator",
+      "name": "Gerador de QR Code",
+      "name_en": "QR Code Generator",
+      "description": "Cria QR Codes para links, texto, e-mail, telefone e outros conteúdos. Descarrega o código como imagem PNG.",
+      "description_en": "Create QR codes for links, text, email, phone numbers and more. Download your code as a PNG image.",
+      "category": "qr",
+      "path": "/tools/qr-code-generator",
+      "icon": "▦",
+      "priority": 5
     },
     {
-      "id": "text-toolbox",
-      "name": "Caixa de ferramentas de texto",
-      "description": "Conta palavras, caracteres e linhas, limpa espaços repetidos e linhas vazias e indica o número de linhas únicas.",
-      "category": "text",
-      "path": "/tools/text-toolbox",
-      "icon": "T",
-      "featured": true,
-      "priority": 8
+      "id": "qr-code-scanner",
+      "name": "Leitor de QR Code",
+      "name_en": "QR Code Scanner",
+      "description": "Lê QR Codes através da câmara ou de uma imagem guardada e apresenta o conteúdo para copiar ou abrir.",
+      "description_en": "Scan QR codes with your camera or an uploaded image, then copy or open the decoded content.",
+      "category": "qr",
+      "path": "/tools/qr-code-scanner",
+      "icon": "⌗",
+      "priority": 6
     },
     {
-      "id": "audio-cutter",
-      "name": "Cortar áudio",
-      "description": "Corta um intervalo do ficheiro de áudio e exporta o resultado em WAV PCM.",
-      "category": "audio",
-      "path": "/tools/audio-cutter",
-      "icon": "◖",
-      "featured": true
-    },
-    {
-      "id": "audio-normalizer",
-      "name": "Normalizar volume",
-      "description": "Ajusta automaticamente o pico do áudio para um nível de saída consistente, limita a amplificação e preserva os canais de origem.",
-      "category": "audio",
-      "path": "/tools/audio-normalizer",
-      "icon": "≋",
-      "featured": false
-    },
-    {
-      "category": "image",
-      "id": "image-watermark",
-      "name": "Marca de água em imagem",
-      "description": "Adiciona texto às imagens com 9 posições, cor, opacidade, tamanho e exportação PNG, JPG ou WebP.",
-      "path": "/tools/image-watermark",
-      "icon": "✎",
-      "featured": true
-    },
-    {
-      "category": "image",
-      "id": "image-rotate",
-      "name": "Rodar e espelhar imagem",
-      "description": "Roda a imagem em 90° ou 180°, espelha horizontalmente ou verticalmente e exporta o resultado.",
-      "path": "/tools/image-rotate",
-      "icon": "↻",
-      "featured": true
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-info",
-      "name": "Informação e análise de PDF",
-      "description": "Consulta páginas, dimensões, orientação e metadados; exporta relatórios em JSON e CSV.",
-      "path": "/tools/pdf-info",
-      "icon": "ⓘ",
-      "featured": true
-    },
-    {
-      "category": "text",
-      "id": "text-case-converter",
-      "name": "Conversor de formatos de texto",
-      "description": "Converte texto para camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case e formatos de frase.",
-      "path": "/tools/text-case-converter",
-      "icon": "Aa",
-      "featured": true
-    },
-    {
-      "category": "text",
-      "id": "text-find-replace",
-      "name": "Localizar e substituir texto",
-      "description": "Conta ocorrências e substitui texto com controlo de maiúsculas, palavras completas e primeira ocorrência.",
-      "path": "/tools/text-find-replace",
-      "icon": "⌕",
-      "featured": true
-    },
-    {
-      "category": "image",
-      "id": "image-info",
-      "name": "Informação da imagem",
-      "description": "Consulta nome, formato, dimensões em píxeis e tamanho de qualquer imagem.",
-      "path": "/tools/image-info",
-      "icon": "ⓘ",
-      "featured": false
-    },
-    {
-      "category": "image",
-      "id": "image-grayscale",
-      "name": "Converter para escala de cinzentos",
-      "description": "Remove a cor da imagem e cria uma versão em tons de cinzento, pronta para descarregar.",
-      "path": "/tools/image-grayscale",
-      "icon": "◐",
-      "featured": false
-    },
-    {
-      "category": "image",
-      "id": "image-invert",
-      "name": "Inverter cores da imagem",
-      "description": "Inverte as cores da imagem com pré-visualização do resultado e exportação WebP.",
-      "path": "/tools/image-invert",
-      "icon": "◑",
-      "featured": false
-    },
-    {
-      "category": "image",
-      "id": "image-convert",
-      "name": "Converter formato de imagem",
-      "description": "Converte imagens entre WebP, JPG e PNG no navegador, sem enviar os ficheiros.",
-      "path": "/tools/image-convert",
-      "icon": "⇄",
-      "featured": true
-    },
-    {
-      "category": "image",
-      "id": "image-flip",
-      "name": "Espelhar imagem",
-      "description": "Espelha horizontalmente uma imagem e exporta uma cópia transformada.",
-      "path": "/tools/image-flip",
-      "icon": "↔",
-      "featured": false
-    },
-    {
-      "category": "image",
-      "id": "image-base64",
-      "name": "Imagem para Base64",
-      "description": "Lê uma imagem e converte-a numa Data URL Base64 para usar em código e documentos.",
-      "path": "/tools/image-base64",
-      "icon": "⌘",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-page-count",
-      "name": "Contar páginas PDF",
-      "description": "Conta páginas e consulta o tamanho do ficheiro, título e autor do documento PDF.",
-      "path": "/tools/pdf-page-count",
-      "icon": "▤",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-metadata",
-      "name": "Consultar metadados PDF",
-      "description": "Consulta título, autor, assunto, criador, produtor e palavras-chave guardados no PDF.",
-      "path": "/tools/pdf-metadata",
-      "icon": "ⓘ",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-split",
-      "name": "Extrair páginas por intervalo",
-      "description": "Extrai páginas específicas ou vários intervalos e guarda-os num novo documento PDF.",
-      "path": "/tools/pdf-split",
-      "icon": "⇥",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-remove-pages",
-      "name": "Remover páginas PDF",
-      "description": "Remove páginas seleccionadas e cria uma nova cópia sem alterar o documento original.",
-      "path": "/tools/pdf-remove-pages",
-      "icon": "−",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-reorder-pages",
-      "name": "Reordenar páginas PDF",
-      "description": "Define uma sequência de páginas personalizada e reorganiza o PDF numa nova cópia.",
-      "path": "/tools/pdf-reorder-pages",
-      "icon": "☷",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-rotate",
-      "name": "Rodar páginas PDF",
-      "description": "Roda todas as páginas do documento em 90 graus e exporta o PDF corrigido.",
-      "path": "/tools/pdf-rotate",
-      "icon": "↻",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-duplicate-page",
-      "name": "Duplicar página PDF",
-      "description": "Duplica uma página indicada e insere a cópia logo a seguir à página original.",
-      "path": "/tools/pdf-duplicate-page",
-      "icon": "▣",
-      "featured": false
-    },
-    {
-      "category": "pdf",
-      "id": "pdf-clean-metadata",
-      "name": "Limpar metadados PDF",
-      "description": "Remove metadados básicos como autor, título, assunto, criador e palavras-chave.",
-      "path": "/tools/pdf-clean-metadata",
-      "icon": "⌫",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-uppercase",
-      "name": "Texto em maiúsculas",
-      "description": "Converte todas as letras do texto para maiúsculas, preservando números e pontuação.",
-      "path": "/tools/text-uppercase",
-      "icon": "AA",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-lowercase",
-      "name": "Texto em minúsculas",
-      "description": "Converte o texto para minúsculas e mantém a estrutura das linhas e parágrafos.",
-      "path": "/tools/text-lowercase",
-      "icon": "aa",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-title-case",
-      "name": "Formato de título",
-      "description": "Coloca a primeira letra de cada palavra em maiúscula para criar títulos consistentes.",
-      "path": "/tools/text-title-case",
-      "icon": "Tt",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-clean-spaces",
-      "name": "Limpar espaços e linhas",
-      "description": "Remove espaços repetidos, espaços nas extremidades e linhas vazias desnecessárias.",
-      "path": "/tools/text-clean-spaces",
-      "icon": "↤",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-sort-lines",
-      "name": "Ordenar linhas alfabeticamente",
-      "description": "Ordena linhas por ordem alfabética e elimina linhas vazias para organizar listas.",
-      "path": "/tools/text-sort-lines",
-      "icon": "A↕",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-unique-lines",
-      "name": "Remover linhas duplicadas",
-      "description": "Mantém apenas a primeira ocorrência de cada linha e remove duplicados.",
-      "path": "/tools/text-unique-lines",
-      "icon": "≠",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-reverse-lines",
-      "name": "Inverter ordem das linhas",
-      "description": "Inverte a sequência das linhas do texto sem alterar o conteúdo de cada linha.",
-      "path": "/tools/text-reverse-lines",
-      "icon": "⇅",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "text-slug",
-      "name": "Gerar URL amigável (slug)",
-      "description": "Transforma títulos em slugs curtos, sem acentos e adequados para endereços web.",
-      "path": "/tools/text-slug",
-      "icon": "#",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "base64-encode",
-      "name": "Codificar texto Base64",
-      "description": "Codifica texto para Base64 usando UTF-8, incluindo caracteres acentuados.",
-      "path": "/tools/base64-encode",
-      "icon": "B64",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "base64-decode",
-      "name": "Descodificar Base64",
-      "description": "Descodifica conteúdo Base64 para texto UTF-8 e apresenta o resultado legível.",
-      "path": "/tools/base64-decode",
-      "icon": "↙",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "url-encode",
-      "name": "Codificar URL",
-      "description": "Codifica caracteres especiais para utilização segura em parâmetros e endereços URL.",
-      "path": "/tools/url-encode",
-      "icon": "%",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "url-decode",
-      "name": "Descodificar URL",
-      "description": "Descodifica sequências percent-encoded e recupera o texto original de uma URL.",
-      "path": "/tools/url-decode",
-      "icon": "↗",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "json-formatter",
-      "name": "Formatar JSON",
-      "description": "Valida e organiza JSON com indentação legível para facilitar a leitura e edição.",
-      "path": "/tools/json-formatter",
-      "icon": "{ }",
-      "featured": true,
-      "priority": 9
-    },
-    {
-      "category": "text",
-      "id": "json-minifier",
-      "name": "Minificar JSON",
-      "description": "Remove espaços e quebras de linha desnecessários de JSON válido para reduzir o texto.",
-      "path": "/tools/json-minifier",
-      "icon": "{}-",
-      "featured": false
-    },
-    {
-      "category": "text",
-      "id": "csv-to-json",
-      "name": "Converter CSV para JSON",
-      "description": "Converte tabelas CSV em listas JSON, respeitando cabeçalhos, aspas e campos separados.",
-      "path": "/tools/csv-to-json",
-      "icon": "⇢",
-      "featured": true
-    },
-    {
-      "category": "audio",
-      "id": "audio-info",
-      "name": "Informação do áudio",
-      "description": "Consulta duração, número de canais, frequência de amostragem e total de amostras.",
-      "path": "/tools/audio-info",
-      "icon": "ⓘ",
-      "featured": false
-    },
-    {
-      "category": "audio",
-      "id": "audio-trim-silence",
-      "name": "Remover silêncio do áudio",
-      "description": "Detecta silêncio no início e no fim do áudio e cria um WAV com o trecho útil.",
-      "path": "/tools/audio-trim-silence",
-      "icon": "∿",
-      "featured": false
-    },
-    {
-      "category": "audio",
-      "id": "audio-volume",
-      "name": "Ajustar volume do áudio",
-      "description": "Aumenta ou reduz o ganho do áudio e exporta uma versão WAV com o nível ajustado.",
-      "path": "/tools/audio-volume",
-      "icon": "◖",
-      "featured": false
-    },
-    {
-      "category": "audio",
-      "id": "audio-fade-in",
-      "name": "Fade in de áudio",
-      "description": "Aplica uma entrada gradual de volume ao áudio para suavizar o início do ficheiro.",
-      "path": "/tools/audio-fade-in",
-      "icon": "↗",
-      "featured": false
-    },
-    {
-      "category": "audio",
-      "id": "audio-fade-out",
-      "name": "Fade out de áudio",
-      "description": "Aplica uma saída gradual de volume ao áudio para terminar o som suavemente.",
-      "path": "/tools/audio-fade-out",
-      "icon": "↘",
-      "featured": false
-    },
-    {
-      "category": "audio",
-      "id": "audio-reverse",
-      "name": "Inverter áudio",
-      "description": "Inverte a ordem das amostras de áudio e exporta o resultado em WAV PCM.",
-      "path": "/tools/audio-reverse",
-      "icon": "⇄",
-      "featured": false
-    },
-    {
-      "category": "audio",
-      "id": "audio-speed",
-      "name": "Alterar velocidade do áudio",
-      "description": "Acelera ou abranda o áudio entre 0,5× e 2×, ajustando a duração do ficheiro.",
-      "path": "/tools/audio-speed",
-      "icon": "⏩",
-      "featured": false
-    },
-    {
-      "id": "image-compressor",
-      "name": "Comprimir imagem",
-      "description": "Comprime imagens JPG, PNG e WebP, controla a qualidade, escolhe o formato e limita as dimensões antes de descarregar.",
-      "category": "image",
-      "path": "/tools/image-compressor",
-      "icon": "▧",
-      "featured": true
+      "id": "wifi-qr-code-generator",
+      "name": "QR Code Wi-Fi",
+      "name_en": "Wi-Fi QR Code Generator",
+      "description": "Cria um código QR para partilhar o nome e a palavra-passe da rede Wi-Fi sem obrigar outras pessoas a escrevê-los.",
+      "description_en": "Create a QR code that lets others join your Wi-Fi without typing the network name or password.",
+      "category": "qr",
+      "path": "/tools/wifi-qr-code-generator",
+      "icon": "◉",
+      "priority": 7
     },
     {
       "id": "text-word-counter",
       "name": "Contador de palavras",
-      "description": "Conta palavras, caracteres, linhas e parágrafos e apresenta estatísticas do texto.",
+      "name_en": "Word Counter",
+      "description": "Conta palavras, caracteres, parágrafos e linhas. Consulta também o tempo estimado de leitura.",
+      "description_en": "Count words, characters, paragraphs and lines, and see the estimated reading time.",
       "category": "text",
       "path": "/tools/text-word-counter",
-      "icon": "≡",
-      "featured": true
+      "icon": "Aa",
+      "priority": 8
+    },
+    {
+      "id": "json-formatter",
+      "name": "Formatar e validar JSON",
+      "name_en": "JSON Formatter",
+      "description": "Valida JSON, organiza a indentação e apresenta erros de sintaxe para facilitar a correcção.",
+      "description_en": "Validate JSON, format indentation and show syntax errors to make fixes easier.",
+      "category": "developer",
+      "path": "/tools/json-formatter",
+      "icon": "{ }",
+      "priority": 9
     },
     {
       "id": "password-generator",
       "name": "Gerador de palavras-passe",
-      "description": "Cria palavras-passe aleatórias com comprimento ajustável diretamente no navegador.",
-      "category": "text",
+      "name_en": "Password Generator",
+      "description": "Gera palavras-passe fortes com crypto.getRandomValues, comprimento ajustável e opções de caracteres.",
+      "description_en": "Generate strong passwords with crypto.getRandomValues, adjustable length and character options.",
+      "category": "generators",
       "path": "/tools/password-generator",
       "icon": "⌑",
-      "featured": true,
       "priority": 10
     },
     {
-      "id": "uuid-generator",
-      "name": "Gerador UUID",
-      "description": "Gera identificadores UUID aleatórios para aplicações, bases de dados e testes.",
-      "category": "generators",
-      "path": "/tools/uuid-generator",
-      "icon": "✳",
-      "featured": false
+      "id": "image-resizer",
+      "name": "Redimensionar imagem",
+      "name_en": "Image Resizer",
+      "description": "Altera a largura e a altura de uma imagem, preserva a proporção e usa redimensionamento Lanczos.",
+      "description_en": "Change image width and height, preserve aspect ratio and use Lanczos resampling.",
+      "category": "image",
+      "path": "/tools/image-resizer",
+      "icon": "⤢"
     },
     {
-      "id": "text-character-counter",
-      "name": "Contador de caracteres",
-      "description": "Conta caracteres com e sem espaços.",
+      "id": "image-cropper",
+      "name": "Cortar imagem",
+      "name_en": "Image Cropper",
+      "description": "Recorta imagens em proporções úteis como 1:1, 4:5, 16:9 e 3:2, sem enviar o ficheiro.",
+      "description_en": "Crop images to useful ratios such as 1:1, 4:5, 16:9 and 3:2 without uploading the file.",
+      "category": "image",
+      "path": "/tools/image-cropper",
+      "icon": "⌗"
+    },
+    {
+      "id": "image-converter",
+      "name": "Converter formato de imagem",
+      "name_en": "Image Converter",
+      "description": "Converte imagens entre WebP, JPG e PNG usando codecs locais no navegador.",
+      "description_en": "Convert images between WebP, JPG and PNG using local browser codecs.",
+      "category": "image",
+      "path": "/tools/image-converter",
+      "icon": "⇄"
+    },
+    {
+      "id": "image-watermark",
+      "name": "Adicionar marca de água",
+      "name_en": "Image Watermark",
+      "description": "Adiciona texto às imagens e ajusta posição, tamanho, cor e opacidade antes de exportar.",
+      "description_en": "Add text to images and adjust position, size, colour and opacity before exporting.",
+      "category": "image",
+      "path": "/tools/image-watermark",
+      "icon": "✦"
+    },
+    {
+      "id": "pdf-to-jpg",
+      "name": "Converter PDF para JPG",
+      "name_en": "PDF to JPG",
+      "description": "Converte as páginas de um PDF em imagens JPG e descarrega todas num ficheiro ZIP.",
+      "description_en": "Convert PDF pages to JPG images and download them together in a ZIP archive.",
+      "category": "pdf",
+      "path": "/tools/pdf-to-jpg",
+      "icon": "▧"
+    },
+    {
+      "id": "jpg-to-pdf",
+      "name": "Converter imagens para PDF",
+      "name_en": "JPG to PDF",
+      "description": "Combina imagens JPG, PNG e WebP num único documento PDF, uma imagem por página.",
+      "description_en": "Combine JPG, PNG and WebP images into one PDF document, with one image per page.",
+      "category": "pdf",
+      "path": "/tools/jpg-to-pdf",
+      "icon": "▤"
+    },
+    {
+      "id": "text-case-converter",
+      "name": "Conversor de maiúsculas e minúsculas",
+      "name_en": "Text Case Converter",
+      "description": "Transforma texto em maiúsculas, minúsculas, formato de título, camelCase, snake_case e kebab-case.",
+      "description_en": "Convert text to uppercase, lowercase, title case, camelCase, snake_case and kebab-case.",
       "category": "text",
-      "path": "/tools/text-character-counter",
-      "icon": "123",
-      "featured": false
+      "path": "/tools/text-case-converter",
+      "icon": "Aa"
     },
     {
-      "id": "html-escape",
-      "name": "Escapar HTML",
-      "description": "Converte caracteres especiais em entidades HTML.",
+      "id": "text-find-replace",
+      "name": "Localizar e substituir texto",
+      "name_en": "Find and Replace Text",
+      "description": "Procura palavras ou frases e substitui ocorrências, com opções de maiúsculas e palavras completas.",
+      "description_en": "Find words or phrases and replace matches, with case-sensitive and whole-word options.",
+      "category": "text",
+      "path": "/tools/text-find-replace",
+      "icon": "⌕"
+    },
+    {
+      "id": "base64-toolkit",
+      "name": "Conversor Base64",
+      "name_en": "Base64 Encoder & Decoder",
+      "description": "Codifica texto para Base64 ou descodifica Base64 para texto UTF-8 directamente no navegador.",
+      "description_en": "Encode text to Base64 or decode Base64 into UTF-8 text directly in your browser.",
       "category": "converters",
-      "path": "/tools/html-escape",
-      "icon": "HTML",
-      "featured": false
-    },
-    {
-      "id": "html-unescape",
-      "name": "Descodificar HTML",
-      "description": "Converte entidades HTML em texto.",
-      "category": "converters",
-      "path": "/tools/html-unescape",
-      "icon": "H↙",
-      "featured": false
-    },
-    {
-      "id": "json-to-csv",
-      "name": "JSON para CSV",
-      "description": "Converte uma lista de objetos em CSV.",
-      "category": "converters",
-      "path": "/tools/json-to-csv",
-      "icon": "⇢",
-      "featured": true
-    },
-    {
-      "id": "text-to-binary",
-      "name": "Texto para binário",
-      "description": "Converte texto UTF-8 em bits.",
-      "category": "converters",
-      "path": "/tools/text-to-binary",
-      "icon": "01",
-      "featured": false
-    },
-    {
-      "id": "binary-to-text",
-      "name": "Binário para texto",
-      "description": "Converte sequências binárias em texto.",
-      "category": "converters",
-      "path": "/tools/binary-to-text",
-      "icon": "10",
-      "featured": false
-    },
-    {
-      "id": "sha256-generator",
-      "name": "Gerador SHA-256",
-      "description": "Calcula o resumo criptográfico SHA-256.",
-      "category": "generators",
-      "path": "/tools/sha256-generator",
-      "icon": "#",
-      "featured": true
-    },
-    {
-      "id": "random-number-generator",
-      "name": "Gerador de números",
-      "description": "Gera sequências numéricas aleatórias.",
-      "category": "generators",
-      "path": "/tools/random-number-generator",
-      "icon": "⚄",
-      "featured": false
-    },
-    {
-      "id": "lorem-generator",
-      "name": "Gerador Lorem Ipsum",
-      "description": "Gera texto de preenchimento.",
-      "category": "generators",
-      "path": "/tools/lorem-generator",
-      "icon": "¶",
-      "featured": false
+      "path": "/tools/base64-toolkit",
+      "icon": "⇄"
     },
     {
       "id": "unit-converter",
       "name": "Conversor de unidades",
-      "description": "Converte distância, massa e temperatura.",
+      "name_en": "Unit Converter",
+      "description": "Converte comprimento, massa, temperatura, volume e unidades de armazenamento digital.",
+      "description_en": "Convert length, mass, temperature, volume and digital storage units.",
       "category": "calculators",
       "path": "/tools/unit-converter",
-      "icon": "⇄",
-      "featured": true
-    },
-    {
-      "id": "percentage-calculator",
-      "name": "Calculadora de percentagem",
-      "description": "Calcula percentagens de um valor.",
-      "category": "calculators",
-      "path": "/tools/percentage-calculator",
-      "icon": "%",
-      "featured": true
-    },
-    {
-      "id": "json-validator",
-      "name": "Validador JSON",
-      "description": "Verifica a sintaxe JSON e aponta erros.",
-      "category": "developer",
-      "path": "/tools/json-validator",
-      "icon": "{}",
-      "featured": true
-    },
-    {
-      "id": "jwt-decoder",
-      "name": "Descodificador JWT",
-      "description": "Lê o cabeçalho e payload de um JWT.",
-      "category": "developer",
-      "path": "/tools/jwt-decoder",
-      "icon": "JWT",
-      "featured": false
-    },
-    {
-      "id": "regex-tester",
-      "name": "Testador RegEx",
-      "description": "Testa uma expressão regular contra texto.",
-      "category": "developer",
-      "path": "/tools/regex-tester",
-      "icon": ".*",
-      "featured": false
-    },
-    {
-      "id": "url-parser",
-      "name": "Analisador de URL",
-      "description": "Separa protocolo, domínio, caminho e parâmetros.",
-      "category": "developer",
-      "path": "/tools/url-parser",
-      "icon": "↗",
-      "featured": false
-    },
-    {
-      "id": "css-minifier",
-      "name": "Minificador CSS",
-      "description": "Remove comentários e espaços CSS.",
-      "category": "developer",
-      "path": "/tools/css-minifier",
-      "icon": "{}",
-      "featured": false
-    },
-    {
-      "id": "contrast-checker",
-      "name": "Verificador de contraste",
-      "description": "Calcula contraste entre duas cores.",
-      "category": "colors",
-      "path": "/tools/contrast-checker",
-      "icon": "◐",
-      "featured": false
-    },
-    {
-      "id": "hex-to-rgb",
-      "name": "HEX para RGB",
-      "description": "Converte códigos HEX em valores RGB.",
-      "category": "colors",
-      "path": "/tools/hex-to-rgb",
-      "icon": "HEX",
-      "featured": false
-    },
-    {
-      "id": "rgb-to-hex",
-      "name": "RGB para HEX",
-      "description": "Converte canais RGB em HEX.",
-      "category": "colors",
-      "path": "/tools/rgb-to-hex",
-      "icon": "RGB",
-      "featured": false
-    },
-    {
-      "id": "date-difference",
-      "name": "Diferença entre datas",
-      "description": "Calcula dias, semanas e meses de calendário entre duas datas.",
-      "category": "dates",
-      "path": "/tools/date-difference",
-      "icon": "Δ",
-      "featured": true
-    },
-    {
-      "id": "timestamp-converter",
-      "name": "Conversor Timestamp",
-      "description": "Converte Unix timestamp para data.",
-      "category": "developer",
-      "path": "/tools/timestamp-converter",
-      "icon": "◷",
-      "featured": false
-    },
-    {
-      "id": "weekday-finder",
-      "name": "Dia da semana",
-      "description": "Descobre o dia da semana de uma data.",
-      "category": "dates",
-      "path": "/tools/weekday-finder",
-      "icon": "▦",
-      "featured": false
-    },
-    {
-      "id": "days-in-month",
-      "name": "Dias do mês",
-      "description": "Conta os dias de um mês.",
-      "category": "dates",
-      "path": "/tools/days-in-month",
-      "icon": "▣",
-      "featured": false
-    },
-    {
-      "id": "iso-week",
-      "name": "Número da semana",
-      "description": "Calcula a semana ISO do ano.",
-      "category": "dates",
-      "path": "/tools/iso-week",
-      "icon": "W",
-      "featured": false
+      "icon": "↔"
     }
   ]
 }

@@ -1,0 +1,204 @@
+const say=(pt,en)=>pt?pt:en;
+const formatBytes=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
+
+async function readImage(file){
+ if(!file||!file.size)throw new Error("Choose a valid image file.");
+ if(file.size>60*1048576)throw new Error("Images must be smaller than 60 MB.");
+ let bitmap=null;
+ try{
+  if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
+ }catch{}
+ if(!bitmap){
+  const dataUrl=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(String(reader.result||""));
+   reader.onerror=()=>reject(new Error("The selected image could not be read."));
+   reader.readAsDataURL(file);
+  });
+  bitmap=await new Promise((resolve,reject)=>{
+   const image=new Image();
+   image.decoding="async";
+   image.onload=()=>resolve(image);
+   image.onerror=()=>reject(new Error("The selected image could not be decoded."));
+   image.src=dataUrl;
+  });
+ }
+ const width=bitmap.width||bitmap.naturalWidth;
+ const height=bitmap.height||bitmap.naturalHeight;
+ if(!width||!height||width>16000||height>16000){
+  bitmap.close?.();
+  throw new Error("The selected image has unsupported dimensions.");
+ }
+ const canvas=document.createElement("canvas");
+ canvas.width=width;
+ canvas.height=height;
+ const context=canvas.getContext("2d",{willReadFrequently:true});
+ if(!context){bitmap.close?.();throw new Error("Canvas is unavailable in this browser.");}
+ context.drawImage(bitmap,0,0,width,height);
+ bitmap.close?.();
+ return context.getImageData(0,0,width,height);
+}
+
+async function resizeData(data,width,height,method="lanczos3"){
+ const engine=await import("/vendor/codecs/resize/index.js");
+ return engine.default(data,{width,height,method,fitMethod:"stretch",premultiply:true,linearRGB:true});
+}
+
+async function encodeWebp(data,quality){
+ const engine=await import("/vendor/codecs/webp/index.js");
+ const bytes=await engine.encode(data,{quality,method:5,alpha_quality:100});
+ return new Blob([bytes],{type:"image/webp"});
+}
+
+async function encodeJpeg(data,quality){
+ const engine=await import("/vendor/codecs/jpeg/index.js");
+ const bytes=await engine.encode(data,{quality,progressive:true,optimize_coding:true});
+ return new Blob([bytes],{type:"image/jpeg"});
+}
+
+function canvasFromData(data){
+ const canvas=document.createElement("canvas");
+ canvas.width=data.width;
+ canvas.height=data.height;
+ const context=canvas.getContext("2d");
+ if(!context)throw new Error("Canvas is unavailable.");
+ context.putImageData(data,0,0);
+ return canvas;
+}
+
+function flattenAlpha(data){
+ const pixels=new Uint8ClampedArray(data.data);
+ for(let i=0;i<pixels.length;i+=4){
+  const alpha=pixels[i+3]/255;
+  pixels[i]=Math.round(pixels[i]*alpha+255*(1-alpha));
+  pixels[i+1]=Math.round(pixels[i+1]*alpha+255*(1-alpha));
+  pixels[i+2]=Math.round(pixels[i+2]*alpha+255*(1-alpha));
+  pixels[i+3]=255;
+ }
+ return new ImageData(pixels,data.width,data.height);
+}
+async function encodePng(data){
+ const png=await new Promise((resolve,reject)=>{
+  canvasFromData(data).toBlob(blob=>blob?resolve(blob):reject(new Error("PNG export failed.")),"image/png");
+ });
+ const optimizer=await import("/vendor/codecs/oxipng/index.js");
+ const bytes=await optimizer.optimise(await png.arrayBuffer(),{level:3,interlace:false,optimiseAlpha:false});
+ return new Blob([bytes],{type:"image/png"});
+}
+
+function cropImage(data,ratio){
+ const sourceRatio=data.width/data.height;
+ let sx=0,sy=0,sw=data.width,sh=data.height;
+ if(sourceRatio>ratio){sw=Math.max(1,Math.round(data.height*ratio));sx=Math.floor((data.width-sw)/2);}
+ else{sh=Math.max(1,Math.round(data.width/ratio));sy=Math.floor((data.height-sh)/2);}
+ const canvas=document.createElement("canvas");
+ canvas.width=sw;canvas.height=sh;
+ const context=canvas.getContext("2d");
+ context.putImageData(data,-sx,-sy);
+ return context.getImageData(0,0,sw,sh);
+}
+
+function addWatermark(data,param){
+ const canvas=canvasFromData(data);
+ const context=canvas.getContext("2d");
+ const width=data.width,height=data.height;
+ const text=param("a")||"Nexauren";
+ const position=param("b")||"bottom-right";
+ const opacity=Math.max(10,Math.min(100,Number(param("d"))||78))/100;
+ const size=Math.max(12,Math.round(Math.min(width,height)*(Math.max(2,Math.min(18,Number(param("e"))||6))/100)));
+ const margin=Math.max(14,Math.round(Math.min(width,height)*.025));
+ context.save();
+ context.globalAlpha=opacity;
+ context.font="700 "+size+"px system-ui,sans-serif";
+ context.fillStyle=param("c")||"#FFFFFF";
+ context.strokeStyle="rgba(0,0,0,.55)";
+ context.lineWidth=Math.max(2,Math.round(size/10));
+ const left=position.endsWith("left"),right=position.endsWith("right"),top=position.startsWith("top");
+ context.textAlign=left?"left":right?"right":"center";
+ context.textBaseline=top?"top":"bottom";
+ const x=left?margin:right?width-margin:width/2;
+ const y=top?margin:height-margin;
+ context.strokeText(text,x,y,width-margin*2);
+ context.fillText(text,x,y,width-margin*2);
+ context.restore();
+ return context.getImageData(0,0,width,height);
+}
+
+function fileName(file,mime,suffix){
+ const extension=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
+ return String(file.name||"image").replace(/\.[^.]+$/,"")+"-"+suffix+"."+extension;
+}
+
+function summary(file,blob,data,mime,language,strict){
+ const saved=Math.round((1-blob.size/file.size)*100);
+ const line=saved>0
+  ? (language==="pt"?"Redução: ":"Saved: ")+saved+"%"
+  : (language==="pt"?"Resultado: ":"Result: ")+(saved<0?Math.abs(saved)+"% larger":"same size");
+ return (language==="pt"?"Imagem processada: ":"Image processed: ")+data.width+" × "+data.height+" px\n"+
+  (language==="pt"?"Formato: ":"Format: ")+mime.replace("image/","").toUpperCase()+"\n"+
+  (language==="pt"?"Original: ":"Original: ")+formatBytes(file.size)+"\n"+
+  (language==="pt"?"Resultado: ":"Output: ")+formatBytes(blob.size)+"\n"+line+
+  (strict&&saved<=0?(language==="pt"?"\nO ficheiro não foi reduzido. O original não foi alterado.":"\nThe file was not reduced. Your original is unchanged."):"");
+}
+
+export async function runImageTool(id,file,param,progress,language="en"){
+ let data=await readImage(file);
+ const originalWidth=data.width,originalHeight=data.height;
+ const compressor=id==="image-compressor";
+ if(id==="image-compressor"||id==="image-resizer"){
+  const maxWidth=Math.max(1,Math.min(12000,Number(param(id==="image-compressor"?"b":"a"))||data.width));
+  const maxHeight=Math.max(1,Math.min(12000,Number(param(id==="image-compressor"?"c":"b"))||data.height));
+  const ratio=Math.min(1,maxWidth/data.width,maxHeight/data.height);
+  const width=Math.max(1,Math.round(data.width*ratio));
+  const height=Math.max(1,Math.round(data.height*ratio));
+  if(width!==data.width||height!==data.height){
+   progress(24,language==="pt"?"A redimensionar com Lanczos 3…":"Resizing with Lanczos 3…");
+   data=await resizeData(data,width,height,"lanczos3");
+  }
+ }
+ if(id==="image-cropper"){
+  const choice=param("a")||"1:1";
+  const ratios={"1:1":1,"4:5":.8,"3:2":1.5,"16:9":16/9};
+  const ratio=ratios[choice]||data.width/data.height;
+  data=cropImage(data,ratio);
+ }
+ if(id==="image-watermark")data=addWatermark(data,param);
+
+ let mime=id==="image-compressor"||id==="image-resizer"?(param("d")||"image/webp"):
+  id==="image-cropper"?(param("b")||"image/webp"):
+  id==="image-converter"?(param("a")||"image/webp"):(param("f")||"image/webp");
+ const qualityKey=id==="image-compressor"?"a":id==="image-resizer"?"e":id==="image-cropper"?"c":id==="image-converter"?"b":"quality";
+ let quality=Math.max(35,Math.min(95,Number(param(qualityKey))||80));
+ progress(58,language==="pt"?"A codificar com o motor seleccionado…":"Encoding with the selected codec…");
+
+ let blob;
+ if(mime==="image/png"){
+  blob=await encodePng(data);
+ }else if(compressor){
+  for(let attempt=0;attempt<6;attempt++){
+   const q=Math.max(30,quality-attempt*10);
+   blob=mime==="image/jpeg"?await encodeJpeg(flattenAlpha(data),q):await encodeWebp(data,q);
+   if(blob.size<file.size)break;
+  }
+  if(!blob||blob.size>=file.size){
+   throw new Error(language==="pt"
+    ?"Estas definições não reduziram o ficheiro. Escolhe WebP, baixa a qualidade ou reduz as dimensões. O original não foi alterado."
+    :"These settings did not reduce the file. Choose WebP, lower the quality or reduce dimensions. Your original is unchanged.");
+  }
+ }else{
+  blob=mime==="image/jpeg"?await encodeJpeg(flattenAlpha(data),quality):await encodeWebp(data,quality);
+ }
+ if(compressor&&mime==="image/png"&&blob.size>=file.size){
+  throw new Error(language==="pt"
+   ?"PNG é optimizado sem perdas e este ficheiro não ficou menor. Escolhe WebP para obter uma compressão mais forte. O original não foi alterado."
+   :"PNG uses lossless optimisation and this file did not become smaller. Choose WebP for stronger compression. Your original is unchanged.");
+ }
+ const stats=summary(file,blob,data,mime,language,compressor);
+ if(language==="pt"&&mime==="image/png"&&id==="image-compressor"){
+  return {text:stats+"\nNota: PNG mantém a qualidade original; WebP reduz mais o tamanho.",blob,name:fileName(file,mime,id),preview:true};
+ }
+ if(language!=="pt"&&mime==="image/png"&&id==="image-compressor"){
+  return {text:stats+"\nNote: PNG preserves original quality; WebP usually reduces file size further.",blob,name:fileName(file,mime,id),preview:true};
+ }
+ return {text:stats,blob,name:fileName(file,mime,id),preview:true,originalWidth,originalHeight};
+}
