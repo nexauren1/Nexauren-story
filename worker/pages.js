@@ -399,7 +399,7 @@ function accountPage(lang){
     if(category)return categoryPage(category,lang);
     const tool=tools.find(item=>item.path===localPath);
     if(!tool)return null;
-    const authoredPages=new Set(["dynamic-qr-code-generator-free","qr-code-generator","qr-code-scanner","uid-generator","wifi-qr-code-generator"]);
+    const authoredPages=new Set();
     if(authoredPages.has(tool.id))return null;
     return toolPage(tool,lang);
   }
