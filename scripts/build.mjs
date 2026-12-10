@@ -236,7 +236,7 @@ async function walk(folder){
     html=html.replace(/<link rel="stylesheet" href="\/(?:site-static|site-enhancements|home-redesign|qr-theme)\.css">/g,"");
     if(!html.includes('href="/studio.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/studio.css">\n</head>');
     html=html.replace(/<script[^>]+src="\/(?:home-tools|account|language-sync|analytics-consent)\.js"[^>]*><\/script>/g,"");
-    html=html.replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^"]*><\/script>/g,"");
+    html=html.replace(/<script\b(?=[^>]*pagead2\.googlesyndication\.com)[^>]*>\s*<\/script>/g,"");
     if(!html.includes('src="/site-static.js"'))html=html.replace("</body>",'<script src="/site-static.js" defer></script>\n</body>');
     await writeFile(path,html,"utf8");
   }
