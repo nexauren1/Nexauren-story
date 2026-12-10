@@ -60,8 +60,8 @@ for(const slug of ["about","contact","privacy","terms","cookies","faq","story","
 
 const staticSeoBySlug={
   index:{
-    en:["83 Free Online Tools for PDF, Images & More | Nexauren","Use 83 free online tools for PDFs, images, QR codes, text, audio and more. Create, convert and organise files in your browser, with no installation required."],
-    pt:["83 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren","Utiliza 83 ferramentas online grátis para PDF, imagens, códigos QR, texto, áudio e muito mais. Cria, converte e organiza ficheiros no navegador, sem instalação."]
+    en:["20 Free Online Tools for PDF, Images & More | Nexauren","Use 20 free online tools for PDFs, images, QR codes, text, audio and more. Create, convert and organise files in your browser, with no installation required."],
+    pt:["20 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren","Utiliza 20 ferramentas online grátis para PDF, imagens, códigos QR, texto, áudio e muito mais. Cria, converte e organiza ficheiros no navegador, sem instalação."]
   },
   tools:{
     en:["Free Online Tools for PDF, Images, QR Codes & More | Nexauren","Browse free online tools for PDF documents, images, QR codes, text, audio, conversions and everyday tasks. Use practical browser-based utilities with no installation."],
@@ -165,18 +165,18 @@ function applyStaticSeo(html,relativePath){
   return html;
 }
 const topToolEn={
-  "image-resizer":["Free Image Compressor & Resizer","Resize and compress JPG, PNG and WebP images online."],
-  "pdf-compressor":["Free PDF Compressor","Optimise a PDF in your browser; actual size reduction depends on its contents."],
-  "pdf-merger":["Free PDF Merger","Combine multiple PDF files and arrange their order before downloading."],
-  "pdf-splitter":["Free PDF Page Extractor","Extract selected PDF pages or page ranges in your browser."],
-  "qr-code-generator":["Free QR Code Generator","Create QR codes for websites, Wi-Fi, contacts, text and more."],
-  "qr-code-scanner":["Free QR Code Scanner","Scan a QR code with your camera or upload an image to read it."],
-  "wifi-qr-code-generator":["Free Wi-Fi QR Code Generator","Share Wi-Fi access with a scannable QR code."],
-  "text-toolbox":["Free Online Text Tools","Count words and characters, clean spaces and organise text."],
-  "json-formatter":["Free JSON Formatter","Validate and format JSON with readable indentation."],
-  "password-generator":["Free Password Generator","Generate random passwords with an adjustable length."]
+  "image-compressor":["Free Image Compressor","Compress JPG, PNG and WebP with modern browser codecs."],
+  "pdf-compressor":["Free PDF Compressor","Reduce PDF file size while keeping the original unchanged."],
+  "pdf-merger":["Merge PDF Files Online","Combine multiple PDF documents into one file."],
+  "pdf-splitter":["Split PDF and Extract Pages","Extract selected pages or ranges from a PDF."],
+  "qr-code-generator":["Free QR Code Generator","Create QR codes for websites, text and contacts."],
+  "qr-code-scanner":["QR Code Scanner Online","Read QR codes with your camera or an image."],
+  "wifi-qr-code-generator":["Wi-Fi QR Code Generator","Share Wi-Fi access with one scannable code."],
+  "text-word-counter":["Word Counter Online","Count words, characters, lines and paragraphs."],
+  "json-formatter":["JSON Formatter and Validator","Format JSON and find syntax errors."],
+  "password-generator":["Secure Password Generator","Generate strong random passwords on your device."]
 };
-const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",audio:"Audio",converters:"Converters",generators:"Generators",calculators:"Calculators",developer:"Developer",colors:"Colour tools",dates:"Date & time"};
+const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",converters:"Converters",generators:"Generators",calculators:"Units",developer:"Developer"};
 function renderHomeTools(lang){
   const pt=lang==="pt";
   const top=active.tools.filter(tool=>Number.isInteger(Number(tool.priority))&&Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,10);
