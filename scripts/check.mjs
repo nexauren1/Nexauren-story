@@ -12,7 +12,7 @@ const errors=[];
 const fail=message=>errors.push(message);
 
 if(pkg.dependencies&&Object.keys(pkg.dependencies).length)fail("Unexpected production npm dependencies.");
-for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","jszip","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
+for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","jszip","wasm-feature-detect","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
  if(!pkg.devDependencies?.[name])fail("Missing browser engine dependency: "+name);
 }
 if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.assets?.run_worker_first!==true)fail("Cloudflare Worker asset configuration is incomplete.");
@@ -63,7 +63,7 @@ const studio=await read("public/studio.css");
 for(const token of ["--studio-bg:#F4F5EE","--studio-green:#174D3A","--studio-lime:#D7F36A",".studio-tool-layout",".studio-primary","prefers-reduced-motion"])if(!studio.includes(token))fail("Studio design is missing "+token);
 
 const build=await read("scripts/build.mjs");
-for(const token of ["node_modules/@jsquash","jszip.min.js","/studio.css","renderHomeTools","active.tools.length"])if(!build.includes(token))fail("Build script is missing "+token);
+for(const token of ["node_modules","codecs","jszip.min.js","wasm-feature-detect","/studio.css","renderHomeTools","active.tools.length"])if(!build.includes(token))fail("Build script is missing "+token);
 if(build.includes("83 free online tools")||build.includes("83 ferramentas online grátis"))fail("Build script still contains the former catalogue size.");
 if(!build.includes('["tools","pt/tools"]'))fail("Build must remove the legacy static tool pages so the Worker owns all routes.");
 const worker=await read("worker.js");
