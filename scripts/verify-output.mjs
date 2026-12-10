@@ -28,7 +28,10 @@ if(await exists("dist/discover")||await exists("dist/data/discover")||await exis
 const home=await readFile("dist/index.html","utf8").catch(()=>"");
 const ptHome=await readFile("dist/pt/index.html","utf8").catch(()=>"");
 for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese homepage",ptHome,"pt-PT"]]){
- if(!html.includes('href="/studio.css"'))errors.push(label+" does not load Studio CSS.");
+ if(!/<link rel="stylesheet" href="\\/studio\\.css(?:\\?[^"]*)?">/.test(html))errors.push(label+" does not load Studio CSS.");
+ if((html.match(/class="nr-category-card"/g)||[]).length!==active.categories.length)errors.push(label+" does not contain the eight current category cards.");
+ const prefix=language==="pt-PT"?"/pt":"";
+ for(const retired of ["audio","colors","dates"])if(html.includes('href="'+prefix+"/tools/"+retired+'/'))errors.push(label+" links to retired category "+retired+".");
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))errors.push(label+" still uses the former design system.");
  if((html.match(/class="nr-popular-card"/g)||[]).length!==10)errors.push(label+" does not contain exactly ten priority tool cards.");
  if(!html.includes("20"))errors.push(label+" does not advertise the new 20-tool catalogue.");
