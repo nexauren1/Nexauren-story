@@ -53,7 +53,7 @@ jobs:
 
           try {
             const imageTest = await openTool("/tools/image-compressor/");
-            const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJklEQVR4nGPUqDjBQEvARFPTRy0YtWDUglELRi0YtELRi0YtGDUglELqAYAqmsBmDRSTgkAAAAASUVORK5CYII=", "base64");
+            const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJklEQVR4nGPUqDjBQEvARFPTRy0YtWDUglELRi0YtWDUglELqAYAqmsBmDRSTgkAAAAASUVORK5CYII=", "base64");
             await imageTest.page.locator("input[data-file]").setInputFiles({
               name: "nexauren-smoke-test.png",
               mimeType: "image/png",
