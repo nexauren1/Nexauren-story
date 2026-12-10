@@ -103,6 +103,7 @@ for(const item of ["ensureQrEngine","ensureQrScanner","/vendor/qrcode.min.js","/
 if(!qr.includes("setActionsEnabled(true)")||!qr.includes("setActionsEnabled(false)"))throw new Error("QR actions are not linked to preview state.");
 if(!dynamicQr.includes("downloadDataUrl(lastPng")&&!dynamicQr.includes("downloadDataUrl(image.src"))throw new Error("Dynamic QR download helper is missing.");
 for(const item of ['if(id==="pdf-compressor")return compressPdf(files[0])',"async function compressPdf(file)",'if(id==="contrast-checker")','if(id==="image-watermark")'])if(!engine.includes(item))throw new Error("Missing online tool implementation: "+item);
+for(const item of ["createImageBitmap(file)","URL.createObjectURL(file)","readImageDataUrl(file)","img.naturalWidth||img.width","release?.()"])if(!engine.includes(item))throw new Error("Mobile image decoding fallback is missing: "+item);
 if(!engine.includes('uploadPanel.addEventListener("drop"')||!engine.includes("new DataTransfer()"))throw new Error("File upload drag-and-drop support is missing.");
 const backslash=String.fromCharCode(92);
 if(!engine.includes("/"+backslash+".pdf$/i.test(file.name)")||!engine.includes("/"+backslash+".(wav|mp3|m4a|ogg|aac|flac|opus)$/i.test(file.name)"))throw new Error("PDF/audio extension matching in drag-and-drop is broken.");
