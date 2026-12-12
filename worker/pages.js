@@ -259,10 +259,29 @@ function toolPage(tool,lang){
  const fileTool=["image","pdf"].includes(kind)||id==="qr-code-scanner";
  const multi=["pdf-merger","jpg-to-pdf"].includes(id);
  const fileAccept=kind==="image"?"image/*":id==="qr-code-scanner"?"image/*":id==="jpg-to-pdf"?"image/jpeg,image/png,image/webp":".pdf,application/pdf";
+ const runLabel=pt?({
+  "qr-code-generator":"Gerar QR Code","qr-code-scanner":"Ler QR Code","wifi-qr-code-generator":"Gerar QR Code Wi-Fi",
+  "qr-whatsapp-generator":"Criar QR Code WhatsApp","qr-email-generator":"Criar QR Code de e-mail","qr-vcard-generator":"Criar QR Code de contacto",
+  "qr-location-generator":"Criar QR Code de localização","bulk-qr-code-generator":"Gerar QR Codes em lote",
+  "json-formatter":"Formatar JSON","json-minifier":"Minificar JSON","json-validator":"Validar JSON","jwt-decoder":"Descodificar JWT",
+  "regex-tester":"Testar expressão","timestamp-converter":"Converter timestamp","url-parser":"Analisar URL","html-escape":"Converter entidades HTML",
+  "css-minifier":"Minificar CSS","csv-validator":"Validar CSV","uuid-generator":"Gerar UUID","lorem-generator":"Gerar texto",
+  "percentage-calculator":"Calcular percentagem","percentage-change":"Calcular variação percentual",
+  "pdf-page-counter":"Contar páginas","pdf-metadata":"Consultar metadados","image-info":"Ver informações da imagem"
+ }[id]||(["pdf","image"].includes(kind)?"Processar ficheiro":"Executar ferramenta")):({
+  "qr-code-generator":"Generate QR code","qr-code-scanner":"Scan QR code","wifi-qr-code-generator":"Generate Wi-Fi QR code",
+  "qr-whatsapp-generator":"Create WhatsApp QR code","qr-email-generator":"Create email QR code","qr-vcard-generator":"Create contact QR code",
+  "qr-location-generator":"Create location QR code","bulk-qr-code-generator":"Generate QR codes in bulk",
+  "json-formatter":"Format JSON","json-minifier":"Minify JSON","json-validator":"Validate JSON","jwt-decoder":"Decode JWT",
+  "regex-tester":"Test expression","timestamp-converter":"Convert timestamp","url-parser":"Parse URL","html-escape":"Convert HTML entities",
+  "css-minifier":"Minify CSS","csv-validator":"Validate CSV","uuid-generator":"Generate UUID","lorem-generator":"Generate text",
+  "percentage-calculator":"Calculate percentage","percentage-change":"Calculate percentage change",
+  "pdf-page-counter":"Count PDF pages","pdf-metadata":"View PDF metadata","image-info":"View image details"
+ }[id]||(["pdf","image"].includes(kind)?"Process file":"Run tool"));
  const labels=pt?{
-  home:"Início",tools:"Ferramentas",workspace:"Passo 1 · Adiciona os dados",input:"Texto ou dados de entrada",drop:"Escolher ou arrastar ficheiros",run:(kind==="qr"?(pt?"Gerar QR Code":"Generate QR code"):kind==="pdf"?(pt?"Processar PDF":"Process PDF"):kind==="image"?(pt?"Processar imagem":"Process image"):id.includes("generator")?(pt?"Gerar resultado":"Generate result"):id.includes("calculator")||id==="percentage-change"?(pt?"Calcular":"Calculate"):(pt?"Executar ferramenta":"Run tool")),result:"Resultado",copy:"Copiar resultado",reset:"Limpar",download:"Descarregar",ready:"Pronto",local:"Processamento no dispositivo",help:"Os ficheiros são processados localmente no teu navegador.",empty:"O resultado aparecerá aqui depois do processamento."
+  home:"Início",tools:"Ferramentas",workspace:"Passo 1 · Adiciona os dados",input:"Texto ou dados de entrada",drop:"Escolher ou arrastar ficheiros",run:runLabel,result:"Resultado",copy:"Copiar resultado",reset:"Limpar",download:"Descarregar",ready:"Pronto",local:"Processamento no dispositivo",help:"Os ficheiros são processados localmente no teu navegador.",empty:"O resultado aparecerá aqui depois do processamento."
  }:{
-  home:"Home",tools:"Tools",workspace:"Step 1 · Add your input",input:"Input text or data",drop:"Choose or drop files",run:(kind==="qr"?"Generate QR code":kind==="pdf"?"Process PDF":kind==="image"?"Process image":id.includes("generator")?"Generate result":id.includes("calculator")||id==="percentage-change"?"Calculate":"Run tool"),result:"Your result",copy:"Copy result",reset:"Clear",download:"Download",ready:"Ready",local:"On-device processing",help:"Files are processed locally in your browser.",empty:"Your result will appear here after processing."
+  home:"Home",tools:"Tools",workspace:"Step 1 · Add your input",input:"Input text or data",drop:"Choose or drop files",run:runLabel,result:"Your result",copy:"Copy result",reset:"Clear",download:"Download",ready:"Ready",local:"On-device processing",help:"Files are processed locally in your browser.",empty:"Your result will appear here after processing."
  };
  const input=fileTool
   ?'<label class="studio-dropzone"><input data-file type="file" accept="'+fileAccept+'" '+(multi?"multiple":"")+'><span class="drop-icon">'+(kind==="pdf"?"▤":id==="qr-code-scanner"?"⌗":"▧")+'</span><b data-file-name>'+labels.drop+'</b><small>'+(multi?(pt?"Podes seleccionar vários ficheiros.":"You can select multiple files."):labels.help)+'</small><span class="drop-action">'+(pt?"Escolher ficheiro":"Choose file")+'</span></label>'
