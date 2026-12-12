@@ -168,16 +168,16 @@ function paramHtml(id,lang){
  }else if(id==="qr-email-generator"){
   out+=field("a","Email","email",'maxlength="180" required',"");
   out+=field("b",pt?"Assunto":"Subject","text",'maxlength="120"',"");
-  out+=field("c",pt?"Mensagem":"Message","text",'maxlength="300' ,"");
+  out+=field("c",pt?"Mensagem":"Message","text",'maxlength="300"',"");
  }else if(id==="qr-vcard-generator"){
   out+=field("a",pt?"Nome completo":"Full name","text",'maxlength="120" required',"");
-  out+=field("b",pt?"Telefone":"Phone","tel",'maxlength="40' ,"");
-  out+=field("c","Email","email",'maxlength="180' ,"");
-  out+=field("d",pt?"Empresa":"Company","text",'maxlength="120' ,"");
+  out+=field("b",pt?"Telefone":"Phone","tel",'maxlength="40"',"");
+  out+=field("c","Email","email",'maxlength="180"',"");
+  out+=field("d",pt?"Empresa":"Company","text",'maxlength="120"',"");
  }else if(id==="qr-location-generator"){
   out+=field("a","Latitude","number",'min="-90" max="90" step="any" required',"");
   out+=field("b","Longitude","number",'min="-180" max="180" step="any" required',"");
-  out+=field("c",pt?"Nome do local (opcional)":"Location label (optional)","text",'maxlength="100' ,"");
+  out+=field("c",pt?"Nome do local (opcional)":"Location label (optional)","text",'maxlength="100"',"");
  }else if(id==="bulk-qr-code-generator"){
   out+=field("a",pt?"Tamanho de cada QR (px)":"QR size (px)","number",'min="256" max="1000" step="32"',"480");
  }else if(id==="regex-tester"){
