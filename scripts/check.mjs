@@ -61,8 +61,8 @@ for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese ho
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
 }
 const studio=await read("public/studio.css");
-for(const [label,html] of [["English homepage",enHome],["Portuguese homepage",ptHome]]){if(!html.includes('src="/analytics-consent.js"'))fail(label+" is missing the analytics consent loader.");if(!html.includes("/og-cover.jpg"))fail(label+" is missing the social preview image.");}
-for(const token of ["--studio-bg:#F4F5EE","--studio-green:#174D3A","--studio-lime:#D7F36A",".studio-tool-layout",".studio-primary","prefers-reduced-motion"])if(!studio.includes(token))fail("Studio design is missing "+token);
+for(const [label,html] of [["English homepage",enHome],["Portuguese homepage",ptHome]]){if(!html.includes('src="/analytics-consent.js"'))fail(label+" is missing the analytics consent loader.");if(!html.includes("/og-cover.png"))fail(label+" is missing the social preview image.");}
+for(const token of ["--studio-bg:#F4FAFD","--studio-green:#159B67","--studio-blue:#00B9F0",".studio-tool-layout",".studio-primary","prefers-reduced-motion"])if(!studio.includes(token))fail("Studio design is missing "+token);
 
 const build=await read("scripts/build.mjs");
 for(const token of ["node_modules","codecs","jszip.min.js","wasm-feature-detect","/studio.css","renderHomeTools","active.tools.length"])if(!build.includes(token))fail("Build script is missing "+token);
@@ -81,11 +81,12 @@ const textEngine=await read("public/engines/text-engine.js");
 for(const token of ["text-word-counter","text-case-converter","text-find-replace","json-formatter","json-minifier","json-validator","jwt-decoder","regex-tester","timestamp-converter","url-parser","html-escape","css-minifier","csv-validator","base64-toolkit","password-generator","unit-converter","percentage-calculator","percentage-change","uuid-generator","lorem-generator"])if(!textEngine.includes(token))fail("Text engine is missing "+token);
 const qrEngine=await read("public/engines/qr-engine.js");
 for(const token of ["qr-code-generator","qr-code-scanner","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","bulk-qr-code-generator","getUserMedia"])if(!qrEngine.includes(token))fail("QR engine is missing "+token);
-for(const token of ["qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","bulk-qr-code-generator"])if(!qrEngine.includes(token))fail("QR engine is missing "+token);
 const appEngine=await read("public/tools-engine.js");
 for(const token of ["/engines/image-engine.js","/engines/pdf-engine.js","/engines/qr-engine.js","/engines/text-engine.js","data-camera-start"])if(!appEngine.includes(token))fail("Tool router is missing "+token);
 if(!appEngine.includes('window.gtag("event","tool_run"'))fail("Tool usage analytics event is missing.");
 
+if(!build.includes("function inlineIcon")||!build.includes("inlineIcon(category.id)"))fail("Homepage SVG icon mapping is missing.");
+if(!studio.includes(".nx-icon{"))fail("SVG icon styling is missing.");
 const checkFiles=[
  "worker.js","worker/pages.js","worker/seo-map.js","scripts/build.mjs","scripts/check.mjs","scripts/verify-output.mjs",
  "public/tools-engine.js","public/engines/image-engine.js","public/engines/pdf-engine.js","public/engines/qr-engine.js","public/engines/text-engine.js","public/site-static.js"
