@@ -36,6 +36,7 @@ export async function runQrTool(id,file,text,param,language="en",progress=()=>{}
   return {text:t("QR code content:\n","Conteúdo do QR Code:\n")+decoded.data};
  }
 
+ const QRCode=await loadGlobal("/vendor/qrcode.min.js","QRCode");
  if(id==="bulk-qr-code-generator"){
   const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   if(!lines.length)throw new Error(t("Paste one link or text per line.","Cola um link ou texto por linha."));
@@ -84,9 +85,10 @@ export async function runQrTool(id,file,text,param,language="en",progress=()=>{}
   if(type==="url"&&!/^https?:\/\//i.test(contents)&&!contents.includes(":"))contents="https://"+contents;
  }
  progress(55,t("Generating QR code…","A gerar o QR Code…"));
- const QRCode=await loadGlobal("/vendor/qrcode.min.js","QRCode");
- const size=Math.max(256,Math.min(1200,Number(param("b"))||640));
- const level=param("c")||"H",dark=param("d")||"#174D3A",light=param("e")||"#FFFFFF";
+ const size=Math.max(256,Math.min(1200,Number(id==="bulk-qr-code-generator"?param("a"):id==="qr-code-generator"?param("b"):640)||640));
+ const level=id==="qr-code-generator"?(param("c")||"H"):"H";
+ const dark=id==="qr-code-generator"?(param("d")||"#174D3A"):"#174D3A";
+ const light=id==="qr-code-generator"?(param("e")||"#FFFFFF"):"#FFFFFF";
  const safeHex=value=>/^#[0-9A-Fa-f]{6}$/.test(value)?value:"#174D3A";
  const url=await QRCode.toDataURL(contents,{width:size,margin:2,errorCorrectionLevel:level,color:{dark:safeHex(dark),light:/^#[0-9A-Fa-f]{6}$/.test(light)?light:"#FFFFFF"}});
  const response=await fetch(url);
