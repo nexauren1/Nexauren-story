@@ -79,6 +79,7 @@ const pdfEngine=await read("public/engines/pdf-engine.js");
 for(const token of ["pdf-compressor","pdf-merger","pdf-splitter","pdf-to-jpg","jpg-to-pdf"])if(!pdfEngine.includes(token))fail("PDF engine is missing "+token);
 const textEngine=await read("public/engines/text-engine.js");
 for(const token of ["text-word-counter","text-case-converter","text-find-replace","json-formatter","json-minifier","json-validator","jwt-decoder","regex-tester","timestamp-converter","url-parser","html-escape","css-minifier","csv-validator","base64-toolkit","password-generator","unit-converter","percentage-calculator","percentage-change","uuid-generator","lorem-generator"])if(!textEngine.includes(token))fail("Text engine is missing "+token);
+if(!await exists("public/og-cover.png"))fail("The social preview PNG is missing from public assets.");
 const qrEngine=await read("public/engines/qr-engine.js");
 for(const token of ["qr-code-generator","qr-code-scanner","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","bulk-qr-code-generator","getUserMedia"])if(!qrEngine.includes(token))fail("QR engine is missing "+token);
 const appEngine=await read("public/tools-engine.js");
