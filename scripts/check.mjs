@@ -1,9 +1,11 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
+import { transform } from "esbuild";
 import { spawnSync } from "node:child_process";
 import { renderSitePage } from "../worker/pages.js";
 import { SEO_MAP } from "../worker/seo-map.js";
 
 const read=path=>readFile(path,"utf8");
+const exists=async path=>{try{await access(path);return true;}catch{return false;}};
 const pkg=JSON.parse(await read("package.json"));
 const wrangler=JSON.parse(await read("wrangler.jsonc"));
 const active=JSON.parse(await read("data/activeTools.json"));
@@ -61,6 +63,8 @@ for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese ho
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
 }
 const studio=await read("public/studio.css");
+try{await transform(studio,{loader:"css"});}catch(error){fail("CSS syntax failed: "+error.message);}
+
 for(const [label,html] of [["English homepage",enHome],["Portuguese homepage",ptHome]]){if(!html.includes('src="/analytics-consent.js"'))fail(label+" is missing the analytics consent loader.");if(!html.includes("/og-cover.png"))fail(label+" is missing the social preview image.");}
 for(const token of ["--studio-bg:#F4FAFD","--studio-green:#159B67","--studio-blue:#00B9F0",".studio-tool-layout",".studio-primary","prefers-reduced-motion"])if(!studio.includes(token))fail("Studio design is missing "+token);
 
