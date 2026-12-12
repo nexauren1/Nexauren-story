@@ -298,7 +298,7 @@ async function walk(folder){
     html=html.replace(/<script[^>]+src="\/(?:home-tools|account|language-sync)\.js"[^>]*><\/script>/g,"");
     html=html.replace(/<script\b(?=[^>]*pagead2\.googlesyndication\.com)[^>]*>\s*<\/script>/g,"");
     if(!html.includes('src="/site-static.js"'))html=html.replace("</body>",'<script src="/site-static.js" defer></script>\n</body>');
-    if(!html.includes('src="/analytics-consent.js"'))html=html.replace("</body>",'<script src="/analytics-consent.js" defer></script>\\n</body>');
+    if(!html.includes('src="/analytics-consent.js"'))html=html.replace("</body>",'<script src="/analytics-consent.js" defer></script>\n</body>');
     await writeFile(path,html,"utf8");
   }
 }
