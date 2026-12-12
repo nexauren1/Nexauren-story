@@ -94,6 +94,16 @@ export async function runPdfTool(id,files,param,progress,language="en"){
  }
  const file=files[0],pdf=await PDFDocument.load(await file.arrayBuffer());
  const total=pdf.getPageCount();
+ if(id==="pdf-page-counter"){
+  return {text:t("Pages: ","Páginas: ")+total+"\n"+t("File name: ","Nome do ficheiro: ")+(file.name||"document.pdf")+"\n"+t("File size: ","Tamanho do ficheiro: ")+sizeLabel(file.size)};
+ }
+ if(id==="pdf-metadata"){
+  const values=[
+   ["Title",pdf.getTitle()],["Author",pdf.getAuthor()],["Subject",pdf.getSubject()],["Keywords",pdf.getKeywords()],["Creator",pdf.getCreator()],["Producer",pdf.getProducer()],["Creation date",pdf.getCreationDate()?.toISOString?.()],["Modification date",pdf.getModificationDate()?.toISOString?.()]
+  ];
+  return {text:values.map(([label,value])=>label+": "+(value||"—")).join("\n")+"\n"+t("Pages: ","Páginas: ")+total+"\n"+t("File size: ","Tamanho do ficheiro: ")+sizeLabel(file.size)};
+ }
+
  if(id==="pdf-splitter"){
   const indexes=pageIndexes(param("a"),total),out=await PDFDocument.create();
   const pages=await out.copyPages(pdf,indexes);pages.forEach(page=>out.addPage(page));
