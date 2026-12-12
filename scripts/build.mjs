@@ -61,12 +61,12 @@ for(const slug of ["about","contact","privacy","terms","cookies","faq","story","
 
 const staticSeoBySlug={
   index:{
-    en:["48 Free Online Tools for PDF, Images, QR & Developer Tools | Nexauren","Use 48 free online tools for images, PDF documents, QR codes, text, JSON, passwords and unit conversions. Work directly in your browser, with no installation."],
-    pt:["48 Ferramentas Online Grátis para QR Codes, Programação e Mais | Nexauren","Utiliza 48 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Trabalha directamente no navegador, sem instalação."]
+    en:["48 Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Find free online tools for QR code scanning and generation, developer tasks, PDF files and image editing. Search for a task or browse by category."],
+    pt:["48 Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren","Encontra ferramentas online grátis para criar e ler QR Codes, programar, trabalhar com PDF e imagens. Pesquisa uma tarefa ou escolhe uma categoria."]
   },
   tools:{
-    en:["Free Online Tools for PDF, Images, QR Codes & More | Nexauren","Browse 48 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use practical browser-based tools with no installation."],
-    pt:["Ferramentas Online Grátis para PDF, Imagens, QR Codes e Mais | Nexauren","Explora 48 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Utiliza ferramentas no navegador, sem instalação."]
+    en:["Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Browse 48 browser-based tools for QR code creation and scanning, developer tasks, PDF documents and image editing."],
+    pt:["Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren","Explora 48 ferramentas no navegador para criar e ler QR Codes, trabalhar com JSON, gerir PDF e editar imagens."]
   },
   "qr-code-generator":{
     en:["Free QR Code Generator Online | Nexauren","Create free QR codes for websites, text, Wi-Fi, email, phone numbers, SMS, contacts and WhatsApp. Customise and download PNG or SVG codes."],
