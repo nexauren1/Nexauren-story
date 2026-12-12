@@ -161,7 +161,6 @@ function paramHtml(id,lang){
    ["c-f","Celsius → Fahrenheit"],["f-c","Fahrenheit → Celsius"],["c-k","Celsius → Kelvin"],
    ["l-gal","Litros → US gallons"],["ml-oz","Mililitros → US fluid ounces"],["mb-mib","MB → MiB"],["gb-gib","GB → GiB"]
   ],"km-mi");
- }
  }else if(id==="qr-whatsapp-generator"){
   out+=field("a",pt?"Número com indicativo do país":"Phone number with country code","tel",'maxlength="20" placeholder="+258..." required',"");
   out+=field("b",pt?"Mensagem inicial (opcional)":"Pre-filled message (optional)","text",'maxlength="300"',"");
@@ -203,6 +202,7 @@ function paramHtml(id,lang){
   out+=field("a",pt?"Valor inicial":"Original value","number",'step="any" required',"100");
   out+=field("b",pt?"Valor final":"New value","number",'step="any" required',"120");
 
+ }
  return out+'</div>';
 }
 function toolPage(tool,lang){
