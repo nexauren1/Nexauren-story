@@ -448,3 +448,29 @@ button:disabled{cursor:not-allowed;opacity:.55}
  .nr-home .nr-category-card p{font-size:11px}
 }
 
+
+.nr-brand-mark img{display:block;width:26px;height:26px;object-fit:contain;filter:brightness(0) invert(1)}
+.nr-home .nr-footer-brand .nr-brand-mark img{width:27px;height:27px}
+.nr-window-tile>span svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero-symbol .nx-icon{width:43px;height:43px}
+.studio-camera-button .nx-icon,button[data-camera-start] .nx-icon{width:17px;height:17px}
+.nr-ecosystem-icon .nx-icon{width:21px;height:21px}
+.directory-filter-heading{margin:13px 0 8px;color:var(--studio-ink);font-size:12px;font-weight:850}
+.directory-hero h1 span{display:inline-block;color:#008FC4}
+.directory-hero .page-hero-trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.directory-hero .page-hero-trust span{padding:6px 10px;border:1px solid #CBE9F3;border-radius:999px;background:#F2FBFE;color:#18789A;font-size:10px;font-weight:750}
+.tool-highlights{margin-top:23px}
+.studio-tool-page .studio-page-heading{margin-bottom:20px}
+.studio-tool-page .studio-page-heading p{font-size:14px;line-height:1.7}
+.studio-panel-heading .studio-kicker{font-size:10px}
+.studio-panel-heading h2{font-size:18px}
+.studio-result-actions{flex-wrap:wrap}
+@media(max-width:760px){
+ .directory-hero{gap:10px}
+ .directory-hero h1{font-size:31px}
+ .directory-hero .page-hero-trust{gap:6px}
+ .directory-filter-heading{margin-top:10px}
+ .tool-highlights{margin-top:20px}
+ .studio-panel-heading{align-items:flex-start}
+ .studio-breadcrumb{font-size:11px;gap:6px}
+}
