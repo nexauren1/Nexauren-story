@@ -1,68 +1,68 @@
 {
-  "version": "2026-12-10",
+  "version": "2026-12-12",
   "categories": [
     {
       "id": "image",
       "name": "Imagem",
       "name_en": "Image",
-      "description": "Comprime, redimensiona, recorta e converte imagens com controlo real da qualidade.",
-      "description_en": "Compress, resize, crop and convert images with real control over output quality.",
+      "description": "Comprime, redimensiona, recorta, converte e inspeciona imagens.",
+      "description_en": "Compress, resize, crop, convert and inspect image files.",
       "icon": "▧"
     },
     {
       "id": "pdf",
       "name": "PDF",
       "name_en": "PDF",
-      "description": "Comprime, junta, divide e converte documentos PDF no navegador.",
-      "description_en": "Compress, merge, split and convert PDF documents in your browser.",
+      "description": "Comprime, junta, divide, converte e consulta informações de PDF.",
+      "description_en": "Compress, merge, split, convert and inspect PDF documents.",
       "icon": "▤"
     },
     {
       "id": "qr",
       "name": "Códigos QR",
       "name_en": "QR Codes",
-      "description": "Cria códigos QR, lê códigos com a câmara e partilha redes Wi-Fi.",
-      "description_en": "Create QR codes, scan with your camera and share Wi-Fi networks.",
+      "description": "Cria, lê, personaliza e partilha QR Codes para sites, contactos, WhatsApp, e-mail e Wi-Fi.",
+      "description_en": "Create, scan and share QR codes for websites, contacts, WhatsApp, email and Wi-Fi.",
       "icon": "▦"
     },
     {
       "id": "text",
       "name": "Texto",
       "name_en": "Text",
-      "description": "Conta, transforma e substitui texto com ferramentas directas e úteis.",
-      "description_en": "Count, transform and replace text with focused, practical tools.",
+      "description": "Conta, limpa, organiza e transforma texto.",
+      "description_en": "Count, clean, organise and transform text.",
       "icon": "T"
     },
     {
       "id": "developer",
       "name": "Programação",
       "name_en": "Developer",
-      "description": "Formata e valida dados JSON para desenvolvimento e trabalho técnico.",
-      "description_en": "Format and validate JSON for development and technical work.",
+      "description": "Ferramentas para JSON, JWT, regex, URLs, HTML, CSS, CSV e timestamps.",
+      "description_en": "Developer tools for JSON, JWT, regex, URLs, HTML, CSS, CSV and timestamps.",
       "icon": "{ }"
     },
     {
       "id": "generators",
       "name": "Geradores",
       "name_en": "Generators",
-      "description": "Cria palavras-passe fortes com aleatoriedade criptográfica no dispositivo.",
-      "description_en": "Create strong passwords with cryptographic randomness on your device.",
+      "description": "Gera palavras-passe, identificadores UUID e texto de preenchimento.",
+      "description_en": "Generate passwords, UUID identifiers and placeholder text.",
       "icon": "✳"
     },
     {
       "id": "converters",
       "name": "Conversores",
       "name_en": "Converters",
-      "description": "Codifica e descodifica Base64 com suporte completo para UTF-8.",
-      "description_en": "Encode and decode Base64 with full UTF-8 support.",
+      "description": "Converte Base64, URLs, texto e dados binários.",
+      "description_en": "Convert Base64, URLs, text and binary data.",
       "icon": "⇄"
     },
     {
       "id": "calculators",
-      "name": "Unidades",
-      "name_en": "Units",
-      "description": "Converte medidas de comprimento, massa, temperatura e armazenamento.",
-      "description_en": "Convert length, mass, temperature and digital storage units.",
+      "name": "Calculadoras",
+      "name_en": "Calculators",
+      "description": "Calcula percentagens e converte unidades.",
+      "description_en": "Calculate percentages and convert units.",
       "icon": "↔"
     }
   ],
@@ -276,6 +276,286 @@
       "category": "calculators",
       "path": "/tools/unit-converter",
       "icon": "↔"
+    },
+    {
+      "id": "image-info",
+      "name": "Informações da imagem",
+      "name_en": "Image Information",
+      "description": "Consulta dimensões, formato, tamanho e propriedades básicas da imagem no navegador.",
+      "description_en": "View image dimensions, format, file size and basic properties in your browser.",
+      "category": "image",
+      "path": "/tools/image-info",
+      "icon": "▧"
+    },
+    {
+      "id": "pdf-page-counter",
+      "name": "Contador de páginas PDF",
+      "name_en": "PDF Page Counter",
+      "description": "Conta páginas de um PDF e apresenta o tamanho do documento sem alterar o ficheiro.",
+      "description_en": "Count the pages in a PDF and inspect document size without changing the file.",
+      "category": "pdf",
+      "path": "/tools/pdf-page-counter",
+      "icon": "#"
+    },
+    {
+      "id": "pdf-metadata",
+      "name": "Metadados PDF",
+      "name_en": "PDF Metadata Viewer",
+      "description": "Consulta título, autor, assunto, datas e outras propriedades guardadas no PDF.",
+      "description_en": "Inspect the title, author, subject, dates and other properties stored in a PDF.",
+      "category": "pdf",
+      "path": "/tools/pdf-metadata",
+      "icon": "ⓘ"
+    },
+    {
+      "id": "qr-whatsapp-generator",
+      "name": "Gerador de QR Code WhatsApp",
+      "name_en": "WhatsApp QR Code Generator",
+      "description": "Cria um QR Code para abrir uma conversa no WhatsApp com um número e uma mensagem opcional.",
+      "description_en": "Create a QR code that opens a WhatsApp chat with a phone number and an optional message.",
+      "category": "qr",
+      "path": "/tools/qr-whatsapp-generator",
+      "icon": "◉"
+    },
+    {
+      "id": "qr-email-generator",
+      "name": "Gerador de QR Code para e-mail",
+      "name_en": "Email QR Code Generator",
+      "description": "Gera um QR Code que prepara um e-mail com destinatário, assunto e mensagem.",
+      "description_en": "Generate a QR code that prepares an email with a recipient, subject and message.",
+      "category": "qr",
+      "path": "/tools/qr-email-generator",
+      "icon": "✉"
+    },
+    {
+      "id": "qr-vcard-generator",
+      "name": "Gerador de QR Code de contacto",
+      "name_en": "Contact QR Code Generator",
+      "description": "Cria um QR Code vCard para partilhar nome, telefone, e-mail e empresa.",
+      "description_en": "Create a vCard QR code to share a name, phone number, email and company.",
+      "category": "qr",
+      "path": "/tools/qr-vcard-generator",
+      "icon": "▤"
+    },
+    {
+      "id": "qr-location-generator",
+      "name": "Gerador de QR Code de localização",
+      "name_en": "Location QR Code Generator",
+      "description": "Partilha coordenadas GPS através de um QR Code que pode abrir numa aplicação de mapas.",
+      "description_en": "Share GPS coordinates with a QR code that can open in a maps application.",
+      "category": "qr",
+      "path": "/tools/qr-location-generator",
+      "icon": "⌖"
+    },
+    {
+      "id": "bulk-qr-code-generator",
+      "name": "Gerador de QR Codes em massa",
+      "name_en": "Bulk QR Code Generator",
+      "description": "Gera vários QR Codes a partir de uma lista de links ou textos e descarrega tudo num ZIP.",
+      "description_en": "Generate multiple QR codes from a list of links or text and download them in one ZIP file.",
+      "category": "qr",
+      "path": "/tools/bulk-qr-code-generator",
+      "icon": "▦"
+    },
+    {
+      "id": "text-cleaner",
+      "name": "Limpar e formatar texto",
+      "name_en": "Text Cleaner",
+      "description": "Remove espaços repetidos, linhas vazias e espaços no início ou fim de cada linha.",
+      "description_en": "Remove repeated spaces, blank lines and leading or trailing whitespace from text.",
+      "category": "text",
+      "path": "/tools/text-cleaner",
+      "icon": "≋"
+    },
+    {
+      "id": "text-sort-lines",
+      "name": "Ordenar linhas de texto",
+      "name_en": "Sort Text Lines",
+      "description": "Ordena linhas de texto alfabeticamente, em ordem crescente ou decrescente.",
+      "description_en": "Sort text lines alphabetically in ascending or descending order.",
+      "category": "text",
+      "path": "/tools/text-sort-lines",
+      "icon": "↕"
+    },
+    {
+      "id": "text-unique-lines",
+      "name": "Remover linhas duplicadas",
+      "name_en": "Remove Duplicate Lines",
+      "description": "Remove linhas repetidas de um texto e mantém a ordem original das primeiras ocorrências.",
+      "description_en": "Remove duplicate lines from text while preserving the order of first occurrences.",
+      "category": "text",
+      "path": "/tools/text-unique-lines",
+      "icon": "≡"
+    },
+    {
+      "id": "json-minifier",
+      "name": "Minificador JSON",
+      "name_en": "JSON Minifier",
+      "description": "Remove espaços desnecessários de JSON válido para reduzir o tamanho dos dados.",
+      "description_en": "Remove unnecessary whitespace from valid JSON to reduce its size.",
+      "category": "developer",
+      "path": "/tools/json-minifier",
+      "icon": "{}"
+    },
+    {
+      "id": "json-validator",
+      "name": "Validador JSON",
+      "name_en": "JSON Validator",
+      "description": "Valida a sintaxe JSON e identifica erros antes de enviares dados para uma API ou aplicação.",
+      "description_en": "Validate JSON syntax and catch errors before sending data to an API or application.",
+      "category": "developer",
+      "path": "/tools/json-validator",
+      "icon": "✓"
+    },
+    {
+      "id": "jwt-decoder",
+      "name": "Descodificador JWT",
+      "name_en": "JWT Decoder",
+      "description": "Descodifica o cabeçalho e o payload de um JWT para inspeção. Não verifica a assinatura do token.",
+      "description_en": "Decode a JWT header and payload for inspection. This tool does not verify the token signature.",
+      "category": "developer",
+      "path": "/tools/jwt-decoder",
+      "icon": "⌑"
+    },
+    {
+      "id": "regex-tester",
+      "name": "Testador de expressões regulares",
+      "name_en": "Regex Tester",
+      "description": "Testa expressões regulares com texto de exemplo e consulta correspondências e posições.",
+      "description_en": "Test regular expressions against sample text and inspect matches and positions.",
+      "category": "developer",
+      "path": "/tools/regex-tester",
+      "icon": ".*"
+    },
+    {
+      "id": "timestamp-converter",
+      "name": "Conversor Unix Timestamp",
+      "name_en": "Unix Timestamp Converter",
+      "description": "Converte Unix timestamps em datas legíveis e converte datas para segundos ou milissegundos.",
+      "description_en": "Convert Unix timestamps into readable dates and dates into seconds or milliseconds.",
+      "category": "developer",
+      "path": "/tools/timestamp-converter",
+      "icon": "◷"
+    },
+    {
+      "id": "url-parser",
+      "name": "Analisador de URL",
+      "name_en": "URL Parser",
+      "description": "Analisa um URL e separa protocolo, domínio, caminho, parâmetros e fragmento.",
+      "description_en": "Parse a URL into its protocol, host, path, query parameters and fragment.",
+      "category": "developer",
+      "path": "/tools/url-parser",
+      "icon": "↗"
+    },
+    {
+      "id": "html-escape",
+      "name": "Codificador e descodificador HTML",
+      "name_en": "HTML Escape and Unescape",
+      "description": "Converte caracteres especiais em entidades HTML e descodifica entidades para texto normal.",
+      "description_en": "Convert special characters into HTML entities and decode HTML entities back into text.",
+      "category": "developer",
+      "path": "/tools/html-escape",
+      "icon": "</>"
+    },
+    {
+      "id": "css-minifier",
+      "name": "Minificador CSS",
+      "name_en": "CSS Minifier",
+      "description": "Minifica folhas CSS removendo comentários e espaços dispensáveis sem alterar o conteúdo de strings.",
+      "description_en": "Minify CSS by removing comments and unnecessary whitespace while preserving string contents.",
+      "category": "developer",
+      "path": "/tools/css-minifier",
+      "icon": "#"
+    },
+    {
+      "id": "csv-validator",
+      "name": "Validador CSV",
+      "name_en": "CSV Validator",
+      "description": "Verifica aspas, linhas e número de colunas de um ficheiro CSV antes de o importares.",
+      "description_en": "Check quotes, rows and column counts in a CSV file before importing it.",
+      "category": "developer",
+      "path": "/tools/csv-validator",
+      "icon": "▤"
+    },
+    {
+      "id": "uuid-generator",
+      "name": "Gerador UUID",
+      "name_en": "UUID Generator",
+      "description": "Gera UUID v4 aleatórios no navegador para testes, APIs, bases de dados e identificadores.",
+      "description_en": "Generate random UUID v4 values in your browser for tests, APIs, databases and identifiers.",
+      "category": "generators",
+      "path": "/tools/uuid-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "lorem-generator",
+      "name": "Gerador Lorem Ipsum",
+      "name_en": "Lorem Ipsum Generator",
+      "description": "Cria texto de preenchimento com palavras, frases ou parágrafos para protótipos e layouts.",
+      "description_en": "Create placeholder text by word, sentence or paragraph count for prototypes and layouts.",
+      "category": "generators",
+      "path": "/tools/lorem-generator",
+      "icon": "¶"
+    },
+    {
+      "id": "url-encoder",
+      "name": "Codificador de URL",
+      "name_en": "URL Encoder",
+      "description": "Codifica texto para utilização segura em URLs e parâmetros de consulta.",
+      "description_en": "Encode text for safe use in URLs and query parameters.",
+      "category": "converters",
+      "path": "/tools/url-encoder",
+      "icon": "%"
+    },
+    {
+      "id": "url-decoder",
+      "name": "Descodificador de URL",
+      "name_en": "URL Decoder",
+      "description": "Descodifica texto URL e converte sequências percent-encoded em caracteres legíveis.",
+      "description_en": "Decode URL-encoded text and convert percent-encoded sequences into readable characters.",
+      "category": "converters",
+      "path": "/tools/url-decoder",
+      "icon": "↙"
+    },
+    {
+      "id": "text-to-binary",
+      "name": "Texto para binário",
+      "name_en": "Text to Binary Converter",
+      "description": "Converte texto UTF-8 em bytes binários separados por espaços.",
+      "description_en": "Convert UTF-8 text into binary bytes separated by spaces.",
+      "category": "converters",
+      "path": "/tools/text-to-binary",
+      "icon": "01"
+    },
+    {
+      "id": "binary-to-text",
+      "name": "Binário para texto",
+      "name_en": "Binary to Text Converter",
+      "description": "Converte bytes binários em texto UTF-8 e apresenta erros para sequências inválidas.",
+      "description_en": "Convert binary bytes into UTF-8 text and report invalid byte sequences.",
+      "category": "converters",
+      "path": "/tools/binary-to-text",
+      "icon": "10"
+    },
+    {
+      "id": "percentage-calculator",
+      "name": "Calculadora de percentagem",
+      "name_en": "Percentage Calculator",
+      "description": "Calcula uma percentagem de qualquer valor, com resultado imediato e cálculo explicado.",
+      "description_en": "Calculate a percentage of any value with an immediate result and a clear calculation.",
+      "category": "calculators",
+      "path": "/tools/percentage-calculator",
+      "icon": "%"
+    },
+    {
+      "id": "percentage-change",
+      "name": "Calculadora de variação percentual",
+      "name_en": "Percentage Change Calculator",
+      "description": "Calcula o aumento ou a redução percentual entre um valor inicial e um valor final.",
+      "description_en": "Calculate the percentage increase or decrease between an original and a new value.",
+      "category": "calculators",
+      "path": "/tools/percentage-change",
+      "icon": "↗"
     }
   ]
 }
