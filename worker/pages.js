@@ -16,8 +16,8 @@ function seoFor(canonical,title,description,lang){
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
     if(parts.length===1)return pt
-      ? {title:"Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren",description:"Explora 20 ferramentas online grátis para imagens, documentos PDF, QR Codes, texto, JSON, palavras-passe e conversão de unidades. Utiliza-as no navegador, sem instalar software."}
-      : {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren",description:"Explore 20 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use them in your browser without installing software."};
+      ? {title:"Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren",description:"Explora 48 ferramentas online grátis para imagens, documentos PDF, QR Codes, texto, JSON, palavras-passe e conversão de unidades. Utiliza-as no navegador, sem instalar software."}
+      : {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren",description:"Explore 48 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use them in your browser without installing software."};
     if(parts.length===2){
       const categorySeo=SEO_MAP.categories[parts[1]]?.[locale];
       if(categorySeo)return {title:categorySeo.title,description:categorySeo.description};
@@ -46,7 +46,7 @@ function header(lang,current,alternate){
 }
 function footer(lang){
  const pt=lang==="pt";
- return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Ferramentas digitais úteis, sem complicar.":"Useful digital tools, without the clutter.")+'</span></div></div><nav><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+(pt?"Blog":"News")+'</a><a href="'+(pt?"/pt/about/":"/about/")+'">'+(pt?"Sobre":"About")+'</a><a href="'+(pt?"/pt/contact/":"/contact/")+'">'+(pt?"Contacto":"Contact")+'</a><a href="'+(pt?"/pt/faq/":"/faq/")+'">FAQ</a><a href="'+(pt?"/pt/privacy/":"/privacy/")+'">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+(pt?"/pt/terms/":"/terms/")+'">'+(pt?"Termos":"Terms")+'</a></nav><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script></body></html>';
+ return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Ferramentas digitais úteis, sem complicar.":"Useful digital tools, without the clutter.")+'</span></div></div><nav><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+(pt?"Blog":"News")+'</a><a href="'+(pt?"/pt/about/":"/about/")+'">'+(pt?"Sobre":"About")+'</a><a href="'+(pt?"/pt/contact/":"/contact/")+'">'+(pt?"Contacto":"Contact")+'</a><a href="'+(pt?"/pt/faq/":"/faq/")+'">FAQ</a><a href="'+(pt?"/pt/privacy/":"/privacy/")+'">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+(pt?"/pt/terms/":"/terms/")+'">'+(pt?"Termos":"Terms")+'</a></nav><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script><script src="/analytics-consent.js" defer></script></body></html>';
 }
 function catName(cat,lang){return lang==="pt"?cat.name:(cat.name_en||english(cat.name));}
 function toolName(tool,lang){return lang==="pt"?tool.name:(tool.name_en||english(tool.name));}
@@ -63,7 +63,7 @@ function toolCard(tool,lang){
 function directory(lang){
  const pt=lang==="pt",title=pt?"Ferramentas online | Nexauren":"Free online tools | Nexauren",desc=pt?"Ferramentas online para imagens, PDF, QR Codes, texto, JSON, palavras-passe e conversão de unidades.":"Online tools for images, PDF, QR codes, text, JSON, passwords and unit conversions.";
  const route=pt?"/pt/tools/":"/tools/",altEn=SITE+"/tools/",altPt=SITE+"/pt/tools/";
- const labels=pt?{eyebrow:"NEXAUREN TOOLS / ESPAÇO DE TRABALHO",h1:"20 ferramentas online grátis para PDF, imagens, texto e mais",intro:"Encontra ferramentas grátis para comprimir e converter imagens, organizar PDF, criar QR Codes, formatar texto e JSON e converter unidades. Pesquisa a tarefa e utiliza a ferramenta no navegador.",placeholder:"O que precisas de fazer?",quick:"COMEÇA POR AQUI",all:"Todas",results:"Catálogo completo",empty:"Não encontrámos ferramentas para esta pesquisa.",clear:"Limpar pesquisa",featured:"10 ferramentas essenciais",featuredSub:"As ferramentas principais do ecossistema Nexauren."}:{eyebrow:"NEXAUREN TOOLS / WORKSPACE",h1:"20 free online tools for PDF, images, text and more",intro:"Find free tools to compress and convert images, manage PDF files, create QR codes, format text and JSON, and convert units. Search for a task and use the tool in your browser.",placeholder:"What do you need to do?",quick:"START HERE",all:"All tools",results:"Complete catalogue",empty:"No tools matched your search.",clear:"Clear search",featured:"10 essential tools",featuredSub:"The core utilities in the Nexauren ecosystem."};
+ const labels=pt?{eyebrow:"NEXAUREN TOOLS / ESPAÇO DE TRABALHO",h1:"48 ferramentas online grátis para PDF, imagens, texto e mais",intro:"Encontra ferramentas grátis para comprimir e converter imagens, organizar PDF, criar QR Codes, formatar texto e JSON e converter unidades. Pesquisa a tarefa e utiliza a ferramenta no navegador.",placeholder:"O que precisas de fazer?",quick:"COMEÇA POR AQUI",all:"Todas",results:"Catálogo completo",empty:"Não encontrámos ferramentas para esta pesquisa.",clear:"Limpar pesquisa",featured:"10 ferramentas essenciais",featuredSub:"As ferramentas principais do ecossistema Nexauren."}:{eyebrow:"NEXAUREN TOOLS / WORKSPACE",h1:"48 free online tools for PDF, images, text and more",intro:"Find free tools to compress and convert images, manage PDF files, create QR codes, format text and JSON, and convert units. Search for a task and use the tool in your browser.",placeholder:"What do you need to do?",quick:"START HERE",all:"All tools",results:"Complete catalogue",empty:"No tools matched your search.",clear:"Clear search",featured:"10 essential tools",featuredSub:"The core utilities in the Nexauren ecosystem."};
  const filters=[{id:"all",name:labels.all}].concat(cats.map(c=>({id:c.id,name:catName(c,lang)}))).map(c=>'<button type="button" class="filter-chip'+(c.id==="all"?" is-active":"")+'" data-directory-filter="'+c.id+'" aria-pressed="'+(c.id==="all")+'">'+esc(c.name)+'</button>').join("");
  const priorityTools=tools.filter(tool=>Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,10);
  const featuredCards=priorityTools.map((tool,index)=>{
@@ -129,6 +129,9 @@ function paramHtml(id,lang){
  }else if(id==="qr-code-generator"){
   out+=select("a",pt?"Tipo de conteúdo":"Content type",[["url","Website URL"],["text",pt?"Texto":"Text"],["email","Email"],["phone",pt?"Telefone":"Phone"]],"url");
   out+=field("b",pt?"Tamanho (px)":"Size (px)","number",'min="256" max="1200" step="64"',"640");
+  out+=select("c",pt?"Correcção de erros":"Error correction",[["L","Low · L"],["M","Medium · M"],["Q","High · Q"],["H","Highest · H"]],"H");
+  out+=field("d",pt?"Cor dos módulos":"Module colour","color","", "#174D3A");
+  out+=field("e",pt?"Cor de fundo":"Background colour","color","", "#FFFFFF");
  }else if(id==="wifi-qr-code-generator"){
   out+=field("a",pt?"Nome da rede (SSID)":"Network name (SSID)","text",'maxlength="120" required',"");
   out+=field("b",pt?"Palavra-passe":"Password","text",'maxlength="120"',"");
@@ -159,6 +162,47 @@ function paramHtml(id,lang){
    ["l-gal","Litros → US gallons"],["ml-oz","Mililitros → US fluid ounces"],["mb-mib","MB → MiB"],["gb-gib","GB → GiB"]
   ],"km-mi");
  }
+ }else if(id==="qr-whatsapp-generator"){
+  out+=field("a",pt?"Número com indicativo do país":"Phone number with country code","tel",'maxlength="20" placeholder="+258..." required',"");
+  out+=field("b",pt?"Mensagem inicial (opcional)":"Pre-filled message (optional)","text",'maxlength="300"',"");
+ }else if(id==="qr-email-generator"){
+  out+=field("a","Email","email",'maxlength="180" required',"");
+  out+=field("b",pt?"Assunto":"Subject","text",'maxlength="120"',"");
+  out+=field("c",pt?"Mensagem":"Message","text",'maxlength="300' ,"");
+ }else if(id==="qr-vcard-generator"){
+  out+=field("a",pt?"Nome completo":"Full name","text",'maxlength="120" required',"");
+  out+=field("b",pt?"Telefone":"Phone","tel",'maxlength="40' ,"");
+  out+=field("c","Email","email",'maxlength="180' ,"");
+  out+=field("d",pt?"Empresa":"Company","text",'maxlength="120' ,"");
+ }else if(id==="qr-location-generator"){
+  out+=field("a","Latitude","number",'min="-90" max="90" step="any" required',"");
+  out+=field("b","Longitude","number",'min="-180" max="180" step="any" required',"");
+  out+=field("c",pt?"Nome do local (opcional)":"Location label (optional)","text",'maxlength="100' ,"");
+ }else if(id==="bulk-qr-code-generator"){
+  out+=field("a",pt?"Tamanho de cada QR (px)":"QR size (px)","number",'min="256" max="1000" step="32"',"480");
+ }else if(id==="regex-tester"){
+  out+=field("a",pt?"Expressão regular":"Regular expression","text",'maxlength="300" placeholder="\\b[a-z]+\\b" required',"");
+  out+=select("b","Flags",[["g","g · Global"],["gi","gi · Global + ignore case"],["m","m · Multiline"],["gm","gm · Global + multiline"],["i","i · Ignore case"]],"gi");
+ }else if(id==="timestamp-converter"){
+  out+=select("a",pt?"Unidade do timestamp":"Timestamp unit",[["s",pt?"Segundos":"Seconds"],["ms","Milliseconds"]],"s");
+ }else if(id==="html-escape"){
+  out+=select("a",pt?"Operação":"Operation",[["encode",pt?"Escapar HTML":"Escape HTML"],["decode",pt?"Descodificar entidades":"Decode entities"]],"encode");
+ }else if(id==="csv-validator"){
+  out+=select("a",pt?"Separador de colunas":"Column delimiter",[[",",pt?"Vírgula (,)":"Comma (,)"],["semicolon",pt?"Ponto e vírgula (;)":"Semicolon (;)"],["tab","Tab"]],",");
+ }else if(id==="text-sort-lines"){
+  out+=select("a",pt?"Ordem":"Order",[["asc",pt?"A a Z":"A to Z"],["desc",pt?"Z a A":"Z to A"]],"asc");
+ }else if(id==="uuid-generator"){
+  out+=field("a",pt?"Quantidade de UUIDs":"Number of UUIDs","number",'min="1" max="50" step="1" required',"1");
+ }else if(id==="lorem-generator"){
+  out+=field("a",pt?"Número de parágrafos":"Number of paragraphs","number",'min="1" max="10',"2");
+  out+=field("b",pt?"Palavras por parágrafo":"Words per paragraph","number",'min="20" max="250',"60");
+ }else if(id==="percentage-calculator"){
+  out+=field("a",pt?"Valor":"Amount","number",'step="any" required',"100");
+  out+=field("b",pt?"Percentagem (%)":"Percentage (%)","number",'step="any" required',"15");
+ }else if(id==="percentage-change"){
+  out+=field("a",pt?"Valor inicial":"Original value","number",'step="any" required',"100");
+  out+=field("b",pt?"Valor final":"New value","number",'step="any" required',"120");
+
  return out+'</div>';
 }
 function toolPage(tool,lang){
@@ -174,7 +218,7 @@ function toolPage(tool,lang){
  };
  const input=fileTool
   ?'<label class="studio-dropzone"><input data-file type="file" accept="'+fileAccept+'" '+(multi?"multiple":"")+'><span class="drop-icon">'+(kind==="pdf"?"▤":id==="qr-code-scanner"?"⌗":"▧")+'</span><b data-file-name>'+labels.drop+'</b><small>'+(multi?(pt?"Podes seleccionar vários ficheiros.":"You can select multiple files."):labels.help)+'</small><span class="drop-action">'+(pt?"Escolher ficheiro":"Choose file")+'</span></label>'
-  :(id==="password-generator"||id==="unit-converter"||id==="wifi-qr-code-generator"?"":'<label class="studio-field studio-text-input"><span>'+labels.input+'</span><textarea data-main-input rows="8" spellcheck="false" placeholder="'+(pt?"Escreve ou cola o conteúdo aqui…":"Type or paste your content here…")+'"></textarea></label>');
+  :(["password-generator","unit-converter","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","uuid-generator","lorem-generator","percentage-calculator","percentage-change"].includes(id)?"":'<label class="studio-field studio-text-input"><span>'+labels.input+'</span><textarea data-main-input rows="8" spellcheck="false" placeholder="'+(pt?"Escreve ou cola o conteúdo aqui…":"Type or paste your content here…")+'"></textarea></label>');
  const camera=id==="qr-code-scanner"?'<button type="button" class="studio-secondary" data-camera-start>◉ '+(pt?"Abrir câmara":"Open camera")+'</button><div class="camera-stage" data-camera-stage hidden></div>':"";
  const help=id==="pdf-compressor"?(pt?"Nota: a cópia comprimida transforma cada página numa imagem; o texto deixa de ser seleccionável.":"Note: the compressed copy turns each page into an image; text is no longer selectable."):id==="image-compressor"?(pt?"WebP é o formato recomendado para reduzir o tamanho. PNG mantém a qualidade sem perdas e pode não ficar mais pequeno.":"WebP is recommended for smaller files. PNG is lossless and may not become smaller."):labels.help;
  const guide='<section class="tool-guide"><span class="studio-kicker">'+(pt?"GUIA RÁPIDO":"QUICK GUIDE")+'</span><h2>'+(pt?"Como utilizar: ":"How to use: ")+(seo?.h1||name)+'</h2><p>'+esc(seo?.description||desc)+'</p><ol>'+([pt? "Selecciona o ficheiro ou introduz os dados necessários.":"Choose a file or enter the required details.",pt?"Ajusta as opções e executa a ferramenta.":"Adjust the options and run the tool.",pt?"Verifica o resultado e descarrega a cópia.":"Check the result and download your copy."]).map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><nav class="studio-related">'+tools.filter(t=>t.category===tool.category&&t.id!==tool.id).slice(0,4).map(t=>'<a href="'+prefix(lang)+t.path+'/">'+esc(toolName(t,lang))+' ↗</a>').join("")+'</nav></section>';
