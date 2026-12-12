@@ -110,30 +110,22 @@ export const SEO_MAP = {
       }
     },
     "developer": {
-      "intent": "Category landing page for people looking to complete a task online.",
+      "intent": "Category landing page for people using online developer utilities and code inspection tools.",
       "en": {
-        "primary": "free JSON formatter online",
-        "secondary": [
-          "format JSON online",
-          "validate JSON",
-          "JSON beautifier"
-        ],
-        "title": "Free JSON Formatter | Nexauren",
-        "h1": "Free JSON Formatter",
-        "description": "Format and validate JSON with readable indentation and clear syntax feedback.",
-        "intro": "Format and validate JSON with readable indentation and clear syntax feedback."
+        "primary": "free online developer tools",
+        "secondary": ["JSON formatter online","JSON validator","JWT decoder","regex tester"],
+        "title": "Free Online Developer Tools | Nexauren",
+        "h1": "Free Online Developer Tools",
+        "description": "Format and validate JSON, decode JWT tokens, test regular expressions, parse URLs and minify code in your browser.",
+        "intro": "A focused collection of browser-based developer utilities for JSON, JWT, regular expressions, URLs, HTML, CSS, CSV and timestamps."
       },
       "pt": {
-        "primary": "formatador JSON grátis online",
-        "secondary": [
-          "formatar JSON online",
-          "validar JSON",
-          "embelezar JSON"
-        ],
-        "title": "Formatador JSON Grátis | Nexauren",
-        "h1": "Formatador JSON Grátis",
-        "description": "Formata e valida JSON com indentação legível e indicação clara de erros.",
-        "intro": "Formata e valida JSON com indentação legível e indicação clara de erros."
+        "primary": "ferramentas online para programadores",
+        "secondary": ["formatador JSON online","validador JSON","descodificador JWT","testador de expressões regulares"],
+        "title": "Ferramentas Online para Programadores | Nexauren",
+        "h1": "Ferramentas Online para Programadores",
+        "description": "Formata e valida JSON, descodifica JWT, testa expressões regulares, analisa URLs e minifica código no navegador.",
+        "intro": "Um conjunto de ferramentas para programadores: JSON, JWT, expressões regulares, URLs, HTML, CSS, CSV e timestamps."
       }
     },
     "generators": {
@@ -797,6 +789,818 @@ export const SEO_MAP = {
         "h1": "Conversor de Unidades Online Grátis",
         "description": "Converte comprimento, massa, temperatura, volume e unidades de armazenamento digital.",
         "intro": "Converte comprimento, massa, temperatura, volume e unidades de armazenamento digital."
+      }
+    },
+    "image-info": {
+      "path": "/tools/image-info",
+      "category": "image",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "image dimensions online",
+        "secondary": [
+          "image size checker",
+          "image information",
+          "view image dimensions, format, file size and basic properties in your browser."
+        ],
+        "title": "Image Information Viewer Online | Nexauren",
+        "h1": "View Image Dimensions, Format and Size Online",
+        "description": "View image dimensions, format, file size and basic properties in your browser.",
+        "intro": "View image dimensions, format, file size and basic properties in your browser."
+      },
+      "pt": {
+        "primary": "ver dimensões da imagem online",
+        "secondary": [
+          "ver tamanho da imagem",
+          "informações da imagem",
+          "consulta dimensões, formato, tamanho e propriedades básicas da imagem no navegador."
+        ],
+        "title": "Visualizador de Informações da Imagem | Nexauren",
+        "h1": "Consultar Dimensões, Formato e Tamanho da Imagem",
+        "description": "Consulta dimensões, formato, tamanho e propriedades básicas da imagem no navegador.",
+        "intro": "Consulta dimensões, formato, tamanho e propriedades básicas da imagem no navegador."
+      }
+    },
+    "pdf-page-counter": {
+      "path": "/tools/pdf-page-counter",
+      "category": "pdf",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "count PDF pages online",
+        "secondary": [
+          "PDF page counter free",
+          "pdf page counter",
+          "count the pages in a pdf and inspect document size without changing the file."
+        ],
+        "title": "PDF Page Counter Online Free | Nexauren",
+        "h1": "Count PDF Pages Online Free",
+        "description": "Count the pages in a PDF and inspect document size without changing the file.",
+        "intro": "Count the pages in a PDF and inspect document size without changing the file."
+      },
+      "pt": {
+        "primary": "contar páginas PDF online",
+        "secondary": [
+          "contador de páginas PDF grátis",
+          "contador de páginas pdf",
+          "conta páginas de um pdf e apresenta o tamanho do documento sem alterar o ficheiro."
+        ],
+        "title": "Contador de Páginas PDF Online Grátis | Nexauren",
+        "h1": "Contar Páginas de PDF Online",
+        "description": "Conta páginas de um PDF e apresenta o tamanho do documento sem alterar o ficheiro.",
+        "intro": "Conta páginas de um PDF e apresenta o tamanho do documento sem alterar o ficheiro."
+      }
+    },
+    "pdf-metadata": {
+      "path": "/tools/pdf-metadata",
+      "category": "pdf",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "PDF metadata viewer",
+        "secondary": [
+          "read PDF properties online",
+          "pdf metadata viewer",
+          "inspect the title, author, subject, dates and other properties stored in a pdf."
+        ],
+        "title": "PDF Metadata Viewer Online | Nexauren",
+        "h1": "View PDF Metadata Online",
+        "description": "Inspect the title, author, subject, dates and other properties stored in a PDF.",
+        "intro": "Inspect the title, author, subject, dates and other properties stored in a PDF."
+      },
+      "pt": {
+        "primary": "visualizador de metadados PDF",
+        "secondary": [
+          "ler propriedades de PDF",
+          "metadados pdf",
+          "consulta título, autor, assunto, datas e outras propriedades guardadas no pdf."
+        ],
+        "title": "Visualizador de Metadados PDF | Nexauren",
+        "h1": "Consultar Metadados de PDF",
+        "description": "Consulta título, autor, assunto, datas e outras propriedades guardadas no PDF.",
+        "intro": "Consulta título, autor, assunto, datas e outras propriedades guardadas no PDF."
+      }
+    },
+    "qr-whatsapp-generator": {
+      "path": "/tools/qr-whatsapp-generator",
+      "category": "qr",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "WhatsApp QR code generator",
+        "secondary": [
+          "QR code for WhatsApp link",
+          "whatsapp qr code generator",
+          "create a qr code that opens a whatsapp chat with a phone number and an optional message."
+        ],
+        "title": "WhatsApp QR Code Generator Free | Nexauren",
+        "h1": "Create a WhatsApp QR Code",
+        "description": "Create a QR code that opens a WhatsApp chat with a phone number and an optional message.",
+        "intro": "Create a QR code that opens a WhatsApp chat with a phone number and an optional message."
+      },
+      "pt": {
+        "primary": "gerador de QR Code WhatsApp",
+        "secondary": [
+          "QR Code para WhatsApp",
+          "gerador de qr code whatsapp",
+          "cria um qr code para abrir uma conversa no whatsapp com um número e uma mensagem opcional."
+        ],
+        "title": "Gerador de QR Code WhatsApp Grátis | Nexauren",
+        "h1": "Criar QR Code para WhatsApp",
+        "description": "Cria um QR Code para abrir uma conversa no WhatsApp com um número e uma mensagem opcional.",
+        "intro": "Cria um QR Code para abrir uma conversa no WhatsApp com um número e uma mensagem opcional."
+      }
+    },
+    "qr-email-generator": {
+      "path": "/tools/qr-email-generator",
+      "category": "qr",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "email QR code generator",
+        "secondary": [
+          "QR code for email address",
+          "email qr code generator",
+          "generate a qr code that prepares an email with a recipient, subject and message."
+        ],
+        "title": "Email QR Code Generator Online | Nexauren",
+        "h1": "Create an Email QR Code",
+        "description": "Generate a QR code that prepares an email with a recipient, subject and message.",
+        "intro": "Generate a QR code that prepares an email with a recipient, subject and message."
+      },
+      "pt": {
+        "primary": "gerador de QR Code para e-mail",
+        "secondary": [
+          "QR Code de e-mail",
+          "gerador de qr code para e-mail",
+          "gera um qr code que prepara um e-mail com destinatário, assunto e mensagem."
+        ],
+        "title": "Gerador de QR Code para E-mail | Nexauren",
+        "h1": "Criar QR Code para E-mail",
+        "description": "Gera um QR Code que prepara um e-mail com destinatário, assunto e mensagem.",
+        "intro": "Gera um QR Code que prepara um e-mail com destinatário, assunto e mensagem."
+      }
+    },
+    "qr-vcard-generator": {
+      "path": "/tools/qr-vcard-generator",
+      "category": "qr",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "vCard QR code generator",
+        "secondary": [
+          "contact QR code generator",
+          "contact qr code generator",
+          "create a vcard qr code to share a name, phone number, email and company."
+        ],
+        "title": "Contact QR Code Generator Online | Nexauren",
+        "h1": "Create a Contact vCard QR Code",
+        "description": "Create a vCard QR code to share a name, phone number, email and company.",
+        "intro": "Create a vCard QR code to share a name, phone number, email and company."
+      },
+      "pt": {
+        "primary": "gerador de QR Code de contacto",
+        "secondary": [
+          "QR Code vCard",
+          "gerador de qr code de contacto",
+          "cria um qr code vcard para partilhar nome, telefone, e-mail e empresa."
+        ],
+        "title": "Gerador de QR Code de Contacto | Nexauren",
+        "h1": "Criar QR Code de Contacto vCard",
+        "description": "Cria um QR Code vCard para partilhar nome, telefone, e-mail e empresa.",
+        "intro": "Cria um QR Code vCard para partilhar nome, telefone, e-mail e empresa."
+      }
+    },
+    "qr-location-generator": {
+      "path": "/tools/qr-location-generator",
+      "category": "qr",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "GPS location QR code generator",
+        "secondary": [
+          "QR code for Google Maps location",
+          "location qr code generator",
+          "share gps coordinates with a qr code that can open in a maps application."
+        ],
+        "title": "GPS Location QR Code Generator | Nexauren",
+        "h1": "Create a Location QR Code",
+        "description": "Share GPS coordinates with a QR code that can open in a maps application.",
+        "intro": "Share GPS coordinates with a QR code that can open in a maps application."
+      },
+      "pt": {
+        "primary": "gerador de QR Code de localização",
+        "secondary": [
+          "QR Code com coordenadas GPS",
+          "gerador de qr code de localização",
+          "partilha coordenadas gps através de um qr code que pode abrir numa aplicação de mapas."
+        ],
+        "title": "Gerador de QR Code de Localização GPS | Nexauren",
+        "h1": "Criar QR Code de Localização",
+        "description": "Partilha coordenadas GPS através de um QR Code que pode abrir numa aplicação de mapas.",
+        "intro": "Partilha coordenadas GPS através de um QR Code que pode abrir numa aplicação de mapas."
+      }
+    },
+    "bulk-qr-code-generator": {
+      "path": "/tools/bulk-qr-code-generator",
+      "category": "qr",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "bulk QR code generator",
+        "secondary": [
+          "multiple QR codes in one download",
+          "bulk qr code generator",
+          "generate multiple qr codes from a list of links or text and download them in one zip file."
+        ],
+        "title": "Bulk QR Code Generator Online | Nexauren",
+        "h1": "Generate Multiple QR Codes at Once",
+        "description": "Generate multiple QR codes from a list of links or text and download them in one ZIP file.",
+        "intro": "Generate multiple QR codes from a list of links or text and download them in one ZIP file."
+      },
+      "pt": {
+        "primary": "gerador de QR Codes em massa",
+        "secondary": [
+          "criar vários QR Codes de uma vez",
+          "gerador de qr codes em massa",
+          "gera vários qr codes a partir de uma lista de links ou textos e descarrega tudo num zip."
+        ],
+        "title": "Gerador de QR Codes em Massa | Nexauren",
+        "h1": "Criar Vários QR Codes de Uma Vez",
+        "description": "Gera vários QR Codes a partir de uma lista de links ou textos e descarrega tudo num ZIP.",
+        "intro": "Gera vários QR Codes a partir de uma lista de links ou textos e descarrega tudo num ZIP."
+      }
+    },
+    "text-cleaner": {
+      "path": "/tools/text-cleaner",
+      "category": "text",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "clean text online",
+        "secondary": [
+          "remove extra spaces from text",
+          "text cleaner",
+          "remove repeated spaces, blank lines and leading or trailing whitespace from text."
+        ],
+        "title": "Free Online Text Cleaner | Nexauren",
+        "h1": "Clean Text Online",
+        "description": "Remove repeated spaces, blank lines and leading or trailing whitespace from text.",
+        "intro": "Remove repeated spaces, blank lines and leading or trailing whitespace from text."
+      },
+      "pt": {
+        "primary": "limpar texto online",
+        "secondary": [
+          "remover espaços repetidos",
+          "limpar e formatar texto",
+          "remove espaços repetidos, linhas vazias e espaços no início ou fim de cada linha."
+        ],
+        "title": "Limpar Texto Online Grátis | Nexauren",
+        "h1": "Limpar Texto e Remover Espaços",
+        "description": "Remove espaços repetidos, linhas vazias e espaços no início ou fim de cada linha.",
+        "intro": "Remove espaços repetidos, linhas vazias e espaços no início ou fim de cada linha."
+      }
+    },
+    "text-sort-lines": {
+      "path": "/tools/text-sort-lines",
+      "category": "text",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "sort text lines online",
+        "secondary": [
+          "alphabetize list online",
+          "sort text lines",
+          "sort text lines alphabetically in ascending or descending order."
+        ],
+        "title": "Sort Text Lines Online | Nexauren",
+        "h1": "Sort Text Lines Alphabetically",
+        "description": "Sort text lines alphabetically in ascending or descending order.",
+        "intro": "Sort text lines alphabetically in ascending or descending order."
+      },
+      "pt": {
+        "primary": "ordenar linhas de texto online",
+        "secondary": [
+          "ordenar lista alfabeticamente",
+          "ordenar linhas de texto",
+          "ordena linhas de texto alfabeticamente, em ordem crescente ou decrescente."
+        ],
+        "title": "Ordenar Linhas de Texto Online | Nexauren",
+        "h1": "Ordenar Linhas de Texto Alfabeticamente",
+        "description": "Ordena linhas de texto alfabeticamente, em ordem crescente ou decrescente.",
+        "intro": "Ordena linhas de texto alfabeticamente, em ordem crescente ou decrescente."
+      }
+    },
+    "text-unique-lines": {
+      "path": "/tools/text-unique-lines",
+      "category": "text",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "remove duplicate lines online",
+        "secondary": [
+          "remove duplicate text lines",
+          "remove duplicate lines",
+          "remove duplicate lines from text while preserving the order of first occurrences."
+        ],
+        "title": "Remove Duplicate Lines Online | Nexauren",
+        "h1": "Remove Duplicate Text Lines",
+        "description": "Remove duplicate lines from text while preserving the order of first occurrences.",
+        "intro": "Remove duplicate lines from text while preserving the order of first occurrences."
+      },
+      "pt": {
+        "primary": "remover linhas duplicadas online",
+        "secondary": [
+          "eliminar texto repetido",
+          "remover linhas duplicadas",
+          "remove linhas repetidas de um texto e mantém a ordem original das primeiras ocorrências."
+        ],
+        "title": "Remover Linhas Duplicadas Online | Nexauren",
+        "h1": "Eliminar Linhas de Texto Repetidas",
+        "description": "Remove linhas repetidas de um texto e mantém a ordem original das primeiras ocorrências.",
+        "intro": "Remove linhas repetidas de um texto e mantém a ordem original das primeiras ocorrências."
+      }
+    },
+    "json-minifier": {
+      "path": "/tools/json-minifier",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "JSON minifier online",
+        "secondary": [
+          "minify JSON free",
+          "json minifier",
+          "remove unnecessary whitespace from valid json to reduce its size."
+        ],
+        "title": "JSON Minifier Online Free | Nexauren",
+        "h1": "Minify JSON Online",
+        "description": "Remove unnecessary whitespace from valid JSON to reduce its size.",
+        "intro": "Remove unnecessary whitespace from valid JSON to reduce its size."
+      },
+      "pt": {
+        "primary": "minificador JSON online",
+        "secondary": [
+          "compactar JSON",
+          "minificador json",
+          "remove espaços desnecessários de json válido para reduzir o tamanho dos dados."
+        ],
+        "title": "Minificador JSON Online Grátis | Nexauren",
+        "h1": "Minificar JSON Online",
+        "description": "Remove espaços desnecessários de JSON válido para reduzir o tamanho dos dados.",
+        "intro": "Remove espaços desnecessários de JSON válido para reduzir o tamanho dos dados."
+      }
+    },
+    "json-validator": {
+      "path": "/tools/json-validator",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "JSON validator online",
+        "secondary": [
+          "validate JSON syntax",
+          "json validator",
+          "validate json syntax and catch errors before sending data to an api or application."
+        ],
+        "title": "JSON Validator Online Free | Nexauren",
+        "h1": "Validate JSON Online",
+        "description": "Validate JSON syntax and catch errors before sending data to an API or application.",
+        "intro": "Validate JSON syntax and catch errors before sending data to an API or application."
+      },
+      "pt": {
+        "primary": "validador JSON online",
+        "secondary": [
+          "validar sintaxe JSON",
+          "validador json",
+          "valida a sintaxe json e identifica erros antes de enviares dados para uma api ou aplicação."
+        ],
+        "title": "Validador JSON Online Grátis | Nexauren",
+        "h1": "Validar JSON Online",
+        "description": "Valida a sintaxe JSON e identifica erros antes de enviares dados para uma API ou aplicação.",
+        "intro": "Valida a sintaxe JSON e identifica erros antes de enviares dados para uma API ou aplicação."
+      }
+    },
+    "jwt-decoder": {
+      "path": "/tools/jwt-decoder",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "JWT decoder online",
+        "secondary": [
+          "decode JSON web token",
+          "jwt decoder",
+          "decode a jwt header and payload for inspection. this tool does not verify the token signature."
+        ],
+        "title": "JWT Decoder Online Free | Nexauren",
+        "h1": "Decode JWT Tokens Online",
+        "description": "Decode a JWT header and payload for inspection. This tool does not verify the token signature.",
+        "intro": "Decode a JWT header and payload for inspection. This tool does not verify the token signature."
+      },
+      "pt": {
+        "primary": "descodificador JWT online",
+        "secondary": [
+          "descodificar JSON Web Token",
+          "descodificador jwt",
+          "descodifica o cabeçalho e o payload de um jwt para inspeção. não verifica a assinatura do token."
+        ],
+        "title": "Descodificador JWT Online Grátis | Nexauren",
+        "h1": "Descodificar Token JWT Online",
+        "description": "Descodifica o cabeçalho e o payload de um JWT para inspeção. Não verifica a assinatura do token.",
+        "intro": "Descodifica o cabeçalho e o payload de um JWT para inspeção. Não verifica a assinatura do token."
+      }
+    },
+    "regex-tester": {
+      "path": "/tools/regex-tester",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "regex tester online",
+        "secondary": [
+          "regular expression tester",
+          "regex tester",
+          "test regular expressions against sample text and inspect matches and positions."
+        ],
+        "title": "Regex Tester Online Free | Nexauren",
+        "h1": "Test Regular Expressions Online",
+        "description": "Test regular expressions against sample text and inspect matches and positions.",
+        "intro": "Test regular expressions against sample text and inspect matches and positions."
+      },
+      "pt": {
+        "primary": "testador regex online",
+        "secondary": [
+          "testar expressões regulares",
+          "testador de expressões regulares",
+          "testa expressões regulares com texto de exemplo e consulta correspondências e posições."
+        ],
+        "title": "Testador de Expressões Regulares Online | Nexauren",
+        "h1": "Testar Expressões Regulares Online",
+        "description": "Testa expressões regulares com texto de exemplo e consulta correspondências e posições.",
+        "intro": "Testa expressões regulares com texto de exemplo e consulta correspondências e posições."
+      }
+    },
+    "timestamp-converter": {
+      "path": "/tools/timestamp-converter",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "Unix timestamp converter",
+        "secondary": [
+          "epoch time converter online",
+          "unix timestamp converter",
+          "convert unix timestamps into readable dates and dates into seconds or milliseconds."
+        ],
+        "title": "Unix Timestamp Converter Online | Nexauren",
+        "h1": "Convert Unix Timestamp to Date",
+        "description": "Convert Unix timestamps into readable dates and dates into seconds or milliseconds.",
+        "intro": "Convert Unix timestamps into readable dates and dates into seconds or milliseconds."
+      },
+      "pt": {
+        "primary": "conversor Unix timestamp",
+        "secondary": [
+          "converter timestamp para data",
+          "conversor unix timestamp",
+          "converte unix timestamps em datas legíveis e converte datas para segundos ou milissegundos."
+        ],
+        "title": "Conversor de Unix Timestamp Online | Nexauren",
+        "h1": "Converter Timestamp Unix para Data",
+        "description": "Converte Unix timestamps em datas legíveis e converte datas para segundos ou milissegundos.",
+        "intro": "Converte Unix timestamps em datas legíveis e converte datas para segundos ou milissegundos."
+      }
+    },
+    "url-parser": {
+      "path": "/tools/url-parser",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "URL parser online",
+        "secondary": [
+          "parse URL components",
+          "url parser",
+          "parse a url into its protocol, host, path, query parameters and fragment."
+        ],
+        "title": "URL Parser Online Free | Nexauren",
+        "h1": "Parse a URL Online",
+        "description": "Parse a URL into its protocol, host, path, query parameters and fragment.",
+        "intro": "Parse a URL into its protocol, host, path, query parameters and fragment."
+      },
+      "pt": {
+        "primary": "analisador de URL online",
+        "secondary": [
+          "separar partes de um URL",
+          "analisador de url",
+          "analisa um url e separa protocolo, domínio, caminho, parâmetros e fragmento."
+        ],
+        "title": "Analisador de URL Online Grátis | Nexauren",
+        "h1": "Analisar e Separar um URL",
+        "description": "Analisa um URL e separa protocolo, domínio, caminho, parâmetros e fragmento.",
+        "intro": "Analisa um URL e separa protocolo, domínio, caminho, parâmetros e fragmento."
+      }
+    },
+    "html-escape": {
+      "path": "/tools/html-escape",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "HTML encoder online",
+        "secondary": [
+          "HTML escape and unescape",
+          "html escape and unescape",
+          "convert special characters into html entities and decode html entities back into text."
+        ],
+        "title": "HTML Escape Tool Online | Nexauren",
+        "h1": "Escape and Unescape HTML Online",
+        "description": "Convert special characters into HTML entities and decode HTML entities back into text.",
+        "intro": "Convert special characters into HTML entities and decode HTML entities back into text."
+      },
+      "pt": {
+        "primary": "codificador HTML online",
+        "secondary": [
+          "escapar caracteres HTML",
+          "codificador e descodificador html",
+          "converte caracteres especiais em entidades html e descodifica entidades para texto normal."
+        ],
+        "title": "Codificador e Descodificador HTML Online | Nexauren",
+        "h1": "Codificar e Descodificar Entidades HTML",
+        "description": "Converte caracteres especiais em entidades HTML e descodifica entidades para texto normal.",
+        "intro": "Converte caracteres especiais em entidades HTML e descodifica entidades para texto normal."
+      }
+    },
+    "css-minifier": {
+      "path": "/tools/css-minifier",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "CSS minifier online",
+        "secondary": [
+          "minify CSS code",
+          "css minifier",
+          "minify css by removing comments and unnecessary whitespace while preserving string contents."
+        ],
+        "title": "CSS Minifier Online Free | Nexauren",
+        "h1": "Minify CSS Online",
+        "description": "Minify CSS by removing comments and unnecessary whitespace while preserving string contents.",
+        "intro": "Minify CSS by removing comments and unnecessary whitespace while preserving string contents."
+      },
+      "pt": {
+        "primary": "minificador CSS online",
+        "secondary": [
+          "compactar código CSS",
+          "minificador css",
+          "minifica folhas css removendo comentários e espaços dispensáveis sem alterar o conteúdo de strings."
+        ],
+        "title": "Minificador CSS Online Grátis | Nexauren",
+        "h1": "Minificar Código CSS Online",
+        "description": "Minifica folhas CSS removendo comentários e espaços dispensáveis sem alterar o conteúdo de strings.",
+        "intro": "Minifica folhas CSS removendo comentários e espaços dispensáveis sem alterar o conteúdo de strings."
+      }
+    },
+    "csv-validator": {
+      "path": "/tools/csv-validator",
+      "category": "developer",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "CSV validator online",
+        "secondary": [
+          "check CSV columns and rows",
+          "csv validator",
+          "check quotes, rows and column counts in a csv file before importing it."
+        ],
+        "title": "CSV Validator Online Free | Nexauren",
+        "h1": "Validate CSV Files Online",
+        "description": "Check quotes, rows and column counts in a CSV file before importing it.",
+        "intro": "Check quotes, rows and column counts in a CSV file before importing it."
+      },
+      "pt": {
+        "primary": "validador CSV online",
+        "secondary": [
+          "verificar colunas de ficheiro CSV",
+          "validador csv",
+          "verifica aspas, linhas e número de colunas de um ficheiro csv antes de o importares."
+        ],
+        "title": "Validador CSV Online Grátis | Nexauren",
+        "h1": "Validar Ficheiros CSV Online",
+        "description": "Verifica aspas, linhas e número de colunas de um ficheiro CSV antes de o importares.",
+        "intro": "Verifica aspas, linhas e número de colunas de um ficheiro CSV antes de o importares."
+      }
+    },
+    "uuid-generator": {
+      "path": "/tools/uuid-generator",
+      "category": "generators",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "UUID v4 generator online",
+        "secondary": [
+          "random UUID generator",
+          "uuid generator",
+          "generate random uuid v4 values in your browser for tests, apis, databases and identifiers."
+        ],
+        "title": "UUID v4 Generator Online Free | Nexauren",
+        "h1": "Generate UUID v4 Online",
+        "description": "Generate random UUID v4 values in your browser for tests, APIs, databases and identifiers.",
+        "intro": "Generate random UUID v4 values in your browser for tests, APIs, databases and identifiers."
+      },
+      "pt": {
+        "primary": "gerador UUID v4 online",
+        "secondary": [
+          "gerar identificador UUID",
+          "gerador uuid",
+          "gera uuid v4 aleatórios no navegador para testes, apis, bases de dados e identificadores."
+        ],
+        "title": "Gerador UUID v4 Online Grátis | Nexauren",
+        "h1": "Gerar UUID v4 Online",
+        "description": "Gera UUID v4 aleatórios no navegador para testes, APIs, bases de dados e identificadores.",
+        "intro": "Gera UUID v4 aleatórios no navegador para testes, APIs, bases de dados e identificadores."
+      }
+    },
+    "lorem-generator": {
+      "path": "/tools/lorem-generator",
+      "category": "generators",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "Lorem Ipsum generator online",
+        "secondary": [
+          "placeholder text generator",
+          "lorem ipsum generator",
+          "create placeholder text by word, sentence or paragraph count for prototypes and layouts."
+        ],
+        "title": "Lorem Ipsum Generator Online | Nexauren",
+        "h1": "Generate Lorem Ipsum Placeholder Text",
+        "description": "Create placeholder text by word, sentence or paragraph count for prototypes and layouts.",
+        "intro": "Create placeholder text by word, sentence or paragraph count for prototypes and layouts."
+      },
+      "pt": {
+        "primary": "gerador Lorem Ipsum online",
+        "secondary": [
+          "gerador de texto de preenchimento",
+          "gerador lorem ipsum",
+          "cria texto de preenchimento com palavras, frases ou parágrafos para protótipos e layouts."
+        ],
+        "title": "Gerador de Lorem Ipsum Online | Nexauren",
+        "h1": "Gerar Texto Lorem Ipsum",
+        "description": "Cria texto de preenchimento com palavras, frases ou parágrafos para protótipos e layouts.",
+        "intro": "Cria texto de preenchimento com palavras, frases ou parágrafos para protótipos e layouts."
+      }
+    },
+    "url-encoder": {
+      "path": "/tools/url-encoder",
+      "category": "converters",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "URL encoder online",
+        "secondary": [
+          "encode URL components",
+          "url encoder",
+          "encode text for safe use in urls and query parameters."
+        ],
+        "title": "URL Encoder Online Free | Nexauren",
+        "h1": "Encode URL Text Online",
+        "description": "Encode text for safe use in URLs and query parameters.",
+        "intro": "Encode text for safe use in URLs and query parameters."
+      },
+      "pt": {
+        "primary": "codificador URL online",
+        "secondary": [
+          "codificar parâmetros de URL",
+          "codificador de url",
+          "codifica texto para utilização segura em urls e parâmetros de consulta."
+        ],
+        "title": "Codificador de URL Online Grátis | Nexauren",
+        "h1": "Codificar Texto para URL",
+        "description": "Codifica texto para utilização segura em URLs e parâmetros de consulta.",
+        "intro": "Codifica texto para utilização segura em URLs e parâmetros de consulta."
+      }
+    },
+    "url-decoder": {
+      "path": "/tools/url-decoder",
+      "category": "converters",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "URL decoder online",
+        "secondary": [
+          "decode percent encoded URL",
+          "url decoder",
+          "decode url-encoded text and convert percent-encoded sequences into readable characters."
+        ],
+        "title": "URL Decoder Online Free | Nexauren",
+        "h1": "Decode URL Text Online",
+        "description": "Decode URL-encoded text and convert percent-encoded sequences into readable characters.",
+        "intro": "Decode URL-encoded text and convert percent-encoded sequences into readable characters."
+      },
+      "pt": {
+        "primary": "descodificador URL online",
+        "secondary": [
+          "descodificar URL",
+          "descodificador de url",
+          "descodifica texto url e converte sequências percent-encoded em caracteres legíveis."
+        ],
+        "title": "Descodificador de URL Online Grátis | Nexauren",
+        "h1": "Descodificar Texto de URL",
+        "description": "Descodifica texto URL e converte sequências percent-encoded em caracteres legíveis.",
+        "intro": "Descodifica texto URL e converte sequências percent-encoded em caracteres legíveis."
+      }
+    },
+    "text-to-binary": {
+      "path": "/tools/text-to-binary",
+      "category": "converters",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "text to binary converter",
+        "secondary": [
+          "convert text to binary online",
+          "text to binary converter",
+          "convert utf-8 text into binary bytes separated by spaces."
+        ],
+        "title": "Text to Binary Converter Online | Nexauren",
+        "h1": "Convert Text to Binary Online",
+        "description": "Convert UTF-8 text into binary bytes separated by spaces.",
+        "intro": "Convert UTF-8 text into binary bytes separated by spaces."
+      },
+      "pt": {
+        "primary": "texto para binário online",
+        "secondary": [
+          "converter texto em código binário",
+          "texto para binário",
+          "converte texto utf-8 em bytes binários separados por espaços."
+        ],
+        "title": "Conversor de Texto para Binário | Nexauren",
+        "h1": "Converter Texto para Binário",
+        "description": "Converte texto UTF-8 em bytes binários separados por espaços.",
+        "intro": "Converte texto UTF-8 em bytes binários separados por espaços."
+      }
+    },
+    "binary-to-text": {
+      "path": "/tools/binary-to-text",
+      "category": "converters",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "binary to text converter",
+        "secondary": [
+          "convert binary to text online",
+          "binary to text converter",
+          "convert binary bytes into utf-8 text and report invalid byte sequences."
+        ],
+        "title": "Binary to Text Converter Online | Nexauren",
+        "h1": "Convert Binary to Text Online",
+        "description": "Convert binary bytes into UTF-8 text and report invalid byte sequences.",
+        "intro": "Convert binary bytes into UTF-8 text and report invalid byte sequences."
+      },
+      "pt": {
+        "primary": "binário para texto online",
+        "secondary": [
+          "converter código binário em texto",
+          "binário para texto",
+          "converte bytes binários em texto utf-8 e apresenta erros para sequências inválidas."
+        ],
+        "title": "Conversor de Binário para Texto | Nexauren",
+        "h1": "Converter Binário para Texto",
+        "description": "Converte bytes binários em texto UTF-8 e apresenta erros para sequências inválidas.",
+        "intro": "Converte bytes binários em texto UTF-8 e apresenta erros para sequências inválidas."
+      }
+    },
+    "percentage-calculator": {
+      "path": "/tools/percentage-calculator",
+      "category": "calculators",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "percentage calculator online",
+        "secondary": [
+          "calculate percentage of a number",
+          "percentage calculator",
+          "calculate a percentage of any value with an immediate result and a clear calculation."
+        ],
+        "title": "Percentage Calculator Online Free | Nexauren",
+        "h1": "Calculate a Percentage of a Number",
+        "description": "Calculate a percentage of any value with an immediate result and a clear calculation.",
+        "intro": "Calculate a percentage of any value with an immediate result and a clear calculation."
+      },
+      "pt": {
+        "primary": "calculadora de percentagem online",
+        "secondary": [
+          "calcular percentagem de um valor",
+          "calculadora de percentagem",
+          "calcula uma percentagem de qualquer valor, com resultado imediato e cálculo explicado."
+        ],
+        "title": "Calculadora de Percentagem Online | Nexauren",
+        "h1": "Calcular Percentagem de um Valor",
+        "description": "Calcula uma percentagem de qualquer valor, com resultado imediato e cálculo explicado.",
+        "intro": "Calcula uma percentagem de qualquer valor, com resultado imediato e cálculo explicado."
+      }
+    },
+    "percentage-change": {
+      "path": "/tools/percentage-change",
+      "category": "calculators",
+      "intent": "Task completion — the searcher wants to use this specific tool online.",
+      "en": {
+        "primary": "percentage change calculator",
+        "secondary": [
+          "percentage increase calculator",
+          "percentage change calculator",
+          "calculate the percentage increase or decrease between an original and a new value."
+        ],
+        "title": "Percentage Change Calculator Online | Nexauren",
+        "h1": "Calculate Percentage Increase or Decrease",
+        "description": "Calculate the percentage increase or decrease between an original and a new value.",
+        "intro": "Calculate the percentage increase or decrease between an original and a new value."
+      },
+      "pt": {
+        "primary": "calculadora de variação percentual",
+        "secondary": [
+          "calcular aumento percentual",
+          "calculadora de variação percentual",
+          "calcula o aumento ou a redução percentual entre um valor inicial e um valor final."
+        ],
+        "title": "Calculadora de Variação Percentual | Nexauren",
+        "h1": "Calcular Variação Percentual",
+        "description": "Calcula o aumento ou a redução percentual entre um valor inicial e um valor final.",
+        "intro": "Calcula o aumento ou a redução percentual entre um valor inicial e um valor final."
       }
     }
   }
