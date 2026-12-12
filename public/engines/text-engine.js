@@ -97,7 +97,7 @@ export function runTextTool(id,value,param,language="en"){
   try{parsed=JSON.parse(value);}catch(error){throw new Error(t("Invalid JSON: ","JSON inválido: ")+error.message);}
   if(id==="json-minifier")return {text:JSON.stringify(parsed)};
   const kind=Array.isArray(parsed)?"array":parsed===null?"null":typeof parsed;
-  return {text:t("Valid JSON.\\nRoot type: ","JSON válido.\\nTipo principal: ")+kind+"\\n"+t("Characters: ","Caracteres: ")+value.length};
+  return {text:t("Valid JSON.\nRoot type: ","JSON válido.\nTipo principal: ")+kind+"\n"+t("Characters: ","Caracteres: ")+value.length};
  }
  if(id==="jwt-decoder"){
   const parts=value.trim().split(".");
@@ -111,7 +111,7 @@ export function runTextTool(id,value,param,language="en"){
   let header,payload;
   try{header=JSON.parse(decodePart(parts[0]));payload=JSON.parse(decodePart(parts[1]));}
   catch(error){throw new Error(t("The JWT header or payload is not valid Base64URL JSON.","O cabeçalho ou payload JWT não contém JSON Base64URL válido.")+" "+error.message);}
-  return {text:"HEADER\\n"+JSON.stringify(header,null,2)+"\\n\\nPAYLOAD\\n"+JSON.stringify(payload,null,2)+"\\n\\n"+t("Security note: the signature has not been verified.","Nota de segurança: a assinatura não foi verificada.")};
+  return {text:"HEADER\n"+JSON.stringify(header,null,2)+"\n\nPAYLOAD\n"+JSON.stringify(payload,null,2)+"\n\n"+t("Security note: the signature has not been verified.","Nota de segurança: a assinatura não foi verificada.")};
  }
  if(id==="regex-tester"){
   const pattern=param("a");if(!pattern)throw new Error(t("Enter a regular expression.","Introduz uma expressão regular."));
@@ -124,25 +124,25 @@ export function runTextTool(id,value,param,language="en"){
    matches.push((matches.length+1)+". "+JSON.stringify(match[0])+" — "+t("index ","posição ")+match.index);
    if(match[0]==="")regex.lastIndex++;
   }
-  return {text:matches.length?matches.join("\\n"):t("No matches found.","Nenhuma correspondência encontrada.")+"\\n"+t("Matches: ","Correspondências: ")+matches.length};
+  return {text:matches.length?matches.join("\n"):t("No matches found.","Nenhuma correspondência encontrada.")+"\n"+t("Matches: ","Correspondências: ")+matches.length};
  }
  if(id==="timestamp-converter"){
-  const raw=value.trim();if(!/^-?\\d+(?:\\.\\d+)?$/.test(raw))throw new Error(t("Enter a valid Unix timestamp.","Introduz um Unix timestamp válido."));
+  const raw=value.trim();if(!/^-?\d+(?:\.\d+)?$/.test(raw))throw new Error(t("Enter a valid Unix timestamp.","Introduz um Unix timestamp válido."));
   const input=Number(raw),date=new Date(param("a")==="ms"?input:input*1000);
   if(!Number.isFinite(date.getTime()))throw new Error(t("Timestamp is outside the supported date range.","O timestamp está fora do intervalo de datas suportado."));
-  return {text:"ISO 8601: "+date.toISOString()+"\\nUTC: "+date.toUTCString()+"\\nUnix seconds: "+Math.floor(date.getTime()/1000)+"\\nUnix milliseconds: "+date.getTime()};
+  return {text:"ISO 8601: "+date.toISOString()+"\nUTC: "+date.toUTCString()+"\nUnix seconds: "+Math.floor(date.getTime()/1000)+"\nUnix milliseconds: "+date.getTime()};
  }
  if(id==="url-parser"){
   const raw=value.trim();if(!raw)throw new Error(t("Enter a URL to inspect.","Introduz um URL para analisar."));
   let url;try{url=new URL(raw.includes("://")?raw:"https://"+raw);}catch{throw new Error(t("This URL could not be parsed.","Não foi possível analisar este URL."));}
   const query=[...url.searchParams.entries()].map(([key,val])=>key+" = "+val);
-  return {text:"Full URL: "+url.href+"\\nProtocol: "+url.protocol+"\\nHost: "+url.host+"\\nHostname: "+url.hostname+"\\nPort: "+(url.port||"—")+"\\nPath: "+url.pathname+"\\nSearch: "+(url.search||"—")+"\\nFragment: "+(url.hash||"—")+"\\nUsername: "+(url.username||"—")+"\\nPassword: "+(url.password?"(present)":"—")+"\\n\\nQuery parameters:\\n"+(query.join("\\n")||"—")};
+  return {text:"Full URL: "+url.href+"\nProtocol: "+url.protocol+"\nHost: "+url.host+"\nHostname: "+url.hostname+"\nPort: "+(url.port||"—")+"\nPath: "+url.pathname+"\nSearch: "+(url.search||"—")+"\nFragment: "+(url.hash||"—")+"\nUsername: "+(url.username||"—")+"\nPassword: "+(url.password?"(present)":"—")+"\n\nQuery parameters:\n"+(query.join("\n")||"—")};
  }
  if(id==="html-escape"){
   const mode=param("a")||"encode";
   if(mode==="decode"){
-   const entities={"amp":"&","lt":"<","gt":">","quot":"\\"","apos":"'","nbsp":" "};
-   const decoded=value.replace(/&(#x[0-9a-f]+|#\\d+|[a-z]+);/gi,(full,entity)=>{
+   const entities={"amp":"&","lt":"<","gt":">","quot":"\"","apos":"'","nbsp":" "};
+   const decoded=value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(full,entity)=>{
     if(entity[0]==="#"){const hex=entity[1].toLowerCase()==="x";const point=parseInt(entity.slice(hex?2:1),hex?16:10);try{return String.fromCodePoint(point);}catch{return full;}}
     return entities[entity.toLowerCase()]??full;
    });
@@ -156,61 +156,61 @@ export function runTextTool(id,value,param,language="en"){
    const ch=value[i],next=value[i+1]||"";
    if(quote){
     output+=ch;
-    if(escaped)escaped=false;else if(ch==="\\\\")escaped=true;else if(ch===quote)quote="";
+    if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch===quote)quote="";
     continue;
    }
    if(ch==="/"&&next==="*"){
     i+=2;while(i<value.length&&!(value[i]==="*"&&value[i+1]==="/"))i++;
     i++;space=true;continue;
    }
-   if(ch==="'"||ch==='"'){if(space&&/[\\w#.)%\\]]/.test(output.at(-1)||""))output+=" ";space=false;quote=ch;output+=ch;continue;}
-   if(/\\s/.test(ch)){space=true;continue;}
+   if(ch==="'"||ch==='"'){if(space&&/[\w#.)%\]]/.test(output.at(-1)||""))output+=" ";space=false;quote=ch;output+=ch;continue;}
+   if(/\s/.test(ch)){space=true;continue;}
    const punctuation=/[{}:;,>+~]/.test(ch);
    const prev=output.at(-1)||"";
-   if(space&&!punctuation&&prev&&!/[{(:,>+~]$/.test(prev)&&/[\\w#.(%-]/.test(ch))output+=" ";
-   if(punctuation)output=output.replace(/\\s+$/,"");
+   if(space&&!punctuation&&prev&&!/[{(:,>+~]$/.test(prev)&&/[\w#.(%-]/.test(ch))output+=" ";
+   if(punctuation)output=output.replace(/\s+$/,"");
    output+=ch;space=false;
   }
   output=output.replace(/;}/g,"}").trim();
   return {text:output};
  }
  if(id==="csv-validator"){
-  const delimiter=param("a")==="tab"?"\\t":param("a")==="semicolon"?";":",";
+  const delimiter=param("a")==="tab"?"\t":param("a")==="semicolon"?";":",";
   const rows=[];let row=[],field="",quoted=false;
   for(let i=0;i<value.length;i++){
    const ch=value[i],next=value[i+1]||"";
    if(quoted){if(ch==='"'&&next==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;continue;}
    if(ch==='"'){if(field.length)throw new Error(t("Unexpected quote inside an unquoted CSV field.","Aspas inesperadas dentro de um campo CSV sem aspas."));quoted=true;}
    else if(ch===delimiter){row.push(field);field="";}
-   else if(ch==="\\n"||ch==="\\r"){if(ch==="\\r"&&next==="\\n")i++;row.push(field);field="";if(row.some(cell=>cell.trim()!==""))rows.push(row);row=[];}
+   else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&next==="\n")i++;row.push(field);field="";if(row.some(cell=>cell.trim()!==""))rows.push(row);row=[];}
    else field+=ch;
   }
   if(quoted)throw new Error(t("CSV contains an unclosed quoted field.","O CSV contém um campo com aspas por fechar."));
   row.push(field);if(row.some(cell=>cell.trim()!==""))rows.push(row);
   if(!rows.length)throw new Error(t("Paste CSV data to validate.","Cola dados CSV para validar."));
   const columns=rows[0].length,invalid=rows.map((cells,index)=>({line:index+1,count:cells.length})).filter(item=>item.count!==columns);
-  return {text:(invalid.length?t("CSV needs attention.","O CSV precisa de correção."):t("CSV structure looks consistent.","A estrutura CSV parece consistente."))+"\\n"+t("Rows: ","Linhas: ")+rows.length+"\\n"+t("Columns in first row: ","Colunas na primeira linha: ")+columns+"\\n"+t("Rows with different column counts: ","Linhas com número de colunas diferente: ")+(invalid.length?invalid.map(x=>x.line+" ("+x.count+")").join(", "):"0")};
+  return {text:(invalid.length?t("CSV needs attention.","O CSV precisa de correção."):t("CSV structure looks consistent.","A estrutura CSV parece consistente."))+"\n"+t("Rows: ","Linhas: ")+rows.length+"\n"+t("Columns in first row: ","Colunas na primeira linha: ")+columns+"\n"+t("Rows with different column counts: ","Linhas com número de colunas diferente: ")+(invalid.length?invalid.map(x=>x.line+" ("+x.count+")").join(", "):"0")};
  }
  if(id==="text-cleaner"){
-  const result=value.replace(/\\r\\n?/g,"\\n").split("\\n").map(line=>line.replace(/[\\t\\f\\v ]+/g," ").trim()).filter(Boolean).join("\\n");
+  const result=value.replace(/\r\n?/g,"\n").split("\n").map(line=>line.replace(/[\t\f\v ]+/g," ").trim()).filter(Boolean).join("\n");
   return {text:result};
  }
  if(id==="text-sort-lines"){
-  const lines=value.replace(/\\r\\n?/g,"\\n").split("\\n");
+  const lines=value.replace(/\r\n?/g,"\n").split("\n");
   lines.sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})*(param("a")==="desc"?-1:1));
-  return {text:lines.join("\\n")};
+  return {text:lines.join("\n")};
  }
  if(id==="text-unique-lines"){
-  const seen=new Set(),lines=value.replace(/\\r\\n?/g,"\\n").split("\\n").filter(line=>{const key=line.trim().toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
-  return {text:lines.join("\\n"),note:t("Unique lines: ","Linhas únicas: ")+lines.length};
+  const seen=new Set(),lines=value.replace(/\r\n?/g,"\n").split("\n").filter(line=>{const key=line.trim().toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
+  return {text:lines.join("\n"),note:t("Unique lines: ","Linhas únicas: ")+lines.length};
  }
  if(id==="url-encoder")return {text:encodeURIComponent(value)};
- if(id==="url-decoder"){try{return {text:decodeURIComponent(value.replace(/\\+/g,"%20"))};}catch{throw new Error(t("Invalid URL-encoded text.","Texto codificado para URL inválido."));}}
+ if(id==="url-decoder"){try{return {text:decodeURIComponent(value.replace(/\+/g,"%20"))};}catch{throw new Error(t("Invalid URL-encoded text.","Texto codificado para URL inválido."));}}
  if(id==="text-to-binary"){
   return {text:[...new TextEncoder().encode(value)].map(byte=>byte.toString(2).padStart(8,"0")).join(" ")};
  }
  if(id==="binary-to-text"){
-  const groups=value.trim().split(/[\\s,]+/).filter(Boolean);
+  const groups=value.trim().split(/[\s,]+/).filter(Boolean);
   if(!groups.length||groups.some(group=>!/^[01]{8}$/.test(group)))throw new Error(t("Enter 8-bit binary groups separated by spaces.","Introduz grupos binários de 8 bits separados por espaços."));
   try{return {text:new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(groups,group=>parseInt(group,2)))};}
   catch{throw new Error(t("The binary bytes are not valid UTF-8 text.","Os bytes binários não representam texto UTF-8 válido."));}
@@ -221,14 +221,14 @@ export function runTextTool(id,value,param,language="en"){
    if(crypto.randomUUID)items.push(crypto.randomUUID());
    else{const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const h=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");items.push(h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20));}
   }
-  return {text:items.join("\\n")};
+  return {text:items.join("\n")};
  }
  if(id==="lorem-generator"){
   const paragraphs=Math.max(1,Math.min(10,Number(param("a"))||2)),count=Math.max(20,Math.min(250,Number(param("b"))||60));
   const words="lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat".split(" ");
   const output=[];
   for(let p=0;p<paragraphs;p++){const part=[];for(let i=0;i<count;i++)part.push(words[(p*17+i)%words.length]);part[0]=part[0][0].toUpperCase()+part[0].slice(1);output.push(part.join(" ")+".");}
-  return {text:output.join("\\n\\n")};
+  return {text:output.join("\n\n")};
  }
  if(id==="percentage-calculator"){
   const amount=Number(param("a")),rate=Number(param("b"));
@@ -240,7 +240,7 @@ export function runTextTool(id,value,param,language="en"){
   const oldValue=Number(param("a")),newValue=Number(param("b"));
   if(!Number.isFinite(oldValue)||!Number.isFinite(newValue)||oldValue===0)throw new Error(t("Enter valid values. The original value cannot be zero.","Introduz valores válidos. O valor inicial não pode ser zero."));
   const change=((newValue-oldValue)/Math.abs(oldValue))*100;
-  return {text:(change>0?"+":"")+Number(change.toFixed(4))+"%\\n"+(change>0?t("Increase","Aumento"):change<0?t("Decrease","Redução"):t("No change","Sem alteração"))+"\\n"+t("Difference: ","Diferença: ")+(newValue-oldValue)};
+  return {text:(change>0?"+":"")+Number(change.toFixed(4))+"%\n"+(change>0?t("Increase","Aumento"):change<0?t("Decrease","Redução"):t("No change","Sem alteração"))+"\n"+t("Difference: ","Diferença: ")+(newValue-oldValue)};
  }
 
  throw new Error(t("This tool is not available.","Esta ferramenta não está disponível."));
