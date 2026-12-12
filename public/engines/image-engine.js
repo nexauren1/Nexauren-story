@@ -143,6 +143,11 @@ function summary(file,blob,data,mime,language,strict){
 
 export async function runImageTool(id,file,param,progress,language="en"){
  let data=await readImage(file);
+ if(id==="image-info"){
+  const type=(file.type||"image/unknown").replace("image/","").toUpperCase();
+  const bytes=file.size<1048576?(file.size/1024).toFixed(1)+" KB":(file.size/1048576).toFixed(2)+" MB";
+  return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+data.width+" × "+data.height+" px\n"+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(data.width/data.height).toFixed(3)+"\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(data.width*data.height).toLocaleString()};
+ }
  const originalWidth=data.width,originalHeight=data.height;
  const compressor=id==="image-compressor";
  if(id==="image-compressor"||id==="image-resizer"){
