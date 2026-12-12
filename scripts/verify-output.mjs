@@ -11,7 +11,7 @@ const requireFile=async path=>{if(!await exists(path))errors.push("Missing produ
 
 for(const path of [
  "dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt",
- "dist/studio.css","dist/og-cover.jpg","dist/analytics-consent.js","dist/tools-engine.js","dist/engines/image-engine.js","dist/engines/pdf-engine.js",
+ "dist/studio.css","dist/og-cover.png","dist/analytics-consent.js","dist/tools-engine.js","dist/engines/image-engine.js","dist/engines/pdf-engine.js",
  "dist/engines/qr-engine.js","dist/engines/text-engine.js","dist/data/activeTools.json",
  "dist/vendor/qrcode.min.js","dist/vendor/jsQR.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.mjs",
  "dist/vendor/pdf.worker.mjs","dist/vendor/jszip.min.js",
@@ -35,18 +35,18 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))errors.push(label+" still uses the former design system.");
  if((html.match(/class="nr-popular-card"/g)||[]).length!==10)errors.push(label+" does not contain exactly ten priority tool cards.");
  if(!html.includes("48"))errors.push(label+" does not advertise the new 48-tool catalogue.");
- if(!html.includes("/og-cover.jpg"))errors.push(label+" has no social preview image metadata.");
+ if(!html.includes("/og-cover.png"))errors.push(label+" has no social preview image metadata.");
  if(!html.includes('src="/analytics-consent.js"'))errors.push(label+" is missing the analytics consent loader.");
  if(html.includes("discover.nexaurenstory.com"))errors.push(label+" links to suspended Discover.");
  if(!html.includes('name="robots" content="index,follow,max-image-preview:large"'))errors.push(label+" is missing indexable metadata.");
  if(!html.includes('lang="'+language+'"'))errors.push(label+" has the wrong language.");
 }
-if(!home.includes("<title>20 Free Online Tools for PDF, Images &amp; More | Nexauren</title>"))errors.push("English homepage title is not aligned to 20 tools.");
-if(!ptHome.includes("<title>20 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren</title>"))errors.push("Portuguese homepage title is not aligned to 20 tools.");
+if(!home.includes("<title>48 Free Online Tools for QR Codes, Developer Tasks, PDF &amp; Images | Nexauren</title>"))errors.push("English homepage title is not aligned to 48 tools.");
+if(!ptHome.includes("<title>48 Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren</title>"))errors.push("Portuguese homepage title is not aligned to 48 tools.");
 
 const catalog=await readFile("dist/data/activeTools.json","utf8");
 const builtCatalog=JSON.parse(catalog);
-if(builtCatalog.tools.length!==48||builtCatalog.categories.length!==8)errors.push("Generated catalogue JSON is not the 20-tool, 8-category version.");
+if(builtCatalog.tools.length!==48||builtCatalog.categories.length!==8)errors.push("Generated catalogue JSON is not the 48-tool, 8-category version.");
 
 const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=>"");
 const robots=await readFile("dist/robots.txt","utf8").catch(()=>"");
