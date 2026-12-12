@@ -6,7 +6,7 @@ import { SEO_MAP } from "../worker/seo-map.js";
 
 const read=path=>readFile(path,"utf8");
 const exists=async path=>{try{await access(path);return true;}catch{return false;}};
-const exists=async path=>{try{await access(path);return true;}catch{return false;}};
+
 const pkg=JSON.parse(await read("package.json"));
 const wrangler=JSON.parse(await read("wrangler.jsonc"));
 const active=JSON.parse(await read("data/activeTools.json"));
