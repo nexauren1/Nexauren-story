@@ -92,6 +92,7 @@ async function run(){
   }
   progress(100,tr("Completed on your device.","Concluído no teu dispositivo."));
   setResult(result);
+  if(typeof window.gtag==="function")window.gtag("event","tool_run",{tool_id:id,tool_category:kind,page_path:location.pathname});
   if(window.NexaurenAccount?.recordActivity){
    window.NexaurenAccount.recordActivity({id,title:document.querySelector("h1")?.textContent||id,kind:"tool",href:location.pathname});
   }
