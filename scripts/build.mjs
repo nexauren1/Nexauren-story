@@ -61,12 +61,12 @@ for(const slug of ["about","contact","privacy","terms","cookies","faq","story","
 
 const staticSeoBySlug={
   index:{
-    en:["20 Free Online Tools for PDF, Images & More | Nexauren","Use 20 free online tools for images, PDF documents, QR codes, text, JSON, passwords and unit conversions. Work directly in your browser, with no installation."],
-    pt:["20 Ferramentas Online Grátis para PDF, Imagens e Mais | Nexauren","Utiliza 20 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Trabalha directamente no navegador, sem instalação."]
+    en:["48 Free Online Tools for PDF, Images, QR & Developer Tools | Nexauren","Use 48 free online tools for images, PDF documents, QR codes, text, JSON, passwords and unit conversions. Work directly in your browser, with no installation."],
+    pt:["48 Ferramentas Online Grátis para QR Codes, Programação e Mais | Nexauren","Utiliza 48 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Trabalha directamente no navegador, sem instalação."]
   },
   tools:{
-    en:["Free Online Tools for PDF, Images, QR Codes & More | Nexauren","Browse 20 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use practical browser-based tools with no installation."],
-    pt:["Ferramentas Online Grátis para PDF, Imagens, QR Codes e Mais | Nexauren","Explora 20 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Utiliza ferramentas no navegador, sem instalação."]
+    en:["Free Online Tools for PDF, Images, QR Codes & More | Nexauren","Browse 48 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use practical browser-based tools with no installation."],
+    pt:["Ferramentas Online Grátis para PDF, Imagens, QR Codes e Mais | Nexauren","Explora 48 ferramentas online grátis para imagens, documentos PDF, códigos QR, texto, JSON, palavras-passe e conversão de unidades. Utiliza ferramentas no navegador, sem instalação."]
   },
   "qr-code-generator":{
     en:["Free QR Code Generator Online | Nexauren","Create free QR codes for websites, text, Wi-Fi, email, phone numbers, SMS, contacts and WhatsApp. Customise and download PNG or SVG codes."],
@@ -225,8 +225,8 @@ async function walk(folder){
     if(rel==="pt/index.html")html=html.replace('<div class="nr-category-grid" data-home-categories></div>',renderHomeCategories("pt"));
     html=html.replaceAll("https://nexaurenstory.com","https://tools.nexaurenstory.com");
     const isPortuguese=html.includes('<html lang="pt-PT"');
-    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#17251F">');
-    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#17251F">\n</head>');
+    html=html.replace(/<meta name="theme-color" content="[^"]*">/i,'<meta name="theme-color" content="#070B16">');
+    if(!html.includes('name="theme-color"'))html=html.replace("</head>",'<meta name="theme-color" content="#070B16">\n</head>');
     html=html.replaceAll('<link rel="icon" href="/favicon.png" type="image/png">',"");
     html=html.replaceAll('<link rel="icon" href="/favicon.svg" type="image/svg+xml">',"");
     if(!html.includes('href="/nexauren-symbol.svg"'))html=html.replace("</head>",'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml">\n</head>');
@@ -253,9 +253,10 @@ async function walk(folder){
     html=html.replace(/<link rel="stylesheet" href="\/(?:site-static|site-enhancements|home-redesign|qr-theme)\.css">/g,"");
     if(!html.includes('href="/studio.css"'))html=html.replace("</head>",'<link rel="stylesheet" href="/studio.css">\n</head>');
     html=html.replaceAll('href="/studio.css"','href="/studio.css?v=20261210-homefix"');
-    html=html.replace(/<script[^>]+src="\/(?:home-tools|account|language-sync|analytics-consent)\.js"[^>]*><\/script>/g,"");
+    html=html.replace(/<script[^>]+src="\/(?:home-tools|account|language-sync)\.js"[^>]*><\/script>/g,"");
     html=html.replace(/<script\b(?=[^>]*pagead2\.googlesyndication\.com)[^>]*>\s*<\/script>/g,"");
     if(!html.includes('src="/site-static.js"'))html=html.replace("</body>",'<script src="/site-static.js" defer></script>\n</body>');
+    if(!html.includes('src="/analytics-consent.js"'))html=html.replace("</body>",'<script src="/analytics-consent.js" defer></script>\\n</body>');
     await writeFile(path,html,"utf8");
   }
 }
@@ -272,7 +273,7 @@ for(const [file,language] of [["index.html","en"],["pt/index.html","pt"]]){
 }
 
 
-const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251F"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
+const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070B16"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
 await put(join(dist,"404.html"),notFound);
 const sitemap=[...routes].sort().map(route=>{
   const enRoute=route.startsWith("/pt/")?route.slice(3)||"/":route;
