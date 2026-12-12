@@ -178,6 +178,48 @@ const topToolEn={
   "password-generator":["Secure Password Generator","Generate strong random passwords on your device."]
 };
 const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",converters:"Converters",generators:"Generators",calculators:"Units",developer:"Developer"};
+
+function inlineIcon(category,id=""){
+  const key=({
+    "qr-code-scanner":"scan","qr-whatsapp-generator":"chat","qr-email-generator":"mail",
+    "qr-vcard-generator":"contact","qr-location-generator":"pin","bulk-qr-code-generator":"grid",
+    "json-formatter":"code","json-minifier":"code","json-validator":"check-code",
+    "jwt-decoder":"shield","regex-tester":"search","timestamp-converter":"clock",
+    "url-parser":"link","html-escape":"brackets","css-minifier":"brackets",
+    "csv-validator":"table","percentage-calculator":"percent","percentage-change":"trend",
+    "uuid-generator":"spark","lorem-generator":"text"
+  })[id]||category||"tools";
+  const icons={
+    image:'<rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>',
+    pdf:'<path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M14 3.5V9h5M8 14h8M8 17h6"/>',
+    qr:'<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h3v3h-3zM20.5 14v2.5M17 20.5h3.5M14 20.5v-1"/>',
+    text:'<path d="M4 6h16M4 12h11M4 18h14"/>',
+    developer:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    generators:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z"/>',
+    converters:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
+    calculators:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8v3H8zM8 14h2M14 14h2M8 17.5h2M14 17.5h2"/>',
+    scan:'<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/>',
+    chat:'<path d="M20.5 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    contact:'<circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 8h5M16 12h5"/>',
+    pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/>',
+    grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+    code:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
+    "check-code":'<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/><path d="m9 19 2 2 5-5"/>',
+    shield:'<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7.1 0l2-2A5 5 0 0 0 12 3.9"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1"/>',
+    brackets:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
+    percent:'<path d="m7 17 10-10"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+    trend:'<path d="M4 17 10 11l4 4 6-8"/><path d="M14 7h6v6"/>',
+    spark:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>',
+    tools:'<path d="M14 6 18 2l4 4-4 4M3 21l9-9M8 4l4 4-4 4-4-4z"/>'
+  };
+  return '<svg class="nx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[key]||icons.tools)+'</svg>';
+}
+
 function renderHomeTools(lang){
   const pt=lang==="pt";
   const top=active.tools.filter(tool=>Number.isInteger(Number(tool.priority))&&Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,10);
@@ -189,7 +231,7 @@ function renderHomeTools(lang){
     const name=pt?tool.name:(entry?.[0]||tool.name);
     const description=pt?tool.description:(entry?.[1]||tool.description);
     const href=(pt?"/pt":"")+tool.path+"/";
-    return '<a class="nr-popular-card" href="'+esc(href)+'"><span class="nr-popular-icon">'+esc(tool.icon||"✦")+'</span><span class="nr-popular-copy"><b>'+esc(name)+'</b><small>'+esc(description)+'</small><em>'+esc(categoryLabel(tool))+' · '+(pt?"GRÁTIS":"FREE")+'</em></span><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
+    return '<a class="nr-popular-card" href="'+esc(href)+'"><span class="nr-popular-icon">'+inlineIcon(tool.category,tool.id)+'</span><span class="nr-popular-copy"><b>'+esc(name)+'</b><small>'+esc(description)+'</small><em>'+esc(categoryLabel(tool))+' · '+(pt?"GRÁTIS":"FREE")+'</em></span><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
   }).join("");
   return '<div class="nr-popular-grid" data-home-tools>'+cards+'</div>';
 }
@@ -203,7 +245,7 @@ function renderHomeCategories(lang){
     const description=pt?category.description:(category.description_en||category.description||"");
     const href=(pt?"/pt":"")+"/tools/"+category.id+"/";
     const count=String(tools.length).padStart(2,"0")+" "+(pt?"FERRAMENTAS":"TOOLS");
-    return '<a class="nr-category-card" href="'+esc(href)+'"><span class="nr-category-icon">'+esc(category.icon||"✦")+'</span><span class="nr-category-meta">'+count+'</span><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
+    return '<a class="nr-category-card" href="'+esc(href)+'"><span class="nr-category-icon">'+inlineIcon(category.id)+'</span><span class="nr-category-meta">'+count+'</span><h3>'+esc(name)+'</h3><p>'+esc(description)+'</p><span class="nr-card-arrow" aria-hidden="true">↗</span></a>';
   }).join("");
   return '<div class="nr-category-grid" data-home-categories>'+cards+'</div>';
 }
