@@ -370,8 +370,16 @@ function toolPage(tool,lang){
   "regex-tester":"Testar expressão","timestamp-converter":"Converter timestamp","url-parser":"Analisar URL","html-escape":"Converter entidades HTML",
   "css-minifier":"Minificar CSS","csv-validator":"Validar CSV","uuid-generator":"Gerar UUID","lorem-generator":"Gerar texto",
   "percentage-calculator":"Calcular percentagem","percentage-change":"Calcular variação percentual",
-  "pdf-page-counter":"Contar páginas","pdf-metadata":"Consultar metadados","image-info":"Ver informações da imagem"
- }[id]||(["pdf","image"].includes(kind)?"Processar ficheiro":"Executar ferramenta")):({
+  "pdf-page-counter":"Contar páginas","pdf-metadata":"Consultar metadados","image-info":"Ver informações da imagem",
+  "image-rotate":"Rodar imagem","image-flip":"Espelhar imagem","image-grayscale":"Converter para preto e branco","image-invert":"Inverter cores","image-base64":"Converter imagem para Base64",
+  "pdf-rotate":"Rodar páginas PDF","pdf-remove-pages":"Remover páginas PDF","pdf-reorder-pages":"Reordenar páginas PDF","pdf-duplicate-page":"Duplicar página PDF","pdf-clean-metadata":"Limpar metadados PDF",
+  "audio-cutter":"Cortar áudio","audio-normalizer":"Normalizar volume","audio-trim-silence":"Remover silêncio","audio-volume":"Ajustar volume","audio-fade-in":"Aplicar Fade In","audio-fade-out":"Aplicar Fade Out","audio-reverse":"Inverter áudio","audio-speed":"Alterar velocidade","audio-mono":"Converter para mono","audio-info":"Ver informações do áudio",
+  "text-reverse-lines":"Inverter linhas","text-slug":"Criar URL amigável","csv-to-json":"Converter CSV para JSON","json-to-csv":"Converter JSON para CSV","sha256-generator":"Gerar hash SHA-256",
+  "random-number-generator":"Gerar números","username-generator":"Gerar nomes de utilizador","hex-generator":"Gerar valores HEX","css-gradient-generator":"Gerar gradiente CSS","html-starter-generator":"Gerar HTML inicial","json-schema-generator":"Gerar JSON Schema",
+  "discount-calculator":"Calcular desconto","vat-calculator":"Calcular IVA","rule-of-three":"Resolver regra de três","average-calculator":"Calcular média","simple-interest":"Calcular juros simples","compound-interest":"Calcular juros compostos","bill-splitter":"Dividir conta",
+  "hex-to-rgb":"Converter HEX para RGB","rgb-to-hex":"Converter RGB para HEX","contrast-checker":"Verificar contraste","complementary-color":"Gerar cor complementar","analogous-palette":"Criar paleta análoga","gradient-css":"Gerar gradiente CSS","color-mixer":"Misturar cores","random-color":"Gerar cor aleatória","alpha-color":"Converter cor com transparência","text-color-picker":"Escolher cor de texto",
+  "date-difference":"Calcular diferença entre datas","date-add-days":"Adicionar dias","date-subtract-days":"Subtrair dias","date-to-iso":"Converter data para ISO","unix-time":"Gerar Unix timestamp","age-calculator":"Calcular idade","weekday-finder":"Descobrir dia da semana","days-in-month":"Contar dias do mês","iso-week":"Calcular semana ISO","time-converter":"Converter formato de hora"
+ }[id]||(["pdf","image","audio"].includes(kind)?"Processar ficheiro":"Executar ferramenta")):({
   "qr-code-generator":"Generate QR code","qr-code-scanner":"Scan QR code","wifi-qr-code-generator":"Generate Wi-Fi QR code",
   "qr-whatsapp-generator":"Create WhatsApp QR code","qr-email-generator":"Create email QR code","qr-vcard-generator":"Create contact QR code",
   "qr-location-generator":"Create location QR code","bulk-qr-code-generator":"Generate QR codes in bulk",
@@ -379,8 +387,16 @@ function toolPage(tool,lang){
   "regex-tester":"Test expression","timestamp-converter":"Convert timestamp","url-parser":"Parse URL","html-escape":"Convert HTML entities",
   "css-minifier":"Minify CSS","csv-validator":"Validate CSV","uuid-generator":"Generate UUID","lorem-generator":"Generate text",
   "percentage-calculator":"Calculate percentage","percentage-change":"Calculate percentage change",
-  "pdf-page-counter":"Count PDF pages","pdf-metadata":"View PDF metadata","image-info":"View image details"
- }[id]||(["pdf","image"].includes(kind)?"Process file":"Run tool"));
+  "pdf-page-counter":"Count PDF pages","pdf-metadata":"View PDF metadata","image-info":"View image details",
+  "image-rotate":"Rotate image","image-flip":"Flip image","image-grayscale":"Convert to grayscale","image-invert":"Invert image colours","image-base64":"Convert image to Base64",
+  "pdf-rotate":"Rotate PDF pages","pdf-remove-pages":"Remove PDF pages","pdf-reorder-pages":"Reorder PDF pages","pdf-duplicate-page":"Duplicate PDF page","pdf-clean-metadata":"Clear PDF metadata",
+  "audio-cutter":"Cut audio","audio-normalizer":"Normalize audio","audio-trim-silence":"Trim silence","audio-volume":"Change audio volume","audio-fade-in":"Apply fade-in","audio-fade-out":"Apply fade-out","audio-reverse":"Reverse audio","audio-speed":"Change audio speed","audio-mono":"Convert to mono","audio-info":"View audio information",
+  "text-reverse-lines":"Reverse text lines","text-slug":"Generate URL slug","csv-to-json":"Convert CSV to JSON","json-to-csv":"Convert JSON to CSV","sha256-generator":"Generate SHA-256 hash",
+  "random-number-generator":"Generate random numbers","username-generator":"Generate usernames","hex-generator":"Generate HEX values","css-gradient-generator":"Generate CSS gradient","html-starter-generator":"Generate HTML starter","json-schema-generator":"Generate JSON Schema",
+  "discount-calculator":"Calculate discount","vat-calculator":"Calculate VAT","rule-of-three":"Solve proportion","average-calculator":"Calculate average","simple-interest":"Calculate simple interest","compound-interest":"Calculate compound interest","bill-splitter":"Split a bill",
+  "hex-to-rgb":"Convert HEX to RGB","rgb-to-hex":"Convert RGB to HEX","contrast-checker":"Check colour contrast","complementary-color":"Generate complementary colour","analogous-palette":"Create analogous palette","gradient-css":"Generate CSS gradient","color-mixer":"Mix colours","random-color":"Generate random colour","alpha-color":"Convert HEX with alpha","text-color-picker":"Choose accessible text colour",
+  "date-difference":"Calculate date difference","date-add-days":"Add days to date","date-subtract-days":"Subtract days from date","date-to-iso":"Convert date to ISO","unix-time":"Generate Unix timestamp","age-calculator":"Calculate age","weekday-finder":"Find weekday","days-in-month":"Count days in month","iso-week":"Calculate ISO week","time-converter":"Convert time format"
+ }[id]||(["pdf","image","audio"].includes(kind)?"Process file":"Run tool"));
  const labels=pt?{
   home:"Início",tools:"Ferramentas",workspace:"Passo 1 · Adiciona os dados",input:"Texto ou dados de entrada",drop:"Escolher ou arrastar ficheiros",run:runLabel,result:"Resultado",copy:"Copiar resultado",reset:"Limpar",download:"Descarregar",ready:"Pronto",local:"Processamento no dispositivo",help:"Os ficheiros são processados localmente no teu navegador.",empty:"O resultado aparecerá aqui depois do processamento."
  }:{
