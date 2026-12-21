@@ -58,7 +58,8 @@ export async function runPdfTool(id,files,param,progress,language="en"){
  const t=(en,ptText)=>pt?ptText:en;
  if(!files.length)throw new Error(t("Choose a PDF file.","Escolhe um ficheiro PDF."));
  if(files.some(file=>file.size>100*1048576))throw new Error(t("Each file must be smaller than 100 MB.","Cada ficheiro deve ter menos de 100 MB."));
- const {PDFDocument}=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
+ const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
+ const {PDFDocument,degrees}=PDFLib;
  if(id==="pdf-merger"){
   if(files.length<2)throw new Error(t("Choose at least two PDF files.","Escolhe pelo menos dois ficheiros PDF."));
   const output=await PDFDocument.create();
@@ -94,6 +95,48 @@ export async function runPdfTool(id,files,param,progress,language="en"){
  }
  const file=files[0],pdf=await PDFDocument.load(await file.arrayBuffer());
  const total=pdf.getPageCount();
+ if(id==="pdf-rotate"){
+  const angle=Number(param("a")||90);
+  if(![90,180,270].includes(angle))throw new Error(t("Choose 90, 180 or 270 degrees.","Escolhe 90, 180 ou 270 graus."));
+  pdf.getPages().forEach(page=>page.setRotation(degrees((page.getRotation().angle+angle)%360)));
+  const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
+  return {text:t("Rotated ","Rodadas ")+total+t(" pages by "," páginas em ")+angle+t(" degrees."," graus."),blob,name:file.name.replace(/\.pdf$/i,"")+"-rotated.pdf"};
+ }
+ if(id==="pdf-remove-pages"){
+  const remove=new Set(pageIndexes(param("a"),total));
+  const keep=Array.from({length:total},(_,i)=>i).filter(i=>!remove.has(i));
+  if(!keep.length)throw new Error(t("At least one page must remain in the PDF.","O PDF tem de manter pelo menos uma página."));
+  const output=await PDFDocument.create(),pages=await output.copyPages(pdf,keep);
+  pages.forEach(page=>output.addPage(page));
+  const bytes=await output.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
+  return {text:t("Removed pages: ","Páginas removidas: ")+[...remove].map(i=>i+1).join(", ")+"\n"+t("Pages remaining: ","Páginas restantes: ")+keep.length,blob,name:file.name.replace(/\.pdf$/i,"")+"-pages-removed.pdf"};
+ }
+ if(id==="pdf-reorder-pages"){
+  const order=pageIndexes(param("a"),total);
+  if(order.length!==total)throw new Error(t("Enter every page number exactly once, separated by commas. Example: 3,1,2.","Introduz todos os números de página uma única vez, separados por vírgulas. Exemplo: 3,1,2."));
+  const output=await PDFDocument.create(),pages=await output.copyPages(pdf,order);
+  pages.forEach(page=>output.addPage(page));
+  const bytes=await output.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
+  return {text:t("New page order: ","Nova ordem das páginas: ")+order.map(i=>i+1).join(", "),blob,name:file.name.replace(/\.pdf$/i,"")+"-reordered.pdf"};
+ }
+ if(id==="pdf-duplicate-page"){
+  const target=Math.floor(Number(param("a"))),copies=Math.max(1,Math.min(10,Math.floor(Number(param("b"))||1)));
+  if(!Number.isInteger(target)||target<1||target>total)throw new Error(t("Choose a valid page number.","Escolhe um número de página válido."));
+  const order=[];
+  for(let i=0;i<total;i++){order.push(i);if(i===target-1)for(let j=0;j<copies;j++)order.push(i);}
+  const output=await PDFDocument.create(),pages=await output.copyPages(pdf,order);
+  pages.forEach(page=>output.addPage(page));
+  const bytes=await output.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
+  return {text:t("Duplicated page ","Duplicada a página ")+target+t(" "," ")+copies+t(" time(s). New page count: "," vez(es). Total de páginas: ")+order.length,blob,name:file.name.replace(/\.pdf$/i,"")+"-page-duplicated.pdf"};
+ }
+ if(id==="pdf-clean-metadata"){
+  pdf.setTitle("");pdf.setAuthor("");pdf.setSubject("");pdf.setKeywords([]);
+  pdf.setCreator("");pdf.setProducer("");
+  const now=new Date();pdf.setCreationDate(now);pdf.setModificationDate(now);
+  const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
+  return {text:t("Cleared standard PDF title, author, subject, keywords, creator and producer fields. Document dates were refreshed.","Foram limpos os campos padrão de título, autor, assunto, palavras-chave, criador e produtor. As datas do documento foram actualizadas."),blob,name:file.name.replace(/\.pdf$/i,"")+"-metadata-cleaned.pdf"};
+ }
+
  if(id==="pdf-page-counter"){
   return {text:t("Pages: ","Páginas: ")+total+"\n"+t("File name: ","Nome do ficheiro: ")+(file.name||"document.pdf")+"\n"+t("File size: ","Tamanho do ficheiro: ")+sizeLabel(file.size)};
  }
