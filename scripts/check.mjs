@@ -2,7 +2,7 @@ import { access, readFile } from "node:fs/promises";
 import { transform } from "esbuild";
 import { spawnSync } from "node:child_process";
 import { renderSitePage } from "../worker/pages.js";
-import { SEO_MAP } from "../worker/seo-map.js";
+import { SEO_MAP } from "../worker/seo-all.js";
 
 const read=path=>readFile(path,"utf8");
 const exists=async path=>{try{await access(path);return true;}catch{return false;}};
