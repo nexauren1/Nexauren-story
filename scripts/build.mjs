@@ -349,12 +349,13 @@ const sitemap=[...routes].sort().map(route=>{
   const locale=localeForRoute(route);
   const localPath=routeWithoutLocale(route);
   const dynamicQr=localPath==="/tools/dynamic-qr-code-generator-free/";
-  const available=dynamicQr?localePrefix.filter(item=>["en","pt"].includes(item.code)):localePrefix;
+  const homepage=localPath==="/";
+  const available=(dynamicQr||homepage)?localePrefix.filter(item=>["en","pt"].includes(item.code)):localePrefix;
   const alternates=available.map(item=>
     '<xhtml:link rel="alternate" hreflang="'+item.hreflang+'" href="'+SITE+item.prefix+localPath+'"/>'
   ).join("");
   return '  <url><loc>'+SITE+route+'</loc>'+alternates+
-    (dynamicQr?'':'<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE+localPath+'"/>')+
+    '<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE+localPath+'"/>'+
     '</url>';
 }).join("\n");
 await put(join(dist,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+sitemap+'\n</urlset>\n');
