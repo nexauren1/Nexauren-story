@@ -1,4 +1,4 @@
-import { SEO_MAP } from "./seo-map.js";
+import { SEO_MAP } from "./seo-all.js";
 
 export function renderSitePage(pathname,language,activeCatalog,translations){
   const SITE="https://tools.nexaurenstory.com";
