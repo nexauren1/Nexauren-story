@@ -71,8 +71,8 @@ routes.add("/pt/tools/dynamic-qr-code-generator-free/");
 
 const staticSeoBySlug={
   index:{
-    en:["106 Free Online Tools for PDF, Images, Audio, QR Codes & More | Nexauren","Explore 106 free online tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and calculations. Search for a task or browse by category."],
-    pt:["106 Ferramentas Online Grátis para PDF, Imagens, Áudio, QR Codes e Mais | Nexauren","Explora 106 ferramentas online grátis para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos. Pesquisa uma tarefa ou escolhe uma categoria."]
+    en:["106 Free Online Tools for QR, PDF, Images & More | Nexauren","Use 106 free online tools for QR codes, PDFs, images, audio, text, coding, colors and calculations. Search by task and work in your browser."],
+    pt:["106 Ferramentas Online Grátis para QR, PDF e Imagens | Nexauren","Usa 106 ferramentas online grátis para QR Codes, PDF, imagens, áudio, texto e cálculos. Pesquisa por tarefa e trabalha no navegador."]
   },
   tools:{
     en:["Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Browse 106 browser-based tools for PDF, image editing, audio processing, QR codes, text, developer tasks, colors and date calculations."],
