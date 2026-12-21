@@ -4,7 +4,11 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import activeCatalog from "../data/activeTools.json" with { type: "json" };
-import translations from "../public/translations/en.json" with { type: "json" };
+import en from "../public/translations/en.json" with { type: "json" };
+import es from "../public/translations/es.json" with { type: "json" };
+import fr from "../public/translations/fr.json" with { type: "json" };
+import de from "../public/translations/de.json" with { type: "json" };
+const translations={en,es,fr,de};
 import { renderSitePage } from "../worker/pages.js";
 
 const base="http://127.0.0.1:8787";
@@ -13,7 +17,8 @@ const mimeTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; char
 const server=createServer(async(request,response)=>{
  try{
   const pathname=decodeURIComponent(new URL(request.url||"/",base).pathname);
-  const lang=pathname==="/pt"||pathname.startsWith("/pt/")?"pt":"en";
+  const localeSegment=pathname.split("/")[1];
+  const lang=["pt","es","fr","de"].includes(localeSegment)?localeSegment:"en";
   const rendered=renderSitePage(pathname,lang,activeCatalog,translations);
   if(rendered){
    response.writeHead(200,{"content-type":"text/html; charset=utf-8"});
@@ -39,6 +44,7 @@ async function openTool(path){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const errors=[];
  page.on("pageerror",error=>errors.push(error.message));
+ await page.addInitScript(()=>{try{localStorage.setItem("nexauren_analytics_consent","denied");}catch{}});
  const response=await page.goto(base+path,{waitUntil:"domcontentloaded",timeout:30000});
  if(response?.status()!==200){const body=await response?.text().catch(()=>"");throw new Error(path+" returned HTTP "+response?.status()+"; body: "+String(body).slice(0,900));}
  await page.waitForSelector("form[data-tool-form] .run-button",{timeout:15000});
@@ -133,6 +139,93 @@ try{
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
+ await record("Spanish, French and German localized pages",async()=>{
+  const cases=[
+   {path:"/es/tools/pdf-rotate/",lang:"es",expected:"Girar páginas PDF"},
+   {path:"/fr/tools/audio-reverse/",lang:"fr",expected:"Inverser l’audio"},
+   {path:"/de/tools/discount-calculator/",lang:"de",expected:"Rabattrechner"}
+  ];
+  for(const item of cases){
+   const {page,errors}=await openTool(item.path);
+   const title=await page.title();
+   const h1=await page.locator("h1").first().innerText();
+   const lang=await page.locator("html").getAttribute("lang");
+   if(!title.toLowerCase().includes(item.expected.toLowerCase()))throw new Error(item.lang+" title missing: "+title);
+   if(!h1.toLowerCase().includes(item.expected.toLowerCase()))throw new Error(item.lang+" H1 missing: "+h1);
+   if(lang!==item.lang)throw new Error(item.lang+" html lang is "+lang);
+   if(errors.length)throw new Error(errors.join("; "));
+   await page.close();
+  }
+ });
+ await record("Homepage language selector and equivalent routes",async()=>{
+  const cases=[
+   {path:"/",from:"en",to:"es",expected:"/es/tools/"},
+   {path:"/pt/",from:"pt",to:"en",expected:"/"}
+  ];
+  for(const item of cases){
+   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   await page.addInitScript(()=>{try{localStorage.setItem("nexauren_analytics_consent","denied");}catch{}});
+   const errors=[];
+   page.on("pageerror",error=>errors.push(error.message));
+   const response=await page.goto(base+item.path,{waitUntil:"domcontentloaded",timeout:30000});
+   if(response?.status()!==200)throw new Error(item.path+" homepage returned HTTP "+response?.status());
+   const select=page.locator("[data-language-switch]:visible").first();
+   await select.waitFor({state:"visible",timeout:10000});
+   if(await select.locator("option").count()!==5)throw new Error(item.path+" homepage selector must contain exactly five languages.");
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
+   if(overflow)throw new Error(item.path+" homepage header overflows a 390px mobile viewport.");
+   await select.selectOption(item.to);
+   await page.waitForURL(url=>url.pathname===item.expected,{timeout:10000});
+   if(new URL(page.url()).pathname!==item.expected)throw new Error("Language switch navigated to "+new URL(page.url()).pathname+" instead of "+item.expected+".");
+   if(errors.length)throw new Error("Homepage JavaScript errors: "+errors.join("; "));
+   console.log("PASS homepage language "+item.from+" → "+item.to);
+   await page.close();
+  }
+ });
+ await record("Responsive catalog search in all five languages",async()=>{
+  const cases=[
+   {prefix:"",lang:"en",term:"discount"},
+   {prefix:"/pt",lang:"pt-PT",term:"desconto"},
+   {prefix:"/es",lang:"es",term:"descuento"},
+   {prefix:"/fr",lang:"fr",term:"remise"},
+   {prefix:"/de",lang:"de",term:"rabatt"}
+  ];
+  for(const item of cases){
+   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   const errors=[];
+   page.on("pageerror",error=>errors.push(error.message));
+   await page.addInitScript(()=>{try{localStorage.setItem("nexauren_analytics_consent","denied");}catch{}});
+   const response=await page.goto(base+item.prefix+"/tools/",{waitUntil:"domcontentloaded",timeout:30000});
+   if(response?.status()!==200)throw new Error(item.lang+" catalog returned HTTP "+response?.status());
+   await page.waitForSelector(".catalog-page .catalog-category-grid",{timeout:15000});
+   const htmlLang=await page.locator("html").getAttribute("lang");
+   if(htmlLang!==item.lang)throw new Error(item.lang+" catalog lang is "+htmlLang);
+   if(await page.locator(".catalog-category-card").count()!==11)throw new Error(item.lang+" catalog does not show all 11 categories.");
+   if(await page.locator(".catalog-group[open]").count()!==0)throw new Error(item.lang+" catalog groups should start collapsed.");
+   if(await page.locator("[data-language-switch]").first().locator("option").count()!==5)throw new Error(item.lang+" language selector must contain exactly five choices.");
+   const layout=await page.evaluate(()=>{
+    const width=document.documentElement.clientWidth;
+    const overflowing=[...document.querySelectorAll("body *")].map(el=>{
+     const rect=el.getBoundingClientRect();
+     return {tag:el.tagName,className:typeof el.className==="string"?el.className:"",id:el.id,left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width)};
+    }).filter(item=>item.right>width+1).sort((a,b)=>b.right-a.right).slice(0,8);
+    return {clientWidth:width,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>width,items:overflowing};
+   });
+   if(layout.overflow)throw new Error(item.lang+" catalog has horizontal overflow: "+JSON.stringify(layout));
+   const search=page.locator("[data-directory-search]");
+   await search.fill(item.term);
+   await page.waitForFunction(()=>document.querySelectorAll('.catalog-groups [data-directory-tool]:not([hidden])').length>0,{timeout:10000});
+   const visible=await page.locator(".catalog-groups [data-directory-tool]:visible").count();
+   if(visible<1)throw new Error(item.lang+" search returned no visible tools for "+item.term+".");
+   if(await page.locator("[data-catalog-discovery]:not([hidden])").count()!==0)throw new Error(item.lang+" search did not focus the result list.");
+   if(await page.locator(".catalog-group[open]").count()<1)throw new Error(item.lang+" matching category did not expand.");
+   const resultCount=await page.locator("[data-directory-count]").innerText();
+   if(!resultCount.includes(String(visible)))throw new Error(item.lang+" result count "+resultCount+" does not match "+visible+".");
+   if(errors.length)throw new Error(item.lang+" catalog JS error: "+errors.join("; "));
+   console.log("PASS catalog "+item.lang+" — "+visible+" matching tools");
+   await page.close();
+  }
+ });
 }finally{
  await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
@@ -141,4 +234,4 @@ if(failures.length){
  for(const failure of failures)console.error(failure);
  process.exit(1);
 }
-console.log("Restored image, PDF, audio, calculator and Portuguese workflows passed in Chromium.");
+console.log("Restored tools, five-language pages and responsive catalog passed in Chromium.");

@@ -1,23 +1,26 @@
 import { SEO_MAP } from "./seo-all.js";
 
-export function renderSitePage(pathname,language,activeCatalog,translations){
+function renderSitePageBase(pathname,language,activeCatalog,translations){
   const SITE="https://tools.nexaurenstory.com";
   const esc=(v="")=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const en=translations;
+  const dictionaries=translations||{};
+  const en=dictionaries.en||{};
   const english=v=>en[v]||v;
-  const prefix=lang=>lang==="pt"?"/pt":"";
+  const localizedText=(lang,value)=>lang==="en"?english(value):lang==="pt"?value:(dictionaries[lang]?.[value]||value);
+  const prefix=lang=>lang==="en"?"":"/"+lang;
+  const homePath=lang=>["es","fr","de"].includes(lang)?prefix(lang)+"/tools/":prefix(lang)+"/";
+  const supportedLanguages=["en","pt","es","fr","de"];
+  const localeCode=lang=>lang==="pt"?"pt-PT":lang==="en"?"en":lang;
   const active=activeCatalog;
   const cats=active.categories,tools=active.tools;
 function seoFor(canonical,title,description,lang){
-  const pt=lang==="pt",locale=pt?"pt":"en";
+  const pt=lang!=="en",locale=lang;
   let path=new URL(canonical).pathname;
-  if(path.startsWith("/pt/"))path=path.slice(3);
+  path=path.replace(/^\/(?:pt|es|fr|de)(?=\/)/,"");
   while(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
-    if(parts.length===1)return pt
-      ? {title:"106 Ferramentas Online Grátis para PDF, Imagens, Áudio, QR Codes e Mais | Nexauren",description:"Explora "+tools.length+" ferramentas online grátis para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos. Utiliza-as no navegador, sem instalar software."}
-      : {title:"106 Free Online Tools for PDF, Images, Audio, QR Codes & More | Nexauren",description:"Explore "+tools.length+" free online tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and calculations. Use them in your browser without installing software."};
+    if(parts.length===1)return SEO_MAP.directories?.[lang]||{title,description};
     if(parts.length===2){
       const categorySeo=SEO_MAP.categories[parts[1]]?.[locale];
       if(categorySeo)return {title:categorySeo.title,description:categorySeo.description};
@@ -26,31 +29,70 @@ function seoFor(canonical,title,description,lang){
       if(toolSeo)return {title:toolSeo.title,description:toolSeo.description};
     }
   }
-  if(parts[0]==="account")return {title:pt?"Conta Nexauren | Iniciar sessão":"Nexauren Account | Sign In",description:pt?"Inicia sessão para guardar ferramentas favoritas e consultar a tua actividade.":"Sign in to save favourite tools and review your recent activity.",noIndex:true};
-  const translatedTitle=english(title),translatedDescription=english(description);
-  return {title:translatedTitle,description:translatedDescription};
+  if(parts[0]==="account"){
+    const accountTitle=pt?"Nexauren ID | Conta pessoal":"Nexauren ID | Personal account";
+    const accountDescription=pt?"Inicia sessão para guardar favoritos e sincronizar a actividade entre dispositivos.":"Sign in to save favourites and synchronise activity across devices.";
+    return {title:localizedText(lang,accountTitle),description:localizedText(lang,accountDescription),noIndex:true};
+  }
+  return {title:localizedText(lang,title),description:localizedText(lang,description)};
 }
-function head(title,desc,canonical,lang,altEn,altPt){
-  const locale=lang==="pt"?"pt-PT":"en";
-  const ogLocale=lang==="pt"?"pt_PT":"en_US";
+function head(title,desc,canonical,lang){
+  const locale=localeCode(lang);
+  const ogLocales={en:"en_US",pt:"pt_PT",es:"es_ES",fr:"fr_FR",de:"de_DE"};
+  const ogLocale=ogLocales[lang]||"en_US";
+  const ogAlternateTags=Object.entries(ogLocales).filter(([code])=>code!==lang).map(([,value])=>'<meta property="og:locale:alternate" content="'+value+'">').join("");
   const seo=seoFor(canonical,title,desc,lang);
+  const localPath=new URL(canonical).pathname.replace(/^\/(?:pt|es|fr|de)(?=\/)/,"")||"/";
+  const alternateLinks=[["en","en"],["pt","pt-PT"],["es","es"],["fr","fr"],["de","de"]]
+    .map(([code,hrefLang])=>'<link rel="alternate" hreflang="'+hrefLang+'" href="'+SITE+prefix(code)+localPath+'">').join("");
+  const xDefault='<link rel="alternate" hreflang="x-default" href="'+SITE+localPath+'">';
   const robots=seo.noIndex?"noindex,nofollow":"index,follow,max-image-preview:large";
-  const schema=JSON.stringify({"@context":"https://schema.org","@type":"WebPage","name":seo.title,"description":seo.description,"url":canonical,"inLanguage":locale,"isPartOf":{"@type":"WebSite","name":"Nexauren","url":SITE+"/"}});
-  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070B16"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'"><link rel="alternate" hreflang="en" href="'+(altEn||canonical)+'"><link rel="alternate" hreflang="pt-PT" href="'+(altPt||canonical)+'"><link rel="alternate" hreflang="x-default" href="'+(altEn||canonical)+'"><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect/dist/esm/index.js"}}</script><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'"><meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.png"><meta property="og:image:alt" content="'+esc(seo.title)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.png"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script></head>';
+  const localParts=localPath.split("/").filter(Boolean);
+  const crumbs=[];
+  const localizedHome=homePath(lang);
+  const localizedDirectory=prefix(lang)+"/tools/";
+  const localizedHomeIsDirectory=["es","fr","de"].includes(lang);
+  if(localizedHomeIsDirectory){
+    crumbs.push({name:lang==="es"?"Herramientas":lang==="fr"?"Outils":"Werkzeuge",item:SITE+localizedDirectory});
+  }else{
+    crumbs.push({name:lang==="pt"?"Início":"Home",item:SITE+localizedHome});
+    if(localPath==="/tools"||localPath.startsWith("/tools/"))crumbs.push({name:lang==="pt"?"Ferramentas":"Tools",item:SITE+localizedDirectory});
+  }
+  if(localParts[0]==="tools"&&localParts.length>=2){
+    const category=cats.find(item=>item.id===localParts[1]);
+    const tool=tools.find(item=>item.path==="/tools/"+localParts[1]);
+    if(category)crumbs.push({name:catName(category,lang),item:canonical});
+    else if(tool){
+      const categoryEntry=cats.find(item=>item.id===tool.category);
+      if(categoryEntry)crumbs.push({name:catName(categoryEntry,lang),item:SITE+prefix(lang)+"/tools/"+categoryEntry.id+"/"});
+      crumbs.push({name:toolName(tool,lang),item:canonical});
+    }
+  }else if(!localizedHomeIsDirectory&&localParts.length&&localParts[0]!=="tools"){
+    crumbs.push({name:seo.title,item:canonical});
+  }
+  const graph=[{"@type":"WebPage","@id":canonical+"#webpage","name":seo.title,"description":seo.description,"url":canonical,"inLanguage":locale,"isPartOf":{"@type":"WebSite","name":"Nexauren","url":SITE+"/","inLanguage":["en","pt-PT","es","fr","de"]}}];
+  if(crumbs.length)graph.push({"@type":"BreadcrumbList","@id":canonical+"#breadcrumb","itemListElement":crumbs.map((item,index)=>({"@type":"ListItem","position":index+1,"name":item.name,"item":item.item}))});
+  const schema=JSON.stringify({"@context":"https://schema.org","@graph":graph});
+  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070B16"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'">'+alternateLinks+xDefault+'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect/dist/esm/index.js"}}</script><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'">'+ogAlternateTags+'<meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.png"><meta property="og:image:alt" content="'+esc(seo.title)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.png"><meta name="twitter:image:alt" content="'+esc(seo.title)+'"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script></head>';
 }
 function header(lang,current,alternate){
- const pt=lang==="pt",p=prefix(lang);
- const L=pt?{home:"Início",tools:"Ferramentas",about:"Sobre",contact:"Contacto",news:"Blog",other:"EN",otherHref:"/",otherLang:"en"}:{home:"Home",tools:"Tools",about:"About",contact:"Contact",news:"News",other:"PT",otherHref:"/pt/",otherLang:"pt-PT"};
- const home=p+"/",toolsHref=pt?"/pt/tools/":"/tools/";
- return '<a class="skip-link" href="#main">'+(pt?"Saltar para o conteúdo":"Skip to content")+'</a><div class="site-shell"><header class="site-header"><a class="brand" href="'+home+'"><img src="/nexauren-symbol.svg" alt=""><span>Nexauren</span></a><nav class="desktop-nav"><a href="'+home+'" '+(current==="home"?'aria-current="page"':"")+'>'+L.home+'</a><a href="'+toolsHref+'" '+(current==="tools"?'aria-current="page"':"")+'>'+L.tools+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+L.news+'</a><a href="'+(pt?"/pt/about/":"/about/")+'">'+L.about+'</a><a href="'+(pt?"/pt/contact/":"/contact/")+'">'+L.contact+'</a></nav><div class="header-actions"><a class="language-link" href="'+(alternate||L.otherHref)+'" hreflang="'+L.otherLang+'">'+L.other+'</a><button class="menu-toggle" data-menu-toggle type="button" aria-expanded="false" aria-label="'+(pt?"Abrir menu":"Open menu")+'"><span></span><span></span><span></span></button></div></header><nav class="mobile-nav" data-mobile-menu><a href="'+home+'">'+L.home+'</a><a href="'+toolsHref+'">'+L.tools+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+L.news+'</a><a href="'+(pt?"/pt/about/":"/about/")+'">'+L.about+'</a><a href="'+(pt?"/pt/contact/":"/contact/")+'">'+L.contact+'</a><a href="'+(alternate||L.otherHref)+'" hreflang="'+L.otherLang+'">'+L.other+'</a></nav>';
+ const pt=lang!=="en",p=prefix(lang);
+ const words=pt
+  ?{home:"Início",tools:"Ferramentas",about:"Sobre",contact:"Contacto",news:"Blog",language:"Idioma do site",skip:"Saltar para o conteúdo",menu:"Abrir menu"}
+  :{home:"Home",tools:"Tools",about:"About",contact:"Contact",news:"News",language:"Website language",skip:"Skip to content",menu:"Open menu"};
+ const home=homePath(lang),toolsHref=p+"/tools/";
+ const select='<label class="language-select-wrap"><span class="sr-only">'+words.language+'</span><select class="language-select" data-language-switch aria-label="'+words.language+'" data-current-language="'+lang+'">'+
+  [["en","English"],["pt","Português"],["es","Español"],["fr","Français"],["de","Deutsch"]].map(([code,label])=>'<option value="'+code+'"'+(code===lang?" selected":"")+'>'+label+'</option>').join("")+'</select></label>';
+ return '<a class="skip-link" href="#main">'+words.skip+'</a><div class="site-shell"><header class="site-header"><a class="brand" href="'+home+'"><img src="/nexauren-symbol.svg" alt=""><span>Nexauren</span></a><nav class="desktop-nav"><a href="'+home+'" '+(current==="home"?'aria-current="page"':"")+'>'+words.home+'</a><a href="'+toolsHref+'" '+(current==="tools"?'aria-current="page"':"")+'>'+words.tools+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+words.news+'</a><a href="'+p+'/about/">'+words.about+'</a><a href="'+p+'/contact/">'+words.contact+'</a></nav><div class="header-actions">'+select+'<button class="menu-toggle" data-menu-toggle type="button" aria-expanded="false" aria-label="'+words.menu+'"><span></span><span></span><span></span></button></div></header><nav class="mobile-nav" data-mobile-menu><a href="'+home+'">'+words.home+'</a><a href="'+toolsHref+'">'+words.tools+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+words.news+'</a><a href="'+p+'/about/">'+words.about+'</a><a href="'+p+'/contact/">'+words.contact+'</a>'+select+'</nav>';
 }
 function footer(lang){
- const pt=lang==="pt";
- return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Ferramentas digitais úteis, sem complicar.":"Useful digital tools, without the clutter.")+'</span></div></div><nav><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+(pt?"Blog":"News")+'</a><a href="'+(pt?"/pt/about/":"/about/")+'">'+(pt?"Sobre":"About")+'</a><a href="'+(pt?"/pt/contact/":"/contact/")+'">'+(pt?"Contacto":"Contact")+'</a><a href="'+(pt?"/pt/faq/":"/faq/")+'">FAQ</a><a href="'+(pt?"/pt/privacy/":"/privacy/")+'">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+(pt?"/pt/terms/":"/terms/")+'">'+(pt?"Termos":"Terms")+'</a></nav><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script><script src="/analytics-consent.js" defer></script></body></html>';
+ const pt=lang!=="en",p=prefix(lang);
+ return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Ferramentas digitais úteis, sem complicar.":"Useful digital tools, without the clutter.")+'</span></div></div><nav><a href="'+p+'/tools/">'+(pt?"Ferramentas":"Tools")+'</a><a href="https://www.nexaurenstory.com/" rel="noopener">'+(pt?"Blog":"News")+'</a><a href="'+p+'/about/">'+(pt?"Sobre":"About")+'</a><a href="'+p+'/contact/">'+(pt?"Contacto":"Contact")+'</a><a href="'+p+'/faq/">FAQ</a><a href="'+p+'/privacy/">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+p+'/terms/">'+(pt?"Termos":"Terms")+'</a></nav><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script><script src="/analytics-consent.js" defer></script></body></html>';
 }
-function catName(cat,lang){return lang==="pt"?cat.name:(cat.name_en||english(cat.name));}
-function toolName(tool,lang){return lang==="pt"?tool.name:(tool.name_en||english(tool.name));}
-function toolDesc(tool,lang){return lang==="pt"?tool.description:(tool.description_en||english(tool.description));}
+function localized(source,lang){return lang==="en"?(english(source)):lang==="pt"?source:(dictionaries[lang]?.[source]||source);}
+function catName(cat,lang){return lang==="en"?(cat.name_en||english(cat.name)):localized(cat.name,lang);}
+function toolName(tool,lang){return lang==="en"?(tool.name_en||english(tool.name)):localized(tool.name,lang);}
+function toolDesc(tool,lang){return lang==="en"?(tool.description_en||english(tool.description)):localized(tool.description,lang);}
 
 function iconMarkup(category,id=""){
  const key=({
@@ -94,49 +136,64 @@ function iconMarkup(category,id=""){
 
 function toolCard(tool,lang){
  const cat=cats.find(c=>c.id===tool.category);
- const enSeo=SEO_MAP.tools[tool.id]?.en,ptSeo=SEO_MAP.tools[tool.id]?.pt;
- const seo=lang==="pt"?ptSeo:enSeo;
- const keywords=[enSeo?.primary,...(enSeo?.secondary||[]),ptSeo?.primary,...(ptSeo?.secondary||[])].filter(Boolean);
- const search=[tool.name,tool.name_en,tool.description,tool.description_en,cat?cat.name:"",cat?catName(cat,"en"):"",...keywords].filter(Boolean).join(" ");
+ const seo=SEO_MAP.tools[tool.id]?.[lang];
+ const name=seo?.h1||toolName(tool,lang);
+ const description=toolDesc(tool,lang);
  const priority=Number(tool.priority)||0;
- return '<a class="tool-card'+(priority?' is-priority':'')+'" data-directory-tool data-category="'+tool.category+'" data-search-values="'+esc(search)+'" href="'+prefix(lang)+tool.path+'/"><span class="tool-card-icon">'+iconMarkup(tool.category,tool.id)+'</span><span class="tool-card-category">'+esc(catName(cat,lang))+'</span>'+(priority?'<span class="tool-card-rank">TOP '+String(priority).padStart(2,"0")+'</span>':'')+'<h3>'+esc(seo?.h1||toolName(tool,lang))+'</h3><p>'+esc(toolDesc(tool,lang))+'</p><b>'+(lang==="pt"?"Abrir ferramenta":"Open tool")+' ↗</b></a>';
+ const popularTag=({en:"POPULAR",pt:"POPULAR",es:"POPULAR",fr:"POPULAIRE",de:"BELIEBT"})[lang]||"POPULAR";
+ const search=[tool.name,tool.name_en,tool.description,tool.description_en,name,description,cat?cat.name:"",cat?catName(cat,lang):"",...Object.values(SEO_MAP.tools[tool.id]||{}).flatMap(item=>[item?.primary,...(item?.secondary||[])])].filter(Boolean).join(" ");
+ return '<a class="catalog-tool-row" data-directory-tool data-category="'+tool.category+'" data-search-values="'+esc(search)+'" href="'+prefix(lang)+tool.path+'/"><span class="catalog-tool-icon">'+iconMarkup(tool.category,tool.id)+'</span><span class="catalog-tool-copy"><strong>'+esc(name)+'</strong><small>'+esc(description)+'</small></span>'+(priority?'<span class="catalog-tool-tag">'+popularTag+'</span>':"")+'<span class="catalog-tool-arrow" aria-hidden="true">↗</span></a>';
 }
 function directory(lang){
- const pt=lang==="pt",title=pt?tools.length+" ferramentas online grátis | Nexauren":tools.length+" Free Online Tools | Nexauren";
- const desc=pt?"Encontra "+tools.length+" ferramentas online para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos. Pesquisa uma tarefa ou escolhe uma categoria.":"Explore "+tools.length+" browser-based tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and calculations. Search for a task or choose a category.";
- const route=pt?"/pt/tools/":"/tools/",altEn=SITE+"/tools/",altPt=SITE+"/pt/tools/";
+ const pt=lang!=="en",locale=lang,route=prefix(lang)+"/tools/";
+ const titleByLocale={
+  en:"106 Free Online Tools for Everyday Tasks | Nexauren",
+  pt:"106 Ferramentas Online Grátis para Tarefas do Dia a Dia | Nexauren",
+  es:"106 herramientas online gratis para tus tareas | Nexauren",
+  fr:"106 outils en ligne gratuits pour vos tâches | Nexauren",
+  de:"106 kostenlose Online-Tools für den Alltag | Nexauren"
+ };
+ const descByLocale={
+  en:"Find the right free online tool for images, PDF, QR codes, audio, text, coding, colors, dates and calculations. Search by task or browse clear categories.",
+  pt:"Encontra a ferramenta online grátis certa para imagens, PDF, códigos QR, áudio, texto, programação, cores, datas e cálculos. Pesquisa por tarefa ou explora categorias.",
+  es:"Encuentra herramientas online gratuitas para imágenes, PDF, códigos QR, audio, texto, programación, colores, fechas y cálculos. Busca por tarea o explora las categorías.",
+  fr:"Trouvez des outils en ligne gratuits pour les images, PDF, codes QR, audio, texte, programmation, couleurs, dates et calculs. Recherchez une tâche ou parcourez les catégories.",
+  de:"Finde kostenlose Online-Tools für Bilder, PDF, QR-Codes, Audio, Text, Entwicklung, Farben, Datumsangaben und Berechnungen. Suche nach Aufgabe oder Kategorie."
+ };
  const labels=pt
-  ?{eyebrow:"NEXAUREN TOOLS / CATÁLOGO",h1:"Encontra a ferramenta certa.",sub:"Resolve a tarefa.",intro:"Pesquisa o que precisas de fazer ou começa por uma categoria. "+tools.length+" ferramentas gratuitas para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos.",placeholder:"O que precisas de fazer? Ex.: ler QR Code, validar JSON…",quick:"PESQUISAS POPULARES",all:"Todas",results:"CATÁLOGO COMPLETO",empty:"Não encontrámos ferramentas para esta pesquisa.",clear:"Limpar pesquisa",featured:"Começa pelas ferramentas mais utilizadas",featuredSub:"Acesso rápido às ferramentas essenciais da Nexauren.",browse:"Explorar por categoria",search:"Pesquisar ferramentas",count:tools.length+" ferramentas"}
-  :{eyebrow:"NEXAUREN TOOLS / TOOL DIRECTORY",h1:"Find the right tool.",sub:"Get the task done.",intro:"Search for a task or start with a category. "+tools.length+" free tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and everyday work.",placeholder:"What do you need to do? e.g. scan a QR code, validate JSON…",quick:"POPULAR SEARCHES",all:"All tools",results:"COMPLETE CATALOGUE",empty:"No tools matched your search.",clear:"Clear search",featured:"Start with popular tools",featuredSub:"Quick access to Nexauren's essential tools.",browse:"Browse by category",search:"Search tools",count:tools.length+" tools"};
- const filters=[{id:"all",name:labels.all}].concat(cats.map(c=>({id:c.id,name:catName(c,lang)}))).map(c=>'<button type="button" class="filter-chip" data-directory-filter="'+c.id+'" aria-pressed="'+(c.id==="all"?'true':'false')+'">'+esc(c.name)+'</button>').join("");
- const suggestions=pt
-  ? [["qr code","QR Code"],["developer","Programação"],["pdf","PDF"],["imagem","Imagem"],["whatsapp","WhatsApp"]]
-  : [["qr code","QR Code"],["developer","Developer"],["pdf","PDF"],["image","Image"],["whatsapp","WhatsApp"]];
- const quick=suggestions.map(([query,label])=>'<button type="button" data-directory-suggestion="'+esc(query)+'">'+esc(label)+'</button>').join("");
- const priorityTools=tools.filter(tool=>Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,10);
- const featuredCards=priorityTools.map((tool,index)=>{
-  const cat=cats.find(item=>item.id===tool.category),seo=SEO_MAP.tools[tool.id]?.[pt?"pt":"en"];
-  return '<a class="tool-highlight-card" href="'+prefix(lang)+tool.path+'/"><span class="tool-highlight-rank">'+String(index+1).padStart(2,"0")+'</span><span class="tool-highlight-icon">'+iconMarkup(tool.category,tool.id)+'</span><span class="tool-highlight-copy"><small>'+esc(catName(cat,lang))+'</small><strong>'+esc(seo?.h1||toolName(tool,lang))+'</strong><span>'+esc(toolDesc(tool,lang))+'</span><em>'+(pt?"Abrir ferramenta":"Open tool")+' ↗</em></span></a>';
+  ?{eyebrow:"NEXAUREN / CATÁLOGO DE FERRAMENTAS",h1:"Encontra a ferramenta certa.",sub:"Sem perder tempo.",intro:"Pesquisa pelo que precisas de fazer ou escolhe uma categoria. Cada ferramenta tem uma página própria e funciona directamente no navegador.",placeholder:"O que precisas de fazer? Ex.: comprimir PDF, criar QR Code…",all:"Todas as ferramentas",popular:"FERRAMENTAS POPULARES",popularTitle:"Começa pelas ferramentas essenciais",popularDesc:"Atalhos para as tarefas mais procuradas.",categories:"EXPLORAR POR CATEGORIA",categoriesTitle:"Escolhe uma área",categoriesDesc:"Abre uma categoria para veres apenas as ferramentas dessa área.",allTitle:"Todas as ferramentas",allDesc:"Organizadas por categoria para encontrares o que precisas.",empty:"Não encontrámos ferramentas para esta pesquisa.",clear:"Limpar pesquisa",count:"ferramentas",open:"Abrir ferramenta",showAll:"Ver categoria completa",noInstall:"Sem instalação",browser:"No navegador",local:"Processamento no dispositivo",search:"Pesquisar ferramentas"}
+  :{eyebrow:"NEXAUREN / TOOL DIRECTORY",h1:"Find the right tool.",sub:"Get straight to the task.",intro:"Search for what you need to do or choose a category. Every tool has its own page and works directly in your browser.",placeholder:"What do you need to do? e.g. compress a PDF, create a QR code…",all:"All tools",popular:"POPULAR TOOLS",popularTitle:"Start with the essentials",popularDesc:"Quick access to frequently used tools.",categories:"BROWSE BY CATEGORY",categoriesTitle:"Choose an area",categoriesDesc:"Open a category to see only the tools that belong there.",allTitle:"All tools",allDesc:"Grouped by category so you can find the right tool faster.",empty:"No tools matched your search.",clear:"Clear search",count:"tools",open:"Open tool",showAll:"View full category",noInstall:"No installation",browser:"Browser-based",local:"On-device processing",search:"Search tools"};
+ const priorityTools=tools.filter(tool=>Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority)).slice(0,6);
+ const popular=priorityTools.map(tool=>toolCard(tool,lang)).join("");
+ const categoryCards=cats.map((cat,index)=>{
+  const subset=tools.filter(tool=>tool.category===cat.id);
+  return '<a class="catalog-category-card" href="'+prefix(lang)+'/tools/'+cat.id+'/"><span class="catalog-category-icon">'+iconMarkup(cat.id)+'</span><span class="catalog-category-count">'+subset.length+' '+labels.count+'</span><strong>'+esc(catName(cat,lang))+'</strong><small>'+esc(lang==="en"?(cat.description_en||cat.description):localized(cat.description,lang))+'</small><span class="catalog-category-link">'+labels.showAll+' ↗</span></a>';
  }).join("");
- const hero='<section class="page-hero directory-hero"><div><span class="eyebrow">'+labels.eyebrow+'</span><h1>'+labels.h1+'<br><span>'+labels.sub+'</span></h1><p>'+labels.intro+'</p><div class="page-hero-trust"><span>✓ '+(pt?tools.length+" ferramentas":tools.length+" tools")+'</span><span>✓ '+(pt?"Sem instalação":"No installation")+'</span><span>✓ '+(pt?"No navegador":"In your browser")+'</span></div></div><div class="hero-symbol"><img src="/nexauren-symbol.svg" alt=""></div></section>';
- const controls='<section class="directory-controls" aria-label="'+labels.search+'"><label class="search-field"><span aria-hidden="true">⌕</span><input data-directory-search type="search" placeholder="'+labels.placeholder+'" aria-label="'+labels.placeholder+'" enterkeyhint="search"><button type="button" data-directory-clear hidden aria-label="'+(pt?"Limpar pesquisa":"Clear search")+'">×</button></label><div class="quick-search"><b>'+labels.quick+'</b>'+quick+'</div><div class="directory-filter-heading">'+labels.browse+'</div><div class="filter-row" role="group" aria-label="'+labels.browse+'">'+filters+'</div></section>';
- const highlights='<section class="tool-highlights"><div class="tool-highlights-heading"><div><span class="eyebrow">NEXAUREN / TOP 10</span><h2>'+labels.featured+'</h2><p>'+labels.featuredSub+'</p></div><span class="tool-highlights-count">01 — 10</span></div><div class="tool-highlights-grid">'+featuredCards+'</div></section>';
- const listing='<div class="directory-heading"><div><span class="eyebrow">'+labels.results+'</span><h2>'+tools.length+' '+(pt?"ferramentas":"tools")+'</h2></div><span class="result-count" data-directory-count></span></div><div class="tool-grid" data-directory-grid>'+tools.map(t=>toolCard(t,lang)).join("")+'</div><section class="empty-state" data-directory-empty hidden><b>'+labels.empty+'</b><button type="button" data-directory-reset>'+labels.clear+'</button></section>';
- return head(title,desc,SITE+route,lang,altEn,altPt)+'<body>'+header(lang,"tools",pt?"/tools/":"/pt/tools/")+'<main id="main" class="page-main directory-page"><nav class="breadcrumbs" aria-label="'+(pt?"Caminho de navegação":"Breadcrumb")+'"><a href="'+prefix(lang)+'/">'+(pt?"Início":"Home")+'</a><span>›</span><span aria-current="page">'+(pt?"Ferramentas":"Tools")+'</span></nav>'+hero+controls+highlights+listing+'</main>'+footer(lang);
+ const groups=cats.map(cat=>{
+  const subset=tools.filter(tool=>tool.category===cat.id);
+  const expanded=false;
+  return '<details class="catalog-group" data-directory-group data-category="'+cat.id+'"'+(expanded?" open":"")+'><summary><span class="catalog-group-icon">'+iconMarkup(cat.id)+'</span><span class="catalog-group-heading"><strong>'+esc(catName(cat,lang))+'</strong><small>'+subset.length+' '+labels.count+'</small></span><span class="catalog-group-chevron" aria-hidden="true">⌄</span></summary><div class="catalog-tool-list">'+subset.map(tool=>toolCard(tool,lang)).join("")+'</div></details>';
+ }).join("");
+ const search='<section class="catalog-search-panel" aria-label="'+labels.search+'"><label class="catalog-search-box"><span class="catalog-search-symbol" aria-hidden="true">⌕</span><input data-directory-search data-count-one="'+({en:"tool",pt:"ferramenta",es:"herramienta",fr:"outil",de:"Tool"}[lang])+'" data-count-many="'+({en:"tools",pt:"ferramentas",es:"herramientas",fr:"outils",de:"Tools"}[lang])+'" type="search" placeholder="'+labels.placeholder+'" aria-label="'+labels.placeholder+'" enterkeyhint="search"><button type="button" data-directory-clear hidden aria-label="'+(pt?"Limpar pesquisa":"Clear search")+'">×</button><kbd>/</kbd></label><div class="catalog-search-bottom"><span>'+tools.length+' '+labels.count+'</span><span>✓ '+labels.noInstall+' · ✓ '+labels.browser+'</span></div></section>';
+ const hero='<section class="catalog-hero"><div class="catalog-hero-copy"><span class="eyebrow">'+labels.eyebrow+'</span><h1>'+labels.h1+'<br><span>'+labels.sub+'</span></h1><p>'+labels.intro+'</p>'+search+'</div><div class="catalog-hero-art"><div class="catalog-orbit catalog-orbit-one"></div><div class="catalog-orbit catalog-orbit-two"></div><div class="catalog-hero-logo"><img src="/nexauren-symbol.svg" alt="Nexauren"></div><div class="catalog-hero-stat"><strong>106</strong><span>'+labels.count+'</span></div></div></section>';
+ const popularSection='<section class="catalog-section" data-catalog-discovery><div class="catalog-section-heading"><div><span class="eyebrow">'+labels.popular+'</span><h2>'+labels.popularTitle+'</h2><p>'+labels.popularDesc+'</p></div><span class="catalog-heading-index">01 / 03</span></div><div class="catalog-popular-grid">'+popular+'</div></section>';
+ const categorySection='<section class="catalog-section" data-catalog-discovery><div class="catalog-section-heading"><div><span class="eyebrow">'+labels.categories+'</span><h2>'+labels.categoriesTitle+'</h2><p>'+labels.categoriesDesc+'</p></div><span class="catalog-heading-index">02 / 03</span></div><div class="catalog-category-grid">'+categoryCards+'</div></section>';
+ const listing='<section class="catalog-section catalog-all-section"><div class="catalog-section-heading"><div><span class="eyebrow">03 / '+labels.allTitle.toUpperCase()+'</span><h2>'+labels.allTitle+'</h2><p>'+labels.allDesc+'</p></div><span class="catalog-result-count" data-directory-count>'+tools.length+' '+labels.count+'</span></div><div class="catalog-groups" data-directory-grid>'+groups+'</div><div class="catalog-empty" data-directory-empty hidden><strong>'+labels.empty+'</strong><button type="button" data-directory-reset>'+labels.clear+'</button></div></section>';
+ return head(titleByLocale[lang]||titleByLocale.en,descByLocale[lang]||descByLocale.en,SITE+route,lang)+'<body>'+header(lang,"tools")+'<main id="main" class="page-main catalog-page"><nav class="breadcrumbs" aria-label="'+(pt?"Caminho de navegação":"Breadcrumb")+'"><a href="'+homePath(lang)+'">'+(pt?"Início":"Home")+'</a><span>›</span><span aria-current="page">'+(pt?"Ferramentas":"Tools")+'</span></nav>'+hero+popularSection+categorySection+listing+'</main>'+footer(lang);
 }
 function categoryPage(cat,lang){
- const pt=lang==="pt",locale=pt?"pt":"en",seo=SEO_MAP.categories[cat.id]?.[locale];
- const name=catName(cat,lang),desc=pt?cat.description:(cat.description_en||english(cat.description)),subset=tools.filter(t=>t.category===cat.id),route=(pt?"/pt/tools/":"/tools/")+cat.id+"/";
+ const pt=lang!=="en",locale=lang,seo=SEO_MAP.categories[cat.id]?.[locale];
+ const name=catName(cat,lang),desc=lang==="en"?(cat.description_en||english(cat.description)):localized(cat.description,lang),subset=tools.filter(t=>t.category===cat.id),route=(prefix(lang)+"/tools/")+cat.id+"/";
  const h1=seo?.h1||name,intro=seo?.intro||desc;
  const introHeading=pt?"Ferramentas para tarefas específicas":"Tools for specific tasks";
  const related=subset.slice(0,6).map(tool=>'<li><a href="'+prefix(lang)+tool.path+'/">'+esc(toolName(tool,lang))+'</a></li>').join("");
- const dynamicQrLink=cat.id==="qr"?'<p class="category-feature-link"><a href="'+(pt?"/pt":"")+'/tools/dynamic-qr-code-generator-free/">'+(pt?"Também podes criar QR Codes dinâmicos e editar o destino depois de imprimir.":"You can also create dynamic QR codes and edit the destination after printing.")+' ↗</a></p>':"";
+ const dynamicQrLink=cat.id==="qr"?'<p class="category-feature-link"><a href="'+(prefix(lang))+'/tools/dynamic-qr-code-generator-free/">'+(pt?"Também podes criar QR Codes dinâmicos e editar o destino depois de imprimir.":"You can also create dynamic QR codes and edit the destination after printing.")+' ↗</a></p>':"";
  const content='<section class="category-seo-content"><div><span class="eyebrow">'+(pt?"ENCONTRA A FERRAMENTA CERTA":"FIND THE RIGHT TOOL")+'</span><h2>'+introHeading+'</h2><p>'+esc(intro)+'</p><ul>'+related+'</ul>'+dynamicQrLink+'</div></section>';
- return head(h1+" | Nexauren",seo?.description||desc,SITE+route,lang,SITE+"/tools/"+cat.id+"/",SITE+"/pt/tools/"+cat.id+"/")+'<body>'+header(lang,"tools",pt?"/tools/"+cat.id+"/":"/pt/tools/"+cat.id+"/")+'<main id="main" class="page-main"><nav class="breadcrumbs"><a href="'+prefix(lang)+'/">'+(pt?"Início":"Home")+'</a><span>›</span><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><span>›</span><span>'+esc(name)+'</span></nav><section class="page-hero compact"><div><span class="eyebrow">'+(pt?"CATEGORIA":"CATEGORY")+' / '+String(cats.indexOf(cat)+1).padStart(2,"0")+'</span><h1>'+esc(h1)+'</h1><p>'+esc(desc)+'</p></div><div class="hero-symbol category-mark">'+iconMarkup(cat.id)+'</div></section>'+content+'<div class="directory-heading"><div><span class="eyebrow">'+(pt?"FERRAMENTAS DESTA CATEGORIA":"TOOLS IN THIS CATEGORY")+'</span><h2>'+subset.length+' '+(pt?"opções disponíveis":"available tools")+'</h2></div></div><div class="tool-grid">'+subset.map(t=>toolCard(t,lang)).join("")+'</div></main>'+footer(lang);
+ return head(h1+" | Nexauren",seo?.description||desc,SITE+route,lang)+'<body>'+header(lang,"tools")+'<main id="main" class="page-main"><nav class="breadcrumbs"><a href="'+prefix(lang)+'/">'+(pt?"Início":"Home")+'</a><span>›</span><a href="'+(prefix(lang)+"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><span>›</span><span>'+esc(name)+'</span></nav><section class="page-hero compact"><div><span class="eyebrow">'+(pt?"CATEGORIA":"CATEGORY")+' / '+String(cats.indexOf(cat)+1).padStart(2,"0")+'</span><h1>'+esc(h1)+'</h1><p>'+esc(desc)+'</p></div><div class="hero-symbol category-mark">'+iconMarkup(cat.id)+'</div></section>'+content+'<div class="directory-heading"><div><span class="eyebrow">'+(pt?"FERRAMENTAS DESTA CATEGORIA":"TOOLS IN THIS CATEGORY")+'</span><h2>'+subset.length+' '+(pt?"opções disponíveis":"available tools")+'</h2></div></div><div class="tool-grid">'+subset.map(t=>toolCard(t,lang)).join("")+'</div></main>'+footer(lang);
 }
 function kindOf(tool){return tool.category||"text";}
 function paramHtml(id,lang){
- const pt=lang==="pt";
+ const pt=lang!=="en";
  const today=new Date().toISOString().slice(0,10);
  const yearStart=today.slice(0,4)+"-01-01";
  const field=(key,label,type="text",attrs="",value="")=>'<label class="studio-field"><span>'+esc(label)+'</span><input data-param="'+key+'" type="'+type+'" '+attrs+(value!==""?' value="'+esc(value)+'"':"")+'></label>';
@@ -359,8 +416,8 @@ function paramHtml(id,lang){
  return out+'</div>';
 }
 function toolPage(tool,lang){
- const pt=lang==="pt",locale=pt?"pt":"en",kind=kindOf(tool),id=tool.id,name=toolName(tool,lang),desc=toolDesc(tool,lang),seo=SEO_MAP.tools[id]?.[locale],category=cats.find(item=>item.id===tool.category),categoryName=category?catName(category,lang):(pt?"Ferramentas":"Tools");
- const route=(pt?"/pt":"")+tool.path+"/",canonical=SITE+route;
+ const pt=lang!=="en",locale=lang,kind=kindOf(tool),id=tool.id,name=toolName(tool,lang),desc=toolDesc(tool,lang),seo=SEO_MAP.tools[id]?.[locale],category=cats.find(item=>item.id===tool.category),categoryName=category?catName(category,lang):(pt?"Ferramentas":"Tools");
+ const route=(prefix(lang))+tool.path+"/",canonical=SITE+route;
  const fileTool=["image","pdf","audio"].includes(kind)||id==="qr-code-scanner";
  const multi=["pdf-merger","jpg-to-pdf"].includes(id);
  const fileAccept=kind==="audio"?"audio/*":kind==="image"?"image/*":id==="qr-code-scanner"?"image/*":id==="jpg-to-pdf"?"image/jpeg,image/png,image/webp":".pdf,application/pdf";
@@ -435,10 +492,10 @@ function toolPage(tool,lang){
  const faqMarkup='<section class="tool-faq"><span class="studio-kicker">'+(pt?"DÚVIDAS FREQUENTES":"FREQUENT QUESTIONS")+'</span><h2>'+(pt?"Perguntas sobre esta ferramenta":"Questions about this tool")+'</h2>'+faqItems.map(item=>'<details><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>').join("")+'</section>';
  const faqSchema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqItems.map(item=>({"@type":"Question","name":item[0],"acceptedAnswer":{"@type":"Answer","text":item[1]}}))};
  const guide='<section class="tool-guide"><span class="studio-kicker">'+(pt?"GUIA DE UTILIZAÇÃO":"HOW TO USE")+'</span><h2>'+(pt?"Como utilizar: ":"How to use: ")+(seo?.h1||name)+'</h2><p>'+esc(seo?.intro||seo?.description||desc)+'</p><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><p class="tool-guide-note">'+(pt?"O processamento decorre no teu navegador. Confirma sempre o resultado antes de o utilizares ou partilhares.":"Processing runs in your browser. Always review the result before using or sharing it.")+'</p><nav class="studio-related" aria-label="'+(pt?"Ferramentas relacionadas":"Related tools")+'">'+tools.filter(t=>t.category===tool.category&&t.id!==tool.id).slice(0,4).map(t=>'<a href="'+prefix(lang)+t.path+'/">'+esc(toolName(t,lang))+' ↗</a>').join("")+'</nav></section>'+faqMarkup+'<script type="application/ld+json">'+JSON.stringify([howToSchema,faqSchema]).replace(/</g,"\\u003c")+'</script>';
- return head(seo?.title||name+" | Nexauren",seo?.description||desc,canonical,lang,SITE+tool.path+"/",SITE+"/pt"+tool.path+"/")+
- '<body>'+header(lang,"tools",pt?tool.path+"/":"/pt"+tool.path+"/")+
+ return head(seo?.title||name+" | Nexauren",seo?.description||desc,canonical,lang)+
+ '<body>'+header(lang,"tools")+
  '<main id="main" class="studio-page studio-tool-page" data-tool-id="'+id+'" data-tool-kind="'+kind+'">'+
- '<nav class="studio-breadcrumb" aria-label="'+(pt?"Caminho de navegação":"Breadcrumb")+'"><a href="'+prefix(lang)+'/">'+labels.home+'</a><span>›</span><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+labels.tools+'</a><span>›</span><a href="'+(pt?"/pt":"")+"/tools/"+tool.category+'/">'+esc(categoryName)+'</a><span>›</span><span aria-current="page">'+esc(name)+'</span></nav>'+
+ '<nav class="studio-breadcrumb" aria-label="'+(pt?"Caminho de navegação":"Breadcrumb")+'"><a href="'+prefix(lang)+'/">'+labels.home+'</a><span>›</span><a href="'+(prefix(lang)+"/tools/")+'">'+labels.tools+'</a><span>›</span><a href="'+(prefix(lang))+"/tools/"+tool.category+'/">'+esc(categoryName)+'</a><span>›</span><span aria-current="page">'+esc(name)+'</span></nav>'+
  '<header class="studio-page-heading"><div><span class="studio-kicker">NEXAUREN / '+esc(categoryName)+'</span><h1>'+esc(seo?.h1||name)+'</h1><p>'+esc(desc)+'</p></div><span class="studio-free-label">✓ '+(pt?"GRÁTIS":"FREE")+'</span></header>'+
  '<div class="studio-tool-layout"><section class="studio-panel"><div class="studio-panel-heading"><div><span class="studio-kicker">01 / '+(pt?"OS TEUS DADOS":"YOUR INPUT")+'</span><h2>'+(pt?"Configura a ferramenta":"Set up the tool")+'</h2></div><span class="studio-local-pill">● '+labels.local+'</span></div>'+
  '<form data-tool-form>'+input+paramHtml(id,lang)+camera+'<div class="studio-progress"><div class="studio-progress-meta"><span data-progress-label>'+labels.ready+'</span><b data-progress-value>0%</b></div><div class="studio-progress-track"><span data-progress-bar></span></div></div><button class="studio-primary run-button" type="submit"><span data-run-label>'+labels.run+'</span><span aria-hidden="true">↗</span></button><p class="studio-privacy-note">◈ '+esc(help)+'</p></form></section>'+
@@ -446,7 +503,7 @@ function toolPage(tool,lang){
  '<div class="studio-trust"><span>✓ '+labels.local+'</span><span>✓ '+(pt?"Sem instalação":"No installation")+'</span><span>✓ '+(pt?"Privacidade local":"Local privacy")+'</span></div>'+guide+'</main>'+footer(lang).replace("</body>",'<script src="/tools-engine.js" defer></script></body>');
 }
 function infoPage(slug,lang){
- const pt=lang==="pt";
+ const pt=lang!=="en";
  const pages={
   about:{title:pt?"Sobre a Nexauren":"About Nexauren",desc:pt?"Conhece a plataforma, os produtos digitais e os princípios que orientam o trabalho da Nexauren.":"Learn about the Nexauren platform, its digital products and the principles behind its work.",sections:pt?[
    ["O que é a Nexauren","A Nexauren é um projecto digital independente iniciado em Moçambique, com ambição de criar produtos úteis para pessoas em diferentes países. Reúne ferramentas online e conteúdo prático sobre tecnologia.","O objectivo é tornar tarefas digitais mais acessíveis, com interfaces claras, informação compreensível e atenção ao funcionamento real dos produtos."],
@@ -614,20 +671,20 @@ function infoPage(slug,lang){
  };
  const page=pages[slug];
  if(!page)return null;
- const route=(pt?"/pt":"")+"/"+slug+"/";
+ const route=(prefix(lang))+"/"+slug+"/";
  const canonical=SITE+route;
  const sections=(page.sections||[]).map((s,index)=>'<section class="info-section'+(slug==="story"?" story-chapter":"")+'"><span class="chapter-number">'+String(index+1).padStart(2,"0")+'</span><h2>'+esc(s[0])+'</h2>'+s.slice(1).map(p=>'<p>'+esc(p)+'</p>').join("")+'</section>').join("");
  const faqs=(page.faqs||[]).map(q=>'<details class="faq-item"><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>').join("");
  const storyIntro=slug==="story"?'<div class="story-intro">'+(pt?"Esta não é a história de uma empresa que já chegou ao destino. É a história de uma pessoa que decidiu construir algo real, um passo de cada vez.":"This is not the story of a company that has already reached its destination. It is the story of one person who decided to build something real, one step at a time.")+'</div>':"";
  const storyArtwork=slug==="story"?'<div class="story-founder-card"><span>'+(pt?"O CRIADOR":"THE CREATOR")+'</span><b>NEXAUREN</b><strong>'+(pt?"PROJECTO INDEPENDENTE":"INDEPENDENT PROJECT")+'</strong><small>'+(pt?"Uma pessoa. Uma visão em construção.":"One person. A vision in progress.")+'</small><i>'+(pt?"MOÇAMBIQUE":"MOZAMBIQUE")+'</i></div>':'<div class="hero-symbol"><img src="/nexauren-symbol.svg" alt=""></div>';
  const faqIntro=page.faqs?'<p class="info-lead">'+(slug==="app-development"?(pt?"Respostas sobre orçamento, prazos, plataformas e pedidos de desenvolvimento.":"Answers about pricing, timelines, platforms and project enquiries."):(pt?"Respostas directas às dúvidas mais comuns sobre a utilização dos serviços.":"Straightforward answers to common questions about using our services."))+'</p>':"";
- const serviceIntro=slug==="app-development"?'<section class="service-quick-actions"><a class="primary-button" href="#project-enquiry">'+(pt?"Pedir avaliação do projecto":"Request a project review")+' ↘</a><a class="secondary-button" href="'+(pt?"/pt/apps/":"/apps/")+'">'+(pt?"Ver aplicações Nexauren":"Explore Nexauren apps")+'</a><a class="secondary-button" href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Explorar ferramentas":"Explore online tools")+'</a></section><section class="service-value-grid"><article><b>'+(pt?"Android e web":"Android and web")+'</b><span>'+(pt?"Aplicações e experiências digitais à medida.":"Custom apps and digital experiences.")+'</span></article><article><b>'+(pt?"Escopo claro":"Clear project scope")+'</b><span>'+(pt?"Funcionalidades e entregáveis definidos antes do início.":"Features and deliverables defined before work begins.")+'</span></article><article><b>'+(pt?"Proposta escrita":"Written proposal")+'</b><span>'+(pt?"Preço, prazo e condições apresentados com transparência.":"Transparent pricing, timing and project terms.")+'</span></article></section>':"";
+ const serviceIntro=slug==="app-development"?'<section class="service-quick-actions"><a class="primary-button" href="#project-enquiry">'+(pt?"Pedir avaliação do projecto":"Request a project review")+' ↘</a><a class="secondary-button" href="'+prefix(lang)+'/apps/">'+(pt?"Ver aplicações Nexauren":"Explore Nexauren apps")+'</a><a class="secondary-button" href="'+(prefix(lang)+"/tools/")+'">'+(pt?"Explorar ferramentas":"Explore online tools")+'</a></section><section class="service-value-grid"><article><b>'+(pt?"Android e web":"Android and web")+'</b><span>'+(pt?"Aplicações e experiências digitais à medida.":"Custom apps and digital experiences.")+'</span></article><article><b>'+(pt?"Escopo claro":"Clear project scope")+'</b><span>'+(pt?"Funcionalidades e entregáveis definidos antes do início.":"Features and deliverables defined before work begins.")+'</span></article><article><b>'+(pt?"Proposta escrita":"Written proposal")+'</b><span>'+(pt?"Preço, prazo e condições apresentados com transparência.":"Transparent pricing, timing and project terms.")+'</span></article></section>':"";
  const serviceForm=slug==="app-development"?'<section class="request-panel" id="project-enquiry" aria-labelledby="project-enquiry-title"><div class="request-copy"><span class="eyebrow">'+(pt?"PEDIDO DE PROJECTO":"PROJECT ENQUIRY")+'</span><h2 id="project-enquiry-title">'+(pt?"Vamos analisar a tua ideia?":"Let us review your idea")+'</h2><p>'+(pt?"Descreve o que pretendes construir. O teu dispositivo abrirá a aplicação de e-mail com os detalhes preenchidos; revê a mensagem e envia-a para a Nexauren.":"Describe what you want to build. Your device will open your email app with the details filled in; review the message and send it to Nexauren.")+'</p></div><form data-app-request><label><span>'+(pt?"O teu nome":"Your name")+'</span><input name="name" maxlength="100" autocomplete="name" required></label><label><span>'+(pt?"E-mail para resposta":"Reply email")+'</span><input name="email" type="email" maxlength="160" autocomplete="email" required></label><label><span>'+(pt?"Plataforma pretendida":"Preferred platform")+'</span><select name="platform"><option value="Android">Android</option><option value="Web">Web</option><option value="Android and Web">Android + Web</option><option value="Other">'+(pt?"Outra / por definir":"Other / to discuss")+'</option></select></label><label><span>'+(pt?"Orçamento estimado (opcional)":"Estimated budget (optional)")+'</span><input name="budget" maxlength="80" placeholder="'+(pt?"Ex.: a combinar":"e.g. to be discussed")+'"></label><label class="request-wide"><span>'+(pt?"O que a aplicação deve fazer?":"What should the app do?")+'</span><textarea name="details" rows="5" maxlength="4000" required placeholder="'+(pt?"Indica o problema, as principais funcionalidades e quem vai utilizar a aplicação.":"Describe the problem, main features and who will use the app.")+'"></textarea></label><label class="request-consent request-wide"><input name="acknowledge" type="checkbox" required><span>'+(pt?"Confirmo que este é um pedido inicial de informação e que o escopo, o preço e as condições finais serão definidos por escrito.":"I understand this is an initial enquiry and that the final scope, price and terms will be set out in writing.")+'</span></label><button class="primary-button request-submit" type="submit">'+(pt?"Preparar pedido por e-mail":"Prepare email enquiry")+' ↗</button></form><p class="request-footnote">'+(pt?"Preferes escrever directamente? ":"Prefer to email directly? ")+'<a href="mailto:nexaurenstore@gmail.com">nexaurenstore@gmail.com</a></p></section>':"";
  const serviceShare=slug==="app-development"?'<section class="service-share"><div><b>'+(pt?"Conheces alguém que precisa de uma aplicação?":"Know someone who needs an app?")+'</b><span>'+(pt?"Partilha esta página com essa pessoa.":"Share this page with them.")+'</span></div><div class="service-share-actions"><a href="https://wa.me/?text='+encodeURIComponent((pt?"Desenvolvimento de aplicações Android e web pela Nexauren: ":"Custom Android and web app development by Nexauren: ")+canonical)+'" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(canonical)+'" target="_blank" rel="noopener noreferrer">Facebook ↗</a><button type="button" data-share-copy>'+(pt?"Copiar ligação":"Copy link")+'</button></div></section>':"";
- let html=head(page.title+" | Nexauren",page.desc,canonical,lang,SITE+"/"+slug+"/",SITE+"/pt/"+slug+"/")+'<body>'+header(lang,"",pt?"/"+slug+"/":"/pt/"+slug+"/")+'<main id="main" class="page-main info-page" data-info-page="'+slug+'"><nav class="breadcrumbs"><a href="'+(pt?"/pt/":"/")+'">'+(pt?"Início":"Home")+'</a><span>›</span><span>'+esc(page.title)+'</span></nav><section class="page-hero"><div><span class="eyebrow">NEXAUREN / '+esc(slug.replace(/-/g," ").toUpperCase())+'</span><h1>'+esc(page.title)+'</h1><p>'+esc(page.desc)+'</p></div>'+storyArtwork+'</section>'+serviceIntro+'<article class="prose-card info-content"><p class="info-updated">'+(pt?"Última actualização: 1 de Dezembro de 2026":"Last updated: 1 December 2026")+'</p>'+storyIntro+faqIntro+sections+(page.faqs?'<div class="faq-list"><h2 class="faq-heading">'+(slug==="app-development"?(pt?"Perguntas frequentes sobre desenvolvimento de aplicações":"Custom app development FAQs"):(pt?"Perguntas frequentes":"Frequently asked questions"))+'</h2>'+faqs+'</div>':"")+'</article>'+serviceForm+serviceShare+'</main>'+footer(lang);
+ let html=head(page.title+" | Nexauren",page.desc,canonical,lang)+'<body>'+header(lang,"")+'<main id="main" class="page-main info-page" data-info-page="'+slug+'"><nav class="breadcrumbs"><a href="'+homePath(lang)+'">'+(pt?"Início":"Home")+'</a><span>›</span><span>'+esc(page.title)+'</span></nav><section class="page-hero"><div><span class="eyebrow">NEXAUREN / '+esc(slug.replace(/-/g," ").toUpperCase())+'</span><h1>'+esc(page.title)+'</h1><p>'+esc(page.desc)+'</p></div>'+storyArtwork+'</section>'+serviceIntro+'<article class="prose-card info-content"><p class="info-updated">'+(pt?"Última actualização: 1 de Dezembro de 2026":"Last updated: 1 December 2026")+'</p>'+storyIntro+faqIntro+sections+(page.faqs?'<div class="faq-list"><h2 class="faq-heading">'+(slug==="app-development"?(pt?"Perguntas frequentes sobre desenvolvimento de aplicações":"Custom app development FAQs"):(pt?"Perguntas frequentes":"Frequently asked questions"))+'</h2>'+faqs+'</div>':"")+'</article>'+serviceForm+serviceShare+'</main>'+footer(lang);
  if(slug==="app-development"){
   const script='<script>(function(){const form=document.querySelector("[data-app-request]");if(!form)return;form.addEventListener("submit",function(event){event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const lines=['+JSON.stringify(pt?"Nome: ":"Name: ")+'+data.get("name"),'+JSON.stringify(pt?"E-mail para resposta: ":"Reply email: ")+'+data.get("email"),'+JSON.stringify(pt?"Tipo de aplicação: ":"App type: ")+'+data.get("platform"),'+JSON.stringify(pt?"Orçamento aproximado: ":"Estimated budget: ")+'+(data.get("budget")||'+JSON.stringify(pt?"Não indicado":"Not specified")+'),'+JSON.stringify(pt?"Detalhes do projecto:":"Project details:")+',data.get("details"),"",'+JSON.stringify(pt?"Pedido enviado através do formulário de consulta da Nexauren.":"Enquiry submitted through the Nexauren project form.")+'];const subject=encodeURIComponent('+JSON.stringify(pt?"Pedido de desenvolvimento de aplicação Nexauren":"Nexauren app development enquiry")+');const body=encodeURIComponent(lines.join(String.fromCharCode(10)));const mailto="mailto:nexaurenstore@gmail.com?subject="+subject+"&body="+body;window.location.assign(mailto);});})();</script>';
-  const schema={"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":canonical+"#webpage","url":canonical,"name":page.title,"description":page.desc,"inLanguage":pt?"pt-PT":"en"},{"@type":"Service","@id":canonical+"#service","name":pt?"Desenvolvimento de aplicações Android e web":"Custom Android and web app development","serviceType":pt?["Desenvolvimento de aplicações Android","Desenvolvimento de aplicações web","Software personalizado"]:["Android app development","Web application development","Custom software"],"description":page.desc,"provider":{"@type":"Organization","name":"Nexauren","url":SITE},"areaServed":{"@type":"Country","name":"Mozambique"},"availableChannel":{"@type":"ServiceChannel","serviceUrl":canonical,"availableLanguage":pt?["Portuguese","English"]:["English","Portuguese"]}},{"@type":"BreadcrumbList","@id":canonical+"#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":pt?"Início":"Home","item":SITE+(pt?"/pt/":"/")},{"@type":"ListItem","position":2,"name":page.title,"item":canonical}]},{"@type":"FAQPage","mainEntity":(page.faqs||[]).map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}]};
+  const schema={"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":canonical+"#webpage","url":canonical,"name":page.title,"description":page.desc,"inLanguage":pt?"pt-PT":"en"},{"@type":"Service","@id":canonical+"#service","name":pt?"Desenvolvimento de aplicações Android e web":"Custom Android and web app development","serviceType":pt?["Desenvolvimento de aplicações Android","Desenvolvimento de aplicações web","Software personalizado"]:["Android app development","Web application development","Custom software"],"description":page.desc,"provider":{"@type":"Organization","name":"Nexauren","url":SITE},"areaServed":{"@type":"Country","name":"Mozambique"},"availableChannel":{"@type":"ServiceChannel","serviceUrl":canonical,"availableLanguage":pt?["Portuguese","English"]:["English","Portuguese"]}},{"@type":"BreadcrumbList","@id":canonical+"#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":pt?"Início":"Home","item":SITE+homePath(lang)},{"@type":"ListItem","position":2,"name":page.title,"item":canonical}]},{"@type":"FAQPage","mainEntity":(page.faqs||[]).map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}]};
   const schemaScript='<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,"\\u003c")+'</script>';
   const shareScript='<script>document.querySelector("[data-share-copy]")?.addEventListener("click",async function(){const button=this;const done='+(pt?'"Ligação copiada"':'"Link copied"')+';try{await navigator.clipboard.writeText(window.location.href);button.textContent=done;}catch(error){const field=document.createElement("textarea");field.value=window.location.href;document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();button.textContent=copied?done:'+(pt?'"Não foi possível copiar"':'"Could not copy"')+';}});</script>';
   html=html.replace("</head>",schemaScript+"</head>");
@@ -636,17 +693,19 @@ function infoPage(slug,lang){
  return html;
 }
 function accountPage(lang){
- const pt=lang==="pt",route=(pt?"/pt":"")+"/account/";
+ const pt=lang!=="en",route=(prefix(lang))+"/account/";
  const title=pt?"Nexauren ID | Conta pessoal":"Nexauren ID | Personal account";
  const desc=pt?"Inicia sessão para guardar favoritos e sincronizar a actividade entre dispositivos.":"Sign in to save favourites and synchronise activity across devices.";
- return head(title,desc,SITE+route,lang,SITE+"/account/",SITE+"/pt/account/")+'<body>'+header(lang,"",pt?"/account/":"/pt/account/")+'<main id="main" class="page-main account-page"><section class="page-hero"><div><span class="eyebrow">NEXAUREN ID / PERSONAL SPACE</span><h1>'+(pt?"O teu espaço.<br>Tudo organizado.":"Your space.<br>Everything in order.")+'</h1><p>'+(pt?"Inicia sessão para guardar favoritos e consultar a tua actividade nos teus dispositivos.":"Sign in to save favourites and keep your recent activity available across your devices.")+'</p></div><div class="hero-symbol"><img src="/nexauren-symbol.svg" alt=""></div></section><div id="account-root"><div class="loading-card"><span class="spinner"></span><b>'+(pt?"A preparar a tua conta…":"Preparing your account…")+'</b><p>'+(pt?"A ligar ao Firebase Authentication.":"Connecting securely to Firebase Authentication.")+'</p></div></div></main>'+footer(lang);
+ return head(title,desc,SITE+route,lang)+'<body>'+header(lang,"")+'<main id="main" class="page-main account-page"><section class="page-hero"><div><span class="eyebrow">NEXAUREN ID / PERSONAL SPACE</span><h1>'+(pt?"O teu espaço.<br>Tudo organizado.":"Your space.<br>Everything in order.")+'</h1><p>'+(pt?"Inicia sessão para guardar favoritos e consultar a tua actividade nos teus dispositivos.":"Sign in to save favourites and keep your recent activity available across your devices.")+'</p></div><div class="hero-symbol"><img src="/nexauren-symbol.svg" alt=""></div></section><div id="account-root"><div class="loading-card"><span class="spinner"></span><b>'+(pt?"A preparar a tua conta…":"Preparing your account…")+'</b><p>'+(pt?"A ligar ao Firebase Authentication.":"Connecting securely to Firebase Authentication.")+'</p></div></div></main>'+footer(lang);
 }
-  const lang=language==="pt"?"pt":"en";
+  const lang=supportedLanguages.includes(language)?language:"en";
   let normalized=String(pathname||"/");
   while(normalized.length>1&&normalized.endsWith("/"))normalized=normalized.slice(0,-1);
-  const localPath=lang==="pt"
-    ? (normalized==="/pt" ? "/" : normalized.startsWith("/pt/") ? normalized.slice(3)||"/" : normalized)
+  const routePrefix=prefix(lang);
+  const localPath=routePrefix&&normalized===routePrefix?"/":routePrefix&&normalized.startsWith(routePrefix+"/")
+    ? normalized.slice(routePrefix.length)||"/"
     : normalized;
+  if(localPath==="/"&&lang!=="en"&&lang!=="pt")return directory(lang);
   if(localPath==="/tools")return directory(lang);
   if(localPath==="/account")return accountPage(lang);
   const infoSlug=localPath.slice(1);
@@ -661,4 +720,39 @@ function accountPage(lang){
     return toolPage(tool,lang);
   }
   return null;
+}
+
+function translateLocalizedHtml(html,lang,dictionaries){
+ if(!html||lang==="en"||lang==="pt")return html;
+ const dict=dictionaries?.[lang]||{};
+ const translate=value=>{
+  const trimmed=value.trim();
+  if(!trimmed)return value;
+  const translated=dict[trimmed];
+  const sourceKey=translated?trimmed:Object.keys(dict).filter(key=>key.trim()&&trimmed.startsWith(key.trim()+" ")).sort((a,b)=>b.trim().length-a.trim().length)[0];
+  if(!sourceKey)return value;
+  const result=dict[sourceKey]||dict[trimmed];
+  const remainder=trimmed.slice(sourceKey.trim().length);
+  const start=value.indexOf(trimmed);
+  return value.slice(0,start)+result+remainder+value.slice(start+trimmed.length);
+ };
+ html=html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(match,json)=>{
+  try{
+   const value=JSON.parse(json);
+   const walk=item=>{
+    if(typeof item==="string")return translate(item);
+    if(Array.isArray(item))return item.map(walk);
+    if(item&&typeof item==="object")return Object.fromEntries(Object.entries(item).map(([key,val])=>[key,walk(val)]));
+    return item;
+   };
+   return '<script type="application/ld+json">'+JSON.stringify(walk(value)).replace(/</g,"\\u003c")+'</script>';
+  }catch{return match;}
+ });
+ html=html.replace(/>([^<>]+)</g,(match,text)=>">"+translate(text)+"<");
+ html=html.replace(/\b(aria-label|placeholder|title|alt|value)="([^"]*)"/g,(match,attr,value)=>attr+'="'+translate(value)+'"');
+ return html;
+}
+export function renderSitePage(pathname,language,activeCatalog,translations){
+ const html=renderSitePageBase(pathname,language,activeCatalog,translations);
+ return translateLocalizedHtml(html,language,translations);
 }

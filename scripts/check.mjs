@@ -10,7 +10,12 @@ const exists=async path=>{try{await access(path);return true;}catch{return false
 const pkg=JSON.parse(await read("package.json"));
 const wrangler=JSON.parse(await read("wrangler.jsonc"));
 const active=JSON.parse(await read("data/activeTools.json"));
-const translations=JSON.parse(await read("public/translations/en.json"));
+const translations={
+ en:JSON.parse(await read("public/translations/en.json")),
+ es:JSON.parse(await read("public/translations/es.json")),
+ fr:JSON.parse(await read("public/translations/fr.json")),
+ de:JSON.parse(await read("public/translations/de.json"))
+};
 const errors=[];
 const fail=message=>errors.push(message);
 const htmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -25,8 +30,8 @@ if(!wrangler.routes?.some(route=>route.pattern==="tools.nexaurenstory.com"&&rout
 
 if(active.tools.length!==106)fail("The active catalogue must contain exactly 106 tools.");
 if(active.categories.length!==11)fail("The active catalogue must contain exactly 11 categories.");
-if(Object.keys(SEO_MAP.tools).length!==106)fail("The bilingual SEO map must cover exactly 106 tools.");
-if(Object.keys(SEO_MAP.categories).length!==11)fail("The bilingual SEO map must cover exactly 11 categories.");
+if(Object.keys(SEO_MAP.tools).length!==106)fail("The multilingual SEO map must cover exactly 106 tools.");
+if(Object.keys(SEO_MAP.categories).length!==11)fail("The multilingual SEO map must cover exactly 11 categories.");
 
 const ids=new Set(),paths=new Set();
 for(const tool of active.tools){
@@ -37,7 +42,7 @@ for(const tool of active.tools){
  if(!tool.name||!tool.name_en||!tool.description||!tool.description_en)fail("Missing bilingual copy: "+tool.id);
  const mapped=SEO_MAP.tools[tool.id];
  if(!mapped||mapped.path!==tool.path||mapped.category!==tool.category)fail("SEO route is missing or mismatched: "+tool.id);
- for(const locale of ["en","pt"]){
+ for(const locale of ["en","pt","es","fr","de"]){
   const item=mapped?.[locale];
   if(!item?.primary||!Array.isArray(item.secondary)||item.secondary.length<2||!item.title||!item.h1||!item.description)fail("Incomplete "+locale+" SEO for "+tool.id);
   if(item?.title?.length>75||item?.description?.length>160)fail("SEO metadata too long for "+tool.id+" ("+locale+").");
@@ -46,10 +51,21 @@ for(const tool of active.tools){
 for(const category of active.categories){
  const entry=SEO_MAP.categories[category.id];
  if(!entry)fail("Missing category SEO: "+category.id);
- for(const locale of ["en","pt"]){
+ for(const locale of ["en","pt","es","fr","de"]){
   const item=entry?.[locale];
   if(!item?.primary||!Array.isArray(item.secondary)||item.secondary.length<2||!item.title||!item.h1||!item.description)fail("Incomplete category SEO for "+category.id+" ("+locale+").");
  }
+}
+for(const locale of ["es","fr","de"]){
+ const dict=translations[locale];
+ for(const tool of active.tools){
+  if(!dict[tool.name]||!dict[tool.description])fail("Missing "+locale+" tool name or description: "+tool.id);
+ }
+ for(const category of active.categories){
+  if(!dict[category.name]||!dict[category.description])fail("Missing "+locale+" category name or description: "+category.id);
+ }
+ if(!SEO_MAP.directories?.[locale]?.title||!SEO_MAP.directories?.[locale]?.description)fail("Missing "+locale+" directory SEO metadata.");
+ for(const key of ["NEXAUREN / TOOL DIRECTORY","Find the right tool.","Get straight to the task.","Search for what you need to do or choose a category. Every tool has its own page and works directly in your browser.","What do you need to do? e.g. compress a PDF, create a QR code…","Start with the essentials","Quick access to frequently used tools.","BROWSE BY CATEGORY","Choose an area","Open a category to see only the tools that belong there.","On-device processing"])if(!dict[key])fail("Missing "+locale+" catalogue interface translation: "+key);
 }
 const priorities=active.tools.filter(tool=>Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority));
 if(priorities.length!==10||priorities.some((tool,index)=>Number(tool.priority)!==index+1))fail("The homepage requires exactly ten ranked priority tools.");
@@ -62,6 +78,10 @@ for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese ho
  if(!html.includes("106 "))fail(label+" does not advertise the 106-tool catalogue.");
  if(html.includes("discover.nexaurenstory.com"))fail(label+" still links to suspended Discover.");
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
+ if(!html.includes('data-language-switch'))fail(label+" is missing the visible language selector.");
+ for(const choice of ['value="en"','value="pt"','value="es"','value="fr"','value="de"'])if(!html.includes(choice))fail(label+" is missing language option "+choice+".");
+ if(!html.includes('rel="alternate" hreflang="en"')||!html.includes('rel="alternate" hreflang="pt-PT"'))fail(label+" is missing homepage hreflang links.");
+ if(!html.includes('"inLanguage":["en","pt-PT","es","fr","de"]'))fail(label+" is missing all five website language declarations.");
 }
 const studio=await read("public/studio.css");
 try{await transform(studio,{loader:"css"});}catch(error){fail("CSS syntax failed: "+error.message);}
@@ -106,26 +126,41 @@ if(!appEngine.includes('window.gtag("event","tool_run"'))fail("Tool usage analyt
 if(!build.includes("function inlineIcon")||!build.includes("inlineIcon(category.id)"))fail("Homepage SVG icon mapping is missing.");
 if(!studio.includes(".nx-icon{"))fail("SVG icon styling is missing.");
 const checkFiles=[
- "worker.js","worker/pages.js","worker/seo-map.js","worker/seo-all.js","worker/seo-revival.js","scripts/build.mjs","scripts/check.mjs","scripts/verify-output.mjs","scripts/smoke-restored-tools.mjs",
+ "worker.js","worker/pages.js","worker/seo-map.js","worker/seo-all.js","worker/seo-revival.js","worker/seo-multilingual.js","scripts/build.mjs","scripts/check.mjs","scripts/verify-output.mjs","scripts/smoke-restored-tools.mjs",
  "public/tools-engine.js","public/engines/image-engine.js","public/engines/pdf-engine.js","public/engines/qr-engine.js","public/engines/text-engine.js","public/engines/audio-engine.js","public/engines/restored-tools-engine.js","public/site-static.js"
 ];
 for(const file of checkFiles){
  const result=spawnSync(process.execPath,["--check",file],{encoding:"utf8"});
  if(result.status!==0)fail("JavaScript syntax failed: "+file+"\n"+(result.stderr||result.stdout||""));
 }
+const localePrefixes={en:"",pt:"/pt",es:"/es",fr:"/fr",de:"/de"};
 for(const tool of active.tools){
- const en=renderSitePage(tool.path,"en",active,translations);
- const pt=renderSitePage("/pt"+tool.path,"pt",active,translations);
- for(const [html,locale] of [[en,"en"],[pt,"pt"]]){
+ for(const locale of ["en","pt","es","fr","de"]){
+  const html=renderSitePage(localePrefixes[locale]+tool.path,locale,active,translations);
   const meta=SEO_MAP.tools[tool.id]?.[locale];
   if(!html||!html.includes("<!doctype html>"))fail("Tool route failed to render: "+tool.id+" ("+locale+").");
   if(!html?.includes("<title>"+htmlEscape(meta?.title)+"</title>")||!html?.includes("<h1>"+htmlEscape(meta?.h1)+"</h1>"))fail("SEO title or H1 missing: "+tool.id+" ("+locale+").");
   if(!html?.includes('data-tool-id="'+tool.id+'"')||!html?.includes('src="/tools-engine.js"'))fail("Tool workspace missing for "+tool.id+" ("+locale+").");
+  if(locale!=="en"&&locale!=="pt"&&!html.includes('lang="'+locale+'"'))fail("Wrong language tag for "+tool.id+" ("+locale+").");
  }
 }
-for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/about","en"],["/pt/about","pt"],["/contact","en"],["/pt/contact","pt"]]){
- const html=renderSitePage(path,lang,active,translations);
+for(const locale of ["en","pt","es","fr","de"]){
+ const html=renderSitePage(localePrefixes[locale]+"/tools",locale,active,translations);
+ if(!html||!html.includes("catalog-page"))fail("Tool directory failed to render in "+locale+".");
+ if(!html.includes('data-language-switch'))fail("Missing language selector in "+locale+" directory.");
+ if(!html.includes('hreflang="de"')||!html.includes('hreflang="es"')||!html.includes('hreflang="fr"'))fail("Missing five-language hreflang links in "+locale+" directory.");
+}
+for(const category of active.categories){
+ for(const locale of ["en","pt","es","fr","de"]){
+  const html=renderSitePage(localePrefixes[locale]+"/tools/"+category.id,locale,active,translations);
+  if(!html||!html.includes("<!doctype html>"))fail("Category route failed: "+category.id+" ("+locale+").");
+  if(!html.includes('hreflang="de"')||!html.includes('hreflang="es"'))fail("Category hreflang missing: "+category.id+" ("+locale+").");
+ }
+}
+for(const locale of ["en","pt","es","fr","de"]){
+ const path=localePrefixes[locale]+"/about";
+ const html=renderSitePage(path,locale,active,translations);
  if(!html||!html.includes("<!doctype html>"))fail("Public page did not render: "+path);
 }
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
-console.log("Source checks passed: 106 tools, 11 categories, 212 bilingual tool pages, dedicated local engines and the Nexauren Studio design.");
+console.log("Source checks passed: 106 tools, 11 categories, five-language SEO, dictionaries, routes and browser engines.");
