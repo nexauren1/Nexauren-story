@@ -155,6 +155,40 @@ try{
    await page.close();
   }
  });
+ await record("Responsive catalog search in all five languages",async()=>{
+  const cases=[
+   {prefix:"",lang:"en",term:"discount"},
+   {prefix:"/pt",lang:"pt-PT",term:"desconto"},
+   {prefix:"/es",lang:"es",term:"descuento"},
+   {prefix:"/fr",lang:"fr",term:"remise"},
+   {prefix:"/de",lang:"de",term:"rabatt"}
+  ];
+  for(const item of cases){
+   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   const errors=[];
+   page.on("pageerror",error=>errors.push(error.message));
+   const response=await page.goto(base+item.prefix+"/tools/",{waitUntil:"networkidle",timeout:30000});
+   if(response?.status()!==200)throw new Error(item.lang+" catalog returned HTTP "+response?.status());
+   await page.waitForSelector(".catalog-page .catalog-category-grid",{timeout:15000});
+   const htmlLang=await page.locator("html").getAttribute("lang");
+   if(htmlLang!==item.lang)throw new Error(item.lang+" catalog lang is "+htmlLang);
+   if(await page.locator(".catalog-category-card").count()!==11)throw new Error(item.lang+" catalog does not show all 11 categories.");
+   if(await page.locator(".catalog-group[open]").count()!==0)throw new Error(item.lang+" catalog groups should start collapsed.");
+   if(await page.locator("[data-language-switch] option").count()!==5)throw new Error(item.lang+" language selector must contain exactly five choices.");
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
+   if(overflow)throw new Error(item.lang+" catalog has horizontal overflow on a 390px viewport.");
+   const search=page.locator("[data-directory-search]");
+   await search.fill(item.term);
+   await page.waitForFunction(()=>document.querySelectorAll('.catalog-groups [data-directory-tool]:not([hidden])').length>0,{timeout:10000});
+   const visible=await page.locator(".catalog-groups [data-directory-tool]:visible").count();
+   if(visible<1)throw new Error(item.lang+" search returned no visible tools for "+item.term+".");
+   if(await page.locator("[data-catalog-discovery]:not([hidden])").count()!==0)throw new Error(item.lang+" search did not focus the result list.");
+   if(await page.locator(".catalog-group[open]").count()<1)throw new Error(item.lang+" matching category did not expand.");
+   if(errors.length)throw new Error(item.lang+" catalog JS error: "+errors.join("; "));
+   console.log("PASS catalog "+item.lang+" — "+visible+" matching tools");
+   await page.close();
+  }
+ });
 }finally{
  await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
@@ -163,4 +197,4 @@ if(failures.length){
  for(const failure of failures)console.error(failure);
  process.exit(1);
 }
-console.log("Restored image, PDF, audio, calculator and Portuguese workflows passed in Chromium.");
+console.log("Restored tools, five-language pages and responsive catalog passed in Chromium.");
