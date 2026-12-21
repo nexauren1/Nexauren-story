@@ -27,22 +27,6 @@ jobs:
           set -euo pipefail
           npm install --no-save --package-lock=false playwright
           npx playwright install chromium
-          npx wrangler dev --ip 127.0.0.1 --port 8787 --log-level error > /tmp/nexauren-wrangler-preview.log 2>&1 &
-          WRANGLER_PID=$!
-          trap 'kill "$WRANGLER_PID" 2>/dev/null || true' EXIT
-          READY=0
-          for attempt in $(seq 1 45); do
-            if curl --fail --silent http://127.0.0.1:8787/api/v1/health >/dev/null; then
-              READY=1
-              break
-            fi
-            sleep 2
-          done
-          if [ "$READY" -ne 1 ]; then
-            cat /tmp/nexauren-wrangler-preview.log
-            echo "Local Nexauren Worker did not become ready."
-            exit 1
-          fi
           node scripts/smoke-restored-tools.mjs
       - name: Deploy production Worker from main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
