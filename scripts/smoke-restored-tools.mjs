@@ -175,7 +175,7 @@ try{
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
    if(overflow)throw new Error(item.path+" homepage header overflows a 390px mobile viewport.");
    await select.selectOption(item.to);
-   await page.waitForURL("**"+item.expected,{timeout:10000});
+   await page.waitForURL(url=>url.pathname===item.expected,{timeout:10000});
    if(new URL(page.url()).pathname!==item.expected)throw new Error("Language switch navigated to "+new URL(page.url()).pathname+" instead of "+item.expected+".");
    if(errors.length)throw new Error("Homepage JavaScript errors: "+errors.join("; "));
    console.log("PASS homepage language "+item.from+" → "+item.to);
