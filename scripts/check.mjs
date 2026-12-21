@@ -75,7 +75,8 @@ for(const token of ["node_modules","codecs","jszip.min.js","wasm-feature-detect"
 if(build.includes("83 free online tools")||build.includes("83 ferramentas online grátis"))fail("Build script still contains the former catalogue size.");
 if(!build.includes('["tools","pt/tools"]'))fail("Build must remove the legacy static tool pages so the Worker owns all routes.");
 const worker=await read("worker.js");
-if(!worker.includes("const STATIC_TOOL_PAGES = new Set();"))fail("The Worker still excludes old static tool pages.");
+if(!worker.includes('const STATIC_TOOL_PAGES = new Set(["dynamic-qr-code-generator-free"]);'))fail("The Worker must preserve only the dynamic QR static landing page.");
+if(!build.includes('const preservedStaticToolPages=["dynamic-qr-code-generator-free"];'))fail("The build must preserve both localized dynamic QR landing pages.");
 if(worker.includes("handleDiscoverApi")||worker.includes("DISCOVER_DB")||worker.includes("getPublishedApps"))fail("Retired Discover runtime is still imported in the Tools Worker.");
 
 const imageEngine=await read("public/engines/image-engine.js");
