@@ -4,7 +4,11 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import activeCatalog from "../data/activeTools.json" with { type: "json" };
-import translations from "../public/translations/en.json" with { type: "json" };
+import en from "../public/translations/en.json" with { type: "json" };
+import es from "../public/translations/es.json" with { type: "json" };
+import fr from "../public/translations/fr.json" with { type: "json" };
+import de from "../public/translations/de.json" with { type: "json" };
+const translations={en,es,fr,de};
 import { renderSitePage } from "../worker/pages.js";
 
 const base="http://127.0.0.1:8787";
@@ -132,6 +136,24 @@ try{
   if(!result.text.includes("30 dias"))throw new Error("Unexpected date result: "+result.text);
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
+ });
+ await record("Spanish, French and German localized pages",async()=>{
+  const cases=[
+   {path:"/es/tools/pdf-rotate/",lang:"es",expected:"Rotar páginas PDF"},
+   {path:"/fr/tools/audio-reverse/",lang:"fr",expected:"Inverser l’audio"},
+   {path:"/de/tools/discount-calculator/",lang:"de",expected:"Rabattrechner"}
+  ];
+  for(const item of cases){
+   const {page,errors}=await openTool(item.path);
+   const title=await page.title();
+   const h1=await page.locator("h1").first().innerText();
+   const lang=await page.locator("html").getAttribute("lang");
+   if(!title.toLowerCase().includes(item.expected.toLowerCase()))throw new Error(item.lang+" title missing: "+title);
+   if(!h1.toLowerCase().includes(item.expected.toLowerCase()))throw new Error(item.lang+" H1 missing: "+h1);
+   if(lang!==item.lang)throw new Error(item.lang+" html lang is "+lang);
+   if(errors.length)throw new Error(errors.join("; "));
+   await page.close();
+  }
  });
 }finally{
  await browser.close();
