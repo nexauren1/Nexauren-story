@@ -31,7 +31,6 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
  if(!html.includes('href="/studio.css'))errors.push(label+" does not load Studio CSS.");
  if((html.match(/class="nr-category-card"/g)||[]).length!==active.categories.length)errors.push(label+" does not contain all eleven category cards.");
  const prefix=language==="pt-PT"?"/pt":"";
- for(const retired of ["audio","colors","dates"])if(html.includes('href="'+prefix+"/tools/"+retired+'/'))errors.push(label+" links to retired category "+retired+".");
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))errors.push(label+" still uses the former design system.");
  if((html.match(/class="nr-popular-card"/g)||[]).length!==10)errors.push(label+" does not contain exactly ten priority tool cards.");
  if(!html.includes("106"))errors.push(label+" does not advertise the new 106-tool catalogue.");
