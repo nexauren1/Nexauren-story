@@ -17,7 +17,8 @@ const mimeTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; char
 const server=createServer(async(request,response)=>{
  try{
   const pathname=decodeURIComponent(new URL(request.url||"/",base).pathname);
-  const lang=pathname==="/pt"||pathname.startsWith("/pt/")?"pt":"en";
+  const localeMatch=pathname.match(/^\\/(pt|es|fr|de)(?=\\/|$)/);
+  const lang=localeMatch?.[1]||"en";
   const rendered=renderSitePage(pathname,lang,activeCatalog,translations);
   if(rendered){
    response.writeHead(200,{"content-type":"text/html; charset=utf-8"});
@@ -43,6 +44,7 @@ async function openTool(path){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const errors=[];
  page.on("pageerror",error=>errors.push(error.message));
+ await page.addInitScript(()=>{try{localStorage.setItem("nexauren_analytics_consent","denied");}catch{}});
  const response=await page.goto(base+path,{waitUntil:"domcontentloaded",timeout:30000});
  if(response?.status()!==200){const body=await response?.text().catch(()=>"");throw new Error(path+" returned HTTP "+response?.status()+"; body: "+String(body).slice(0,900));}
  await page.waitForSelector("form[data-tool-form] .run-button",{timeout:15000});
@@ -174,7 +176,7 @@ try{
    if(htmlLang!==item.lang)throw new Error(item.lang+" catalog lang is "+htmlLang);
    if(await page.locator(".catalog-category-card").count()!==11)throw new Error(item.lang+" catalog does not show all 11 categories.");
    if(await page.locator(".catalog-group[open]").count()!==0)throw new Error(item.lang+" catalog groups should start collapsed.");
-   if(await page.locator("[data-language-switch] option").count()!==5)throw new Error(item.lang+" language selector must contain exactly five choices.");
+   if(await page.locator("[data-language-switch]").first().locator("option").count()!==5)throw new Error(item.lang+" language selector must contain exactly five choices.");
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
    if(overflow)throw new Error(item.lang+" catalog has horizontal overflow on a 390px viewport.");
    const search=page.locator("[data-directory-search]");
