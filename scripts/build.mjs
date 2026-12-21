@@ -52,21 +52,22 @@ for(const name of ["webp","jpeg","oxipng","resize"]){
 await mkdir(join(dist,"data"),{recursive:true});
 await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
 
-const routes=new Set(["/","/pt/","/tools/","/pt/tools/"]);
-for(const category of active.categories){
-  routes.add("/tools/"+category.id+"/");
-  routes.add("/pt/tools/"+category.id+"/");
+const languages=[
+  {code:"en",prefix:""},
+  {code:"pt",prefix:"/pt"},
+  {code:"es",prefix:"/es"},
+  {code:"fr",prefix:"/fr"},
+  {code:"de",prefix:"/de"}
+];
+const routes=new Set(["/","/pt/"]);
+for(const language of languages){
+  routes.add(language.prefix+"/tools/");
+  for(const category of active.categories)routes.add(language.prefix+"/tools/"+category.id+"/");
+  for(const tool of active.tools)routes.add(language.prefix+tool.path+"/");
+  for(const slug of ["about","contact","privacy","terms","cookies","faq","story","legal-notice"])routes.add(language.prefix+"/"+slug+"/");
 }
 routes.add("/tools/dynamic-qr-code-generator-free/");
 routes.add("/pt/tools/dynamic-qr-code-generator-free/");
-for(const tool of active.tools){
-  routes.add(tool.path+"/");
-  routes.add("/pt"+tool.path+"/");
-}
-for(const slug of ["about","contact","privacy","terms","cookies","faq","story","legal-notice"]){
-  routes.add("/"+slug+"/");
-  routes.add("/pt/"+slug+"/");
-}
 
 const staticSeoBySlug={
   index:{
@@ -330,13 +331,30 @@ for(const [file,language] of [["index.html","en"],["pt/index.html","pt"]]){
 
 const notFound='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070B16"><meta name="robots" content="noindex"><title>Page not found | Nexauren</title><link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"></head><body><main class="not-found"><img src="/nexauren-symbol.svg" alt="Nexauren"><h1>We can’t find that page.</h1><p>It may have moved or the address may be incorrect.</p><a class="primary-button" href="/">Return home</a></main></body></html>';
 await put(join(dist,"404.html"),notFound);
+const localePrefix=[
+  {code:"en",hreflang:"en",prefix:""},
+  {code:"pt",hreflang:"pt-PT",prefix:"/pt"},
+  {code:"es",hreflang:"es",prefix:"/es"},
+  {code:"fr",hreflang:"fr",prefix:"/fr"},
+  {code:"de",hreflang:"de",prefix:"/de"}
+];
+function localeForRoute(route){
+  const match=route.match(/^\\/(pt|es|fr|de)(?=\\/)/);
+  return match?.[1]||"en";
+}
+function routeWithoutLocale(route){
+  return route.replace(/^\\/(?:pt|es|fr|de)(?=\\/)/,"")||"/";
+}
 const sitemap=[...routes].sort().map(route=>{
-  const enRoute=route.startsWith("/pt/")?route.slice(3)||"/":route;
-  const ptRoute=route.startsWith("/pt/")?route:"/pt"+route;
-  return '  <url><loc>'+SITE+route+'</loc>'+
-    '<xhtml:link rel="alternate" hreflang="en" href="'+SITE+enRoute+'"/>'+
-    '<xhtml:link rel="alternate" hreflang="pt-PT" href="'+SITE+ptRoute+'"/>'+
-    '<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE+enRoute+'"/>'+
+  const locale=localeForRoute(route);
+  const localPath=routeWithoutLocale(route);
+  const dynamicQr=localPath==="/tools/dynamic-qr-code-generator-free/";
+  const available=dynamicQr?localePrefix.filter(item=>["en","pt"].includes(item.code)):localePrefix;
+  const alternates=available.map(item=>
+    '<xhtml:link rel="alternate" hreflang="'+item.hreflang+'" href="'+SITE+item.prefix+localPath+'"/>'
+  ).join("");
+  return '  <url><loc>'+SITE+route+'</loc>'+alternates+
+    (dynamicQr?'':'<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE+localPath+'"/>')+
     '</url>';
 }).join("\n");
 await put(join(dist,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+sitemap+'\n</urlset>\n');
@@ -345,7 +363,7 @@ const robotsText=[
   "User-agent: *",
   "Allow: /",
   "Disallow: /account/",
-  "Disallow: /pt/account/",
+  "Disallow: /pt/account/",\n  "Disallow: /es/account/",\n  "Disallow: /fr/account/",\n  "Disallow: /de/account/",
   "Disallow: /api/",
   "Disallow: /r/",
   "",
