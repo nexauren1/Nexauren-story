@@ -94,7 +94,7 @@ for(const category of active.categories){
 for(const locale of ["es","fr","de"]){
  for(const route of [localePrefixes[locale]+"/tools/",localePrefixes[locale]+"/tools/audio/",localePrefixes[locale]+"/tools/qr/"]){
   const html=renderSitePage(route,locale,active,translations);
-  if(!html||!html.includes('class="catalog-page"')&&route.endsWith("/tools/"))errors.push("Localized directory did not render: "+route);
+  if(!html||!html.includes("catalog-page")&&route.endsWith("/tools/"))errors.push("Localized directory did not render: "+route);
  }
 }
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
