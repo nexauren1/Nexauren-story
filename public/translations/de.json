@@ -1130,7 +1130,7 @@
   "BROWSE BY CATEGORY": "NACH KATEGORIE DURCHSUCHEN",
   "Choose an area": "Wähle einen Bereich",
   "Open a category to see only the tools that belong there.": "Öffne eine Kategorie, um nur die passenden Werkzeuge zu sehen.",
-  "Grouped by category so you can find the right tool faster.": "Nach Kategorien gruppiert, damit du schneller das richtige Werkzeug findest.",
+  "Grouped by category so you can find the right tool faster.": "Nach Kategorien gruppiert, damit du schneller das passende Werkzeug findest.",
   "No tools matched your search.": "Keine Werkzeuge für diese Suche gefunden.",
   "Clear search": "Suche löschen",
   "View full category": "Kategorie vollständig anzeigen",
@@ -1140,5 +1140,10 @@
   "Search tools": "Werkzeuge suchen",
   "POPULAR": "BELIEBT",
   "tools": "Tools",
-  "tool": "Tool"
+  "tool": "Tool",
+  "NEXAUREN / TOOL DIRECTORY": "NEXAUREN / WERKZEUGVERZEICHNIS",
+  "Find the right tool.": "Finde das passende Werkzeug.",
+  "Get straight to the task.": "Direkt zur Aufgabe.",
+  "Search for what you need to do or choose a category. Every tool has its own page and works directly in your browser.": "Suche nach deiner Aufgabe oder wähle eine Kategorie. Jedes Werkzeug hat eine eigene Seite und funktioniert direkt in deinem Browser.",
+  "What do you need to do? e.g. compress a PDF, create a QR code…": "Was möchtest du tun? Z. B. PDF komprimieren oder QR-Code erstellen …"
 }
