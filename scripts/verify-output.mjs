@@ -11,7 +11,7 @@ const requireFile=async path=>{if(!await exists(path))errors.push("Missing produ
 
 for(const path of [
  "dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt",
- "dist/studio.css","dist/og-cover.png","dist/analytics-consent.js","dist/tools-engine.js","dist/engines/image-engine.js","dist/engines/pdf-engine.js",
+ "dist/studio.css","dist/og-cover.png","dist/analytics-consent.js","dist/tools-engine.js","dist/engines/image-engine.js","dist/engines/pdf-engine.js","dist/engines/audio-engine.js","dist/engines/restored-tools-engine.js",
  "dist/engines/qr-engine.js","dist/engines/text-engine.js","dist/data/activeTools.json",
  "dist/vendor/qrcode.min.js","dist/vendor/jsQR.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.mjs",
  "dist/vendor/pdf.worker.mjs","dist/vendor/jszip.min.js",
@@ -20,38 +20,49 @@ for(const path of [
  "dist/vendor/wasm-feature-detect/dist/esm/index.js"
 ])await requireFile(path);
 
-if(active.tools.length!==48)errors.push("The published catalogue does not contain exactly 48 tools.");
-if(active.categories.length!==8)errors.push("The published catalogue does not contain exactly 8 categories.");
-if(await exists("dist/tools")||await exists("dist/pt/tools"))errors.push("Legacy static tool pages remain in production output; Worker should own the 48 new tool routes.");
+if(active.tools.length!==106)errors.push("The published catalogue does not contain exactly 106 tools.");
+if(active.categories.length!==11)errors.push("The published catalogue does not contain exactly 11 categories.");
+if(!await exists("dist/tools/dynamic-qr-code-generator-free/index.html")||!await exists("dist/pt/tools/dynamic-qr-code-generator-free/index.html"))errors.push("The preserved dynamic QR English and Portuguese landing pages are missing from production output.");
 if(await exists("dist/discover")||await exists("dist/data/discover")||await exists("dist/apps")||await exists("dist/pt/apps"))errors.push("Retired Discover or app catalogue assets remain in production.");
 
 const home=await readFile("dist/index.html","utf8").catch(()=>"");
 const ptHome=await readFile("dist/pt/index.html","utf8").catch(()=>"");
 for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese homepage",ptHome,"pt-PT"]]){
  if(!html.includes('href="/studio.css'))errors.push(label+" does not load Studio CSS.");
- if((html.match(/class="nr-category-card"/g)||[]).length!==active.categories.length)errors.push(label+" does not contain the eight current category cards.");
+ if((html.match(/class="nr-category-card"/g)||[]).length!==active.categories.length)errors.push(label+" does not contain all eleven category cards.");
  const prefix=language==="pt-PT"?"/pt":"";
  for(const retired of ["audio","colors","dates"])if(html.includes('href="'+prefix+"/tools/"+retired+'/'))errors.push(label+" links to retired category "+retired+".");
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))errors.push(label+" still uses the former design system.");
  if((html.match(/class="nr-popular-card"/g)||[]).length!==10)errors.push(label+" does not contain exactly ten priority tool cards.");
- if(!html.includes("48"))errors.push(label+" does not advertise the new 48-tool catalogue.");
+ if(!html.includes("106"))errors.push(label+" does not advertise the new 106-tool catalogue.");
  if(!html.includes("/og-cover.png"))errors.push(label+" has no social preview image metadata.");
  if(!html.includes('src="/analytics-consent.js"'))errors.push(label+" is missing the analytics consent loader.");
  if(html.includes("discover.nexaurenstory.com"))errors.push(label+" links to suspended Discover.");
  if(!html.includes('name="robots" content="index,follow,max-image-preview:large"'))errors.push(label+" is missing indexable metadata.");
  if(!html.includes('lang="'+language+'"'))errors.push(label+" has the wrong language.");
 }
-if(!home.includes("<title>48 Free Online Tools for QR Codes, Developer Tasks, PDF &amp; Images | Nexauren</title>"))errors.push("English homepage title is not aligned to 48 tools.");
-if(!ptHome.includes("<title>48 Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren</title>"))errors.push("Portuguese homepage title is not aligned to 48 tools.");
+if(!home.includes("<title>106 Free Online Tools for PDF, Images, Audio, QR Codes &amp; More | Nexauren</title>"))errors.push("English homepage title is not aligned to 106 tools.");
+if(!ptHome.includes("<title>106 Ferramentas Online Grátis para PDF, Imagens, Áudio, QR Codes e Mais | Nexauren</title>"))errors.push("Portuguese homepage title is not aligned to 106 tools.");
 
 const catalog=await readFile("dist/data/activeTools.json","utf8");
 const builtCatalog=JSON.parse(catalog);
-if(builtCatalog.tools.length!==48||builtCatalog.categories.length!==8)errors.push("Generated catalogue JSON is not the 48-tool, 8-category version.");
+if(builtCatalog.tools.length!==106||builtCatalog.categories.length!==11)errors.push("Generated catalogue JSON is not the 106-tool, 11-category version.");
 
 const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=>"");
 const robots=await readFile("dist/robots.txt","utf8").catch(()=>"");
 if(!sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"')||!sitemap.includes('hreflang="pt-PT"')||!sitemap.includes('hreflang="en"'))errors.push("Sitemap language alternates are missing.");
 if(!robots.includes("Sitemap: https://tools.nexaurenstory.com/sitemap.xml"))errors.push("robots.txt does not point to the new sitemap.");
+if(!sitemap.includes("<loc>https://tools.nexaurenstory.com/tools/dynamic-qr-code-generator-free/</loc>"))errors.push("Sitemap is missing the English dynamic QR landing page.");
+if(!sitemap.includes("<loc>https://tools.nexaurenstory.com/pt/tools/dynamic-qr-code-generator-free/</loc>"))errors.push("Sitemap is missing the Portuguese dynamic QR landing page.");
+for(const [pagePath,canonical] of [
+ ["dist/tools/dynamic-qr-code-generator-free/index.html","https://tools.nexaurenstory.com/tools/dynamic-qr-code-generator-free/"],
+ ["dist/pt/tools/dynamic-qr-code-generator-free/index.html","https://tools.nexaurenstory.com/pt/tools/dynamic-qr-code-generator-free/"]
+]){
+ const html=await readFile(pagePath,"utf8").catch(()=>"");
+ if(!html.includes('<link rel="canonical" href="'+canonical+'">'))errors.push("Dynamic QR canonical URL is incorrect: "+pagePath);
+ if(!html.toLowerCase().includes("qr code"))errors.push("Dynamic QR landing page content is missing: "+pagePath);
+}
+
 for(const tool of active.tools){
  for(const route of [tool.path+"/","/pt"+tool.path+"/"]){
   if(!sitemap.includes("<loc>https://tools.nexaurenstory.com"+route+"</loc>"))errors.push("Sitemap is missing "+route);
@@ -70,4 +81,4 @@ for(const category of active.categories){
  }
 }
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
-console.log("Production output verified: 48 tools, 8 categories, 96 bilingual tool routes, WASM engines, new Studio theme and canonical sitemap.");
+console.log("Production output verified: 106 tools, 11 categories, 212 bilingual tool routes, restored legacy functions, audio engine, WASM assets and canonical sitemap.");
