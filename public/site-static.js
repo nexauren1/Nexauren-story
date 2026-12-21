@@ -27,7 +27,10 @@ $$("[data-language-switch]").forEach(select=>{
   if(!["en","pt","es","fr","de"].includes(locale))return;
   const localPath=normalizeLocalePath(location.pathname);
   const prefix=locale==="en"?"":"/"+locale;
-  location.assign(prefix+(localPath==="/"?(locale==="en"?"/":"/tools/"):localPath)+location.search+location.hash);
+  const destination=localPath==="/"
+   ?(locale==="en"?"/":locale==="pt"?"/pt/":prefix+"/tools/")
+   :prefix+localPath;
+  location.assign(destination+location.search+location.hash);
  });
 });
 const input=$("[data-directory-search]");
