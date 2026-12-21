@@ -43,7 +43,7 @@ function addSecurityHeaders(response,request) {
   headers.set("x-frame-options","SAMEORIGIN");
   headers.set("permissions-policy","camera=(self), microphone=(self), clipboard-read=(self), clipboard-write=(self)");
   const path=normalizePath(new URL(request.url).pathname);
-  if(/^\\/(?:pt|es|fr|de)?\\/?account(?:\\/|$)/.test(path)||path.startsWith("/api/")||path.startsWith("/r/")) {
+  if(/^\/(?:pt|es|fr|de)?\/?account(?:\/|$)/.test(path)||path.startsWith("/api/")||path.startsWith("/r/")) {
     headers.set("cache-control","no-store");
   } else if(response.headers.get("content-type")?.includes("text/html")) {
     headers.set("cache-control","public, max-age=60, stale-while-revalidate=300");
@@ -53,7 +53,7 @@ function addSecurityHeaders(response,request) {
 
 function routeForWorker(pathname){
   const normalized=normalizePath(pathname);
-  const match=normalized.match(/^\\/(pt|es|fr|de)(?=\\/|$)/);
+  const match=normalized.match(/^\/(pt|es|fr|de)(?=\/|$)/);
   const local=match?normalized.slice(match[0].length)||"/":normalized;
   const language=match?.[1]||"en";
   const informationSlug=local.startsWith("/")?local.slice(1):local;
@@ -160,8 +160,8 @@ export default {
     if(request.method!=="GET"&&request.method!=="HEAD")return addSecurityHeaders(await env.ASSETS.fetch(request),request);
 
     const normalized=normalizePath(url.pathname);
-    const localeRoot=normalized.match(/^\\/(es|fr|de)$/);
-    if(localeRoot)return addSecurityHeaders(Response.redirect(new URL(localeRoot[0]+"/"+url.search,url.origin),301),request);
+    const localeRoot=normalized.match(/^\/(es|fr|de)$/);
+    if(localeRoot)return addSecurityHeaders(Response.redirect(new URL(localeRoot[0]+"/tools/"+url.search,url.origin),301),request);
     const staticLandingRoutes=new Set(["/tools/dynamic-qr-code-generator-free","/pt/tools/dynamic-qr-code-generator-free"]);
     if(staticLandingRoutes.has(normalized)&&!url.pathname.endsWith("/"))return addSecurityHeaders(Response.redirect(new URL(normalized+"/"+url.search,url.origin),301),request);
     if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
@@ -190,7 +190,7 @@ export default {
     if(routeForWorker(normalized)){
       try{
         const {active,translations}=await loadSiteData(env,url.origin);
-        const languageMatch=normalized.match(/^\\/(pt|es|fr|de)(?=\\/|$)/);
+        const languageMatch=normalized.match(/^\/(pt|es|fr|de)(?=\/|$)/);
         const lang=languageMatch?.[1]||"en";
         const page=renderSitePage(normalized,lang,active,translations);
         if(page)return htmlResponse(page,request);
