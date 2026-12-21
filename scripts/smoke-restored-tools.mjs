@@ -17,8 +17,8 @@ const mimeTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; char
 const server=createServer(async(request,response)=>{
  try{
   const pathname=decodeURIComponent(new URL(request.url||"/",base).pathname);
-  const localeMatch=pathname.match(/^\\/(pt|es|fr|de)(?=\\/|$)/);
-  const lang=localeMatch?.[1]||"en";
+  const localeSegment=pathname.split("/")[1];
+  const lang=["pt","es","fr","de"].includes(localeSegment)?localeSegment:"en";
   const rendered=renderSitePage(pathname,lang,activeCatalog,translations);
   if(rendered){
    response.writeHead(200,{"content-type":"text/html; charset=utf-8"});
@@ -169,6 +169,7 @@ try{
    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    const errors=[];
    page.on("pageerror",error=>errors.push(error.message));
+   await page.addInitScript(()=>{try{localStorage.setItem("nexauren_analytics_consent","denied");}catch{}});
    const response=await page.goto(base+item.prefix+"/tools/",{waitUntil:"domcontentloaded",timeout:30000});
    if(response?.status()!==200)throw new Error(item.lang+" catalog returned HTTP "+response?.status());
    await page.waitForSelector(".catalog-page .catalog-category-grid",{timeout:15000});
