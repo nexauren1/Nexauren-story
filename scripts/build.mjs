@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { build as bundleJavaScript } from "esbuild";
-import { SEO_MAP } from "../worker/seo-map.js";
+import { SEO_MAP } from "../worker/seo-all.js";
 
 const SITE="https://tools.nexaurenstory.com";
 const dist=join(process.cwd(),"dist");
