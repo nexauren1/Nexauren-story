@@ -157,6 +157,31 @@ try{
    await page.close();
   }
  });
+ await record("Homepage language selector and equivalent routes",async()=>{
+  const cases=[
+   {path:"/",from:"en",to:"es",expected:"/es/tools/"},
+   {path:"/pt/",from:"pt",to:"en",expected:"/"}
+  ];
+  for(const item of cases){
+   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   await page.addInitScript(()=>{try{localStorage.setItem("nexauren_analytics_consent","denied");}catch{}});
+   const errors=[];
+   page.on("pageerror",error=>errors.push(error.message));
+   const response=await page.goto(base+item.path,{waitUntil:"domcontentloaded",timeout:30000});
+   if(response?.status()!==200)throw new Error(item.path+" homepage returned HTTP "+response?.status());
+   const select=page.locator("[data-language-switch]:visible").first;
+   await select.waitFor({state:"visible",timeout:10000});
+   if(await select.locator("option").count()!==5)throw new Error(item.path+" homepage selector must contain exactly five languages.");
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
+   if(overflow)throw new Error(item.path+" homepage header overflows a 390px mobile viewport.");
+   await select.selectOption(item.to);
+   await page.waitForURL("**"+item.expected,{timeout:10000});
+   if(new URL(page.url()).pathname!==item.expected)throw new Error("Language switch navigated to "+new URL(page.url()).pathname+" instead of "+item.expected+".");
+   if(errors.length)throw new Error("Homepage JavaScript errors: "+errors.join("; "));
+   console.log("PASS homepage language "+item.from+" → "+item.to);
+   await page.close();
+  }
+ });
  await record("Responsive catalog search in all five languages",async()=>{
   const cases=[
    {prefix:"",lang:"en",term:"discount"},
