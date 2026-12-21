@@ -32,7 +32,7 @@ $$("[data-language-switch]").forEach(select=>{
 });
 const input=$("[data-directory-search]");
 if(input){
- const cards=$$("[data-directory-tool]"),groups=$$("[data-directory-group]"),count=$("[data-directory-count]"),empty=$("[data-directory-empty]"),clear=$("[data-directory-clear]"),reset=$("[data-directory-reset]");
+ const cards=$(".catalog-groups [data-directory-tool]"),groups=$("[data-directory-group]"),discovery=$("[data-catalog-discovery]"),count=$("[data-directory-count]"),empty=$("[data-directory-empty]"),clear=$("[data-directory-clear]"),reset=$("[data-directory-reset]");
  const one=input.dataset.countOne||"tool",many=input.dataset.countMany||"tools";
  input.value=new URLSearchParams(location.search).get("q")||"";
  const norm=value=>String(value||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
@@ -53,6 +53,7 @@ if(input){
    if(terms.length)group.open=matches>0;
    else group.open=initialOpen.get(group)??false;
   });
+  discovery.forEach(section=>section.hidden=terms.length>0);
   if(count)count.textContent=visible+" "+(visible===1?one:many);
   if(empty)empty.hidden=visible!==0;
   if(clear)clear.hidden=!input.value;
