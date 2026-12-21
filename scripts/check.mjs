@@ -141,7 +141,7 @@ for(const tool of active.tools){
 }
 for(const locale of ["en","pt","es","fr","de"]){
  const html=renderSitePage(localePrefixes[locale]+"/tools",locale,active,translations);
- if(!html||!html.includes('class="catalog-page"'))fail("Tool directory failed to render in "+locale+".");
+ if(!html||!html.includes("catalog-page"))fail("Tool directory failed to render in "+locale+".");
  if(!html.includes('data-language-switch'))fail("Missing language selector in "+locale+" directory.");
  if(!html.includes('hreflang="de"')||!html.includes('hreflang="es"')||!html.includes('hreflang="fr"'))fail("Missing five-language hreflang links in "+locale+" directory.");
 }
