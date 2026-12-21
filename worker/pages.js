@@ -700,9 +700,12 @@ function translateLocalizedHtml(html,lang,dictionaries){
   const trimmed=value.trim();
   if(!trimmed)return value;
   const translated=dict[trimmed];
-  if(!translated)return value;
+  const sourceKey=translated?trimmed:Object.keys(dict).filter(key=>key.trim()&&trimmed.startsWith(key.trim()+" ")).sort((a,b)=>b.trim().length-a.trim().length)[0];
+  if(!sourceKey)return value;
+  const result=dict[sourceKey]||dict[trimmed];
+  const remainder=trimmed.slice(sourceKey.trim().length);
   const start=value.indexOf(trimmed);
-  return value.slice(0,start)+translated+value.slice(start+trimmed.length);
+  return value.slice(0,start)+result+remainder+value.slice(start+trimmed.length);
  };
  html=html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(match,json)=>{
   try{
