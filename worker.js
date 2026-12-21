@@ -3,7 +3,7 @@ import { renderSitePage } from "./worker/pages.js";
 const FIREBASE_PROJECT = "nexauren-story-e8327";
 const VERSION = "3.1.0";
 // Every active tool is rendered by the new universal Worker page renderer.
-const STATIC_TOOL_PAGES = new Set();
+const STATIC_TOOL_PAGES = new Set(["dynamic-qr-code-generator-free"]);
 const INFORMATION_PAGES = new Set(["about","contact","privacy","terms","cookies","faq","story","legal-notice"]);
 let siteDataCache;
 
@@ -158,6 +158,8 @@ export default {
     if(request.method!=="GET"&&request.method!=="HEAD")return addSecurityHeaders(await env.ASSETS.fetch(request),request);
 
     const normalized=normalizePath(url.pathname);
+    const staticLandingRoutes=new Set(["/tools/dynamic-qr-code-generator-free","/pt/tools/dynamic-qr-code-generator-free"]);
+    if(staticLandingRoutes.has(normalized)&&!url.pathname.endsWith("/"))return addSecurityHeaders(Response.redirect(new URL(normalized+"/"+url.search,url.origin),301),request);
     if(normalized==="/pt")return Response.redirect(new URL("/pt/"+url.search,url.origin),301);
 
     if(normalized==="/robots.txt"){
