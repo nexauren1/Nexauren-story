@@ -1,4 +1,4 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import { renderSitePage } from "../worker/pages.js";
 import { SEO_MAP } from "../worker/seo-map.js";
 
@@ -22,7 +22,15 @@ for(const path of [
 
 if(active.tools.length!==48)errors.push("The published catalogue does not contain exactly 48 tools.");
 if(active.categories.length!==8)errors.push("The published catalogue does not contain exactly 8 categories.");
-if(await exists("dist/tools")||await exists("dist/pt/tools"))errors.push("Legacy static tool pages remain in production output; Worker should own the 48 new tool routes.");
+const staticToolSlug="dynamic-qr-code-generator-free";
+for(const directory of ["dist/tools","dist/pt/tools"]){
+ const entries=await readdir(directory).catch(()=>[]);
+ if(entries.length!==1||entries[0]!==staticToolSlug)errors.push("Unexpected static tool output in "+directory+".");
+}
+for(const path of [
+ "dist/tools/dynamic-qr-code-generator-free/index.html",
+ "dist/pt/tools/dynamic-qr-code-generator-free/index.html"
+])await requireFile(path);
 if(await exists("dist/discover")||await exists("dist/data/discover")||await exists("dist/apps")||await exists("dist/pt/apps"))errors.push("Retired Discover or app catalogue assets remain in production.");
 
 const home=await readFile("dist/index.html","utf8").catch(()=>"");
@@ -52,6 +60,20 @@ const sitemap=await readFile("dist/sitemap.xml","utf8").catch(()=>"");
 const robots=await readFile("dist/robots.txt","utf8").catch(()=>"");
 if(!sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"')||!sitemap.includes('hreflang="pt-PT"')||!sitemap.includes('hreflang="en"'))errors.push("Sitemap language alternates are missing.");
 if(!robots.includes("Sitemap: https://tools.nexaurenstory.com/sitemap.xml"))errors.push("robots.txt does not point to the new sitemap.");
+const dynamicQrEn=await readFile("dist/tools/dynamic-qr-code-generator-free/index.html","utf8").catch(()=>"");
+const dynamicQrPt=await readFile("dist/pt/tools/dynamic-qr-code-generator-free/index.html","utf8").catch(()=>"");
+for(const route of ["/tools/dynamic-qr-code-generator-free/","/pt/tools/dynamic-qr-code-generator-free/"]){
+ if(!sitemap.includes("<loc>https://tools.nexaurenstory.com"+route+"</loc>"))errors.push("Sitemap is missing dynamic QR route "+route);
+}
+if(!dynamicQrEn.includes('<link rel="canonical" href="https://tools.nexaurenstory.com/tools/dynamic-qr-code-generator-free/">'))errors.push("English dynamic QR canonical is incorrect.");
+if(!dynamicQrPt.includes('<link rel="canonical" href="https://tools.nexaurenstory.com/pt/tools/dynamic-qr-code-generator-free/">'))errors.push("Portuguese dynamic QR canonical is incorrect.");
+if(!dynamicQrEn.includes("<title>Free Dynamic QR Code Generator | Nexauren</title>"))errors.push("English dynamic QR title is missing.");
+if(!dynamicQrPt.includes("<title>Gerador de QR Code Dinâmico Grátis | Nexauren</title>"))errors.push("Portuguese dynamic QR title is missing.");
+if(!dynamicQrEn.includes("Can I track scans?")||!dynamicQrPt.includes("Posso consultar as leituras?"))errors.push("Dynamic QR analytics limitations are not stated in both languages.");
+const qrCategoryEn=renderSitePage("/tools/qr","en",active,translations);
+const qrCategoryPt=renderSitePage("/pt/tools/qr","pt",active,translations);
+if(!qrCategoryEn?.includes('/tools/dynamic-qr-code-generator-free/'))errors.push("English QR category does not link to the dynamic QR page.");
+if(!qrCategoryPt?.includes('/pt/tools/dynamic-qr-code-generator-free/'))errors.push("Portuguese QR category does not link to the dynamic QR page.");
 for(const tool of active.tools){
  for(const route of [tool.path+"/","/pt"+tool.path+"/"]){
   if(!sitemap.includes("<loc>https://tools.nexaurenstory.com"+route+"</loc>"))errors.push("Sitemap is missing "+route);
@@ -70,4 +92,4 @@ for(const category of active.categories){
  }
 }
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
-console.log("Production output verified: 48 tools, 8 categories, 96 bilingual tool routes, WASM engines, new Studio theme and canonical sitemap.");
+console.log("Production output verified: 48 tools, 8 categories, 96 bilingual tool routes, dynamic QR landing pages, WASM engines, new Studio theme and canonical sitemap.");
