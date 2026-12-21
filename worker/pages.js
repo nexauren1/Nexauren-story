@@ -249,7 +249,106 @@ function paramHtml(id,lang){
  }else if(id==="percentage-change"){
   out+=field("a",pt?"Valor inicial":"Original value","number",'step="any" required',"100");
   out+=field("b",pt?"Valor final":"New value","number",'step="any" required',"120");
-
+ }else if(id==="image-rotate"){
+  out+=select("a",pt?"Ângulo":"Rotation angle",[["90","90°"],["180","180°"],["270","270°"]],"90");
+ }else if(id==="image-flip"){
+  out+=select("a",pt?"Direcção":"Direction",[["horizontal",pt?"Horizontal":"Horizontal"],["vertical",pt?"Vertical":"Vertical"]],"horizontal");
+ }else if(id==="pdf-rotate"){
+  out+=select("a",pt?"Ângulo de rotação":"Rotation angle",[["90","90°"],["180","180°"],["270","270°"]],"90");
+ }else if(id==="pdf-remove-pages"){
+  out+=field("a",pt?"Páginas a remover (ex.: 2, 4-6)":"Pages to remove (e.g. 2, 4-6)","text",'placeholder="2,4-6" required',"");
+ }else if(id==="pdf-reorder-pages"){
+  out+=field("a",pt?"Nova sequência completa (ex.: 3, 1, 2)":"New complete order (e.g. 3, 1, 2)","text",'placeholder="3,1,2" required',"");
+ }else if(id==="pdf-duplicate-page"){
+  out+=field("a",pt?"Número da página":"Page number","number",'min="1" step="1" required',"1");
+  out+=field("b",pt?"Número de cópias":"Number of copies","number",'min="1" max="10" step="1"',"1");
+ }else if(id==="audio-cutter"){
+  out+=field("a",pt?"Início (segundos)":"Start (seconds)","number",'min="0" step="0.1"',"0");
+  out+=field("b",pt?"Fim (segundos)":"End (seconds)","number",'min="0" step="0.1"',"30");
+ }else if(id==="audio-normalizer"){
+  out+=field("a",pt?"Pico pretendido (dB)":"Target peak (dB)","number",'min="-12" max="0" step="0.5"',"-1");
+ }else if(id==="audio-trim-silence"){
+  out+=field("a",pt?"Limiar de silêncio (dB)":"Silence threshold (dB)","number",'min="-80" max="-10" step="1"',"-45");
+ }else if(id==="audio-volume"){
+  out+=field("a",pt?"Ganho (dB)":"Gain (dB)","number",'min="-24" max="24" step="1"',"0");
+ }else if(id==="audio-fade-in"||id==="audio-fade-out"){
+  out+=field("a",pt?"Duração do efeito (segundos)":"Effect duration (seconds)","number",'min="0.1" max="60" step="0.1"',"2");
+ }else if(id==="audio-speed"){
+  out+=field("a",pt?"Velocidade (0,5 a 2)":"Speed (0.5 to 2)","number",'min="0.5" max="2" step="0.1"',"1.2");
+ }else if(id==="csv-to-json"){
+  out+=select("a",pt?"Separador":"Delimiter",[[",","Vírgula / Comma"],["semicolon","Ponto e vírgula / Semicolon"],["tab","Tab"]],",");
+  out+=check("b",pt?"Primeira linha contém cabeçalhos":"First row contains headers",true);
+ }else if(id==="json-to-csv"){
+  out+=select("a",pt?"Separador":"Delimiter",[[",","Vírgula / Comma"],["semicolon","Ponto e vírgula / Semicolon"],["tab","Tab"]],",");
+ }else if(id==="random-number-generator"){
+  out+=field("a",pt?"Valor mínimo":"Minimum","number",'step="1"',"1");
+  out+=field("b",pt?"Valor máximo":"Maximum","number",'step="1"',"100");
+  out+=field("c",pt?"Quantidade":"Quantity","number",'min="1" max="100" step="1"',"1");
+ }else if(id==="username-generator"){
+  out+=field("a",pt?"Palavra base (opcional)":"Base word (optional)","text",'maxlength="18"',"");
+  out+=field("b",pt?"Quantidade":"Quantity","number",'min="1" max="30" step="1"',"8");
+ }else if(id==="hex-generator"){
+  out+=field("a",pt?"Comprimento (caracteres)":"Length (characters)","number",'min="2" max="128" step="1"',"12");
+ }else if(id==="css-gradient-generator"){
+  out+=field("a",pt?"Primeira cor":"First colour","color","","#1D4ED8");
+  out+=field("b",pt?"Segunda cor":"Second colour","color","","#9333EA");
+  out+=field("c",pt?"Ângulo (graus)":"Angle (degrees)","number",'min="0" max="360"',"135");
+ }else if(id==="html-starter-generator"){
+  out+=field("a",pt?"Título da página":"Page title","text",'maxlength="120"',"My page");
+  out+=field("b","HTML lang","text",'maxlength="12"',"en");
+  out+=field("c",pt?"Descrição":"Description","text",'maxlength="160"',"A simple web page.");
+ }else if(id==="discount-calculator"||id==="vat-calculator"){
+  out+=field("a",pt?"Valor":"Amount","number",'min="0" step="any"',"100");
+  out+=field("b",pt?(id==="vat-calculator"?"Taxa de IVA (%)":"Desconto (%)"):(id==="vat-calculator"?"VAT rate (%)":"Discount (%)"),"number",'min="0" max="100" step="any',"16");
+ }else if(id==="rule-of-three"){
+  out+=field("a","A","number",'step="any"',"2");
+  out+=field("b","B","number",'step="any"',"4");
+  out+=field("c","C","number",'step="any"',"6");
+ }else if(id==="simple-interest"||id==="compound-interest"){
+  out+=field("a",pt?"Capital inicial":"Principal","number",'min="0" step="any"',"1000");
+  out+=field("b",pt?"Taxa anual (%)":"Annual rate (%)","number",'min="0" step="any"',"5");
+  out+=field("c",pt?"Período (anos)":"Period (years)","number",'min="0" step="any"',"3");
+  if(id==="compound-interest")out+=field("d",pt?"Capitalizações por ano":"Compounding periods per year","number",'min="1" max="365" step="1"',"12");
+ }else if(id==="bill-splitter"){
+  out+=field("a",pt?"Total da conta":"Bill total","number",'min="0" step="any"',"100");
+  out+=field("b",pt?"Número de pessoas":"Number of people","number",'min="1" max="1000" step="1',"2");
+  out+=field("c",pt?"Gorjeta (%)":"Tip (%)","number",'min="0" max="100" step="any"',"0");
+ }else if(id==="hex-to-rgb"||id==="complementary-color"||id==="analogous-palette"||id==="text-color-picker"){
+  out+=field("a",pt?"Cor HEX":"HEX colour","text",'pattern="#?[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?"',"#2563EB");
+ }else if(id==="rgb-to-hex"){
+  out+=field("a","Red","number",'min="0" max="255" step="1"',"37");
+  out+=field("b","Green","number",'min="0" max="255" step="1"',"99");
+  out+=field("c","Blue","number",'min="0" max="255" step="1"',"235");
+ }else if(id==="contrast-checker"){
+  out+=field("a",pt?"Cor do texto":"Text colour","text",'',"#111111");
+  out+=field("b",pt?"Cor de fundo":"Background colour","text",'',"#FFFFFF");
+ }else if(id==="gradient-css"){
+  out+=field("a",pt?"Primeira cor":"First colour","text",'',"#2563EB");
+  out+=field("b",pt?"Segunda cor":"Second colour","text",'',"#7C3AED");
+  out+=select("c",pt?"Tipo de gradiente":"Gradient type",[["linear","Linear"],["radial","Radial"]],"linear");
+  out+=select("d",pt?"Direcção":"Direction",[["to right","To right"],["to left","To left"],["to bottom","To bottom"],["to top","To top"],["to bottom right","To bottom right"]],"to right");
+ }else if(id==="color-mixer"){
+  out+=field("a",pt?"Primeira cor HEX":"First HEX colour","text",'',"#FF0000");
+  out+=field("b",pt?"Segunda cor HEX":"Second HEX colour","text",'',"#0000FF");
+ }else if(id==="alpha-color"){
+  out+=field("a",pt?"Cor HEX":"HEX colour","text",'',"#2563EB");
+  out+=field("b",pt?"Opacidade (%)":"Opacity (%)","number",'min="0" max="100" step="1"',"50");
+ }else if(id==="date-difference"){
+  out+=field("a",pt?"Data inicial":"Start date","date",'required',"2026-01-01");
+  out+=field("b",pt?"Data final":"End date","date",'required',"2026-12-21");
+ }else if(id==="date-add-days"||id==="date-subtract-days"){
+  out+=field("a",pt?"Data":"Date","date",'required',"2026-12-21");
+  out+=field("b",pt?"Número de dias":"Number of days","number",'step="1"',"30");
+ }else if(id==="date-to-iso"||id==="weekday-finder"||id==="iso-week"){
+  out+=field("a",pt?"Data":"Date","date",'required',"2026-12-21");
+ }else if(id==="age-calculator"){
+  out+=field("a",pt?"Data de nascimento":"Date of birth","date",'required',"2000-01-01");
+  out+=field("b",pt?"Data de referência (opcional)":"Reference date (optional)","date","","");
+ }else if(id==="days-in-month"){
+  out+=field("a",pt?"Ano":"Year","number",'min="1" max="9999" step="1"',"2026");
+  out+=field("b",pt?"Mês (1–12)":"Month (1–12)","number",'min="1" max="12" step="1"',"2");
+ }else if(id==="time-converter"){
+  out+=field("a",pt?"Hora (ex.: 14:30 ou 2:30 PM)":"Time (e.g. 14:30 or 2:30 PM)","text",'placeholder="14:30 or 2:30 PM"',"14:30");
  }
  return out+'</div>';
 }
