@@ -169,7 +169,7 @@ try{
    page.on("pageerror",error=>errors.push(error.message));
    const response=await page.goto(base+item.path,{waitUntil:"domcontentloaded",timeout:30000});
    if(response?.status()!==200)throw new Error(item.path+" homepage returned HTTP "+response?.status());
-   const select=page.locator("[data-language-switch]:visible").first;
+   const select=page.locator("[data-language-switch]:visible").first();
    await select.waitFor({state:"visible",timeout:10000});
    if(await select.locator("option").count()!==5)throw new Error(item.path+" homepage selector must contain exactly five languages.");
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
