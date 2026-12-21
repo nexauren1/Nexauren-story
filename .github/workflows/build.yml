@@ -2,9 +2,9 @@ name: Build Nexauren Story
 on:
   workflow_dispatch:
   push:
-    branches: [main, staging]
+    branches: [main, staging, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 jobs:
   build:
     runs-on: ubuntu-latest
