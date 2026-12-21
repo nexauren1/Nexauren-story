@@ -321,9 +321,10 @@ for(const [file,language] of [["index.html","en"],["pt/index.html","pt"]]){
   const cards=(html.match(/class="nr-category-card"/g)||[]).length;
   if(cards!==active.categories.length)throw new Error(language+" homepage has "+cards+" category cards; expected "+active.categories.length+".");
   if(!html.includes("studio.css?v=20261210-homefix"))throw new Error(language+" homepage stylesheet cache version is missing.");
-  const retired=["audio","colors","dates"];
-  const prefix=language==="pt"?"/pt":"";
-  for(const id of retired)if(html.includes('href="'+prefix+"/tools/"+id+'/'))throw new Error(language+" homepage still links to retired category "+id+".");
+  for(const category of active.categories){
+    const prefix=language==="pt"?"/pt":"";
+    if(!html.includes('href="'+prefix+'/tools/'+category.id+'/'))throw new Error(language+" homepage is missing category link "+category.id+".");
+  }
 }
 
 
