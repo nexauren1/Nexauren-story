@@ -339,11 +339,11 @@ const localePrefix=[
   {code:"de",hreflang:"de",prefix:"/de"}
 ];
 function localeForRoute(route){
-  const match=route.match(/^\\/(pt|es|fr|de)(?=\\/)/);
+  const match=route.match(/^\/(pt|es|fr|de)(?=\/)/);
   return match?.[1]||"en";
 }
 function routeWithoutLocale(route){
-  return route.replace(/^\\/(?:pt|es|fr|de)(?=\\/)/,"")||"/";
+  return route.replace(/^\/(?:pt|es|fr|de)(?=\/)/,"")||"/";
 }
 const sitemap=[...routes].sort().map(route=>{
   const locale=localeForRoute(route);
@@ -363,7 +363,10 @@ const robotsText=[
   "User-agent: *",
   "Allow: /",
   "Disallow: /account/",
-  "Disallow: /pt/account/",\n  "Disallow: /es/account/",\n  "Disallow: /fr/account/",\n  "Disallow: /de/account/",
+  "Disallow: /pt/account/",
+  "Disallow: /es/account/",
+  "Disallow: /fr/account/",
+  "Disallow: /de/account/",
   "Disallow: /api/",
   "Disallow: /r/",
   "",
