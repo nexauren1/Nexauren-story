@@ -178,8 +178,11 @@ export default {
 
     // Retire the old Discover product and Android app catalogue.
     if(normalized==="/discover"||normalized.startsWith("/discover/")||normalized==="/pt/discover"||normalized.startsWith("/pt/discover/"))return retiredSectionResponse(request);
-    if(normalized==="/apps"||normalized.startsWith("/apps/")||normalized==="/pt/apps"||normalized.startsWith("/pt/apps/"))return addSecurityHeaders(Response.redirect(new URL(normalized.startsWith("/pt/")?"/pt/tools/":"/tools/",url.origin),301),request);
-    if(normalized==="/app-development"||normalized==="/pt/app-development")return addSecurityHeaders(Response.redirect(new URL(normalized.startsWith("/pt/")?"/pt/contact/":"/contact/",url.origin),301),request);
+    const routeLocale=normalized.match(/^\/(pt|es|fr|de)(?=\/|$)/)?.[1]||"en";
+    const routePrefix=routeLocale==="en"?"":"/"+routeLocale;
+    const localRoute=routePrefix&&normalized.startsWith(routePrefix+"/")?normalized.slice(routePrefix.length):normalized;
+    if(localRoute==="/apps"||localRoute.startsWith("/apps/"))return addSecurityHeaders(Response.redirect(new URL(routePrefix+"/tools/"+url.search,url.origin),301),request);
+    if(localRoute==="/app-development"||localRoute.startsWith("/app-development/"))return addSecurityHeaders(Response.redirect(new URL(routePrefix+"/contact/"+url.search,url.origin),301),request);
 
     if(normalized==="/r"||normalized.startsWith("/r/")){
       const resolverUrl=new URL("/r/index.html",url.origin);
