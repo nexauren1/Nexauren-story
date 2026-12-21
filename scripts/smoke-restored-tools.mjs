@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import activeCatalog from "../data/activeTools.json" with { type: "json" };
-import translations from "../translations/en.json" with { type: "json" };
+import translations from "../public/translations/en.json" with { type: "json" };
 import { renderSitePage } from "../worker/pages.js";
 
 const base="http://127.0.0.1:8787";
