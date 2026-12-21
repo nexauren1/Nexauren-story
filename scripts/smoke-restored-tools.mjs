@@ -1,7 +1,38 @@
 import { chromium } from "playwright";
 import { PDFDocument } from "pdf-lib";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import activeCatalog from "../data/activeTools.json" with { type: "json" };
+import translations from "../translations/en.json" with { type: "json" };
+import { renderSitePage } from "../worker/pages.js";
 
 const base="http://127.0.0.1:8787";
+const dist=resolve("dist");
+const mimeTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".wasm":"application/wasm",".pdf":"application/pdf"};
+const server=createServer(async(request,response)=>{
+ try{
+  const pathname=decodeURIComponent(new URL(request.url||"/",base).pathname);
+  const lang=pathname==="/pt"||pathname.startsWith("/pt/")?"pt":"en";
+  const rendered=renderSitePage(pathname,lang,activeCatalog,translations);
+  if(rendered){
+   response.writeHead(200,{"content-type":"text/html; charset=utf-8"});
+   response.end(rendered);
+   return;
+  }
+  let file=resolve(dist,"."+pathname);
+  if(file!==dist&&!file.startsWith(dist+sep)){response.writeHead(403).end("Forbidden");return;}
+  try{if((await stat(file)).isDirectory())file=resolve(file,"index.html");}
+  catch{if(pathname.endsWith("/"))file=resolve(file,"index.html");}
+  const body=await readFile(file);
+  response.writeHead(200,{"content-type":mimeTypes[extname(file).toLowerCase()]||"application/octet-stream"});
+  response.end(body);
+ }catch(error){
+  response.writeHead(404,{"content-type":"text/plain; charset=utf-8"});
+  response.end("Preview asset not found: "+String(error?.message||error));
+ }
+});
+await new Promise((resolveListen,reject)=>{server.once("error",reject);server.listen(8787,"127.0.0.1",resolveListen);});
 const browser=await chromium.launch({headless:true});
 const failures=[];
 async function openTool(path){
@@ -104,6 +135,7 @@ try{
  });
 }finally{
  await browser.close();
+ await new Promise(resolveClose=>server.close(resolveClose));
 }
 if(failures.length){
  for(const failure of failures)console.error(failure);
