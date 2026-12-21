@@ -6,6 +6,7 @@ function renderSitePageBase(pathname,language,activeCatalog,translations){
   const dictionaries=translations||{};
   const en=dictionaries.en||{};
   const english=v=>en[v]||v;
+  const localizedText=(lang,value)=>lang==="en"?english(value):lang==="pt"?value:(dictionaries[lang]?.[value]||value);
   const prefix=lang=>lang==="en"?"":"/"+lang;
   const homePath=lang=>["es","fr","de"].includes(lang)?prefix(lang)+"/tools/":prefix(lang)+"/";
   const supportedLanguages=["en","pt","es","fr","de"];
@@ -28,13 +29,18 @@ function seoFor(canonical,title,description,lang){
       if(toolSeo)return {title:toolSeo.title,description:toolSeo.description};
     }
   }
-  if(parts[0]==="account")return {title:pt?"Conta Nexauren | Iniciar sessão":"Nexauren Account | Sign In",description:pt?"Inicia sessão para guardar ferramentas favoritas e consultar a tua actividade.":"Sign in to save favourite tools and review your recent activity.",noIndex:true};
-  const translatedTitle=english(title),translatedDescription=english(description);
-  return {title:translatedTitle,description:translatedDescription};
+  if(parts[0]==="account"){
+    const accountTitle=pt?"Nexauren ID | Conta pessoal":"Nexauren ID | Personal account";
+    const accountDescription=pt?"Inicia sessão para guardar favoritos e sincronizar a actividade entre dispositivos.":"Sign in to save favourites and synchronise activity across devices.";
+    return {title:localizedText(lang,accountTitle),description:localizedText(lang,accountDescription),noIndex:true};
+  }
+  return {title:localizedText(lang,title),description:localizedText(lang,description)};
 }
 function head(title,desc,canonical,lang){
   const locale=localeCode(lang);
-  const ogLocale=lang==="pt"?"pt_PT":lang==="fr"?"fr_FR":lang==="de"?"de_DE":lang==="es"?"es_ES":"en_US";
+  const ogLocales={en:"en_US",pt:"pt_PT",es:"es_ES",fr:"fr_FR",de:"de_DE"};
+  const ogLocale=ogLocales[lang]||"en_US";
+  const ogAlternateTags=Object.entries(ogLocales).filter(([code])=>code!==lang).map(([,value])=>'<meta property="og:locale:alternate" content="'+value+'">').join("");
   const seo=seoFor(canonical,title,desc,lang);
   const localPath=new URL(canonical).pathname.replace(/^\/(?:pt|es|fr|de)(?=\/)/,"")||"/";
   const alternateLinks=[["en","en"],["pt","pt-PT"],["es","es"],["fr","fr"],["de","de"]]
@@ -64,7 +70,7 @@ function head(title,desc,canonical,lang){
   }else if(!localizedHomeIsDirectory&&localParts.length&&localParts[0]!=="tools"){
     crumbs.push({name:seo.title,item:canonical});
   }
-  const graph=[{"@type":"WebPage","@id":canonical+"#webpage","name":seo.title,"description":seo.description,"url":canonical,"inLanguage":locale,"isPartOf":{"@type":"WebSite","name":"Nexauren","url":SITE+"/"}}];
+  const graph=[{"@type":"WebPage","@id":canonical+"#webpage","name":seo.title,"description":seo.description,"url":canonical,"inLanguage":locale,"isPartOf":{"@type":"WebSite","name":"Nexauren","url":SITE+"/","inLanguage":["en","pt-PT","es","fr","de"]}}];
   if(crumbs.length)graph.push({"@type":"BreadcrumbList","@id":canonical+"#breadcrumb","itemListElement":crumbs.map((item,index)=>({"@type":"ListItem","position":index+1,"name":item.name,"item":item.item}))});
   const schema=JSON.stringify({"@context":"https://schema.org","@graph":graph});
   return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070B16"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'">'+alternateLinks+xDefault+'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect/dist/esm/index.js"}}</script><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'"><meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.png"><meta property="og:image:alt" content="'+esc(seo.title)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.png"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script></head>';
