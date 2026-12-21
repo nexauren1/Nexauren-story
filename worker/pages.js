@@ -18,10 +18,7 @@ function seoFor(canonical,title,description,lang){
   while(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
-    if(parts.length===1)return SEO_MAP.directories?.[lang]||{
-      title:pt?"106 Ferramentas Online Grátis | Nexauren":"106 Free Online Tools | Nexauren",
-      description:pt?"Explora ferramentas grátis para tarefas digitais no navegador.":"Explore free browser-based tools for everyday digital tasks."
-    };
+    if(parts.length===1)return SEO_MAP.directories?.[lang]||{title,description};
     if(parts.length===2){
       const categorySeo=SEO_MAP.categories[parts[1]]?.[locale];
       if(categorySeo)return {title:categorySeo.title,description:categorySeo.description};
