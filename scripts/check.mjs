@@ -78,7 +78,6 @@ for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese ho
  if(!html.includes("106 "))fail(label+" does not advertise the 106-tool catalogue.");
  if(html.includes("discover.nexaurenstory.com"))fail(label+" still links to suspended Discover.");
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
-}
  if(!html.includes('data-language-switch'))fail(label+" is missing the visible language selector.");
  for(const choice of ['value="en"','value="pt"','value="es"','value="fr"','value="de"'])if(!html.includes(choice))fail(label+" is missing language option "+choice+".");
  if(!html.includes('rel="alternate" hreflang="en"')||!html.includes('rel="alternate" hreflang="pt-PT"'))fail(label+" is missing homepage hreflang links.");
