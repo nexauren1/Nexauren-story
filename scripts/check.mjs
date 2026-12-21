@@ -65,6 +65,7 @@ for(const locale of ["es","fr","de"]){
   if(!dict[category.name]||!dict[category.description])fail("Missing "+locale+" category name or description: "+category.id);
  }
  if(!SEO_MAP.directories?.[locale]?.title||!SEO_MAP.directories?.[locale]?.description)fail("Missing "+locale+" directory SEO metadata.");
+ for(const key of ["NEXAUREN / TOOL DIRECTORY","Find the right tool.","Get straight to the task.","Search for what you need to do or choose a category. Every tool has its own page and works directly in your browser.","What do you need to do? e.g. compress a PDF, create a QR code…","Start with the essentials","Quick access to frequently used tools.","BROWSE BY CATEGORY","Choose an area","Open a category to see only the tools that belong there.","On-device processing"])if(!dict[key])fail("Missing "+locale+" catalogue interface translation: "+key);
 }
 const priorities=active.tools.filter(tool=>Number(tool.priority)>0).sort((a,b)=>Number(a.priority)-Number(b.priority));
 if(priorities.length!==10||priorities.some((tool,index)=>Number(tool.priority)!==index+1))fail("The homepage requires exactly ten ranked priority tools.");
@@ -77,6 +78,11 @@ for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese ho
  if(!html.includes("106 "))fail(label+" does not advertise the 106-tool catalogue.");
  if(html.includes("discover.nexaurenstory.com"))fail(label+" still links to suspended Discover.");
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
+}
+ if(!html.includes('data-language-switch'))fail(label+" is missing the visible language selector.");
+ for(const choice of ['value="en"','value="pt"','value="es"','value="fr"','value="de"'])if(!html.includes(choice))fail(label+" is missing language option "+choice+".");
+ if(!html.includes('rel="alternate" hreflang="en"')||!html.includes('rel="alternate" hreflang="pt-PT"'))fail(label+" is missing homepage hreflang links.");
+ if(!html.includes('"inLanguage":["en","pt-PT","es","fr","de"]'))fail(label+" is missing all five website language declarations.");
 }
 const studio=await read("public/studio.css");
 try{await transform(studio,{loader:"css"});}catch(error){fail("CSS syntax failed: "+error.message);}
