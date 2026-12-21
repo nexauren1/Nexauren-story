@@ -1,6 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 import { renderSitePage } from "../worker/pages.js";
-import { SEO_MAP } from "../worker/seo-map.js";
+import { SEO_MAP } from "../worker/seo-all.js";
 
 const active=JSON.parse(await readFile("data/activeTools.json","utf8"));
 const translations=JSON.parse(await readFile("public/translations/en.json","utf8"));
