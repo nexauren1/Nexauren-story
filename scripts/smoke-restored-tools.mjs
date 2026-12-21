@@ -9,7 +9,7 @@ async function openTool(path){
  const errors=[];
  page.on("pageerror",error=>errors.push(error.message));
  const response=await page.goto(base+path,{waitUntil:"domcontentloaded",timeout:30000});
- if(response?.status()!==200)throw new Error(path+" returned HTTP "+response?.status());
+ if(response?.status()!==200){const body=await response?.text().catch(()=>"");throw new Error(path+" returned HTTP "+response?.status()+"; body: "+String(body).slice(0,900));}
  await page.waitForSelector("form[data-tool-form] .run-button",{timeout:15000});
  return {page,errors};
 }
