@@ -141,7 +141,7 @@ try{
  });
  await record("Spanish, French and German localized pages",async()=>{
   const cases=[
-   {path:"/es/tools/pdf-rotate/",lang:"es",expected:"Rotar páginas PDF"},
+   {path:"/es/tools/pdf-rotate/",lang:"es",expected:"Girar páginas PDF"},
    {path:"/fr/tools/audio-reverse/",lang:"fr",expected:"Inverser l’audio"},
    {path:"/de/tools/discount-calculator/",lang:"de",expected:"Rabattrechner"}
   ];
@@ -178,8 +178,15 @@ try{
    if(await page.locator(".catalog-category-card").count()!==11)throw new Error(item.lang+" catalog does not show all 11 categories.");
    if(await page.locator(".catalog-group[open]").count()!==0)throw new Error(item.lang+" catalog groups should start collapsed.");
    if(await page.locator("[data-language-switch]").first().locator("option").count()!==5)throw new Error(item.lang+" language selector must contain exactly five choices.");
-   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
-   if(overflow)throw new Error(item.lang+" catalog has horizontal overflow on a 390px viewport.");
+   const layout=await page.evaluate(()=>{
+    const width=document.documentElement.clientWidth;
+    const overflowing=[...document.querySelectorAll("body *")].map(el=>{
+     const rect=el.getBoundingClientRect();
+     return {tag:el.tagName,className:typeof el.className==="string"?el.className:"",id:el.id,left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width)};
+    }).filter(item=>item.right>width+1).sort((a,b)=>b.right-a.right).slice(0,8);
+    return {clientWidth:width,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>width,items:overflowing};
+   });
+   if(layout.overflow)throw new Error(item.lang+" catalog has horizontal overflow: "+JSON.stringify(layout));
    const search=page.locator("[data-directory-search]");
    await search.fill(item.term);
    await page.waitForFunction(()=>document.querySelectorAll('.catalog-groups [data-directory-tool]:not([hidden])').length>0,{timeout:10000});
