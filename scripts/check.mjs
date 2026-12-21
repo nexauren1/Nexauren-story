@@ -106,7 +106,7 @@ if(!appEngine.includes('window.gtag("event","tool_run"'))fail("Tool usage analyt
 if(!build.includes("function inlineIcon")||!build.includes("inlineIcon(category.id)"))fail("Homepage SVG icon mapping is missing.");
 if(!studio.includes(".nx-icon{"))fail("SVG icon styling is missing.");
 const checkFiles=[
- "worker.js","worker/pages.js","worker/seo-map.js","worker/seo-all.js","worker/seo-revival.js","scripts/build.mjs","scripts/check.mjs","scripts/verify-output.mjs",
+ "worker.js","worker/pages.js","worker/seo-map.js","worker/seo-all.js","worker/seo-revival.js","scripts/build.mjs","scripts/check.mjs","scripts/verify-output.mjs","scripts/smoke-restored-tools.mjs",
  "public/tools-engine.js","public/engines/image-engine.js","public/engines/pdf-engine.js","public/engines/qr-engine.js","public/engines/text-engine.js","public/engines/audio-engine.js","public/engines/restored-tools-engine.js","public/site-static.js"
 ];
 for(const file of checkFiles){
