@@ -137,6 +137,8 @@ function categoryPage(cat,lang){
 function kindOf(tool){return tool.category||"text";}
 function paramHtml(id,lang){
  const pt=lang==="pt";
+ const today=new Date().toISOString().slice(0,10);
+ const yearStart=today.slice(0,4)+"-01-01";
  const field=(key,label,type="text",attrs="",value="")=>'<label class="studio-field"><span>'+esc(label)+'</span><input data-param="'+key+'" type="'+type+'" '+attrs+(value!==""?' value="'+esc(value)+'"':"")+'></label>';
  const select=(key,label,options,selected)=>'<label class="studio-field"><span>'+esc(label)+'</span><select data-param="'+key+'">'+options.map(([value,text])=>'<option value="'+esc(value)+'"'+(value===selected?' selected':"")+'>'+esc(text)+'</option>').join("")+'</select></label>';
  const check=(key,label,checked=true)=>'<label class="studio-check"><input data-param="'+key+'" type="checkbox"'+(checked?" checked":"")+'><span>'+esc(label)+'</span></label>';
@@ -338,13 +340,13 @@ function paramHtml(id,lang){
   out+=field("a",pt?"Cor HEX":"HEX colour","text",'',"#2563EB");
   out+=field("b",pt?"Opacidade (%)":"Opacity (%)","number",'min="0" max="100" step="1"',"50");
  }else if(id==="date-difference"){
-  out+=field("a",pt?"Data inicial":"Start date","date",'required',"2026-01-01");
-  out+=field("b",pt?"Data final":"End date","date",'required',"2026-12-21");
+  out+=field("a",pt?"Data inicial":"Start date","date",'required',yearStart);
+  out+=field("b",pt?"Data final":"End date","date",'required',today);
  }else if(id==="date-add-days"||id==="date-subtract-days"){
-  out+=field("a",pt?"Data":"Date","date",'required',"2026-12-21");
+  out+=field("a",pt?"Data":"Date","date",'required',today);
   out+=field("b",pt?"Número de dias":"Number of days","number",'step="1"',"30");
  }else if(id==="date-to-iso"||id==="weekday-finder"||id==="iso-week"){
-  out+=field("a",pt?"Data":"Date","date",'required',"2026-12-21");
+  out+=field("a",pt?"Data":"Date","date",'required',today);
  }else if(id==="age-calculator"){
   out+=field("a",pt?"Data de nascimento":"Date of birth","date",'required',"2000-01-01");
   out+=field("b",pt?"Data de referência (opcional)":"Reference date (optional)","date","","");
