@@ -1058,7 +1058,9 @@ for (const [id, locales] of Object.entries(keywordData)) {
   const tool = activeTools.tools.find(item => item.id === id);
   if (!tool) throw new Error("SEO metadata has no catalogue entry for " + id);
   const buildLocale = (key, description, name) => {
-    const [primary, secondary] = locales[key];
+    const entry = locales[key === "en" ? 0 : 1];
+    if (!Array.isArray(entry)) throw new Error("Missing " + key + " keyword entry for " + id);
+    const [primary, secondary] = entry;
     const h1 = titleCase(primary);
     return {
       primary,
