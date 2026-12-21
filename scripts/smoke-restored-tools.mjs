@@ -1,0 +1,112 @@
+import { chromium } from "playwright";
+import { PDFDocument } from "pdf-lib";
+
+const base="http://127.0.0.1:8787";
+const browser=await chromium.launch({headless:true});
+const failures=[];
+async function openTool(path){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const errors=[];
+ page.on("pageerror",error=>errors.push(error.message));
+ const response=await page.goto(base+path,{waitUntil:"domcontentloaded",timeout:30000});
+ if(response?.status()!==200)throw new Error(path+" returned HTTP "+response?.status());
+ await page.waitForSelector("form[data-tool-form] .run-button",{timeout:15000});
+ return {page,errors};
+}
+async function run(page){
+ await page.locator(".run-button").click();
+ await page.waitForFunction(()=>{
+  const output=document.querySelector("[data-tool-output]");
+  const download=document.querySelector("[data-download-row]");
+  const error=document.querySelector("[data-tool-error]");
+  return (output&&!output.hidden)||(download&&!download.hidden)||(error&&!error.hidden);
+ },{timeout:25000});
+ const error=await page.locator("[data-tool-error]").textContent().catch(()=>"");
+ if(await page.locator("[data-tool-error]").isVisible())throw new Error(error||"Tool returned an error.");
+ return {
+  text:await page.locator("[data-tool-output]").innerText().catch(()=>""),
+  downloadable:await page.locator("[data-download-row]").isVisible()
+ };
+}
+async function record(name,fn){
+ try{
+  await fn();
+  console.log("PASS "+name);
+ }catch(error){
+  failures.push(name+": "+(error?.stack||String(error)));
+  console.error("FAIL "+name+": "+error);
+ }
+}
+
+try{
+ await record("image rotate PNG",async()=>{
+  const {page,errors}=await openTool("/tools/image-rotate/");
+  const data=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=2;canvas.height=3;
+   const context=canvas.getContext("2d");context.fillStyle="#2563EB";context.fillRect(0,0,2,3);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[data-file]').setInputFiles({
+   name:"smoke.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")
+  });
+  await page.locator('[data-param="a"]').selectOption("90");
+  const result=await run(page);
+  if(!result.text.includes("Image processed: 3 × 2 px")||!result.downloadable)throw new Error("Unexpected image rotation result: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("PDF rotate",async()=>{
+  const pdf=await PDFDocument.create();pdf.addPage([300,400]);pdf.addPage([400,300]);
+  const bytes=Buffer.from(await pdf.save());
+  const {page,errors}=await openTool("/tools/pdf-rotate/");
+  await page.locator('input[data-file]').setInputFiles({name:"smoke.pdf",mimeType:"application/pdf",buffer:bytes});
+  await page.locator('[data-param="a"]').selectOption("90");
+  const result=await run(page);
+  if(!result.text.includes("Rotated 2 pages by 90 degrees")||!result.downloadable)throw new Error("Unexpected PDF rotation result: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("audio reverse WAV",async()=>{
+  const sampleRate=44100,samples=sampleRate,channels=1,bytesPerSample=2;
+  const data=Buffer.alloc(44+samples*bytesPerSample);
+  data.write("RIFF",0);data.writeUInt32LE(36+samples*bytesPerSample,4);data.write("WAVE",8);
+  data.write("fmt ",12);data.writeUInt32LE(16,16);data.writeUInt16LE(1,20);data.writeUInt16LE(channels,22);
+  data.writeUInt32LE(sampleRate,24);data.writeUInt32LE(sampleRate*channels*bytesPerSample,28);
+  data.writeUInt16LE(channels*bytesPerSample,32);data.writeUInt16LE(16,34);
+  data.write("data",36);data.writeUInt32LE(samples*bytesPerSample,40);
+  for(let i=0;i<samples;i++)data.writeInt16LE(Math.round(Math.sin(2*Math.PI*440*i/sampleRate)*12000),44+i*2);
+  const {page,errors}=await openTool("/tools/audio-reverse/");
+  await page.locator('input[data-file]').setInputFiles({name:"tone.wav",mimeType:"audio/wav",buffer:data});
+  const result=await run(page);
+  if(!result.text.includes("Audio reversed.")||!result.text.includes("Duration: 1.00 s")||!result.downloadable)throw new Error("Unexpected audio result: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("discount calculator",async()=>{
+  const {page,errors}=await openTool("/tools/discount-calculator/");
+  await page.locator('[data-param="a"]').fill("100");
+  await page.locator('[data-param="b"]').fill("25");
+  const result=await run(page);
+  if(!result.text.includes("Final price: 75"))throw new Error("Unexpected discount result: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("Portuguese date calculator",async()=>{
+  const {page,errors}=await openTool("/pt/tools/date-difference/");
+  const title=await page.title();
+  if(!title.includes("Calculadora de diferença entre datas"))throw new Error("Portuguese title is missing: "+title);
+  await page.locator('[data-param="a"]').fill("2026-01-01");
+  await page.locator('[data-param="b"]').fill("2026-01-31");
+  const result=await run(page);
+  if(!result.text.includes("30 dias"))throw new Error("Unexpected date result: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+}finally{
+ await browser.close();
+}
+if(failures.length){
+ for(const failure of failures)console.error(failure);
+ process.exit(1);
+}
+console.log("Restored image, PDF, audio, calculator and Portuguese workflows passed in Chromium.");
