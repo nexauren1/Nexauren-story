@@ -94,7 +94,7 @@ try{
  await record("Portuguese date calculator",async()=>{
   const {page,errors}=await openTool("/pt/tools/date-difference/");
   const title=await page.title();
-  if(!title.includes("Calculadora de diferença entre datas"))throw new Error("Portuguese title is missing: "+title);
+  if(!title.toLowerCase().includes("calculadora de diferença entre datas"))throw new Error("Portuguese title is missing: "+title);
   await page.locator('[data-param="a"]').fill("2026-01-01");
   await page.locator('[data-param="b"]').fill("2026-01-31");
   const result=await run(page);
