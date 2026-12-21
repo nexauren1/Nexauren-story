@@ -45,8 +45,8 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
  if(!html.includes('name="robots" content="index,follow,max-image-preview:large"'))errors.push(label+" is missing indexable metadata.");
  if(!html.includes('lang="'+language+'"'))errors.push(label+" has the wrong language.");
 }
-if(!home.includes("<title>106 Free Online Tools for PDF, Images, Audio, QR Codes &amp; More | Nexauren</title>"))errors.push("English homepage title is not aligned to 106 tools.");
-if(!ptHome.includes("<title>106 Ferramentas Online Grátis para PDF, Imagens, Áudio, QR Codes e Mais | Nexauren</title>"))errors.push("Portuguese homepage title is not aligned to 106 tools.");
+if(!home.includes("<title>106 Free Online Tools for QR, PDF, Images &amp; More | Nexauren</title>"))errors.push("English homepage title is not aligned to 106 tools.");
+if(!ptHome.includes("<title>106 Ferramentas Online Grátis para QR, PDF e Imagens | Nexauren</title>"))errors.push("Portuguese homepage title is not aligned to 106 tools.");
 
 const catalog=await readFile("dist/data/activeTools.json","utf8");
 const builtCatalog=JSON.parse(catalog);
