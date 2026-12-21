@@ -18,9 +18,10 @@ function seoFor(canonical,title,description,lang){
   while(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
-    if(parts.length===1)return pt
-      ? {title:"106 Ferramentas Online Grátis para PDF, Imagens, Áudio, QR Codes e Mais | Nexauren",description:"Explora "+tools.length+" ferramentas online grátis para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos. Utiliza-as no navegador, sem instalar software."}
-      : {title:"106 Free Online Tools for PDF, Images, Audio, QR Codes & More | Nexauren",description:"Explore "+tools.length+" free online tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and calculations. Use them in your browser without installing software."};
+    if(parts.length===1)return SEO_MAP.directories?.[lang]||{
+      title:pt?"106 Ferramentas Online Grátis | Nexauren":"106 Free Online Tools | Nexauren",
+      description:pt?"Explora ferramentas grátis para tarefas digitais no navegador.":"Explore free browser-based tools for everyday digital tasks."
+    };
     if(parts.length===2){
       const categorySeo=SEO_MAP.categories[parts[1]]?.[locale];
       if(categorySeo)return {title:categorySeo.title,description:categorySeo.description};
@@ -671,7 +672,7 @@ function accountPage(lang){
   let normalized=String(pathname||"/");
   while(normalized.length>1&&normalized.endsWith("/"))normalized=normalized.slice(0,-1);
   const routePrefix=prefix(lang);
-  const localPath=routePrefix&&normalized.startsWith(routePrefix+"/")
+  const localPath=routePrefix&&normalized===routePrefix?"/":routePrefix&&normalized.startsWith(routePrefix+"/")
     ? normalized.slice(routePrefix.length)||"/"
     : normalized;
   if(localPath==="/"&&lang!=="en"&&lang!=="pt")return directory(lang);
