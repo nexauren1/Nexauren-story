@@ -600,3 +600,26 @@ button:disabled{cursor:not-allowed;opacity:.55}
  .catalog-category-grid{grid-template-columns:minmax(0,1fr)}
  .catalog-search-box kbd{display:none}
 }
+
+
+/* Compact five-language control without clipping the mobile header */
+.header-actions,.nr-header-actions{flex:0 0 auto;min-width:0;margin-left:auto;gap:8px}
+.site-header>.brand,.nr-header>.nr-brand{flex:0 0 auto;min-width:0}
+.language-select-wrap{flex:0 0 auto}
+.language-select{width:122px;max-width:122px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+ .site-header,.nr-header{width:100%;min-width:0}
+ .header-actions,.nr-header-actions{gap:7px}
+ .site-header .brand,.nr-header .nr-brand{gap:7px;font-size:15px}
+ .site-header .brand img,.nr-header .brand-symbol-wrap img,.nr-header .nr-brand-mark{width:32px;height:32px}
+ .menu-toggle,.nr-menu-toggle{width:36px;height:36px;flex:0 0 36px;margin-left:0}
+ .language-select{width:108px;max-width:108px;min-height:35px;padding-left:9px;padding-right:25px;font-size:11px}
+ .language-select-wrap:after{right:8px}
+ .nr-mobile-nav .language-select-wrap{display:none}
+}
+@media(max-width:360px){
+ .site-header,.nr-header{gap:7px;padding-inline:9px}
+ .site-header .brand span,.nr-header .nr-brand-name{font-size:14px}
+ .language-select{width:96px;max-width:96px}
+ .header-actions,.nr-header-actions{gap:5px}
+}
