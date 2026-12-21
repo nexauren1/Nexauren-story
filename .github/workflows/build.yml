@@ -2,7 +2,7 @@ name: Build Nexauren Story
 on:
   workflow_dispatch:
   push:
-    branches: [main, staging]
+    branches: [main, staging, seo-tools-revival-20261221]
   pull_request:
     branches: [main]
 jobs:
