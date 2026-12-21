@@ -13,6 +13,11 @@ await cp("public",dist,{recursive:true});
 // Retired products remain in Git for history, but are no longer part of production output.
 for(const retired of ["apps","pt/apps","discover"])await rm(join(dist,retired),{recursive:true,force:true});
 for(const retired of ["tools","pt/tools"])await rm(join(dist,retired),{recursive:true,force:true});
+const preservedStaticToolPages=["dynamic-qr-code-generator-free"];
+for(const slug of preservedStaticToolPages){
+  await cp(join("public","tools",slug),join(dist,"tools",slug),{recursive:true});
+  await cp(join("public","pt/tools",slug),join(dist,"pt/tools",slug),{recursive:true});
+}
 for(const obsolete of ["discover-social.svg","apps.js","store-catalog.js","app-detail.css","image-tools-page.css","home-conversation.css","data/toolCatalog.json"])await rm(join(dist,obsolete),{force:true});
 const vendor=join(dist,"vendor");
 await mkdir(vendor,{recursive:true});
@@ -46,6 +51,10 @@ await mkdir(join(dist,"data"),{recursive:true});
 await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
 
 const routes=new Set(["/","/pt/","/tools/","/pt/tools/"]);
+for(const slug of preservedStaticToolPages){
+  routes.add("/tools/"+slug+"/");
+  routes.add("/pt/tools/"+slug+"/");
+}
 for(const category of active.categories){
   routes.add("/tools/"+category.id+"/");
   routes.add("/pt/tools/"+category.id+"/");
@@ -77,8 +86,8 @@ const staticSeoBySlug={
     pt:["Leitor de QR Code Grátis Online | Nexauren","Lê QR Codes online com a câmara ou através de uma imagem. Descodifica o conteúdo e copia ou abre o resultado com segurança."]
   },
   "dynamic-qr-code-generator-free":{
-    en:["Free Dynamic QR Code Generator | Nexauren","Create a dynamic QR code and update its destination later. Manage your QR links securely with a Nexauren account."],
-    pt:["Gerador de QR Code Dinâmico Grátis | Nexauren","Cria um QR Code dinâmico e altera o endereço de destino mais tarde. Gere as tuas ligações QR através de uma conta Nexauren."]
+    en:["Free Dynamic QR Code Generator | Nexauren","Create a free dynamic QR code, edit its destination after printing, and download a PNG. Sign in with Google to save and manage your code."],
+    pt:["Gerador de QR Code Dinâmico Grátis | Nexauren","Cria um QR Code dinâmico grátis, altera o destino depois de imprimir e descarrega um PNG. Inicia sessão com Google para guardar e gerir o código."]
   },
   "wifi-qr-code-generator":{
     en:["Free Wi-Fi QR Code Generator | Nexauren","Create a free Wi-Fi QR code so guests can join your network without typing the network name or password."],
