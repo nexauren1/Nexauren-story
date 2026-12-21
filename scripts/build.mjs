@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { build as bundleJavaScript } from "esbuild";
-import { SEO_MAP } from "../worker/seo-map.js";
+import { SEO_MAP } from "../worker/seo-all.js";
 
 const SITE="https://tools.nexaurenstory.com";
 const dist=join(process.cwd(),"dist");
@@ -13,6 +13,13 @@ await cp("public",dist,{recursive:true});
 // Retired products remain in Git for history, but are no longer part of production output.
 for(const retired of ["apps","pt/apps","discover"])await rm(join(dist,retired),{recursive:true,force:true});
 for(const retired of ["tools","pt/tools"])await rm(join(dist,retired),{recursive:true,force:true});
+// Preserve the independently authenticated dynamic QR workspace as a static Worker bypass.
+for(const [source,target] of [
+  ["public/tools/dynamic-qr-code-generator-free","tools/dynamic-qr-code-generator-free"],
+  ["public/pt/tools/dynamic-qr-code-generator-free","pt/tools/dynamic-qr-code-generator-free"]
+]){
+  await cp(source,join(dist,target),{recursive:true});
+}
 for(const obsolete of ["discover-social.svg","apps.js","store-catalog.js","app-detail.css","image-tools-page.css","home-conversation.css","data/toolCatalog.json"])await rm(join(dist,obsolete),{force:true});
 const vendor=join(dist,"vendor");
 await mkdir(vendor,{recursive:true});
@@ -50,6 +57,8 @@ for(const category of active.categories){
   routes.add("/tools/"+category.id+"/");
   routes.add("/pt/tools/"+category.id+"/");
 }
+routes.add("/tools/dynamic-qr-code-generator-free/");
+routes.add("/pt/tools/dynamic-qr-code-generator-free/");
 for(const tool of active.tools){
   routes.add(tool.path+"/");
   routes.add("/pt"+tool.path+"/");
@@ -61,12 +70,12 @@ for(const slug of ["about","contact","privacy","terms","cookies","faq","story","
 
 const staticSeoBySlug={
   index:{
-    en:["48 Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Find free online tools for QR code scanning and generation, developer tasks, PDF files and image editing. Search for a task or browse by category."],
-    pt:["48 Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren","Encontra ferramentas online grátis para criar e ler QR Codes, programar, trabalhar com PDF e imagens. Pesquisa uma tarefa ou escolhe uma categoria."]
+    en:["106 Free Online Tools for PDF, Images, Audio, QR Codes & More | Nexauren","Explore 106 free online tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and calculations. Search for a task or browse by category."],
+    pt:["106 Ferramentas Online Grátis para PDF, Imagens, Áudio, QR Codes e Mais | Nexauren","Explora 106 ferramentas online grátis para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos. Pesquisa uma tarefa ou escolhe uma categoria."]
   },
   tools:{
-    en:["Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Browse 48 browser-based tools for QR code creation and scanning, developer tasks, PDF documents and image editing."],
-    pt:["Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren","Explora 48 ferramentas no navegador para criar e ler QR Codes, trabalhar com JSON, gerir PDF e editar imagens."]
+    en:["Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Browse 106 browser-based tools for PDF, image editing, audio processing, QR codes, text, developer tasks, colors and date calculations."],
+    pt:["Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren","Explora 106 ferramentas no navegador para PDF, imagens, áudio, QR Codes, texto, programação, cores e cálculos de datas."]
   },
   "qr-code-generator":{
     en:["Free QR Code Generator Online | Nexauren","Create free QR codes for websites, text, Wi-Fi, email, phone numbers, SMS, contacts and WhatsApp. Customise and download PNG or SVG codes."],
@@ -177,7 +186,7 @@ const topToolEn={
   "json-formatter":["JSON Formatter and Validator","Format JSON and find syntax errors."],
   "password-generator":["Secure Password Generator","Generate strong random passwords on your device."]
 };
-const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",converters:"Converters",generators:"Generators",calculators:"Units",developer:"Developer"};
+const topToolCategoryEn={image:"Image",pdf:"PDF",qr:"QR Codes",text:"Text",converters:"Converters",generators:"Generators",calculators:"Calculators",developer:"Developer",audio:"Audio",colors:"Colors",dates:"Date & Time"};
 
 function inlineIcon(category,id=""){
   const key=({
@@ -215,6 +224,9 @@ function inlineIcon(category,id=""){
     percent:'<path d="m7 17 10-10"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
     trend:'<path d="M4 17 10 11l4 4 6-8"/><path d="M14 7h6v6"/>',
     spark:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>',
+    audio:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    colors:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3c0-5-4-9-9-9Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="9" r="1"/>',
+    dates:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/>',
     tools:'<path d="M14 6 18 2l4 4-4 4M3 21l9-9M8 4l4 4-4 4-4-4z"/>'
   };
   return '<svg class="nx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[key]||icons.tools)+'</svg>';
@@ -309,9 +321,10 @@ for(const [file,language] of [["index.html","en"],["pt/index.html","pt"]]){
   const cards=(html.match(/class="nr-category-card"/g)||[]).length;
   if(cards!==active.categories.length)throw new Error(language+" homepage has "+cards+" category cards; expected "+active.categories.length+".");
   if(!html.includes("studio.css?v=20261210-homefix"))throw new Error(language+" homepage stylesheet cache version is missing.");
-  const retired=["audio","colors","dates"];
-  const prefix=language==="pt"?"/pt":"";
-  for(const id of retired)if(html.includes('href="'+prefix+"/tools/"+id+'/'))throw new Error(language+" homepage still links to retired category "+id+".");
+  for(const category of active.categories){
+    const prefix=language==="pt"?"/pt":"";
+    if(!html.includes('href="'+prefix+'/tools/'+category.id+'/'))throw new Error(language+" homepage is missing category link "+category.id+".");
+  }
 }
 
 

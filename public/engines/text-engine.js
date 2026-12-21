@@ -243,5 +243,5 @@ export function runTextTool(id,value,param,language="en"){
   return {text:(change>0?"+":"")+Number(change.toFixed(4))+"%\n"+(change>0?t("Increase","Aumento"):change<0?t("Decrease","Redução"):t("No change","Sem alteração"))+"\n"+t("Difference: ","Diferença: ")+(newValue-oldValue)};
  }
 
- throw new Error(t("This tool is not available.","Esta ferramenta não está disponível."));
+ return null;
 }

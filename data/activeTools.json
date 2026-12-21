@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12",
+  "version": "2026-12-21",
   "categories": [
     {
       "id": "image",
@@ -64,6 +64,30 @@
       "description": "Calcula percentagens e converte unidades.",
       "description_en": "Calculate percentages and convert units.",
       "icon": "↔"
+    },
+    {
+      "id": "audio",
+      "name": "Áudio",
+      "name_en": "Audio",
+      "description": "Corta, ajusta, normaliza e analisa ficheiros de áudio directamente no navegador.",
+      "description_en": "Trim, adjust, normalize and inspect audio files directly in your browser.",
+      "icon": "♫"
+    },
+    {
+      "id": "colors",
+      "name": "Cores e design",
+      "name_en": "Color & Design",
+      "description": "Converte cores, verifica contraste e cria paletas e gradientes CSS.",
+      "description_en": "Convert colors, check contrast and create color palettes and CSS gradients.",
+      "icon": "◒"
+    },
+    {
+      "id": "dates",
+      "name": "Data e hora",
+      "name_en": "Date & Time",
+      "description": "Calcula intervalos de datas, adiciona dias, encontra dias da semana e converte horas.",
+      "description_en": "Calculate date ranges, add or subtract days, find weekdays and convert time formats.",
+      "icon": "◷"
     }
   ],
   "tools": [
@@ -556,6 +580,586 @@
       "category": "calculators",
       "path": "/tools/percentage-change",
       "icon": "↗"
+    },
+    {
+      "id": "image-rotate",
+      "name": "Rodar imagem",
+      "name_en": "Rotate Image",
+      "description": "Roda imagens JPG, PNG e WebP em 90°, 180° ou 270° no navegador.",
+      "description_en": "Rotate JPG, PNG and WebP images by 90°, 180° or 270° in your browser.",
+      "category": "image",
+      "path": "/tools/image-rotate",
+      "icon": "▧"
+    },
+    {
+      "id": "image-flip",
+      "name": "Espelhar imagem",
+      "name_en": "Flip Image",
+      "description": "Espelha imagens horizontal ou verticalmente e descarrega o resultado.",
+      "description_en": "Flip images horizontally or vertically and download the edited result.",
+      "category": "image",
+      "path": "/tools/image-flip",
+      "icon": "▧"
+    },
+    {
+      "id": "image-grayscale",
+      "name": "Converter imagem para preto e branco",
+      "name_en": "Grayscale Image",
+      "description": "Converte uma imagem para tons de cinzento, mantendo as dimensões e a transparência.",
+      "description_en": "Convert an image to grayscale while preserving its dimensions and transparency.",
+      "category": "image",
+      "path": "/tools/image-grayscale",
+      "icon": "▧"
+    },
+    {
+      "id": "image-invert",
+      "name": "Inverter cores da imagem",
+      "name_en": "Invert Image Colors",
+      "description": "Inverte as cores de uma imagem no navegador e preserva os canais de transparência.",
+      "description_en": "Invert an image's colors in your browser while preserving transparency.",
+      "category": "image",
+      "path": "/tools/image-invert",
+      "icon": "▧"
+    },
+    {
+      "id": "image-base64",
+      "name": "Imagem para Base64",
+      "name_en": "Image to Base64",
+      "description": "Converte uma imagem numa data URL Base64 para usar em HTML ou CSS. O processamento é local.",
+      "description_en": "Convert an image into a Base64 data URL for use in HTML or CSS. Processing stays in your browser.",
+      "category": "image",
+      "path": "/tools/image-base64",
+      "icon": "▧"
+    },
+    {
+      "id": "pdf-rotate",
+      "name": "Rodar páginas PDF",
+      "name_en": "Rotate PDF Pages",
+      "description": "Roda todas as páginas de um PDF em 90°, 180° ou 270° sem alterar o ficheiro original.",
+      "description_en": "Rotate every page in a PDF by 90°, 180° or 270° without changing the original file.",
+      "category": "pdf",
+      "path": "/tools/pdf-rotate",
+      "icon": "▤"
+    },
+    {
+      "id": "pdf-remove-pages",
+      "name": "Remover páginas PDF",
+      "name_en": "Remove PDF Pages",
+      "description": "Remove páginas específicas de um PDF usando números ou intervalos, como 2, 4-6.",
+      "description_en": "Remove selected pages from a PDF using page numbers or ranges such as 2, 4-6.",
+      "category": "pdf",
+      "path": "/tools/pdf-remove-pages",
+      "icon": "▤"
+    },
+    {
+      "id": "pdf-reorder-pages",
+      "name": "Reordenar páginas PDF",
+      "name_en": "Reorder PDF Pages",
+      "description": "Reorganiza páginas de um PDF indicando a nova sequência, por exemplo 3, 1, 2.",
+      "description_en": "Reorder PDF pages by entering the complete sequence, for example 3, 1, 2.",
+      "category": "pdf",
+      "path": "/tools/pdf-reorder-pages",
+      "icon": "▤"
+    },
+    {
+      "id": "pdf-duplicate-page",
+      "name": "Duplicar página PDF",
+      "name_en": "Duplicate PDF Page",
+      "description": "Duplica uma página escolhida de um PDF e acrescenta as cópias ao documento de saída.",
+      "description_en": "Duplicate a selected PDF page and append the copies to a new document.",
+      "category": "pdf",
+      "path": "/tools/pdf-duplicate-page",
+      "icon": "▤"
+    },
+    {
+      "id": "pdf-clean-metadata",
+      "name": "Remover metadados PDF",
+      "name_en": "Remove PDF Metadata",
+      "description": "Remove campos padrão de título, autor, assunto e palavras-chave do PDF e actualiza as datas do documento.",
+      "description_en": "Clear standard PDF title, author, subject and keyword fields, and refresh the document dates.",
+      "category": "pdf",
+      "path": "/tools/pdf-clean-metadata",
+      "icon": "▤"
+    },
+    {
+      "id": "text-reverse-lines",
+      "name": "Inverter ordem das linhas",
+      "name_en": "Reverse Text Lines",
+      "description": "Inverte a ordem das linhas de texto sem alterar o conteúdo de cada linha.",
+      "description_en": "Reverse the order of text lines without changing the content of each line.",
+      "category": "text",
+      "path": "/tools/text-reverse-lines",
+      "icon": "Aa"
+    },
+    {
+      "id": "text-slug",
+      "name": "Gerador de URL amigável",
+      "name_en": "URL Slug Generator",
+      "description": "Transforma títulos e frases em slugs curtos para URLs, removendo acentos e pontuação desnecessária.",
+      "description_en": "Turn titles and phrases into URL-friendly slugs by removing accents and unnecessary punctuation.",
+      "category": "text",
+      "path": "/tools/text-slug",
+      "icon": "Aa"
+    },
+    {
+      "id": "audio-cutter",
+      "name": "Cortar áudio",
+      "name_en": "Audio Cutter",
+      "description": "Corta um ficheiro de áudio definindo os pontos inicial e final e exporta o segmento em WAV.",
+      "description_en": "Cut an audio file by setting start and end times, then export the selected segment as WAV.",
+      "category": "audio",
+      "path": "/tools/audio-cutter",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-normalizer",
+      "name": "Normalizar volume do áudio",
+      "name_en": "Audio Normalizer",
+      "description": "Ajusta o pico do áudio para um nível definido, ajudando a uniformizar o volume. Exporta WAV.",
+      "description_en": "Adjust the audio peak to a chosen target level to help even out volume. Exports WAV.",
+      "category": "audio",
+      "path": "/tools/audio-normalizer",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-trim-silence",
+      "name": "Remover silêncio do áudio",
+      "name_en": "Trim Audio Silence",
+      "description": "Detecta silêncio no início e no fim do áudio com um limiar ajustável e exporta o resultado em WAV.",
+      "description_en": "Detect silence at the beginning and end of audio with an adjustable threshold and export WAV.",
+      "category": "audio",
+      "path": "/tools/audio-trim-silence",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-volume",
+      "name": "Ajustar volume do áudio",
+      "name_en": "Change Audio Volume",
+      "description": "Aumenta ou reduz o volume do áudio através de um ganho em decibéis e exporta WAV.",
+      "description_en": "Increase or reduce audio volume with a decibel gain setting and export WAV.",
+      "category": "audio",
+      "path": "/tools/audio-volume",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-fade-in",
+      "name": "Adicionar Fade In ao áudio",
+      "name_en": "Audio Fade In",
+      "description": "Aplica uma entrada gradual de volume durante o tempo escolhido e exporta WAV.",
+      "description_en": "Apply a gradual volume fade-in over the chosen duration and export WAV.",
+      "category": "audio",
+      "path": "/tools/audio-fade-in",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-fade-out",
+      "name": "Adicionar Fade Out ao áudio",
+      "name_en": "Audio Fade Out",
+      "description": "Aplica uma saída gradual de volume no fim do áudio e exporta WAV.",
+      "description_en": "Apply a gradual volume fade-out at the end of the audio and export WAV.",
+      "category": "audio",
+      "path": "/tools/audio-fade-out",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-reverse",
+      "name": "Inverter áudio",
+      "name_en": "Reverse Audio",
+      "description": "Inverte a reprodução do áudio, mantendo os canais e exportando o resultado em WAV.",
+      "description_en": "Reverse audio playback while keeping its channels and exporting the result as WAV.",
+      "category": "audio",
+      "path": "/tools/audio-reverse",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-speed",
+      "name": "Alterar velocidade do áudio",
+      "name_en": "Change Audio Speed",
+      "description": "Acelera ou abranda o áudio através de reamostragem. A alteração de velocidade também altera o tom.",
+      "description_en": "Speed up or slow down audio by resampling. Changing speed also changes pitch.",
+      "category": "audio",
+      "path": "/tools/audio-speed",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-mono",
+      "name": "Converter áudio para mono",
+      "name_en": "Convert Audio to Mono",
+      "description": "Combina os canais de áudio num único canal mono e exporta um ficheiro WAV.",
+      "description_en": "Combine audio channels into a single mono channel and export a WAV file.",
+      "category": "audio",
+      "path": "/tools/audio-mono",
+      "icon": "♫"
+    },
+    {
+      "id": "audio-info",
+      "name": "Informações do áudio",
+      "name_en": "Audio File Information",
+      "description": "Consulta duração, frequência de amostragem, canais e tamanho de um ficheiro de áudio.",
+      "description_en": "Inspect an audio file's duration, sample rate, channel count and file size.",
+      "category": "audio",
+      "path": "/tools/audio-info",
+      "icon": "♫"
+    },
+    {
+      "id": "csv-to-json",
+      "name": "Converter CSV para JSON",
+      "name_en": "CSV to JSON Converter",
+      "description": "Converte dados CSV em JSON, usando a primeira linha como nomes das propriedades quando activado.",
+      "description_en": "Convert CSV data into JSON, using the first row as property names when enabled.",
+      "category": "converters",
+      "path": "/tools/csv-to-json",
+      "icon": "⇄"
+    },
+    {
+      "id": "json-to-csv",
+      "name": "Converter JSON para CSV",
+      "name_en": "JSON to CSV Converter",
+      "description": "Converte uma lista de objectos ou arrays JSON em linhas CSV com separador configurável.",
+      "description_en": "Convert an array of JSON objects or arrays into CSV rows with a configurable delimiter.",
+      "category": "converters",
+      "path": "/tools/json-to-csv",
+      "icon": "⇄"
+    },
+    {
+      "id": "sha256-generator",
+      "name": "Gerador de hash SHA-256",
+      "name_en": "SHA-256 Hash Generator",
+      "description": "Gera o hash SHA-256 de um texto directamente no navegador com a API Web Crypto.",
+      "description_en": "Generate a SHA-256 hash from text in your browser with the Web Crypto API.",
+      "category": "generators",
+      "path": "/tools/sha256-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "random-number-generator",
+      "name": "Gerador de números aleatórios",
+      "name_en": "Random Number Generator",
+      "description": "Gera números inteiros aleatórios dentro de um intervalo definido, com quantidade ajustável.",
+      "description_en": "Generate random integers within a chosen range, with an adjustable number of results.",
+      "category": "generators",
+      "path": "/tools/random-number-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "username-generator",
+      "name": "Gerador de nomes de utilizador",
+      "name_en": "Username Generator",
+      "description": "Cria sugestões de nomes de utilizador combinando palavras e números aleatórios.",
+      "description_en": "Create username suggestions by combining words and random numbers.",
+      "category": "generators",
+      "path": "/tools/username-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "hex-generator",
+      "name": "Gerador de código hexadecimal",
+      "name_en": "Random Hex Generator",
+      "description": "Gera sequências hexadecimais aleatórias com comprimento configurável.",
+      "description_en": "Generate random hexadecimal strings with a configurable length.",
+      "category": "generators",
+      "path": "/tools/hex-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "css-gradient-generator",
+      "name": "Gerador de gradiente CSS",
+      "name_en": "CSS Gradient Code Generator",
+      "description": "Cria uma declaração CSS linear-gradient com duas cores e ângulo ajustável.",
+      "description_en": "Create a CSS linear-gradient declaration with two colors and an adjustable angle.",
+      "category": "generators",
+      "path": "/tools/css-gradient-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "html-starter-generator",
+      "name": "Gerador de estrutura HTML",
+      "name_en": "HTML Starter Template Generator",
+      "description": "Gera uma estrutura HTML5 inicial com título, idioma, metadados e conteúdo base editável.",
+      "description_en": "Generate an HTML5 starter document with a title, language, metadata and editable starter content.",
+      "category": "generators",
+      "path": "/tools/html-starter-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "json-schema-generator",
+      "name": "Gerador de JSON Schema",
+      "name_en": "JSON Schema Generator",
+      "description": "Analisa um exemplo JSON e cria um JSON Schema inicial com tipos, propriedades e campos obrigatórios.",
+      "description_en": "Inspect a sample JSON value and create a starter JSON Schema with types, properties and required fields.",
+      "category": "generators",
+      "path": "/tools/json-schema-generator",
+      "icon": "✳"
+    },
+    {
+      "id": "discount-calculator",
+      "name": "Calculadora de desconto",
+      "name_en": "Discount Calculator",
+      "description": "Calcula o valor descontado, o preço final e a poupança com base numa percentagem.",
+      "description_en": "Calculate the discount amount, final price and savings from a percentage.",
+      "category": "calculators",
+      "path": "/tools/discount-calculator",
+      "icon": "↔"
+    },
+    {
+      "id": "vat-calculator",
+      "name": "Calculadora de IVA",
+      "name_en": "VAT Calculator",
+      "description": "Calcula o valor do IVA e o total com imposto a partir de um montante e de uma taxa introduzida.",
+      "description_en": "Calculate VAT and the tax-inclusive total from an amount and a rate you enter.",
+      "category": "calculators",
+      "path": "/tools/vat-calculator",
+      "icon": "↔"
+    },
+    {
+      "id": "rule-of-three",
+      "name": "Calculadora de regra de três",
+      "name_en": "Rule of Three Calculator",
+      "description": "Resolve proporções simples: se A corresponde a B, calcula o valor correspondente a C.",
+      "description_en": "Solve a direct proportion: when A corresponds to B, calculate the value corresponding to C.",
+      "category": "calculators",
+      "path": "/tools/rule-of-three",
+      "icon": "↔"
+    },
+    {
+      "id": "average-calculator",
+      "name": "Calculadora de média",
+      "name_en": "Average Calculator",
+      "description": "Calcula média, mediana, soma e quantidade de uma lista de números.",
+      "description_en": "Calculate the mean, median, sum and count for a list of numbers.",
+      "category": "calculators",
+      "path": "/tools/average-calculator",
+      "icon": "↔"
+    },
+    {
+      "id": "simple-interest",
+      "name": "Calculadora de juros simples",
+      "name_en": "Simple Interest Calculator",
+      "description": "Calcula juros simples e montante final com capital, taxa anual e período definidos.",
+      "description_en": "Calculate simple interest and the final amount from principal, annual rate and duration.",
+      "category": "calculators",
+      "path": "/tools/simple-interest",
+      "icon": "↔"
+    },
+    {
+      "id": "compound-interest",
+      "name": "Calculadora de juros compostos",
+      "name_en": "Compound Interest Calculator",
+      "description": "Estima o crescimento com juros compostos, taxa anual, prazo e frequência de capitalização ajustáveis.",
+      "description_en": "Estimate compound growth with an adjustable annual rate, period and compounding frequency.",
+      "category": "calculators",
+      "path": "/tools/compound-interest",
+      "icon": "↔"
+    },
+    {
+      "id": "bill-splitter",
+      "name": "Calculadora para dividir conta",
+      "name_en": "Bill Splitter Calculator",
+      "description": "Divide o total de uma conta por várias pessoas e permite acrescentar uma percentagem de gorjeta.",
+      "description_en": "Split a bill between people and optionally add a tip percentage.",
+      "category": "calculators",
+      "path": "/tools/bill-splitter",
+      "icon": "↔"
+    },
+    {
+      "id": "hex-to-rgb",
+      "name": "Conversor HEX para RGB",
+      "name_en": "HEX to RGB Converter",
+      "description": "Converte uma cor hexadecimal em valores RGB e apresenta os canais vermelho, verde e azul.",
+      "description_en": "Convert a hexadecimal color into RGB values and inspect its red, green and blue channels.",
+      "category": "colors",
+      "path": "/tools/hex-to-rgb",
+      "icon": "◒"
+    },
+    {
+      "id": "rgb-to-hex",
+      "name": "Conversor RGB para HEX",
+      "name_en": "RGB to HEX Converter",
+      "description": "Converte valores RGB numa cor hexadecimal pronta para usar em CSS e design.",
+      "description_en": "Convert RGB values into a hexadecimal color code for CSS and design.",
+      "category": "colors",
+      "path": "/tools/rgb-to-hex",
+      "icon": "◒"
+    },
+    {
+      "id": "contrast-checker",
+      "name": "Verificador de contraste de cores",
+      "name_en": "Color Contrast Checker",
+      "description": "Calcula a relação de contraste entre texto e fundo e compara-a com os critérios WCAG AA e AAA.",
+      "description_en": "Calculate the contrast ratio between text and background colors and compare it with WCAG AA and AAA thresholds.",
+      "category": "colors",
+      "path": "/tools/contrast-checker",
+      "icon": "◒"
+    },
+    {
+      "id": "complementary-color",
+      "name": "Gerador de cor complementar",
+      "name_en": "Complementary Color Generator",
+      "description": "Encontra a cor complementar de uma cor HEX através da rotação de 180° no círculo cromático.",
+      "description_en": "Find the complementary color by rotating the hue 180 degrees on the color wheel.",
+      "category": "colors",
+      "path": "/tools/complementary-color",
+      "icon": "◒"
+    },
+    {
+      "id": "analogous-palette",
+      "name": "Gerador de paleta análoga",
+      "name_en": "Analogous Color Palette Generator",
+      "description": "Cria uma paleta de cores análogas a partir de uma cor base, com tons próximos no círculo cromático.",
+      "description_en": "Create an analogous color palette from a base color using nearby hues on the color wheel.",
+      "category": "colors",
+      "path": "/tools/analogous-palette",
+      "icon": "◒"
+    },
+    {
+      "id": "gradient-css",
+      "name": "Gerador de gradiente CSS linear e radial",
+      "name_en": "CSS Linear and Radial Gradient Generator",
+      "description": "Gera CSS para gradientes lineares ou radiais com cores e direcção configuráveis.",
+      "description_en": "Generate CSS for linear or radial gradients with configurable colors and direction.",
+      "category": "colors",
+      "path": "/tools/gradient-css",
+      "icon": "◒"
+    },
+    {
+      "id": "color-mixer",
+      "name": "Misturador de cores",
+      "name_en": "Color Mixer",
+      "description": "Mistura duas cores HEX e apresenta o resultado em HEX e RGB.",
+      "description_en": "Mix two HEX colors and show the resulting color in HEX and RGB.",
+      "category": "colors",
+      "path": "/tools/color-mixer",
+      "icon": "◒"
+    },
+    {
+      "id": "random-color",
+      "name": "Gerador de cores aleatórias",
+      "name_en": "Random Color Generator",
+      "description": "Gera uma cor aleatória e apresenta os valores HEX e RGB correspondentes.",
+      "description_en": "Generate a random color and show its HEX and RGB values.",
+      "category": "colors",
+      "path": "/tools/random-color",
+      "icon": "◒"
+    },
+    {
+      "id": "alpha-color",
+      "name": "Conversor HEX com transparência",
+      "name_en": "HEX Alpha Color Converter",
+      "description": "Converte uma cor HEX e uma percentagem de opacidade em rgba e HEX de oito dígitos.",
+      "description_en": "Convert a HEX color and opacity percentage into rgba and eight-digit HEX.",
+      "category": "colors",
+      "path": "/tools/alpha-color",
+      "icon": "◒"
+    },
+    {
+      "id": "text-color-picker",
+      "name": "Escolhedor de cor de texto acessível",
+      "name_en": "Accessible Text Color Picker",
+      "description": "Sugere preto ou branco para obter melhor contraste sobre uma cor de fundo e apresenta a relação WCAG.",
+      "description_en": "Choose black or white text for stronger contrast on a background and show the WCAG ratio.",
+      "category": "colors",
+      "path": "/tools/text-color-picker",
+      "icon": "◒"
+    },
+    {
+      "id": "date-difference",
+      "name": "Calculadora de diferença entre datas",
+      "name_en": "Date Difference Calculator",
+      "description": "Calcula o número de dias e semanas entre duas datas.",
+      "description_en": "Calculate the number of days and weeks between two dates.",
+      "category": "dates",
+      "path": "/tools/date-difference",
+      "icon": "◷"
+    },
+    {
+      "id": "date-add-days",
+      "name": "Adicionar dias a uma data",
+      "name_en": "Add Days to Date Calculator",
+      "description": "Adiciona um número de dias a uma data e apresenta a nova data.",
+      "description_en": "Add a chosen number of days to a date and show the resulting date.",
+      "category": "dates",
+      "path": "/tools/date-add-days",
+      "icon": "◷"
+    },
+    {
+      "id": "date-subtract-days",
+      "name": "Subtrair dias a uma data",
+      "name_en": "Subtract Days from Date Calculator",
+      "description": "Subtrai um número de dias a uma data e apresenta a nova data.",
+      "description_en": "Subtract a chosen number of days from a date and show the resulting date.",
+      "category": "dates",
+      "path": "/tools/date-subtract-days",
+      "icon": "◷"
+    },
+    {
+      "id": "date-to-iso",
+      "name": "Conversor de data para ISO",
+      "name_en": "Date to ISO Date Converter",
+      "description": "Converte uma data para o formato ISO 8601 e apresenta a representação UTC correspondente.",
+      "description_en": "Convert a date to ISO 8601 format and show its UTC representation.",
+      "category": "dates",
+      "path": "/tools/date-to-iso",
+      "icon": "◷"
+    },
+    {
+      "id": "unix-time",
+      "name": "Gerador de Unix timestamp",
+      "name_en": "Unix Timestamp Generator",
+      "description": "Gera o timestamp Unix actual em segundos e milissegundos usando o relógio do dispositivo.",
+      "description_en": "Generate the current Unix timestamp in seconds and milliseconds using your device clock.",
+      "category": "dates",
+      "path": "/tools/unix-time",
+      "icon": "◷"
+    },
+    {
+      "id": "age-calculator",
+      "name": "Calculadora de idade",
+      "name_en": "Age Calculator",
+      "description": "Calcula anos, meses e dias entre a data de nascimento e uma data de referência.",
+      "description_en": "Calculate years, months and days between a date of birth and a reference date.",
+      "category": "dates",
+      "path": "/tools/age-calculator",
+      "icon": "◷"
+    },
+    {
+      "id": "weekday-finder",
+      "name": "Descobrir dia da semana",
+      "name_en": "Day of the Week Finder",
+      "description": "Descobre o dia da semana correspondente a uma data escolhida.",
+      "description_en": "Find the day of the week for a selected date.",
+      "category": "dates",
+      "path": "/tools/weekday-finder",
+      "icon": "◷"
+    },
+    {
+      "id": "days-in-month",
+      "name": "Calculadora de dias do mês",
+      "name_en": "Days in Month Calculator",
+      "description": "Mostra quantos dias tem um mês de um determinado ano, incluindo anos bissextos.",
+      "description_en": "Find the number of days in a selected month and year, including leap years.",
+      "category": "dates",
+      "path": "/tools/days-in-month",
+      "icon": "◷"
+    },
+    {
+      "id": "iso-week",
+      "name": "Calculadora de semana ISO",
+      "name_en": "ISO Week Number Calculator",
+      "description": "Calcula o número da semana ISO 8601 e o ano de semana para uma data.",
+      "description_en": "Calculate the ISO 8601 week number and week-year for a date.",
+      "category": "dates",
+      "path": "/tools/iso-week",
+      "icon": "◷"
+    },
+    {
+      "id": "time-converter",
+      "name": "Conversor de hora 12 e 24 horas",
+      "name_en": "12 and 24 Hour Time Converter",
+      "description": "Converte horas entre os formatos de 12 e 24 horas.",
+      "description_en": "Convert times between 12-hour and 24-hour formats.",
+      "category": "dates",
+      "path": "/tools/time-converter",
+      "icon": "◷"
     }
   ]
 }

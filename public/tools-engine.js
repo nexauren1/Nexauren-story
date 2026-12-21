@@ -86,9 +86,17 @@ async function run(){
   }else if(kind==="qr"){
    const engine=await import("/engines/qr-engine.js");
    result=await engine.runQrTool(id,files[0],textInput?.value||"",param,pt?"pt":"en",report);
+  }else if(kind==="audio"){
+   const engine=await import("/engines/audio-engine.js");
+   result=await engine.runAudioTool(id,files[0],param,report,pt?"pt":"en");
   }else{
    const engine=await import("/engines/text-engine.js");
    result=engine.runTextTool(id,textInput?.value||"",param,pt?"pt":"en");
+   if(!result){
+    const restored=await import("/engines/restored-tools-engine.js");
+    result=await restored.runRestoredTool(id,textInput?.value||"",param,pt?"pt":"en");
+   }
+   if(!result)throw new Error(tr("This tool is not available yet.","Esta ferramenta ainda não está disponível."));
   }
   progress(100,tr("Completed on your device.","Concluído no teu dispositivo."));
   setResult(result);
@@ -111,7 +119,11 @@ if(dropzone&&fileInput){
  ["dragleave","dragend"].forEach(type=>dropzone.addEventListener(type,event=>{event.preventDefault();if(!dropzone.contains(event.relatedTarget))dropzone.classList.remove("is-dragging");}));
  dropzone.addEventListener("drop",event=>{
   event.preventDefault();dropzone.classList.remove("is-dragging");
-  const accepted=[...(event.dataTransfer?.files||[])].filter(file=>kind==="image"||id==="qr-code-scanner"||id==="jpg-to-pdf"?file.type.startsWith("image/")||/\.(png|jpe?g|webp)$/i.test(file.name):file.type==="application/pdf"||/\.pdf$/i.test(file.name));
+  const accepted=[...(event.dataTransfer?.files||[])].filter(file=>{
+   if(kind==="audio")return file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(file.name);
+   if(kind==="image"||id==="qr-code-scanner"||id==="jpg-to-pdf")return file.type.startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name);
+   return file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+  });
   if(!accepted.length){showError(tr("Choose a supported file.","Escolhe um ficheiro compatível."));return;}
   try{
    const transfer=new DataTransfer();

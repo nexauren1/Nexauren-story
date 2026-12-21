@@ -1,4 +1,4 @@
-import { SEO_MAP } from "./seo-map.js";
+import { SEO_MAP } from "./seo-all.js";
 
 export function renderSitePage(pathname,language,activeCatalog,translations){
   const SITE="https://tools.nexaurenstory.com";
@@ -16,8 +16,8 @@ function seoFor(canonical,title,description,lang){
   const parts=path.split("/").filter(Boolean);
   if(parts[0]==="tools"){
     if(parts.length===1)return pt
-      ? {title:"Ferramentas online grátis para PDF, imagens, QR Codes e mais | Nexauren",description:"Explora 48 ferramentas online grátis para imagens, documentos PDF, QR Codes, texto, JSON, palavras-passe e conversão de unidades. Utiliza-as no navegador, sem instalar software."}
-      : {title:"Free Online Tools for PDF, Images, QR Codes & More | Nexauren",description:"Explore 48 free online tools for image compression, PDF documents, QR codes, text, JSON, passwords and unit conversions. Use them in your browser without installing software."};
+      ? {title:"106 Ferramentas Online Grátis para PDF, Imagens, Áudio, QR Codes e Mais | Nexauren",description:"Explora "+tools.length+" ferramentas online grátis para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos. Utiliza-as no navegador, sem instalar software."}
+      : {title:"106 Free Online Tools for PDF, Images, Audio, QR Codes & More | Nexauren",description:"Explore "+tools.length+" free online tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and calculations. Use them in your browser without installing software."};
     if(parts.length===2){
       const categorySeo=SEO_MAP.categories[parts[1]]?.[locale];
       if(categorySeo)return {title:categorySeo.title,description:categorySeo.description};
@@ -55,7 +55,7 @@ function toolDesc(tool,lang){return lang==="pt"?tool.description:(tool.descripti
 function iconMarkup(category,id=""){
  const key=({
   "qr-code-scanner":"scan","qr-whatsapp-generator":"whatsapp","qr-email-generator":"mail","qr-vcard-generator":"contact","qr-location-generator":"location","bulk-qr-code-generator":"grid",
-  "json-formatter":"code","json-minifier":"code","json-validator":"check-code","jwt-decoder":"shield","regex-tester":"search","timestamp-converter":"clock","url-parser":"link","html-escape":"brackets","css-minifier":"brackets","csv-validator":"table","percentage-calculator":"percent","percentage-change":"trend","uuid-generator":"spark","lorem-generator":"text-lines"
+  "json-formatter":"code","json-minifier":"code","json-validator":"check-code","jwt-decoder":"shield","regex-tester":"search","timestamp-converter":"clock","url-parser":"link","html-escape":"brackets","css-minifier":"brackets","csv-validator":"table","percentage-calculator":"percent","percentage-change":"trend","uuid-generator":"spark","lorem-generator":"text-lines", "audio-cutter":"audio","audio-normalizer":"audio","audio-trim-silence":"audio","audio-volume":"audio","audio-fade-in":"audio","audio-fade-out":"audio","audio-reverse":"audio","audio-speed":"audio","audio-mono":"audio","audio-info":"audio", "hex-to-rgb":"colors","rgb-to-hex":"colors","contrast-checker":"colors","complementary-color":"colors","analogous-palette":"colors","gradient-css":"colors","color-mixer":"colors","random-color":"colors","alpha-color":"colors","text-color-picker":"colors", "date-difference":"dates","date-add-days":"dates","date-subtract-days":"dates","date-to-iso":"dates","unix-time":"dates","age-calculator":"dates","weekday-finder":"dates","days-in-month":"dates","iso-week":"dates","time-converter":"dates"
  })[id]||category||"tools";
  const paths={
  image:'<rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>',
@@ -84,6 +84,9 @@ function iconMarkup(category,id=""){
  trend:'<path d="M4 17 10 11l4 4 6-8"/><path d="M14 7h6v6"/>',
  spark:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z"/>',
  "text-lines":'<path d="M4 6h16M4 12h12M4 18h16"/>',
+ audio:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ colors:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3c0-5-4-9-9-9Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="9" r="1"/>',
+ dates:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/>',
  tools:'<path d="M14 6 18 2l4 4-4 4M3 21l9-9M8 4l4 4-4 4-4-4z"/>'
  };
  return '<svg class="nx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[key]||paths.tools)+'</svg>';
@@ -99,12 +102,12 @@ function toolCard(tool,lang){
  return '<a class="tool-card'+(priority?' is-priority':'')+'" data-directory-tool data-category="'+tool.category+'" data-search-values="'+esc(search)+'" href="'+prefix(lang)+tool.path+'/"><span class="tool-card-icon">'+iconMarkup(tool.category,tool.id)+'</span><span class="tool-card-category">'+esc(catName(cat,lang))+'</span>'+(priority?'<span class="tool-card-rank">TOP '+String(priority).padStart(2,"0")+'</span>':'')+'<h3>'+esc(seo?.h1||toolName(tool,lang))+'</h3><p>'+esc(toolDesc(tool,lang))+'</p><b>'+(lang==="pt"?"Abrir ferramenta":"Open tool")+' ↗</b></a>';
 }
 function directory(lang){
- const pt=lang==="pt",title=pt?"48 ferramentas online grátis | Nexauren":"48 Free Online Tools | Nexauren";
- const desc=pt?"Encontra ferramentas online para criar e ler QR Codes, programar, trabalhar com PDF e imagens. Pesquisa uma tarefa ou escolhe uma categoria.":"Find browser-based tools for QR codes, developer tasks, PDF and images. Search for a task or choose a category.";
+ const pt=lang==="pt",title=pt?tools.length+" ferramentas online grátis | Nexauren":tools.length+" Free Online Tools | Nexauren";
+ const desc=pt?"Encontra "+tools.length+" ferramentas online para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos. Pesquisa uma tarefa ou escolhe uma categoria.":"Explore "+tools.length+" browser-based tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and calculations. Search for a task or choose a category.";
  const route=pt?"/pt/tools/":"/tools/",altEn=SITE+"/tools/",altPt=SITE+"/pt/tools/";
  const labels=pt
-  ?{eyebrow:"NEXAUREN TOOLS / CATÁLOGO",h1:"Encontra a ferramenta certa.",sub:"Resolve a tarefa.",intro:"Pesquisa o que precisas de fazer ou começa por uma categoria. 48 ferramentas gratuitas para QR Codes, programação, PDF, imagens e tarefas do dia a dia.",placeholder:"O que precisas de fazer? Ex.: ler QR Code, validar JSON…",quick:"PESQUISAS POPULARES",all:"Todas",results:"CATÁLOGO COMPLETO",empty:"Não encontrámos ferramentas para esta pesquisa.",clear:"Limpar pesquisa",featured:"Começa pelas ferramentas mais utilizadas",featuredSub:"Acesso rápido às ferramentas essenciais da Nexauren.",browse:"Explorar por categoria",search:"Pesquisar ferramentas",count:"48 ferramentas"}
-  :{eyebrow:"NEXAUREN TOOLS / TOOL DIRECTORY",h1:"Find the right tool.",sub:"Get the task done.",intro:"Search for what you need to do or start with a category. 48 free tools for QR codes, developer tasks, PDF, images and everyday work.",placeholder:"What do you need to do? e.g. scan a QR code, validate JSON…",quick:"POPULAR SEARCHES",all:"All tools",results:"COMPLETE CATALOGUE",empty:"No tools matched your search.",clear:"Clear search",featured:"Start with popular tools",featuredSub:"Quick access to Nexauren's essential tools.",browse:"Browse by category",search:"Search tools",count:"48 tools"};
+  ?{eyebrow:"NEXAUREN TOOLS / CATÁLOGO",h1:"Encontra a ferramenta certa.",sub:"Resolve a tarefa.",intro:"Pesquisa o que precisas de fazer ou começa por uma categoria. "+tools.length+" ferramentas gratuitas para PDF, imagens, áudio, QR Codes, texto, programação, cores, datas e cálculos.",placeholder:"O que precisas de fazer? Ex.: ler QR Code, validar JSON…",quick:"PESQUISAS POPULARES",all:"Todas",results:"CATÁLOGO COMPLETO",empty:"Não encontrámos ferramentas para esta pesquisa.",clear:"Limpar pesquisa",featured:"Começa pelas ferramentas mais utilizadas",featuredSub:"Acesso rápido às ferramentas essenciais da Nexauren.",browse:"Explorar por categoria",search:"Pesquisar ferramentas",count:tools.length+" ferramentas"}
+  :{eyebrow:"NEXAUREN TOOLS / TOOL DIRECTORY",h1:"Find the right tool.",sub:"Get the task done.",intro:"Search for a task or start with a category. "+tools.length+" free tools for PDF, images, audio, QR codes, text, developer tasks, colors, dates and everyday work.",placeholder:"What do you need to do? e.g. scan a QR code, validate JSON…",quick:"POPULAR SEARCHES",all:"All tools",results:"COMPLETE CATALOGUE",empty:"No tools matched your search.",clear:"Clear search",featured:"Start with popular tools",featuredSub:"Quick access to Nexauren's essential tools.",browse:"Browse by category",search:"Search tools",count:tools.length+" tools"};
  const filters=[{id:"all",name:labels.all}].concat(cats.map(c=>({id:c.id,name:catName(c,lang)}))).map(c=>'<button type="button" class="filter-chip" data-directory-filter="'+c.id+'" aria-pressed="'+(c.id==="all"?'true':'false')+'">'+esc(c.name)+'</button>').join("");
  const suggestions=pt
   ? [["qr code","QR Code"],["developer","Programação"],["pdf","PDF"],["imagem","Imagem"],["whatsapp","WhatsApp"]]
@@ -115,7 +118,7 @@ function directory(lang){
   const cat=cats.find(item=>item.id===tool.category),seo=SEO_MAP.tools[tool.id]?.[pt?"pt":"en"];
   return '<a class="tool-highlight-card" href="'+prefix(lang)+tool.path+'/"><span class="tool-highlight-rank">'+String(index+1).padStart(2,"0")+'</span><span class="tool-highlight-icon">'+iconMarkup(tool.category,tool.id)+'</span><span class="tool-highlight-copy"><small>'+esc(catName(cat,lang))+'</small><strong>'+esc(seo?.h1||toolName(tool,lang))+'</strong><span>'+esc(toolDesc(tool,lang))+'</span><em>'+(pt?"Abrir ferramenta":"Open tool")+' ↗</em></span></a>';
  }).join("");
- const hero='<section class="page-hero directory-hero"><div><span class="eyebrow">'+labels.eyebrow+'</span><h1>'+labels.h1+'<br><span>'+labels.sub+'</span></h1><p>'+labels.intro+'</p><div class="page-hero-trust"><span>✓ '+(pt?"48 ferramentas":"48 tools")+'</span><span>✓ '+(pt?"Sem instalação":"No installation")+'</span><span>✓ '+(pt?"No navegador":"In your browser")+'</span></div></div><div class="hero-symbol"><img src="/nexauren-symbol.svg" alt=""></div></section>';
+ const hero='<section class="page-hero directory-hero"><div><span class="eyebrow">'+labels.eyebrow+'</span><h1>'+labels.h1+'<br><span>'+labels.sub+'</span></h1><p>'+labels.intro+'</p><div class="page-hero-trust"><span>✓ '+(pt?tools.length+" ferramentas":tools.length+" tools")+'</span><span>✓ '+(pt?"Sem instalação":"No installation")+'</span><span>✓ '+(pt?"No navegador":"In your browser")+'</span></div></div><div class="hero-symbol"><img src="/nexauren-symbol.svg" alt=""></div></section>';
  const controls='<section class="directory-controls" aria-label="'+labels.search+'"><label class="search-field"><span aria-hidden="true">⌕</span><input data-directory-search type="search" placeholder="'+labels.placeholder+'" aria-label="'+labels.placeholder+'" enterkeyhint="search"><button type="button" data-directory-clear hidden aria-label="'+(pt?"Limpar pesquisa":"Clear search")+'">×</button></label><div class="quick-search"><b>'+labels.quick+'</b>'+quick+'</div><div class="directory-filter-heading">'+labels.browse+'</div><div class="filter-row" role="group" aria-label="'+labels.browse+'">'+filters+'</div></section>';
  const highlights='<section class="tool-highlights"><div class="tool-highlights-heading"><div><span class="eyebrow">NEXAUREN / TOP 10</span><h2>'+labels.featured+'</h2><p>'+labels.featuredSub+'</p></div><span class="tool-highlights-count">01 — 10</span></div><div class="tool-highlights-grid">'+featuredCards+'</div></section>';
  const listing='<div class="directory-heading"><div><span class="eyebrow">'+labels.results+'</span><h2>'+tools.length+' '+(pt?"ferramentas":"tools")+'</h2></div><span class="result-count" data-directory-count></span></div><div class="tool-grid" data-directory-grid>'+tools.map(t=>toolCard(t,lang)).join("")+'</div><section class="empty-state" data-directory-empty hidden><b>'+labels.empty+'</b><button type="button" data-directory-reset>'+labels.clear+'</button></section>';
@@ -127,12 +130,15 @@ function categoryPage(cat,lang){
  const h1=seo?.h1||name,intro=seo?.intro||desc;
  const introHeading=pt?"Ferramentas para tarefas específicas":"Tools for specific tasks";
  const related=subset.slice(0,6).map(tool=>'<li><a href="'+prefix(lang)+tool.path+'/">'+esc(toolName(tool,lang))+'</a></li>').join("");
- const content='<section class="category-seo-content"><div><span class="eyebrow">'+(pt?"ENCONTRA A FERRAMENTA CERTA":"FIND THE RIGHT TOOL")+'</span><h2>'+introHeading+'</h2><p>'+esc(intro)+'</p><ul>'+related+'</ul></div></section>';
+ const dynamicQrLink=cat.id==="qr"?'<p class="category-feature-link"><a href="'+(pt?"/pt":"")+'/tools/dynamic-qr-code-generator-free/">'+(pt?"Também podes criar QR Codes dinâmicos e editar o destino depois de imprimir.":"You can also create dynamic QR codes and edit the destination after printing.")+' ↗</a></p>':"";
+ const content='<section class="category-seo-content"><div><span class="eyebrow">'+(pt?"ENCONTRA A FERRAMENTA CERTA":"FIND THE RIGHT TOOL")+'</span><h2>'+introHeading+'</h2><p>'+esc(intro)+'</p><ul>'+related+'</ul>'+dynamicQrLink+'</div></section>';
  return head(h1+" | Nexauren",seo?.description||desc,SITE+route,lang,SITE+"/tools/"+cat.id+"/",SITE+"/pt/tools/"+cat.id+"/")+'<body>'+header(lang,"tools",pt?"/tools/"+cat.id+"/":"/pt/tools/"+cat.id+"/")+'<main id="main" class="page-main"><nav class="breadcrumbs"><a href="'+prefix(lang)+'/">'+(pt?"Início":"Home")+'</a><span>›</span><a href="'+(pt?"/pt/tools/":"/tools/")+'">'+(pt?"Ferramentas":"Tools")+'</a><span>›</span><span>'+esc(name)+'</span></nav><section class="page-hero compact"><div><span class="eyebrow">'+(pt?"CATEGORIA":"CATEGORY")+' / '+String(cats.indexOf(cat)+1).padStart(2,"0")+'</span><h1>'+esc(h1)+'</h1><p>'+esc(desc)+'</p></div><div class="hero-symbol category-mark">'+iconMarkup(cat.id)+'</div></section>'+content+'<div class="directory-heading"><div><span class="eyebrow">'+(pt?"FERRAMENTAS DESTA CATEGORIA":"TOOLS IN THIS CATEGORY")+'</span><h2>'+subset.length+' '+(pt?"opções disponíveis":"available tools")+'</h2></div></div><div class="tool-grid">'+subset.map(t=>toolCard(t,lang)).join("")+'</div></main>'+footer(lang);
 }
 function kindOf(tool){return tool.category||"text";}
 function paramHtml(id,lang){
  const pt=lang==="pt";
+ const today=new Date().toISOString().slice(0,10);
+ const yearStart=today.slice(0,4)+"-01-01";
  const field=(key,label,type="text",attrs="",value="")=>'<label class="studio-field"><span>'+esc(label)+'</span><input data-param="'+key+'" type="'+type+'" '+attrs+(value!==""?' value="'+esc(value)+'"':"")+'></label>';
  const select=(key,label,options,selected)=>'<label class="studio-field"><span>'+esc(label)+'</span><select data-param="'+key+'">'+options.map(([value,text])=>'<option value="'+esc(value)+'"'+(value===selected?' selected':"")+'>'+esc(text)+'</option>').join("")+'</select></label>';
  const check=(key,label,checked=true)=>'<label class="studio-check"><input data-param="'+key+'" type="checkbox"'+(checked?" checked":"")+'><span>'+esc(label)+'</span></label>';
@@ -249,16 +255,115 @@ function paramHtml(id,lang){
  }else if(id==="percentage-change"){
   out+=field("a",pt?"Valor inicial":"Original value","number",'step="any" required',"100");
   out+=field("b",pt?"Valor final":"New value","number",'step="any" required',"120");
-
+ }else if(id==="image-rotate"){
+  out+=select("a",pt?"Ângulo":"Rotation angle",[["90","90°"],["180","180°"],["270","270°"]],"90");
+ }else if(id==="image-flip"){
+  out+=select("a",pt?"Direcção":"Direction",[["horizontal",pt?"Horizontal":"Horizontal"],["vertical",pt?"Vertical":"Vertical"]],"horizontal");
+ }else if(id==="pdf-rotate"){
+  out+=select("a",pt?"Ângulo de rotação":"Rotation angle",[["90","90°"],["180","180°"],["270","270°"]],"90");
+ }else if(id==="pdf-remove-pages"){
+  out+=field("a",pt?"Páginas a remover (ex.: 2, 4-6)":"Pages to remove (e.g. 2, 4-6)","text",'placeholder="2,4-6" required',"");
+ }else if(id==="pdf-reorder-pages"){
+  out+=field("a",pt?"Nova sequência completa (ex.: 3, 1, 2)":"New complete order (e.g. 3, 1, 2)","text",'placeholder="3,1,2" required',"");
+ }else if(id==="pdf-duplicate-page"){
+  out+=field("a",pt?"Número da página":"Page number","number",'min="1" step="1" required',"1");
+  out+=field("b",pt?"Número de cópias":"Number of copies","number",'min="1" max="10" step="1"',"1");
+ }else if(id==="audio-cutter"){
+  out+=field("a",pt?"Início (segundos)":"Start (seconds)","number",'min="0" step="0.1"',"0");
+  out+=field("b",pt?"Fim (segundos)":"End (seconds)","number",'min="0" step="0.1"',"30");
+ }else if(id==="audio-normalizer"){
+  out+=field("a",pt?"Pico pretendido (dB)":"Target peak (dB)","number",'min="-12" max="0" step="0.5"',"-1");
+ }else if(id==="audio-trim-silence"){
+  out+=field("a",pt?"Limiar de silêncio (dB)":"Silence threshold (dB)","number",'min="-80" max="-10" step="1"',"-45");
+ }else if(id==="audio-volume"){
+  out+=field("a",pt?"Ganho (dB)":"Gain (dB)","number",'min="-24" max="24" step="1"',"0");
+ }else if(id==="audio-fade-in"||id==="audio-fade-out"){
+  out+=field("a",pt?"Duração do efeito (segundos)":"Effect duration (seconds)","number",'min="0.1" max="60" step="0.1"',"2");
+ }else if(id==="audio-speed"){
+  out+=field("a",pt?"Velocidade (0,5 a 2)":"Speed (0.5 to 2)","number",'min="0.5" max="2" step="0.1"',"1.2");
+ }else if(id==="csv-to-json"){
+  out+=select("a",pt?"Separador":"Delimiter",[[",","Vírgula / Comma"],["semicolon","Ponto e vírgula / Semicolon"],["tab","Tab"]],",");
+  out+=check("b",pt?"Primeira linha contém cabeçalhos":"First row contains headers",true);
+ }else if(id==="json-to-csv"){
+  out+=select("a",pt?"Separador":"Delimiter",[[",","Vírgula / Comma"],["semicolon","Ponto e vírgula / Semicolon"],["tab","Tab"]],",");
+ }else if(id==="random-number-generator"){
+  out+=field("a",pt?"Valor mínimo":"Minimum","number",'step="1"',"1");
+  out+=field("b",pt?"Valor máximo":"Maximum","number",'step="1"',"100");
+  out+=field("c",pt?"Quantidade":"Quantity","number",'min="1" max="100" step="1"',"1");
+ }else if(id==="username-generator"){
+  out+=field("a",pt?"Palavra base (opcional)":"Base word (optional)","text",'maxlength="18"',"");
+  out+=field("b",pt?"Quantidade":"Quantity","number",'min="1" max="30" step="1"',"8");
+ }else if(id==="hex-generator"){
+  out+=field("a",pt?"Comprimento (caracteres)":"Length (characters)","number",'min="2" max="128" step="1"',"12");
+ }else if(id==="css-gradient-generator"){
+  out+=field("a",pt?"Primeira cor":"First colour","color","","#1D4ED8");
+  out+=field("b",pt?"Segunda cor":"Second colour","color","","#9333EA");
+  out+=field("c",pt?"Ângulo (graus)":"Angle (degrees)","number",'min="0" max="360"',"135");
+ }else if(id==="html-starter-generator"){
+  out+=field("a",pt?"Título da página":"Page title","text",'maxlength="120"',"My page");
+  out+=field("b","HTML lang","text",'maxlength="12"',"en");
+  out+=field("c",pt?"Descrição":"Description","text",'maxlength="160"',"A simple web page.");
+ }else if(id==="discount-calculator"||id==="vat-calculator"){
+  out+=field("a",pt?"Valor":"Amount","number",'min="0" step="any"',"100");
+  out+=field("b",pt?(id==="vat-calculator"?"Taxa de IVA (%)":"Desconto (%)"):(id==="vat-calculator"?"VAT rate (%)":"Discount (%)"),"number",'min="0" max="100" step="any',"16");
+ }else if(id==="rule-of-three"){
+  out+=field("a","A","number",'step="any"',"2");
+  out+=field("b","B","number",'step="any"',"4");
+  out+=field("c","C","number",'step="any"',"6");
+ }else if(id==="simple-interest"||id==="compound-interest"){
+  out+=field("a",pt?"Capital inicial":"Principal","number",'min="0" step="any"',"1000");
+  out+=field("b",pt?"Taxa anual (%)":"Annual rate (%)","number",'min="0" step="any"',"5");
+  out+=field("c",pt?"Período (anos)":"Period (years)","number",'min="0" step="any"',"3");
+  if(id==="compound-interest")out+=field("d",pt?"Capitalizações por ano":"Compounding periods per year","number",'min="1" max="365" step="1"',"12");
+ }else if(id==="bill-splitter"){
+  out+=field("a",pt?"Total da conta":"Bill total","number",'min="0" step="any"',"100");
+  out+=field("b",pt?"Número de pessoas":"Number of people","number",'min="1" max="1000" step="1',"2");
+  out+=field("c",pt?"Gorjeta (%)":"Tip (%)","number",'min="0" max="100" step="any"',"0");
+ }else if(id==="hex-to-rgb"||id==="complementary-color"||id==="analogous-palette"||id==="text-color-picker"){
+  out+=field("a",pt?"Cor HEX":"HEX colour","text",'pattern="#?[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?"',"#2563EB");
+ }else if(id==="rgb-to-hex"){
+  out+=field("a","Red","number",'min="0" max="255" step="1"',"37");
+  out+=field("b","Green","number",'min="0" max="255" step="1"',"99");
+  out+=field("c","Blue","number",'min="0" max="255" step="1"',"235");
+ }else if(id==="contrast-checker"){
+  out+=field("a",pt?"Cor do texto":"Text colour","text",'',"#111111");
+  out+=field("b",pt?"Cor de fundo":"Background colour","text",'',"#FFFFFF");
+ }else if(id==="gradient-css"){
+  out+=field("a",pt?"Primeira cor":"First colour","text",'',"#2563EB");
+  out+=field("b",pt?"Segunda cor":"Second colour","text",'',"#7C3AED");
+  out+=select("c",pt?"Tipo de gradiente":"Gradient type",[["linear","Linear"],["radial","Radial"]],"linear");
+  out+=select("d",pt?"Direcção":"Direction",[["to right","To right"],["to left","To left"],["to bottom","To bottom"],["to top","To top"],["to bottom right","To bottom right"]],"to right");
+ }else if(id==="color-mixer"){
+  out+=field("a",pt?"Primeira cor HEX":"First HEX colour","text",'',"#FF0000");
+  out+=field("b",pt?"Segunda cor HEX":"Second HEX colour","text",'',"#0000FF");
+ }else if(id==="alpha-color"){
+  out+=field("a",pt?"Cor HEX":"HEX colour","text",'',"#2563EB");
+  out+=field("b",pt?"Opacidade (%)":"Opacity (%)","number",'min="0" max="100" step="1"',"50");
+ }else if(id==="date-difference"){
+  out+=field("a",pt?"Data inicial":"Start date","date",'required',yearStart);
+  out+=field("b",pt?"Data final":"End date","date",'required',today);
+ }else if(id==="date-add-days"||id==="date-subtract-days"){
+  out+=field("a",pt?"Data":"Date","date",'required',today);
+  out+=field("b",pt?"Número de dias":"Number of days","number",'step="1"',"30");
+ }else if(id==="date-to-iso"||id==="weekday-finder"||id==="iso-week"){
+  out+=field("a",pt?"Data":"Date","date",'required',today);
+ }else if(id==="age-calculator"){
+  out+=field("a",pt?"Data de nascimento":"Date of birth","date",'required',"2000-01-01");
+  out+=field("b",pt?"Data de referência (opcional)":"Reference date (optional)","date","","");
+ }else if(id==="days-in-month"){
+  out+=field("a",pt?"Ano":"Year","number",'min="1" max="9999" step="1"',"2026");
+  out+=field("b",pt?"Mês (1–12)":"Month (1–12)","number",'min="1" max="12" step="1"',"2");
+ }else if(id==="time-converter"){
+  out+=field("a",pt?"Hora (ex.: 14:30 ou 2:30 PM)":"Time (e.g. 14:30 or 2:30 PM)","text",'placeholder="14:30 or 2:30 PM"',"14:30");
  }
  return out+'</div>';
 }
 function toolPage(tool,lang){
  const pt=lang==="pt",locale=pt?"pt":"en",kind=kindOf(tool),id=tool.id,name=toolName(tool,lang),desc=toolDesc(tool,lang),seo=SEO_MAP.tools[id]?.[locale],category=cats.find(item=>item.id===tool.category),categoryName=category?catName(category,lang):(pt?"Ferramentas":"Tools");
  const route=(pt?"/pt":"")+tool.path+"/",canonical=SITE+route;
- const fileTool=["image","pdf"].includes(kind)||id==="qr-code-scanner";
+ const fileTool=["image","pdf","audio"].includes(kind)||id==="qr-code-scanner";
  const multi=["pdf-merger","jpg-to-pdf"].includes(id);
- const fileAccept=kind==="image"?"image/*":id==="qr-code-scanner"?"image/*":id==="jpg-to-pdf"?"image/jpeg,image/png,image/webp":".pdf,application/pdf";
+ const fileAccept=kind==="audio"?"audio/*":kind==="image"?"image/*":id==="qr-code-scanner"?"image/*":id==="jpg-to-pdf"?"image/jpeg,image/png,image/webp":".pdf,application/pdf";
  const runLabel=pt?({
   "qr-code-generator":"Gerar QR Code","qr-code-scanner":"Ler QR Code","wifi-qr-code-generator":"Gerar QR Code Wi-Fi",
   "qr-whatsapp-generator":"Criar QR Code WhatsApp","qr-email-generator":"Criar QR Code de e-mail","qr-vcard-generator":"Criar QR Code de contacto",
@@ -267,8 +372,16 @@ function toolPage(tool,lang){
   "regex-tester":"Testar expressão","timestamp-converter":"Converter timestamp","url-parser":"Analisar URL","html-escape":"Converter entidades HTML",
   "css-minifier":"Minificar CSS","csv-validator":"Validar CSV","uuid-generator":"Gerar UUID","lorem-generator":"Gerar texto",
   "percentage-calculator":"Calcular percentagem","percentage-change":"Calcular variação percentual",
-  "pdf-page-counter":"Contar páginas","pdf-metadata":"Consultar metadados","image-info":"Ver informações da imagem"
- }[id]||(["pdf","image"].includes(kind)?"Processar ficheiro":"Executar ferramenta")):({
+  "pdf-page-counter":"Contar páginas","pdf-metadata":"Consultar metadados","image-info":"Ver informações da imagem",
+  "image-rotate":"Rodar imagem","image-flip":"Espelhar imagem","image-grayscale":"Converter para preto e branco","image-invert":"Inverter cores","image-base64":"Converter imagem para Base64",
+  "pdf-rotate":"Rodar páginas PDF","pdf-remove-pages":"Remover páginas PDF","pdf-reorder-pages":"Reordenar páginas PDF","pdf-duplicate-page":"Duplicar página PDF","pdf-clean-metadata":"Limpar metadados PDF",
+  "audio-cutter":"Cortar áudio","audio-normalizer":"Normalizar volume","audio-trim-silence":"Remover silêncio","audio-volume":"Ajustar volume","audio-fade-in":"Aplicar Fade In","audio-fade-out":"Aplicar Fade Out","audio-reverse":"Inverter áudio","audio-speed":"Alterar velocidade","audio-mono":"Converter para mono","audio-info":"Ver informações do áudio",
+  "text-reverse-lines":"Inverter linhas","text-slug":"Criar URL amigável","csv-to-json":"Converter CSV para JSON","json-to-csv":"Converter JSON para CSV","sha256-generator":"Gerar hash SHA-256",
+  "random-number-generator":"Gerar números","username-generator":"Gerar nomes de utilizador","hex-generator":"Gerar valores HEX","css-gradient-generator":"Gerar gradiente CSS","html-starter-generator":"Gerar HTML inicial","json-schema-generator":"Gerar JSON Schema",
+  "discount-calculator":"Calcular desconto","vat-calculator":"Calcular IVA","rule-of-three":"Resolver regra de três","average-calculator":"Calcular média","simple-interest":"Calcular juros simples","compound-interest":"Calcular juros compostos","bill-splitter":"Dividir conta",
+  "hex-to-rgb":"Converter HEX para RGB","rgb-to-hex":"Converter RGB para HEX","contrast-checker":"Verificar contraste","complementary-color":"Gerar cor complementar","analogous-palette":"Criar paleta análoga","gradient-css":"Gerar gradiente CSS","color-mixer":"Misturar cores","random-color":"Gerar cor aleatória","alpha-color":"Converter cor com transparência","text-color-picker":"Escolher cor de texto",
+  "date-difference":"Calcular diferença entre datas","date-add-days":"Adicionar dias","date-subtract-days":"Subtrair dias","date-to-iso":"Converter data para ISO","unix-time":"Gerar Unix timestamp","age-calculator":"Calcular idade","weekday-finder":"Descobrir dia da semana","days-in-month":"Contar dias do mês","iso-week":"Calcular semana ISO","time-converter":"Converter formato de hora"
+ }[id]||(["pdf","image","audio"].includes(kind)?"Processar ficheiro":"Executar ferramenta")):({
   "qr-code-generator":"Generate QR code","qr-code-scanner":"Scan QR code","wifi-qr-code-generator":"Generate Wi-Fi QR code",
   "qr-whatsapp-generator":"Create WhatsApp QR code","qr-email-generator":"Create email QR code","qr-vcard-generator":"Create contact QR code",
   "qr-location-generator":"Create location QR code","bulk-qr-code-generator":"Generate QR codes in bulk",
@@ -276,8 +389,16 @@ function toolPage(tool,lang){
   "regex-tester":"Test expression","timestamp-converter":"Convert timestamp","url-parser":"Parse URL","html-escape":"Convert HTML entities",
   "css-minifier":"Minify CSS","csv-validator":"Validate CSV","uuid-generator":"Generate UUID","lorem-generator":"Generate text",
   "percentage-calculator":"Calculate percentage","percentage-change":"Calculate percentage change",
-  "pdf-page-counter":"Count PDF pages","pdf-metadata":"View PDF metadata","image-info":"View image details"
- }[id]||(["pdf","image"].includes(kind)?"Process file":"Run tool"));
+  "pdf-page-counter":"Count PDF pages","pdf-metadata":"View PDF metadata","image-info":"View image details",
+  "image-rotate":"Rotate image","image-flip":"Flip image","image-grayscale":"Convert to grayscale","image-invert":"Invert image colours","image-base64":"Convert image to Base64",
+  "pdf-rotate":"Rotate PDF pages","pdf-remove-pages":"Remove PDF pages","pdf-reorder-pages":"Reorder PDF pages","pdf-duplicate-page":"Duplicate PDF page","pdf-clean-metadata":"Clear PDF metadata",
+  "audio-cutter":"Cut audio","audio-normalizer":"Normalize audio","audio-trim-silence":"Trim silence","audio-volume":"Change audio volume","audio-fade-in":"Apply fade-in","audio-fade-out":"Apply fade-out","audio-reverse":"Reverse audio","audio-speed":"Change audio speed","audio-mono":"Convert to mono","audio-info":"View audio information",
+  "text-reverse-lines":"Reverse text lines","text-slug":"Generate URL slug","csv-to-json":"Convert CSV to JSON","json-to-csv":"Convert JSON to CSV","sha256-generator":"Generate SHA-256 hash",
+  "random-number-generator":"Generate random numbers","username-generator":"Generate usernames","hex-generator":"Generate HEX values","css-gradient-generator":"Generate CSS gradient","html-starter-generator":"Generate HTML starter","json-schema-generator":"Generate JSON Schema",
+  "discount-calculator":"Calculate discount","vat-calculator":"Calculate VAT","rule-of-three":"Solve proportion","average-calculator":"Calculate average","simple-interest":"Calculate simple interest","compound-interest":"Calculate compound interest","bill-splitter":"Split a bill",
+  "hex-to-rgb":"Convert HEX to RGB","rgb-to-hex":"Convert RGB to HEX","contrast-checker":"Check colour contrast","complementary-color":"Generate complementary colour","analogous-palette":"Create analogous palette","gradient-css":"Generate CSS gradient","color-mixer":"Mix colours","random-color":"Generate random colour","alpha-color":"Convert HEX with alpha","text-color-picker":"Choose accessible text colour",
+  "date-difference":"Calculate date difference","date-add-days":"Add days to date","date-subtract-days":"Subtract days from date","date-to-iso":"Convert date to ISO","unix-time":"Generate Unix timestamp","age-calculator":"Calculate age","weekday-finder":"Find weekday","days-in-month":"Count days in month","iso-week":"Calculate ISO week","time-converter":"Convert time format"
+ }[id]||(["pdf","image","audio"].includes(kind)?"Process file":"Run tool"));
  const labels=pt?{
   home:"Início",tools:"Ferramentas",workspace:"Passo 1 · Adiciona os dados",input:"Texto ou dados de entrada",drop:"Escolher ou arrastar ficheiros",run:runLabel,result:"Resultado",copy:"Copiar resultado",reset:"Limpar",download:"Descarregar",ready:"Pronto",local:"Processamento no dispositivo",help:"Os ficheiros são processados localmente no teu navegador.",empty:"O resultado aparecerá aqui depois do processamento."
  }:{
@@ -285,10 +406,35 @@ function toolPage(tool,lang){
  };
  const input=fileTool
   ?'<label class="studio-dropzone"><input data-file type="file" accept="'+fileAccept+'" '+(multi?"multiple":"")+'><span class="drop-icon">'+iconMarkup(kind,id)+'</span><b data-file-name>'+labels.drop+'</b><small>'+(multi?(pt?"Podes seleccionar vários ficheiros.":"You can select multiple files."):labels.help)+'</small><span class="drop-action">'+(pt?"Escolher ficheiro":"Choose file")+'</span></label>'
-  :(["password-generator","unit-converter","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","uuid-generator","lorem-generator","percentage-calculator","percentage-change"].includes(id)?"":'<label class="studio-field studio-text-input"><span>'+labels.input+'</span><textarea data-main-input rows="8" spellcheck="false" placeholder="'+(pt?"Escreve ou cola o conteúdo aqui…":"Type or paste your content here…")+'"></textarea></label>');
+  :(["password-generator","unit-converter","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","uuid-generator","lorem-generator","percentage-calculator","percentage-change","image-rotate","image-flip","image-grayscale","image-invert","image-base64","pdf-rotate","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","pdf-clean-metadata","audio-normalizer","audio-trim-silence","audio-volume","audio-fade-in","audio-fade-out","audio-speed","audio-reverse","audio-mono","audio-info","random-number-generator","username-generator","hex-generator","css-gradient-generator","html-starter-generator","discount-calculator","vat-calculator","rule-of-three","simple-interest","compound-interest","bill-splitter","hex-to-rgb","rgb-to-hex","contrast-checker","complementary-color","analogous-palette","gradient-css","color-mixer","random-color","alpha-color","text-color-picker","date-difference","date-add-days","date-subtract-days","date-to-iso","unix-time","age-calculator","weekday-finder","days-in-month","iso-week","time-converter"].includes(id)?"":'<label class="studio-field studio-text-input"><span>'+labels.input+'</span><textarea data-main-input rows="8" spellcheck="false" placeholder="'+(pt?"Escreve ou cola o conteúdo aqui…":"Type or paste your content here…")+'"></textarea></label>');
  const camera=id==="qr-code-scanner"?'<button type="button" class="studio-secondary" data-camera-start>'+iconMarkup("scan")+' '+(pt?"Abrir câmara":"Open camera")+'</button><div class="camera-stage" data-camera-stage hidden></div>':"";
  const help=id==="pdf-compressor"?(pt?"Nota: a cópia comprimida transforma cada página numa imagem; o texto deixa de ser seleccionável.":"Note: the compressed copy turns each page into an image; text is no longer selectable."):id==="image-compressor"?(pt?"WebP é o formato recomendado para reduzir o tamanho. PNG mantém a qualidade sem perdas e pode não ficar mais pequeno.":"WebP is recommended for smaller files. PNG is lossless and may not become smaller."):labels.help;
- const guide='<section class="tool-guide"><span class="studio-kicker">'+(pt?"GUIA RÁPIDO":"QUICK GUIDE")+'</span><h2>'+(pt?"Como utilizar: ":"How to use: ")+(seo?.h1||name)+'</h2><p>'+esc(seo?.description||desc)+'</p><ol>'+([pt? "Selecciona o ficheiro ou introduz os dados necessários.":"Choose a file or enter the required details.",pt?"Ajusta as opções e executa a ferramenta.":"Adjust the options and run the tool.",pt?"Verifica o resultado e descarrega a cópia.":"Check the result and download your copy."]).map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><nav class="studio-related">'+tools.filter(t=>t.category===tool.category&&t.id!==tool.id).slice(0,4).map(t=>'<a href="'+prefix(lang)+t.path+'/">'+esc(toolName(t,lang))+' ↗</a>').join("")+'</nav></section>';
+ const steps=pt
+  ?["Selecciona o ficheiro ou preenche os campos necessários.","Confirma as opções e executa a ferramenta.","Revê o resultado e descarrega-o ou copia o texto."]
+  :["Choose a file or complete the required fields.","Review the options and run the tool.","Check the result, then download it or copy the text."];
+ const howToSchema={"@context":"https://schema.org","@type":"HowTo","name":seo?.h1||name,"description":seo?.description||desc,"inLanguage":pt?"pt-PT":"en","step":steps.map((item,index)=>({"@type":"HowToStep","position":index+1,"name":(pt?"Passo ":"Step ")+(index+1),"text":item}))};
+ const faqItems=kind==="image"?[
+  [pt?"As imagens são enviadas para um servidor?":"Are my images uploaded to a server?",pt?"Não. Esta ferramenta processa a imagem no navegador do teu dispositivo.":"No. This tool processes the image in your browser on your device."],
+  [pt?"Que formatos posso descarregar?":"Which output formats are available?",id==="image-base64"?(pt?"O resultado é uma data URL Base64 que podes copiar.":"The result is a Base64 data URL that you can copy."):id.startsWith("image-")&&["image-rotate","image-flip","image-grayscale","image-invert"].includes(id)?(pt?"As operações de edição exportam uma imagem PNG.":"The editing operations export a PNG image."):pt?"Os formatos disponíveis dependem das opções da ferramenta; confirma o formato antes de exportar.":"Available formats depend on the tool options; check the selected format before exporting."]
+ ]:kind==="pdf"?[
+  [pt?"O ficheiro PDF original é alterado?":"Is my original PDF changed?",pt?"Não. O resultado é criado como um novo ficheiro e o original permanece no teu dispositivo.":"No. The result is created as a new file and the original stays on your device."],
+  [pt?"Como indico páginas específicas?":"How do I select specific pages?",pt?"Usa números separados por vírgulas e intervalos com hífen, por exemplo 2, 4-6. Para reordenar, indica a sequência completa.":"Use comma-separated page numbers and hyphenated ranges such as 2, 4-6. To reorder pages, enter the complete new sequence."]
+ ]:kind==="audio"?[
+  [pt?"Que formatos de áudio são aceites?":"Which audio formats are supported?",pt?"A compatibilidade depende dos codecs do navegador. Escolhe um formato que o teu navegador consiga reproduzir; o resultado é exportado em WAV.":"Support depends on your browser's available codecs. Choose a format your browser can play; the edited result is exported as WAV."],
+  [pt?"Existe limite de ficheiro?":"Is there a file size limit?",pt?"Sim. Para proteger a memória do dispositivo, o limite é 25 MB e 5 minutos por operação.":"Yes. To protect device memory, each operation is limited to 25 MB and 5 minutes."]
+ ]:tool.category==="dates"?[
+  [pt?"Que calendário é utilizado?":"Which calendar is used?",pt?"Os cálculos utilizam o calendário gregoriano e datas ISO; as diferenças são calculadas em dias de calendário UTC.":"Calculations use the Gregorian calendar and ISO dates; date differences are based on UTC calendar days."],
+  [pt?"Preciso de instalar alguma coisa?":"Do I need to install anything?",pt?"Não. O cálculo é feito directamente no navegador.":"No. Calculations run directly in your browser."]
+ ]:tool.category==="colors"?[
+  [pt?"O resultado pode ser usado em CSS?":"Can I use the result in CSS?",pt?"Sim. As ferramentas de cores apresentam valores HEX, RGB ou declarações CSS que podes copiar para o teu projecto.":"Yes. Color tools return HEX, RGB or CSS declarations that you can copy into your project."],
+  [pt?"O verificador de contraste segue WCAG?":"Does the contrast checker use WCAG?",pt?"Apresenta a relação de contraste e compara-a com os limiares WCAG AA e AAA.":"It reports the contrast ratio and compares it with WCAG AA and AAA thresholds."]
+ ]:[
+  [pt?"Preciso de instalar algum programa?":"Do I need to install software?",pt?"Não. Esta ferramenta funciona directamente no navegador.":"No. This tool works directly in your browser."],
+  [pt?"A Nexauren guarda os dados que introduzo?":"Does Nexauren store the data I enter?",pt?"Esta operação é executada localmente no navegador e não exige uma conta.":"This operation runs locally in your browser and does not require an account."]
+ ];
+ const faqMarkup='<section class="tool-faq"><span class="studio-kicker">'+(pt?"DÚVIDAS FREQUENTES":"FREQUENT QUESTIONS")+'</span><h2>'+(pt?"Perguntas sobre esta ferramenta":"Questions about this tool")+'</h2>'+faqItems.map(item=>'<details><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>').join("")+'</section>';
+ const faqSchema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqItems.map(item=>({"@type":"Question","name":item[0],"acceptedAnswer":{"@type":"Answer","text":item[1]}}))};
+ const guide='<section class="tool-guide"><span class="studio-kicker">'+(pt?"GUIA DE UTILIZAÇÃO":"HOW TO USE")+'</span><h2>'+(pt?"Como utilizar: ":"How to use: ")+(seo?.h1||name)+'</h2><p>'+esc(seo?.intro||seo?.description||desc)+'</p><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><p class="tool-guide-note">'+(pt?"O processamento decorre no teu navegador. Confirma sempre o resultado antes de o utilizares ou partilhares.":"Processing runs in your browser. Always review the result before using or sharing it.")+'</p><nav class="studio-related" aria-label="'+(pt?"Ferramentas relacionadas":"Related tools")+'">'+tools.filter(t=>t.category===tool.category&&t.id!==tool.id).slice(0,4).map(t=>'<a href="'+prefix(lang)+t.path+'/">'+esc(toolName(t,lang))+' ↗</a>').join("")+'</nav></section>'+faqMarkup+'<script type="application/ld+json">'+JSON.stringify([howToSchema,faqSchema]).replace(/</g,"\\u003c")+'</script>';
  return head(seo?.title||name+" | Nexauren",seo?.description||desc,canonical,lang,SITE+tool.path+"/",SITE+"/pt"+tool.path+"/")+
  '<body>'+header(lang,"tools",pt?tool.path+"/":"/pt"+tool.path+"/")+
  '<main id="main" class="studio-page studio-tool-page" data-tool-id="'+id+'" data-tool-kind="'+kind+'">'+

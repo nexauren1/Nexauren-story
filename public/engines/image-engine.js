@@ -148,6 +148,53 @@ export async function runImageTool(id,file,param,progress,language="en"){
   const bytes=file.size<1048576?(file.size/1024).toFixed(1)+" KB":(file.size/1048576).toFixed(2)+" MB";
   return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+data.width+" × "+data.height+" px\n"+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(data.width/data.height).toFixed(3)+"\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(data.width*data.height).toLocaleString()};
  }
+ if(id==="image-base64"){
+  if(file.size>5*1048576)throw new Error(language==="pt"?"Para manter a página rápida, escolhe uma imagem até 5 MB.":"To keep the page responsive, choose an image up to 5 MB.");
+  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read the image."));reader.readAsDataURL(file);});
+  return {text:dataUrl};
+ }
+ if(["image-rotate","image-flip","image-grayscale","image-invert"].includes(id)){
+  progress(35,language==="pt"?"A preparar a imagem…":"Preparing image…");
+  let canvas=document.createElement("canvas");
+  if(id==="image-rotate"){
+   const turns=Number(param("a")||90),angle=((turns%360)+360)%360;
+   if(![90,180,270].includes(angle))throw new Error(language==="pt"?"Escolhe 90, 180 ou 270 graus.":"Choose 90, 180 or 270 degrees.");
+   canvas.width=angle===180?data.width:data.height;canvas.height=angle===180?data.height:data.width;
+   const ctx=canvas.getContext("2d");
+   ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle*Math.PI/180);
+   const source=document.createElement("canvas");source.width=data.width;source.height=data.height;
+   source.getContext("2d").putImageData(data,0,0);
+   ctx.drawImage(source,-data.width/2,-data.height/2);
+  }else{
+   canvas.width=data.width;canvas.height=data.height;
+   const ctx=canvas.getContext("2d");
+   ctx.putImageData(data,0,0);
+   if(id==="image-flip"){
+    const flipped=document.createElement("canvas");flipped.width=data.width;flipped.height=data.height;
+    const fctx=flipped.getContext("2d");
+    const mode=param("a")||"horizontal";
+    fctx.translate(mode==="horizontal"?data.width:0,mode==="vertical"?data.height:0);
+    fctx.scale(mode==="horizontal"?-1:1,mode==="vertical"?-1:1);
+    fctx.drawImage(canvas,0,0);canvas=flipped;
+   }else{
+    const pixels=ctx.getImageData(0,0,data.width,data.height);
+    for(let i=0;i<pixels.data.length;i+=4){
+     if(id==="image-grayscale"){
+      const gray=Math.round(.2126*pixels.data[i]+.7152*pixels.data[i+1]+.0722*pixels.data[i+2]);
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=gray;
+     }else{
+      pixels.data[i]=255-pixels.data[i];pixels.data[i+1]=255-pixels.data[i+1];pixels.data[i+2]=255-pixels.data[i+2];
+     }
+    }
+    ctx.putImageData(pixels,0,0);
+   }
+  }
+  progress(80,language==="pt"?"A exportar imagem…":"Exporting image…");
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Image export failed.")),"image/png"));
+  const names={"image-rotate":"rotated","image-flip":"flipped","image-grayscale":"grayscale","image-invert":"inverted"};
+  const name=String(file.name||"image").replace(/\.[^.]+$/,"")+"-"+names[id]+".png";
+  return {text:(language==="pt"?"Imagem processada: ":"Image processed: ")+canvas.width+" × "+canvas.height+" px\n"+(language==="pt"?"Formato de saída: PNG":"Output format: PNG"),blob,name,preview:true};
+ }
  const originalWidth=data.width,originalHeight=data.height;
  const compressor=id==="image-compressor";
  if(id==="image-compressor"||id==="image-resizer"){

@@ -2,7 +2,7 @@ import { access, readFile } from "node:fs/promises";
 import { transform } from "esbuild";
 import { spawnSync } from "node:child_process";
 import { renderSitePage } from "../worker/pages.js";
-import { SEO_MAP } from "../worker/seo-map.js";
+import { SEO_MAP } from "../worker/seo-all.js";
 
 const read=path=>readFile(path,"utf8");
 const exists=async path=>{try{await access(path);return true;}catch{return false;}};
@@ -23,10 +23,10 @@ if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.
 if(wrangler.d1_databases?.length)fail("The retired Discover database must not be bound to Nexauren Tools.");
 if(!wrangler.routes?.some(route=>route.pattern==="tools.nexaurenstory.com"&&route.custom_domain===true))fail("The Tools custom domain is missing.");
 
-if(active.tools.length!==48)fail("The active catalogue must contain exactly 48 tools.");
-if(active.categories.length!==8)fail("The active catalogue must contain exactly 8 categories.");
-if(Object.keys(SEO_MAP.tools).length!==48)fail("The bilingual SEO map must cover exactly 48 tools.");
-if(Object.keys(SEO_MAP.categories).length!==8)fail("The bilingual SEO map must cover exactly 8 categories.");
+if(active.tools.length!==106)fail("The active catalogue must contain exactly 106 tools.");
+if(active.categories.length!==11)fail("The active catalogue must contain exactly 11 categories.");
+if(Object.keys(SEO_MAP.tools).length!==106)fail("The bilingual SEO map must cover exactly 106 tools.");
+if(Object.keys(SEO_MAP.categories).length!==11)fail("The bilingual SEO map must cover exactly 11 categories.");
 
 const ids=new Set(),paths=new Set();
 for(const tool of active.tools){
@@ -59,7 +59,7 @@ const ptHome=await read("public/pt/index.html");
 for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese homepage",ptHome,"pt-PT"]]){
  if(!html.includes('href="/studio.css"'))fail(label+" does not use the new Studio theme.");
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))fail(label+" still references the old visual system.");
- if(!html.includes("48 "))fail(label+" does not advertise the 48-tool catalogue.");
+ if(!html.includes("106 "))fail(label+" does not advertise the 106-tool catalogue.");
  if(html.includes("discover.nexaurenstory.com"))fail(label+" still links to suspended Discover.");
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
 }
@@ -75,28 +75,39 @@ for(const token of ["node_modules","codecs","jszip.min.js","wasm-feature-detect"
 if(build.includes("83 free online tools")||build.includes("83 ferramentas online grátis"))fail("Build script still contains the former catalogue size.");
 if(!build.includes('["tools","pt/tools"]'))fail("Build must remove the legacy static tool pages so the Worker owns all routes.");
 const worker=await read("worker.js");
-if(!worker.includes("const STATIC_TOOL_PAGES = new Set();"))fail("The Worker still excludes old static tool pages.");
+if(!worker.includes('const STATIC_TOOL_PAGES = new Set(["dynamic-qr-code-generator-free"]); '.trim()))fail("The Worker does not preserve the dynamic QR static landing page.");
 if(worker.includes("handleDiscoverApi")||worker.includes("DISCOVER_DB")||worker.includes("getPublishedApps"))fail("Retired Discover runtime is still imported in the Tools Worker.");
+if(!worker.includes('const STATIC_TOOL_PAGES = new Set(["dynamic-qr-code-generator-free"]);'))fail("Dynamic QR static page bypass is missing.");
+if(!build.includes('routes.add("/tools/dynamic-qr-code-generator-free/")')||!build.includes('routes.add("/pt/tools/dynamic-qr-code-generator-free/")'))fail("Dynamic QR English and Portuguese routes are missing from the sitemap build.");
+for(const path of ["public/tools/dynamic-qr-code-generator-free/index.html","public/pt/tools/dynamic-qr-code-generator-free/index.html"])if(!await exists(path))fail("Missing preserved dynamic QR page: "+path);
+
 
 const imageEngine=await read("public/engines/image-engine.js");
 for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js","/vendor/codecs/oxipng/index.js","/vendor/codecs/resize/index.js","blob.size>=file.size"])if(!imageEngine.includes(token))fail("Image engine is missing "+token);
 if(!imageEngine.includes("Your original is unchanged"))fail("Image compressor must keep the original untouched when output is not smaller.");
 const pdfEngine=await read("public/engines/pdf-engine.js");
-for(const token of ["pdf-compressor","pdf-merger","pdf-splitter","pdf-to-jpg","jpg-to-pdf"])if(!pdfEngine.includes(token))fail("PDF engine is missing "+token);
+for(const token of ["pdf-compressor","pdf-merger","pdf-splitter","pdf-to-jpg","jpg-to-pdf","pdf-rotate","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","pdf-clean-metadata"])if(!pdfEngine.includes(token))fail("PDF engine is missing "+token);
 const textEngine=await read("public/engines/text-engine.js");
 for(const token of ["text-word-counter","text-case-converter","text-find-replace","json-formatter","json-minifier","json-validator","jwt-decoder","regex-tester","timestamp-converter","url-parser","html-escape","css-minifier","csv-validator","base64-toolkit","password-generator","unit-converter","percentage-calculator","percentage-change","uuid-generator","lorem-generator"])if(!textEngine.includes(token))fail("Text engine is missing "+token);
 if(!await exists("public/og-cover.png"))fail("The social preview PNG is missing from public assets.");
+const audioEngine=await read("public/engines/audio-engine.js");
+for(const token of ["audio-cutter","audio-normalizer","audio-trim-silence","audio-volume","audio-fade-in","audio-fade-out","audio-reverse","audio-speed","audio-mono","audio-info","MAX_BYTES","makeWav"])if(!audioEngine.includes(token))fail("Audio engine is missing "+token);
+const restoredEngine=await read("public/engines/restored-tools-engine.js");
+for(const tool of active.tools.filter(item=>["text","converters","generators","calculators","colors","dates"].includes(item.category))){
+ if(!restoredEngine.includes(tool.id)&&!textEngine.includes(tool.id))fail("Restored text or utility engine is missing "+tool.id);
+}
+
 const qrEngine=await read("public/engines/qr-engine.js");
 for(const token of ["qr-code-generator","qr-code-scanner","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","bulk-qr-code-generator","getUserMedia"])if(!qrEngine.includes(token))fail("QR engine is missing "+token);
 const appEngine=await read("public/tools-engine.js");
-for(const token of ["/engines/image-engine.js","/engines/pdf-engine.js","/engines/qr-engine.js","/engines/text-engine.js","data-camera-start"])if(!appEngine.includes(token))fail("Tool router is missing "+token);
+for(const token of ["/engines/image-engine.js","/engines/pdf-engine.js","/engines/qr-engine.js","/engines/text-engine.js","/engines/audio-engine.js","/engines/restored-tools-engine.js","data-camera-start"])if(!appEngine.includes(token))fail("Tool router is missing "+token);
 if(!appEngine.includes('window.gtag("event","tool_run"'))fail("Tool usage analytics event is missing.");
 
 if(!build.includes("function inlineIcon")||!build.includes("inlineIcon(category.id)"))fail("Homepage SVG icon mapping is missing.");
 if(!studio.includes(".nx-icon{"))fail("SVG icon styling is missing.");
 const checkFiles=[
- "worker.js","worker/pages.js","worker/seo-map.js","scripts/build.mjs","scripts/check.mjs","scripts/verify-output.mjs",
- "public/tools-engine.js","public/engines/image-engine.js","public/engines/pdf-engine.js","public/engines/qr-engine.js","public/engines/text-engine.js","public/site-static.js"
+ "worker.js","worker/pages.js","worker/seo-map.js","worker/seo-all.js","worker/seo-revival.js","scripts/build.mjs","scripts/check.mjs","scripts/verify-output.mjs","scripts/smoke-restored-tools.mjs",
+ "public/tools-engine.js","public/engines/image-engine.js","public/engines/pdf-engine.js","public/engines/qr-engine.js","public/engines/text-engine.js","public/engines/audio-engine.js","public/engines/restored-tools-engine.js","public/site-static.js"
 ];
 for(const file of checkFiles){
  const result=spawnSync(process.execPath,["--check",file],{encoding:"utf8"});
@@ -117,4 +128,4 @@ for(const [path,lang] of [["/tools","en"],["/pt/tools","pt"],["/about","en"],["/
  if(!html||!html.includes("<!doctype html>"))fail("Public page did not render: "+path);
 }
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
-console.log("Source checks passed: 48 tools, 8 categories, 96 bilingual tool pages, dedicated local engines and the new Nexauren Studio design.");
+console.log("Source checks passed: 106 tools, 11 categories, 212 bilingual tool pages, dedicated local engines and the Nexauren Studio design.");
