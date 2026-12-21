@@ -167,7 +167,7 @@ try{
    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    const errors=[];
    page.on("pageerror",error=>errors.push(error.message));
-   const response=await page.goto(base+item.prefix+"/tools/",{waitUntil:"networkidle",timeout:30000});
+   const response=await page.goto(base+item.prefix+"/tools/",{waitUntil:"domcontentloaded",timeout:30000});
    if(response?.status()!==200)throw new Error(item.lang+" catalog returned HTTP "+response?.status());
    await page.waitForSelector(".catalog-page .catalog-category-grid",{timeout:15000});
    const htmlLang=await page.locator("html").getAttribute("lang");
@@ -184,6 +184,8 @@ try{
    if(visible<1)throw new Error(item.lang+" search returned no visible tools for "+item.term+".");
    if(await page.locator("[data-catalog-discovery]:not([hidden])").count()!==0)throw new Error(item.lang+" search did not focus the result list.");
    if(await page.locator(".catalog-group[open]").count()<1)throw new Error(item.lang+" matching category did not expand.");
+   const resultCount=await page.locator("[data-directory-count]").innerText();
+   if(!resultCount.includes(String(visible)))throw new Error(item.lang+" result count "+resultCount+" does not match "+visible+".");
    if(errors.length)throw new Error(item.lang+" catalog JS error: "+errors.join("; "));
    console.log("PASS catalog "+item.lang+" — "+visible+" matching tools");
    await page.close();
