@@ -35,7 +35,7 @@ $$("[data-language-switch]").forEach(select=>{
 });
 const input=$("[data-directory-search]");
 if(input){
- const cards=$(".catalog-groups [data-directory-tool]"),groups=$("[data-directory-group]"),discovery=$("[data-catalog-discovery]"),count=$("[data-directory-count]"),empty=$("[data-directory-empty]"),clear=$("[data-directory-clear]"),reset=$("[data-directory-reset]");
+ const cards=$$(".catalog-groups [data-directory-tool]"),groups=$$("[data-directory-group]"),discovery=$$("[data-catalog-discovery]"),count=$("[data-directory-count]"),empty=$("[data-directory-empty]"),clear=$("[data-directory-clear]"),reset=$("[data-directory-reset]");
  const one=input.dataset.countOne||"tool",many=input.dataset.countMany||"tools";
  input.value=new URLSearchParams(location.search).get("q")||"";
  const norm=value=>String(value||"").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
