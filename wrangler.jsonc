@@ -15,10 +15,6 @@
   "workers_dev": true,
   "routes": [
     {
-      "pattern": "nexaurenstory.com",
-      "custom_domain": true
-    },
-    {
       "pattern": "tools.nexaurenstory.com",
       "custom_domain": true
     }
