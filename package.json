@@ -23,7 +23,10 @@
     "@jsquash/oxipng": "2.3.0",
     "@jsquash/resize": "2.1.1",
     "jszip": "3.10.1",
-    "wasm-feature-detect": "1.10.1"
+    "wasm-feature-detect": "1.10.1",
+    "@jsquash/avif": "2.1.1",
+    "@jsquash/heic": "1.0.0",
+    "@jsquash/png": "3.1.1"
   },
   "engines": {
     "node": ">=24.12.0"
