@@ -39,8 +39,8 @@ async function decodeWithLocalCodec(file,language="en"){
  if(!codec){
   const supported="JPEG, PNG, WebP, AVIF, HEIC/HEIF, GIF e BMP";
   throw new Error(language==="pt"
-   ?"Formato identificado: "+IMAGE_FORMAT_LABELS[format]+". Esta ferramenta suporta "+supported+". Exporta a imagem num desses formatos e tenta novamente."
-   :"Detected format: "+IMAGE_FORMAT_LABELS[format]+". This tool supports JPEG, PNG, WebP, AVIF, HEIC/HEIF, GIF and BMP. Export the image in one of those formats and try again.");
+   ?"Formato identificado: "+(format==="unknown"?"desconhecido":IMAGE_FORMAT_LABELS[format])+". Esta ferramenta suporta "+supported+". Exporta a imagem num desses formatos e tenta novamente."
+   :"Detected format: "+(format==="unknown"?"unknown":IMAGE_FORMAT_LABELS[format])+". This tool supports JPEG, PNG, WebP, AVIF, HEIC/HEIF, GIF and BMP. Export the image in one of those formats and try again.");
  }
  try{
   const engine=await import("/vendor/codecs/"+codec+"/index.js");
@@ -49,7 +49,7 @@ async function decodeWithLocalCodec(file,language="en"){
   if(!imageData||!imageData.width||!imageData.height)throw new Error("The decoder returned an empty image.");
   return {imageData,format,release:()=>{}};
  }catch{
-  const label=IMAGE_FORMAT_LABELS[format]||format;
+  const label=format==="unknown"?(language==="pt"?"desconhecido":"unknown"):(IMAGE_FORMAT_LABELS[format]||format);
   throw new Error(language==="pt"
    ?"A imagem foi identificada como "+label+", mas o descodificador não conseguiu abri-la. O ficheiro pode estar incompleto ou danificado."
    :"The image was identified as "+label+", but its decoder could not open it. The file may be incomplete or damaged.");
@@ -221,7 +221,7 @@ export async function runImageTool(id,file,param,progress,language="en"){
  let data=await readImage(file,language);
  if(id==="image-info"){
   const detected=detectImageFormat(await file.slice(0,64).arrayBuffer(),file);
-  const type=({jpeg:"JPEG",png:"PNG",webp:"WebP",avif:"AVIF",heic:"HEIC/HEIF",gif:"GIF",bmp:"BMP",tiff:"TIFF"})[detected]||"Unknown";
+  const type=({jpeg:"JPEG",png:"PNG",webp:"WebP",avif:"AVIF",heic:"HEIC/HEIF",gif:"GIF",bmp:"BMP",tiff:"TIFF"})[detected]||(language==="pt"?"Desconhecido":"Unknown");
   const bytes=file.size<1048576?(file.size/1024).toFixed(1)+" KB":(file.size/1048576).toFixed(2)+" MB";
   return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+data.width+" × "+data.height+" px\n"+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(data.width/data.height).toFixed(3)+"\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(data.width*data.height).toLocaleString()};
  }
