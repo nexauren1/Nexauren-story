@@ -115,6 +115,8 @@ async function readImage(file,language="en"){
   bitmap.close?.();
   decoded.release?.();
  }
+}
+
 async function resizeData(data,width,height,method="lanczos3"){
  const engine=await import("/vendor/codecs/resize/index.js");
  return engine.default(data,{width,height,method,fitMethod:"stretch",premultiply:true,linearRGB:true});
