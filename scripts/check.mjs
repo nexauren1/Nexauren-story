@@ -95,6 +95,8 @@ for(const token of ["node_modules","codecs","jszip.min.js","wasm-feature-detect"
 if(build.includes("83 free online tools")||build.includes("83 ferramentas online grátis"))fail("Build script still contains the former catalogue size.");
 if(!build.includes('["tools","pt/tools"]'))fail("Build must remove the legacy static tool pages so the Worker owns all routes.");
 const worker=await read("worker.js");
+if(wrangler.routes.some(route=>route.pattern==="nexaurenstory.com"))fail("The apex domain must stay on the Nexauren Central Hub Worker, not Tools.");
+if(worker.includes('if(url.hostname.toLowerCase()==="nexaurenstory.com")'))fail("Tools Worker must not redirect the apex domain to Tools.");
 if(!worker.includes('const STATIC_TOOL_PAGES = new Set(["dynamic-qr-code-generator-free"]); '.trim()))fail("The Worker does not preserve the dynamic QR static landing page.");
 if(worker.includes("handleDiscoverApi")||worker.includes("DISCOVER_DB")||worker.includes("getPublishedApps"))fail("Retired Discover runtime is still imported in the Tools Worker.");
 if(!worker.includes('const STATIC_TOOL_PAGES = new Set(["dynamic-qr-code-generator-free"]);'))fail("Dynamic QR static page bypass is missing.");
