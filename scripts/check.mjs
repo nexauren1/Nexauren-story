@@ -76,7 +76,7 @@ for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese ho
  if(!html.includes('href="/studio.css"'))fail(label+" does not use the new Studio theme.");
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))fail(label+" still references the old visual system.");
  if(!html.includes("106 "))fail(label+" does not advertise the 106-tool catalogue.");
- if(html.includes("discover.nexaurenstory.com"))fail(label+" still links to suspended Discover.");
+ if(html.includes("discover.nexaurenstory.com")&&!/Discover\s*\((?:paused|em pausa)\)/i.test(html))fail(label+" must label Discover as paused while the site is suspended.");
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
  if(!html.includes('data-language-switch'))fail(label+" is missing the visible language selector.");
  for(const choice of ['value="en"','value="pt"','value="es"','value="fr"','value="de"'])if(!html.includes(choice))fail(label+" is missing language option "+choice+".");
