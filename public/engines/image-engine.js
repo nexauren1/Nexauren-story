@@ -1,42 +1,70 @@
 const say=(pt,en)=>pt?pt:en;
 const formatBytes=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
 
-async function readImage(file){
- if(!file||!file.size)throw new Error("Choose a valid image file.");
- if(file.size>60*1048576)throw new Error("Images must be smaller than 60 MB.");
- let bitmap=null;
- try{
-  if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
- }catch{}
- if(!bitmap){
-  const dataUrl=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>resolve(String(reader.result||""));
-   reader.onerror=()=>reject(new Error("The selected image could not be read."));
-   reader.readAsDataURL(file);
-  });
-  bitmap=await new Promise((resolve,reject)=>{
+async function loadImageSource(file,language="en"){
+ if(typeof createImageBitmap==="function"){
+  try{
+   const bitmap=await createImageBitmap(file);
+   return {source:bitmap,release:()=>{}};
+  }catch{}
+ }
+ const loadFromBlob=async blob=>{
+  if(typeof URL==="undefined"||typeof URL.createObjectURL!=="function")throw new Error("Object URLs are unavailable.");
+  const url=URL.createObjectURL(blob);
+  try{
    const image=new Image();
    image.decoding="async";
-   image.onload=()=>resolve(image);
-   image.onerror=()=>reject(new Error("The selected image could not be decoded."));
-   image.src=dataUrl;
-  });
+   await new Promise((resolve,reject)=>{
+    image.onload=()=>resolve();
+    image.onerror=()=>reject(new Error("Image decoding failed."));
+    image.src=url;
+    if(image.complete&&image.naturalWidth)resolve();
+   });
+   return {source:image,release:()=>URL.revokeObjectURL(url)};
+  }catch(error){
+   URL.revokeObjectURL(url);
+   throw error;
+  }
+ };
+ try{
+  return await loadFromBlob(file);
+ }catch(firstError){
+  if(typeof file.arrayBuffer==="function"){
+   try{
+    const bytes=await file.arrayBuffer();
+    if(bytes.byteLength){
+     const copy=new Blob([bytes],{type:file.type||"application/octet-stream"});
+     return await loadFromBlob(copy);
+    }
+   }catch{}
+  }
+  throw new Error(language==="pt"
+   ?"O navegador não conseguiu abrir esta imagem. Ela pode estar danificada ou usar um formato não compatível. Guarda-a como JPG, PNG ou WebP e tenta novamente."
+   :"The browser could not open this image. It may be damaged or use an unsupported format. Save it as JPG, PNG or WebP and try again.");
  }
- const width=bitmap.width||bitmap.naturalWidth;
- const height=bitmap.height||bitmap.naturalHeight;
- if(!width||!height||width>16000||height>16000){
+}
+async function readImage(file,language="en"){
+ if(!file||!file.size)throw new Error(language==="pt"?"Escolhe um ficheiro de imagem válido.":"Choose a valid image file.");
+ if(file.size>60*1048576)throw new Error(language==="pt"?"As imagens devem ter menos de 60 MB.":"Images must be smaller than 60 MB.");
+ const decoded=await loadImageSource(file,language);
+ const bitmap=decoded.source;
+ try{
+  const width=bitmap.width||bitmap.naturalWidth;
+  const height=bitmap.height||bitmap.naturalHeight;
+  if(!width||!height||width>16000||height>16000){
+   throw new Error(language==="pt"?"A imagem tem dimensões não suportadas.":"The selected image has unsupported dimensions.");
+  }
+  const canvas=document.createElement("canvas");
+  canvas.width=width;
+  canvas.height=height;
+  const context=canvas.getContext("2d",{willReadFrequently:true});
+  if(!context)throw new Error(language==="pt"?"O Canvas não está disponível neste navegador.":"Canvas is unavailable in this browser.");
+  context.drawImage(bitmap,0,0,width,height);
+  return context.getImageData(0,0,width,height);
+ }finally{
   bitmap.close?.();
-  throw new Error("The selected image has unsupported dimensions.");
+  decoded.release?.();
  }
- const canvas=document.createElement("canvas");
- canvas.width=width;
- canvas.height=height;
- const context=canvas.getContext("2d",{willReadFrequently:true});
- if(!context){bitmap.close?.();throw new Error("Canvas is unavailable in this browser.");}
- context.drawImage(bitmap,0,0,width,height);
- bitmap.close?.();
- return context.getImageData(0,0,width,height);
 }
 
 async function resizeData(data,width,height,method="lanczos3"){
@@ -142,7 +170,7 @@ function summary(file,blob,data,mime,language,strict){
 }
 
 export async function runImageTool(id,file,param,progress,language="en"){
- let data=await readImage(file);
+ let data=await readImage(file,language);
  if(id==="image-info"){
   const type=(file.type||"image/unknown").replace("image/","").toUpperCase();
   const bytes=file.size<1048576?(file.size/1024).toFixed(1)+" KB":(file.size/1048576).toFixed(2)+" MB";
