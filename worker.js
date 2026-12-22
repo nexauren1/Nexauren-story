@@ -121,9 +121,7 @@ export default {
         headers
       });
     }
-    if(url.hostname.toLowerCase()==="nexaurenstory.com") {
-      return Response.redirect(new URL(url.pathname+url.search,"https://tools.nexaurenstory.com"),301);
-    }
+    // The apex domain belongs to the Nexauren Central Hub. This Worker only serves tools.nexaurenstory.com.
 
     if(request.method==="OPTIONS") {
       const origin=request.headers.get("origin");
