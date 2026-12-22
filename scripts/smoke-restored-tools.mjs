@@ -92,6 +92,35 @@ try{
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
+ await record("image compressor fallback without FileReader",async()=>{
+  const {page,errors}=await openTool("/tools/image-compressor/");
+  await page.evaluate(()=>{
+   Object.defineProperty(window,"createImageBitmap",{configurable:true,value:async()=>{throw new Error("Simulated decoder fallback");}});
+   Object.defineProperty(window,"FileReader",{configurable:true,value:class{readAsDataURL(){throw new Error("FileReader must not be used for image decoding.");}}});
+  });
+  const data=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=768;canvas.height=768;
+   const context=canvas.getContext("2d");
+   const pixels=context.createImageData(canvas.width,canvas.height);
+   let seed=20261222;
+   for(let i=0;i<pixels.data.length;i+=4){
+    seed=(seed*1664525+1013904223)>>>0;
+    pixels.data[i]=(seed>>>24)&255;
+    pixels.data[i+1]=(seed>>>16)&255;
+    pixels.data[i+2]=(seed>>>8)&255;
+    pixels.data[i+3]=255;
+   }
+   context.putImageData(pixels,0,0);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[data-file]').setInputFiles({
+   name:"nexauren-fallback.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")
+  });
+  const result=await run(page);
+  if(!result.text.includes("Image processed:")||!result.text.includes("Saved:")||!result.downloadable)throw new Error("The image compressor did not complete through the browser URL fallback: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
  await record("PDF rotate",async()=>{
   const pdf=await PDFDocument.create();pdf.addPage([300,400]);pdf.addPage([400,300]);
   const bytes=Buffer.from(await pdf.save());
