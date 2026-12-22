@@ -41,7 +41,7 @@ for(const [label,html,language] of [["English homepage",home,"en"],["Portuguese 
  if(!html.includes("106"))errors.push(label+" does not advertise the new 106-tool catalogue.");
  if(!html.includes("/og-cover.png"))errors.push(label+" has no social preview image metadata.");
  if(!html.includes('src="/analytics-consent.js"'))errors.push(label+" is missing the analytics consent loader.");
- if(html.includes("discover.nexaurenstory.com"))errors.push(label+" links to suspended Discover.");
+ if(html.includes("discover.nexaurenstory.com")&&!/Discover\s*\((?:paused|em pausa)\)/i.test(html))errors.push(label+" must label Discover as paused while the site is suspended.");
  if(!html.includes('name="robots" content="index,follow,max-image-preview:large"'))errors.push(label+" is missing indexable metadata.");
  if(!html.includes('lang="'+language+'"'))errors.push(label+" has the wrong language.");
 }
