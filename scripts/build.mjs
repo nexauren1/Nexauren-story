@@ -176,7 +176,7 @@ function applyStaticSeo(html,relativePath){
   return html;
 }
 const topToolEn={
-  "image-compressor":["Free Image Compressor","Compress JPG, PNG and WebP with modern browser codecs."],
+  "image-compressor":["Free Image Compressor","Compress JPG, PNG, WebP, AVIF and HEIC/HEIF images in your browser."],
   "pdf-compressor":["Free PDF Compressor","Reduce PDF file size while keeping the original unchanged."],
   "pdf-merger":["Merge PDF Files Online","Combine multiple PDF documents into one file."],
   "pdf-splitter":["Split PDF and Extract Pages","Extract selected pages or ranges from a PDF."],
