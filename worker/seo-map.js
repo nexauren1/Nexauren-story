@@ -220,24 +220,28 @@ export const SEO_MAP = {
         "secondary": [
           "image compressor online free",
           "compress JPG online",
-          "compress PNG online"
+          "compress PNG online",
+          "compress AVIF online",
+          "compress HEIC online"
         ],
         "title": "Compress Image Online Free | Nexauren",
         "h1": "Compress Image Online Free",
-        "description": "Reduce JPG, PNG and WebP file sizes. Uses WebP and MozJPEG for lossy compression, plus lossless PNG optimisation.",
-        "intro": "Reduce JPG, PNG and WebP file sizes. Uses WebP and MozJPEG for lossy compression, plus lossless PNG optimisation."
+        "description": "Compress JPG, PNG, WebP, AVIF and HEIC/HEIF images locally in your browser. Choose WebP, JPG or PNG as the output format.",
+        "intro": "Compress JPG, PNG, WebP, AVIF and HEIC/HEIF images locally in your browser. Choose WebP, JPG or PNG as the output format."
       },
       "pt": {
         "primary": "comprimir imagem online",
         "secondary": [
           "compressor de imagem grátis",
           "comprimir JPG online",
-          "comprimir PNG online"
+          "comprimir PNG online",
+          "comprimir AVIF online",
+          "comprimir HEIC online"
         ],
         "title": "Comprimir Imagem Online Grátis | Nexauren",
         "h1": "Comprimir Imagem Online Grátis",
-        "description": "Reduz o tamanho de imagens JPG, PNG e WebP. Usa WebP e MozJPEG para compressão com qualidade; o modo PNG é optimizado sem perdas.",
-        "intro": "Reduz o tamanho de imagens JPG, PNG e WebP. Usa WebP e MozJPEG para compressão com qualidade; o modo PNG é optimizado sem perdas."
+        "description": "Comprime imagens JPG, PNG, WebP, AVIF e HEIC/HEIF directamente no navegador. Escolhe WebP, JPG ou PNG como formato de saída.",
+        "intro": "Comprime imagens JPG, PNG, WebP, AVIF e HEIC/HEIF directamente no navegador. Escolhe WebP, JPG ou PNG como formato de saída."
       }
     },
     "pdf-compressor": {

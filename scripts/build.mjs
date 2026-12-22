@@ -46,9 +46,10 @@ for(const [source,name] of [
 await cp("node_modules/jszip/dist/jszip.min.js",join(vendor,"jszip.min.js"));
 await cp("node_modules/wasm-feature-detect",join(vendor,"wasm-feature-detect"),{recursive:true});
 await mkdir(join(vendor,"codecs"),{recursive:true});
-for(const name of ["webp","jpeg","oxipng","resize"]){
+for(const name of ["webp","jpeg","oxipng","resize","avif","png"]){
   await cp(join("node_modules","@jsquash",name),join(vendor,"codecs",name),{recursive:true});
 }
+await cp(join("node_modules","@discourse","heic"),join(vendor,"codecs","heic"),{recursive:true});
 await mkdir(join(dist,"data"),{recursive:true});
 await put(join(dist,"data","activeTools.json"),JSON.stringify(active));
 
@@ -176,7 +177,7 @@ function applyStaticSeo(html,relativePath){
   return html;
 }
 const topToolEn={
-  "image-compressor":["Free Image Compressor","Compress JPG, PNG and WebP with modern browser codecs."],
+  "image-compressor":["Free Image Compressor","Compress JPG, PNG, WebP, AVIF and HEIC/HEIF images in your browser."],
   "pdf-compressor":["Free PDF Compressor","Reduce PDF file size while keeping the original unchanged."],
   "pdf-merger":["Merge PDF Files Online","Combine multiple PDF documents into one file."],
   "pdf-splitter":["Split PDF and Extract Pages","Extract selected pages or ranges from a PDF."],

@@ -121,7 +121,7 @@ if(dropzone&&fileInput){
   event.preventDefault();dropzone.classList.remove("is-dragging");
   const accepted=[...(event.dataTransfer?.files||[])].filter(file=>{
    if(kind==="audio")return file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(file.name);
-   if(kind==="image"||id==="qr-code-scanner"||id==="jpg-to-pdf")return file.type.startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name);
+   if(kind==="image"||id==="qr-code-scanner"||id==="jpg-to-pdf")return file.type.startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp|avif|heic|heif)$/i.test(file.name);
    return file.type==="application/pdf"||/\.pdf$/i.test(file.name);
   });
   if(!accepted.length){showError(tr("Choose a supported file.","Escolhe um ficheiro compatível."));return;}

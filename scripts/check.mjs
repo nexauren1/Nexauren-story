@@ -21,7 +21,7 @@ const fail=message=>errors.push(message);
 const htmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 
 if(pkg.dependencies&&Object.keys(pkg.dependencies).length)fail("Unexpected production npm dependencies.");
-for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","jszip","wasm-feature-detect","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
+for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","@jsquash/avif","@discourse/heic","@jsquash/png","jszip","wasm-feature-detect","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
  if(!pkg.devDependencies?.[name])fail("Missing browser engine dependency: "+name);
 }
 if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.assets?.run_worker_first!==true)fail("Cloudflare Worker asset configuration is incomplete.");
@@ -103,8 +103,10 @@ for(const path of ["public/tools/dynamic-qr-code-generator-free/index.html","pub
 
 
 const imageEngine=await read("public/engines/image-engine.js");
-for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js","/vendor/codecs/oxipng/index.js","/vendor/codecs/resize/index.js","blob.size>=file.size","URL.createObjectURL","file.arrayBuffer","image.onload","image.onerror"])if(!imageEngine.includes(token))fail("Image engine is missing "+token);
+for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js","/vendor/codecs/oxipng/index.js","/vendor/codecs/resize/index.js",'avif:"avif"','heic:"heic"','png:"png"',"blob.size>=file.size","URL.createObjectURL","file.arrayBuffer","image.onload","image.onerror","ftyp","detectImageFormat"])if(!imageEngine.includes(token))fail("Image engine is missing "+token);
 if(!imageEngine.includes("Your original is unchanged"))fail("Image compressor must keep the original untouched when output is not smaller.");
+const imageBuild=await read("scripts/build.mjs");
+for(const token of ['"avif"','"png"','"@discourse","heic"'])if(!imageBuild.includes(token))fail("Image build is missing local decoder asset "+token+".");
 const pdfEngine=await read("public/engines/pdf-engine.js");
 for(const token of ["pdf-compressor","pdf-merger","pdf-splitter","pdf-to-jpg","jpg-to-pdf","pdf-rotate","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","pdf-clean-metadata"])if(!pdfEngine.includes(token))fail("PDF engine is missing "+token);
 const textEngine=await read("public/engines/text-engine.js");

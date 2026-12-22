@@ -645,7 +645,7 @@
   "Criar paletas, verificar contraste e gerar estilos.": "Crear paletas, comprobar el contraste y generar estilos.",
   "Data e tempo": "Fecha y hora",
   "Calcular intervalos, datas, horas e calendários.": "Calcular intervalos, fechas, horas y calendarios.",
-  "Comprimir imagem": "Compresor de imágenes",
+  "Comprimir imagem": "Comprimir imagen",
   "Comprime imagens JPG, PNG e WebP, controla a qualidade, escolhe o formato e limita as dimensões antes de descarregar.": "Comprime imágenes JPG, PNG y WebP, controla la calidad, elige el formato y limita las dimensiones antes de descargar.",
   "Contador de palavras": "Contador de palabras",
   "Conta palavras, caracteres, linhas e parágrafos e apresenta estatísticas do texto.": "Cuenta palabras, caracteres, líneas y párrafos y muestra estadísticas del texto.",
@@ -1177,5 +1177,6 @@
   "Get straight to the task.": "Ve directo a la tarea.",
   "Search for what you need to do or choose a category. Every tool has its own page and works directly in your browser.": "Busca lo que necesitas hacer o elige una categoría. Cada herramienta tiene su propia página y funciona directamente en tu navegador.",
   "What do you need to do? e.g. compress a PDF, create a QR code…": "¿Qué necesitas hacer? Ej.: comprimir un PDF, crear un código QR…",
-  "Saltar para o conteúdo": "Saltar al contenido"
+  "Saltar para o conteúdo": "Saltar al contenido",
+  "Reduz imagens JPG, PNG, WebP, AVIF e HEIC/HEIF. O processamento é local; escolhe WebP, JPG ou PNG como formato de saída.": "Comprime imágenes JPG, PNG, WebP, AVIF y HEIC/HEIF directamente en el navegador. Elige WebP, JPG o PNG como formato de salida."
 }

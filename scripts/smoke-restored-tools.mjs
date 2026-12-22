@@ -121,6 +121,47 @@ try{
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
+ await record("HEIC image identified by bytes even with JPG name",async()=>{
+  const {page,errors}=await openTool("/tools/image-info/");
+  await page.evaluate(()=>{
+   Object.defineProperty(window,"createImageBitmap",{configurable:true,value:async()=>{throw new Error("Force local codec fallback");}});
+   Object.defineProperty(window,"Image",{configurable:true,writable:true,value:class{
+    set src(_value){queueMicrotask(()=>this.onerror?.(new Error("Force local codec fallback"))); }
+   }});
+  });
+  const heic="AAAAGGZ0eXBoZWljAAAAAG1pZjFoZWljAAABLm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAHBpY3QAAAAAAAAAAAAAAAAAAAAADnBpdG0AAAAAAAEAAAAiaWxvYwAAAABEQAABAAEAAAAAAU4AAQAAAAAAAAClAAAAI2lpbmYAAAAAAAEAAAAVaW5mZQIAAAAAAQAAaHZjMQAAAACuaXBycAAAAJFpcGNvAAAAdWh2Y0MBA3AAAAAAAAAAAAAe8AD8/fj4AAAPAyAAAQAYQAEMAf//A3AAAAMAkAAAAwAAAwAeugJAIQABAChCAQEDcAAAAwCQAAADAAADAB6gIIEFlupJKa5sCAAAAwAIAAADAAhAIgABAAdEAcFysCJAAAAAFGlzcGUAAAAAAAAAQAAAAEAAAAAVaXBtYQAAAAAAAAABAAECgQIAAACtbWRhdAAAAKEmAa8TgIGSEXXAGM2sfMMD8HKXsBNBYjkEW6//QKl1HfLCc/SN/bWOG2ARaa8rk4JsxRuKJFz/vIlnrSBv0Pk7pYMv503LniUfVt0RGOMyTBZVcbnDhlXs0nsTVObq7679Fh7MfXPARYndCrwpKWSNTQcCjNVYWPVOenDxU81lLBnE070xnN107IoLiTNywdiNWzedf/q6zzV3iwZflrO94A==";
+  await page.locator('input[data-file]').setInputFiles({
+   name:"phone-photo.jpg",mimeType:"image/jpeg",buffer:Buffer.from(heic,"base64")
+  });
+  const result=await run(page);
+  if(!result.text.includes("Format: HEIC/HEIF")||!result.text.includes("Dimensions:"))throw new Error("HEIC signature was not detected and decoded: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("AVIF image decoded by local codec even with JPG name",async()=>{
+  const {page,errors}=await openTool("/tools/image-info/");
+  await page.evaluate(()=>{
+   Object.defineProperty(window,"createImageBitmap",{configurable:true,value:async()=>{throw new Error("Force local codec fallback");}});
+   Object.defineProperty(window,"Image",{configurable:true,writable:true,value:class{
+    set src(_value){queueMicrotask(()=>this.onerror?.(new Error("Force local codec fallback"))); }
+   }});
+  });
+  const avif="AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAA"+
+"AAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBp"+
+"dG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAACYAAAAoaWlu"+
+"ZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABL"+
+"aXBjbwAAABRpc3BlAAAAAAAAADIAAAAyAAAAEHBpeGkAAAAAAwgICAAAAAxh"+
+"djFDgQAMAAAAABNjb2xybmNseAACAAIABoAAAAAXaXBtYQAAAAAAAAABAAEE"+
+"AQKDBAAAAC5tZGF0EgAKCRgVccWiBAQNCDIXGEAAAFAFgLTbahwwuR4aw2Qp"+
+"PLxfwIA=";
+  await page.locator('input[data-file]').setInputFiles({
+   name:"avif-photo.jpg",mimeType:"image/jpeg",buffer:Buffer.from(avif,"base64")
+  });
+  const result=await run(page);
+  if(!result.text.includes("Format: AVIF")||!result.text.includes("Dimensions:"))throw new Error("AVIF signature was not detected and decoded: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
  await record("PDF rotate",async()=>{
   const pdf=await PDFDocument.create();pdf.addPage([300,400]);pdf.addPage([400,300]);
   const bytes=Buffer.from(await pdf.save());
