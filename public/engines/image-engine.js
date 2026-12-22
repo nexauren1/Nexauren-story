@@ -1,10 +1,64 @@
 const say=(pt,en)=>pt?pt:en;
 const formatBytes=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
 
+function imageAscii(bytes,start,length){
+ return String.fromCharCode(...bytes.subarray(start,start+length));
+}
+function detectImageFormat(buffer,file){
+ const bytes=new Uint8Array(buffer,0,Math.min(buffer.byteLength,64));
+ if(bytes.length>=3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return "jpeg";
+ if(bytes.length>=8&&bytes[0]===0x89&&imageAscii(bytes,1,3)==="PNG")return "png";
+ if(bytes.length>=12&&imageAscii(bytes,0,4)==="RIFF"&&imageAscii(bytes,8,4)==="WEBP")return "webp";
+ if(bytes.length>=6&&["GIF87a","GIF89a"].includes(imageAscii(bytes,0,6)))return "gif";
+ if(bytes.length>=2&&imageAscii(bytes,0,2)==="BM")return "bmp";
+ if(bytes.length>=4&&((bytes[0]===0x49&&bytes[1]===0x49&&bytes[2]===0x2a&&bytes[3]===0)||(bytes[0]===0x4d&&bytes[1]===0x4d&&bytes[2]===0&&bytes[3]===0x2a)))return "tiff";
+ if(bytes.length>=12&&imageAscii(bytes,4,4)==="ftyp"){
+  const brands=[];
+  for(let offset=8;offset+4<=bytes.length;offset+=4)brands.push(imageAscii(bytes,offset,4));
+  if(brands.some(brand=>brand==="avif"||brand==="avis"))return "avif";
+  if(brands.some(brand=>["heic","heix","hevc","hevx","mif1","msf1","heim","heis","hevm","hevs","heif"].includes(brand)))return "heic";
+ }
+ const mime=String(file?.type||"").toLowerCase();
+ const mimeFormats={"image/jpeg":"jpeg","image/jpg":"jpeg","image/png":"png","image/webp":"webp","image/avif":"avif","image/heic":"heic","image/heif":"heic","image/gif":"gif","image/bmp":"bmp","image/tiff":"tiff"};
+ if(mimeFormats[mime])return mimeFormats[mime];
+ const extension=String(file?.name||"").split(".").pop().toLowerCase();
+ const extensionFormats={jpg:"jpeg",jpeg:"jpeg",png:"png",webp:"webp",avif:"avif",heic:"heic",heif:"heic",gif:"gif",bmp:"bmp",tif:"tiff",tiff:"tiff"};
+ return extensionFormats[extension]||"unknown";
+}
+const IMAGE_FORMAT_LABELS={jpeg:"JPEG",png:"PNG",webp:"WebP",avif:"AVIF",heic:"HEIC/HEIF",gif:"GIF",bmp:"BMP",tiff:"TIFF",unknown:"desconhecido"};
+async function decodeWithLocalCodec(file,language="en"){
+ let buffer;
+ try{
+  buffer=await file.arrayBuffer();
+ }catch{
+  throw new Error(language==="pt"?"Não foi possível ler os dados da imagem seleccionada.":"The selected image data could not be read.");
+ }
+ const format=detectImageFormat(buffer,file);
+ const codecs={jpeg:"jpeg",png:"png",webp:"webp",avif:"avif",heic:"heic"};
+ const codec=codecs[format];
+ if(!codec){
+  const supported="JPEG, PNG, WebP, AVIF, HEIC/HEIF, GIF e BMP";
+  throw new Error(language==="pt"
+   ?"Formato identificado: "+IMAGE_FORMAT_LABELS[format]+". Esta ferramenta suporta "+supported+". Exporta a imagem num desses formatos e tenta novamente."
+   :"Detected format: "+IMAGE_FORMAT_LABELS[format]+". This tool supports JPEG, PNG, WebP, AVIF, HEIC/HEIF, GIF and BMP. Export the image in one of those formats and try again.");
+ }
+ try{
+  const engine=await import("/vendor/codecs/"+codec+"/index.js");
+  if(typeof engine.decode!=="function")throw new Error("The local decoder is unavailable.");
+  const imageData=await engine.decode(buffer);
+  if(!imageData||!imageData.width||!imageData.height)throw new Error("The decoder returned an empty image.");
+  return {imageData,format,release:()=>{}};
+ }catch{
+  const label=IMAGE_FORMAT_LABELS[format]||format;
+  throw new Error(language==="pt"
+   ?"A imagem foi identificada como "+label+", mas o descodificador não conseguiu abri-la. O ficheiro pode estar incompleto ou danificado."
+   :"The image was identified as "+label+", but its decoder could not open it. The file may be incomplete or damaged.");
+ }
+}
 async function loadImageSource(file,language="en"){
  if(typeof createImageBitmap==="function"){
   try{
-   const bitmap=await createImageBitmap(file);
+   const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
    return {source:bitmap,release:()=>{}};
   }catch{}
  }
@@ -28,25 +82,21 @@ async function loadImageSource(file,language="en"){
  };
  try{
   return await loadFromBlob(file);
- }catch(firstError){
-  if(typeof file.arrayBuffer==="function"){
-   try{
-    const bytes=await file.arrayBuffer();
-    if(bytes.byteLength){
-     const copy=new Blob([bytes],{type:file.type||"application/octet-stream"});
-     return await loadFromBlob(copy);
-    }
-   }catch{}
-  }
-  throw new Error(language==="pt"
-   ?"O navegador não conseguiu abrir esta imagem. Ela pode estar danificada ou usar um formato não compatível. Guarda-a como JPG, PNG ou WebP e tenta novamente."
-   :"The browser could not open this image. It may be damaged or use an unsupported format. Save it as JPG, PNG or WebP and try again.");
+ }catch{
+  return await decodeWithLocalCodec(file,language);
  }
 }
 async function readImage(file,language="en"){
  if(!file||!file.size)throw new Error(language==="pt"?"Escolhe um ficheiro de imagem válido.":"Choose a valid image file.");
  if(file.size>60*1048576)throw new Error(language==="pt"?"As imagens devem ter menos de 60 MB.":"Images must be smaller than 60 MB.");
  const decoded=await loadImageSource(file,language);
+ if(decoded.imageData){
+  const {width,height}=decoded.imageData;
+  if(!width||!height||width>16000||height>16000){
+   throw new Error(language==="pt"?"A imagem tem dimensões não suportadas.":"The selected image has unsupported dimensions.");
+  }
+  return decoded.imageData;
+ }
  const bitmap=decoded.source;
  try{
   const width=bitmap.width||bitmap.naturalWidth;
@@ -65,8 +115,6 @@ async function readImage(file,language="en"){
   bitmap.close?.();
   decoded.release?.();
  }
-}
-
 async function resizeData(data,width,height,method="lanczos3"){
  const engine=await import("/vendor/codecs/resize/index.js");
  return engine.default(data,{width,height,method,fitMethod:"stretch",premultiply:true,linearRGB:true});
