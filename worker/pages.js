@@ -82,6 +82,7 @@ function networkLinks(lang){
   ["https://tools.nexaurenstory.com/",pt?"Ferramentas Online":"Online Tools"],
   ["https://business.nexaurenstory.com/","Business Studio"],
   ["https://artist.nexaurenstory.com/","Nexauren Artist"],
+  ["https://discover.nexaurenstory.com/",pt?"Discover (em pausa)":"Discover (paused)"],
   ["https://marketplace.nexaurenstory.com/","Marketplace"],
   ["https://en.nexaurenstory.com/",pt?"Blog em Inglês":"English Blog"],
   ["https://pt.nexaurenstory.com/",pt?"Blog em Português":"Portuguese Blog"]
