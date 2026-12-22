@@ -103,7 +103,8 @@ for(const path of ["public/tools/dynamic-qr-code-generator-free/index.html","pub
 
 
 const imageEngine=await read("public/engines/image-engine.js");
-for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js","/vendor/codecs/oxipng/index.js","/vendor/codecs/resize/index.js","avif:"avif"","heic:"heic"","png:"png"","blob.size>=file.size","URL.createObjectURL","file.arrayBuffer","image.onload","image.onerror","ftyp","detectImageFormat"])if(!imageEngine.includes(token))fail("Image engine is missing "+token);
+for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js","/vendor/codecs/oxipng/index.js","/vendor/codecs/resize/index.js",'avif:"avif"','heic:"heic"','png:"png"',"blob.size>=file.size","URL.createObjectURL","file.arrayBuffer","image.onload","image.onerror","ftyp","detectImageFormat"])if(!imageEngine.includes(token))fail("Image engine is missing "+token);
+if(!imageEngine.includes(token))fail("Image engine is missing "+token);
 if(!imageEngine.includes("Your original is unchanged"))fail("Image compressor must keep the original untouched when output is not smaller.");
 const imageBuild=await read("scripts/build.mjs");
 for(const token of ['"avif"','"png"','"@discourse","heic"'])if(!imageBuild.includes(token))fail("Image build is missing local decoder asset "+token+".");
