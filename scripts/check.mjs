@@ -103,7 +103,7 @@ for(const path of ["public/tools/dynamic-qr-code-generator-free/index.html","pub
 
 
 const imageEngine=await read("public/engines/image-engine.js");
-for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js","/vendor/codecs/oxipng/index.js","/vendor/codecs/resize/index.js","blob.size>=file.size"])if(!imageEngine.includes(token))fail("Image engine is missing "+token);
+for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js","/vendor/codecs/oxipng/index.js","/vendor/codecs/resize/index.js","blob.size>=file.size","URL.createObjectURL","file.arrayBuffer","image.onload","image.onerror"])if(!imageEngine.includes(token))fail("Image engine is missing "+token);
 if(!imageEngine.includes("Your original is unchanged"))fail("Image compressor must keep the original untouched when output is not smaller.");
 const pdfEngine=await read("public/engines/pdf-engine.js");
 for(const token of ["pdf-compressor","pdf-merger","pdf-splitter","pdf-to-jpg","jpg-to-pdf","pdf-rotate","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","pdf-clean-metadata"])if(!pdfEngine.includes(token))fail("PDF engine is missing "+token);
