@@ -25,8 +25,8 @@
     "jszip": "3.10.1",
     "wasm-feature-detect": "1.10.1",
     "@jsquash/avif": "2.1.1",
-    "@jsquash/heic": "1.0.0",
-    "@jsquash/png": "3.1.1"
+    "@jsquash/png": "3.1.1",
+    "@discourse/heic": "1.0.0"
   },
   "engines": {
     "node": ">=24.12.0"
