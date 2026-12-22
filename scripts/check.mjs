@@ -21,7 +21,7 @@ const fail=message=>errors.push(message);
 const htmlEscape=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 
 if(pkg.dependencies&&Object.keys(pkg.dependencies).length)fail("Unexpected production npm dependencies.");
-for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","jszip","wasm-feature-detect","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
+for(const name of ["@jsquash/jpeg","@jsquash/webp","@jsquash/oxipng","@jsquash/resize","@jsquash/avif","@jsquash/heic","@jsquash/png","jszip","wasm-feature-detect","pdf-lib","pdfjs-dist","qrcode","jsqr","esbuild"]){
  if(!pkg.devDependencies?.[name])fail("Missing browser engine dependency: "+name);
 }
 if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.assets?.run_worker_first!==true)fail("Cloudflare Worker asset configuration is incomplete.");
