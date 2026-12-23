@@ -244,8 +244,22 @@ try{
   const pdf=await PDFDocument.create();const pageDoc=pdf.addPage([300,400]);pageDoc.drawText("Nexauren PDF rendering test");
   const bytes=Buffer.from(await pdf.save());
   const {page,errors}=await openTool("/tools/pdf-to-jpg/");
+  const failedRequests=[];
+  page.on("console",message=>{if(message.type()==="error")failedRequests.push("console: "+message.text());});
+  page.on("requestfailed",request=>failedRequests.push("request: "+request.url()+" "+request.failure()?.errorText));
   await page.locator('input[data-file]').setInputFiles({name:"render-test.pdf",mimeType:"application/pdf",buffer:bytes});
-  const result=await run(page);
+  let result;
+  try{result=await run(page);}
+  catch(error){
+   const state=await page.evaluate(()=>({
+    progress:document.querySelector("[data-progress-label]")?.textContent,
+    error:document.querySelector("[data-tool-error]")?.textContent,
+    outputHidden:document.querySelector("[data-tool-output]")?.hidden,
+    downloadHidden:document.querySelector("[data-download-row]")?.hidden,
+    runDisabled:document.querySelector(".run-button")?.disabled
+   }));
+   throw new Error(error.message+"; state="+JSON.stringify(state)+"; pageErrors="+errors.join("|")+"; requestErrors="+failedRequests.join("|"));
+  }
   if(!result.text.includes("Exported 1 PDF pages as JPG images.")||!result.downloadable)throw new Error("PDF page raster export failed: "+result.text);
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
