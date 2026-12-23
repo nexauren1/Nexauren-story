@@ -46,10 +46,14 @@ async function imageFromFile(file){
  let bitmap;
  try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});}catch{}
  if(!bitmap){
-  const url=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read image."));reader.readAsDataURL(file);
-  });
-  bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Could not decode image."));img.src=url;});
+  const url=URL.createObjectURL(file);
+  try{
+   bitmap=await new Promise((resolve,reject)=>{
+    const img=new Image();img.decoding="async";
+    img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("The selected image could not be decoded. Check that the file is valid and not damaged."));
+    img.src=url;
+   });
+  }finally{URL.revokeObjectURL(url);}
  }
  const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
  if(!width||!height)throw new Error("Invalid image dimensions.");
