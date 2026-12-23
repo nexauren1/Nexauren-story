@@ -17,7 +17,7 @@ const param=key=>{
  return field.type==="checkbox"?(field.checked?"true":""):String(field.value??"").trim();
 };
 const sizeLabel=bytes=>bytes<1048576?(bytes/1024).toFixed(1)+" KB":(bytes/1048576).toFixed(2)+" MB";
-let currentText="",currentUrl="",busy=false,stopCamera=null;
+let currentText="",currentUrl="",currentPreviewUrl="",busy=false,stopCamera=null;
 function progress(value,label){
  const number=Math.max(0,Math.min(100,Math.round(value)));
  const labelNode=$("[data-progress-label]"),valueNode=$("[data-progress-value]");
@@ -37,6 +37,7 @@ function clearResult(){
  preview.hidden=true;
  previewImage?.removeAttribute("src");
  if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl="";}
+ if(currentPreviewUrl){URL.revokeObjectURL(currentPreviewUrl);currentPreviewUrl="";}
  if(copy)copy.disabled=true;
 }
 function setResult(result){
@@ -45,14 +46,18 @@ function setResult(result){
  output.hidden=!currentText;
  empty.hidden=Boolean(currentText||result.blob);
  if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl="";}
+ if(currentPreviewUrl){URL.revokeObjectURL(currentPreviewUrl);currentPreviewUrl="";}
  if(result.blob){
   currentUrl=URL.createObjectURL(result.blob);
   download.href=currentUrl;
   download.download=result.name||"nexauren-result";
   downloadRow.hidden=false;
  }else downloadRow.hidden=true;
- if(result.preview&&result.blob&&previewImage){
-  previewImage.src=currentUrl;
+ const previewBlob=result.previewBlob||(result.preview?result.blob:null);
+ if(previewBlob&&previewImage){
+  currentPreviewUrl=URL.createObjectURL(previewBlob);
+  previewImage.src=currentPreviewUrl;
+  previewImage.alt=result.previewAlt||tr("Preview of the generated result","Pré-visualização do resultado gerado");
   preview.hidden=false;
  }else if(preview)preview.hidden=true;
  if(copy)copy.disabled=!currentText;
@@ -61,6 +66,20 @@ function setResult(result){
 function showError(message){
  error.textContent=message;
  error.hidden=false;
+}
+function describeFailure(caught){
+ const name=String(caught?.name||"");
+ const message=String(caught?.message||"").trim();
+ if(name==="QuotaExceededError"||/out of memory|memory access out of bounds/i.test(message)){
+  return tr("This file exceeds the memory available in this browser. Try a smaller file or lower resolution.","Este ficheiro excede a memória disponível neste navegador. Experimenta um ficheiro menor ou uma resolução mais baixa.");
+ }
+ if(name==="NotReadableError"||name==="SecurityError"){
+  return tr("The browser could not read this file. Check that it is not damaged or open in another app, then select it again.","O navegador não conseguiu ler este ficheiro. Confirma que não está danificado nem aberto noutra aplicação e selecciona-o novamente.");
+ }
+ if(name==="AbortError"){
+  return tr("The operation was interrupted. Try again with the file still available on this device.","A operação foi interrompida. Tenta novamente com o ficheiro ainda disponível neste dispositivo.");
+ }
+ return message||tr("Processing failed. Check the file format and try again.","O processamento falhou. Confirma o formato do ficheiro e tenta novamente.");
 }
 function updateFileLabel(){
  const files=[...(fileInput?.files||[])];
@@ -77,7 +96,10 @@ async function run(){
   if(files.some(file=>file.size>100*1048576))throw new Error(tr("Each file must be smaller than 100 MB.","Cada ficheiro deve ter menos de 100 MB."));
   let result;
   const report=(value,label)=>progress(value,label);
-  if(kind==="image"){
+  if(id==="favicon-generator"){
+   const engine=await import("/engines/favicon-engine.js");
+   result=await engine.runFaviconTool(param,pt?"pt":"en");
+  }else if(kind==="image"){
    const engine=await import("/engines/image-engine.js");
    result=await engine.runImageTool(id,files[0],param,report,pt?"pt":"en");
   }else if(kind==="pdf"){
@@ -105,7 +127,7 @@ async function run(){
    window.NexaurenAccount.recordActivity({id,title:document.querySelector("h1")?.textContent||id,kind:"tool",href:location.pathname});
   }
  }catch(caught){
-  showError(caught instanceof Error?caught.message:tr("Processing failed. Check the input and try again.","O processamento falhou. Verifica os dados e tenta novamente."));
+  showError(describeFailure(caught));
   progress(0,tr("Check the input and try again.","Verifica os dados e tenta novamente."));
  }finally{
   busy=false;if(button)button.disabled=false;
@@ -169,4 +191,20 @@ $("[data-reset]")?.addEventListener("click",()=>{
 window.addEventListener("pagehide",()=>{if(stopCamera)stopCamera();});
 updateFileLabel();
 progress(0,tr("Ready","Pronto"));
+if(id==="favicon-generator"){
+ (async()=>{
+  try{
+   const canvas=$("[data-favicon-canvas]");
+   if(!canvas)return;
+   const engine=await import("/engines/favicon-engine.js");
+   const refresh=()=>engine.drawFaviconPreview(canvas,engine.readFaviconOptions(param));
+   form?.addEventListener("input",refresh);
+   form?.addEventListener("change",refresh);
+   refresh();
+   canvas.dataset.ready="true";
+  }catch(caught){
+   showError(describeFailure(caught));
+  }
+ })();
+}
 })();

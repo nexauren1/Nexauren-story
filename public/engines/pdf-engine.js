@@ -15,6 +15,14 @@ async function loadPdfJs(){
  window.NexaurenPdfjs=pdfjs;
  return pdfjs;
 }
+async function loadPdfDocument(bytes,PDFDocument,t){
+ try{return await PDFDocument.load(bytes);}
+ catch(error){
+  const message=String(error?.message||"");
+  if(/encrypt|password|decrypt/i.test(message))throw new Error(t("This PDF is password-protected or encrypted and cannot be opened by this tool.","Este PDF está protegido por palavra-passe ou encriptação e não pode ser aberto por esta ferramenta."));
+  throw new Error(t("The PDF could not be opened. It may be damaged, incomplete or not a valid PDF file.","Não foi possível abrir o PDF. Pode estar danificado, incompleto ou não ser um ficheiro PDF válido."));
+ }
+}
 function pageIndexes(value,total){
  if(!value.trim())throw new Error("Enter pages to extract, for example 1-3,5.");
  const indexes=[];
@@ -27,37 +35,106 @@ function pageIndexes(value,total){
  }
  return indexes;
 }
+const PDF_MAX_RENDER_PIXELS=12000000;
 async function renderPage(pdf,pageNumber,scale){
  const page=await pdf.getPage(pageNumber);
- const viewport=page.getViewport({scale});
+ const requestedViewport=page.getViewport({scale});
+ const requestedPixels=requestedViewport.width*requestedViewport.height;
+ const safeScale=scale*Math.min(1,Math.sqrt(PDF_MAX_RENDER_PIXELS/Math.max(1,requestedPixels)));
+ const viewport=page.getViewport({scale:safeScale});
  const canvas=document.createElement("canvas");
- canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+ canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
  const context=canvas.getContext("2d",{alpha:false});
- if(!context)throw new Error("Canvas is not available.");
+ if(!context)throw new Error("Canvas is not available or device memory is exhausted.");
  context.fillStyle="#FFFFFF";context.fillRect(0,0,canvas.width,canvas.height);
  await page.render({canvasContext:context,viewport,background:"#FFFFFF"}).promise;
- return {canvas,viewport};
+ return {canvas,viewport,scale:safeScale};
 }
 async function imageFromFile(file){
  let bitmap;
  try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});}catch{}
  if(!bitmap){
-  const url=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read image."));reader.readAsDataURL(file);
-  });
-  bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Could not decode image."));img.src=url;});
+  const url=URL.createObjectURL(file);
+  try{
+   bitmap=await new Promise((resolve,reject)=>{
+    const img=new Image();img.decoding="async";
+    img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("The selected image could not be decoded. Check that the file is valid and not damaged."));
+    img.src=url;
+   });
+  }finally{URL.revokeObjectURL(url);}
  }
  const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
  if(!width||!height)throw new Error("Invalid image dimensions.");
- const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext("2d");ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,width,height);ctx.drawImage(bitmap,0,0);bitmap.close?.();
+ const ratio=Math.min(1,Math.sqrt(16000000/(width*height)),16000/Math.max(width,height));
+ const safeWidth=Math.max(1,Math.floor(width*ratio)),safeHeight=Math.max(1,Math.floor(height*ratio));
+ const canvas=document.createElement("canvas");canvas.width=safeWidth;canvas.height=safeHeight;
+ const ctx=canvas.getContext("2d");
+ if(!ctx){bitmap.close?.();throw new Error("The image is too large for the available device memory.");}
+ ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,safeWidth,safeHeight);ctx.drawImage(bitmap,0,0,safeWidth,safeHeight);bitmap.close?.();
  return canvas;
 }
+async function runPdfRasterTool(id,file,param,progress,t){
+ const pdfjs=await loadPdfJs();
+ let source;
+ try{
+  source=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ }catch(error){
+  const message=String(error?.message||"");
+  if(/password|encrypted/i.test(message))throw new Error(t("This PDF is password-protected or encrypted. Remove the password and try again.","Este PDF está protegido por palavra-passe ou encriptação. Remove a palavra-passe e tenta novamente."));
+  throw new Error(t("The PDF could not be read by the page renderer. It may be damaged or use an unsupported feature.","O motor de páginas não conseguiu ler este PDF. Pode estar danificado ou usar uma funcionalidade não suportada."));
+ }
+ if(id==="pdf-compressor"){
+  const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
+  const {PDFDocument}=PDFLib;
+  const totalPages=source.numPages;
+
+  const quality=Math.max(35,Math.min(85,Number(param("a"))||58))/100;
+  const scale=Math.max(.8,Math.min(1.6,Number(param("b"))||1));
+  
+  const output=await PDFDocument.create();
+  try{
+   for(let number=1;number<=totalPages;number++){
+    progress(8+(number/totalPages)*82,t("Rebuilding page ","A reconstruir página ")+number+"/"+totalPages+"…");
+    const {canvas,viewport,scale:actualScale}=await renderPage(source,number,scale);
+    const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
+    const image=await output.embedJpg(await jpg.arrayBuffer());
+    const page=output.addPage([viewport.width/actualScale,viewport.height/actualScale]);
+    page.drawImage(image,{x:0,y:0,width:viewport.width/actualScale,height:viewport.height/actualScale});
+    canvas.width=0;canvas.height=0;
+   }
+  }finally{await source.destroy?.();}
+  const bytes=await output.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
+  if(blob.size>=file.size)throw new Error(t("This PDF did not become smaller. Lower the quality or resolution. The original is unchanged.","Este PDF não ficou mais pequeno. Reduz a qualidade ou a resolução. O original não foi alterado."));
+  return {text:t("PDF compressed: ","PDF comprimido: ")+sizeLabel(file.size)+" → "+sizeLabel(blob.size)+" ("+Math.round((1-blob.size/file.size)*100)+"% "+t("smaller","mais pequeno")+")\n"+t("Pages: ","Páginas: ")+totalPages+"\n"+t("Important: text and links are flattened into page images.","Importante: o texto e as ligações ficam transformados em imagens."),blob,name:file.name.replace(/\.pdf$/i,"")+"-compressed.pdf"};
+ }
+ if(id==="pdf-to-jpg"){
+  const totalPages=source.numPages;
+  
+  const JSZip=await loadGlobal("/vendor/jszip.min.js","JSZip"),zip=new JSZip();
+  const quality=Math.max(45,Math.min(95,Number(param("a"))||82))/100;
+  const scale=Math.max(1,Math.min(2,Number(param("b"))||1.5));
+  try{
+   for(let number=1;number<=totalPages;number++){
+    progress(8+(number/totalPages)*82,t("Exporting page ","A exportar página ")+number+"/"+totalPages+"…");
+    const {canvas}=await renderPage(source,number,scale);
+    const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("JPG export failed.")),"image/jpeg",quality));
+    zip.file("page-"+String(number).padStart(3,"0")+".jpg",jpg);
+    canvas.width=0;canvas.height=0;
+   }
+  }finally{await source.destroy?.();}
+  const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}});
+  return {text:t("Exported ","Exportadas ")+totalPages+t(" PDF pages as JPG images."," páginas do PDF como imagens JPG.")+"\n"+t("ZIP size: ","Tamanho do ZIP: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.pdf$/i,"")+"-pages.zip"};
+ }
+ await source.destroy?.();
+ throw new Error(t("This PDF operation is unavailable.","Esta operação PDF não está disponível."));
+}
+
 export async function runPdfTool(id,files,param,progress,language="en"){
  const pt=language==="pt";
  const t=(en,ptText)=>pt?ptText:en;
  if(!files.length)throw new Error(t("Choose a PDF file.","Escolhe um ficheiro PDF."));
  if(files.some(file=>file.size>100*1048576))throw new Error(t("Each file must be smaller than 100 MB.","Cada ficheiro deve ter menos de 100 MB."));
+ if(id==="pdf-compressor"||id==="pdf-to-jpg")return runPdfRasterTool(id,files[0],param,progress,t);
  const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
  const {PDFDocument,degrees}=PDFLib;
  if(id==="pdf-merger"){
@@ -65,7 +142,7 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   const output=await PDFDocument.create();
   for(let i=0;i<files.length;i++){
    progress(10+i/files.length*78,t("Adding file ","A adicionar ficheiro ")+(i+1)+"/"+files.length+"…");
-   const source=await PDFDocument.load(await files[i].arrayBuffer());
+   const source=await loadPdfDocument(await files[i].arrayBuffer(),PDFDocument,t);
    const pages=await output.copyPages(source,source.getPageIndices());
    pages.forEach(page=>output.addPage(page));
   }
@@ -93,7 +170,7 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   const bytes=await output.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
   return {text:t("Created a PDF with ","PDF criado com ")+files.length+t(" images."," imagens.")+"\n"+t("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:"images-to-pdf.pdf"};
  }
- const file=files[0],pdf=await PDFDocument.load(await file.arrayBuffer());
+ const file=files[0],pdf=await loadPdfDocument(await file.arrayBuffer(),PDFDocument,t);
  const total=pdf.getPageCount();
  if(id==="pdf-rotate"){
   const angle=Number(param("a")||90);
@@ -152,43 +229,6 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   const pages=await out.copyPages(pdf,indexes);pages.forEach(page=>out.addPage(page));
   const bytes=await out.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
   return {text:t("Extracted pages: ","Páginas extraídas: ")+indexes.map(i=>i+1).join(", ")+"\n"+t("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:"extracted-pages.pdf"};
- }
- if(id==="pdf-compressor"){
-  const quality=Math.max(35,Math.min(85,Number(param("a"))||58))/100;
-  const scale=Math.max(.8,Math.min(1.6,Number(param("b"))||1));
-  const pdfjs=await loadPdfJs(),source=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  const output=await PDFDocument.create();
-  try{
-   for(let number=1;number<=source.numPages;number++){
-    progress(8+(number/source.numPages)*82,t("Rebuilding page ","A reconstruir página ")+number+"/"+source.numPages+"…");
-    const {canvas,viewport}=await renderPage(source,number,scale);
-    const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
-    const image=await output.embedJpg(await jpg.arrayBuffer());
-    const page=output.addPage([viewport.width/scale,viewport.height/scale]);
-    page.drawImage(image,{x:0,y:0,width:viewport.width/scale,height:viewport.height/scale});
-    canvas.width=0;canvas.height=0;
-   }
-  }finally{await source.destroy?.();}
-  const bytes=await output.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
-  if(blob.size>=file.size)throw new Error(t("This PDF did not become smaller. Lower the quality or resolution. The original is unchanged.","Este PDF não ficou mais pequeno. Reduz a qualidade ou a resolução. O original não foi alterado."));
-  return {text:t("PDF compressed: ","PDF comprimido: ")+sizeLabel(file.size)+" → "+sizeLabel(blob.size)+" ("+Math.round((1-blob.size/file.size)*100)+"% "+t("smaller","mais pequeno")+")\n"+t("Pages: ","Páginas: ")+source.numPages+"\n"+t("Important: text and links are flattened into page images.","Importante: o texto e as ligações ficam transformados em imagens."),blob,name:file.name.replace(/\.pdf$/i,"")+"-compressed.pdf"};
- }
- if(id==="pdf-to-jpg"){
-  const pdfjs=await loadPdfJs(),source=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  const JSZip=await loadGlobal("/vendor/jszip.min.js","JSZip"),zip=new JSZip();
-  const quality=Math.max(45,Math.min(95,Number(param("a"))||82))/100;
-  const scale=Math.max(1,Math.min(2,Number(param("b"))||1.5));
-  try{
-   for(let number=1;number<=source.numPages;number++){
-    progress(8+(number/source.numPages)*82,t("Exporting page ","A exportar página ")+number+"/"+source.numPages+"…");
-    const {canvas}=await renderPage(source,number,scale);
-    const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("JPG export failed.")),"image/jpeg",quality));
-    zip.file("page-"+String(number).padStart(3,"0")+".jpg",jpg);
-    canvas.width=0;canvas.height=0;
-   }
-  }finally{await source.destroy?.();}
-  const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}});
-  return {text:t("Exported ","Exportadas ")+source.numPages+t(" PDF pages as JPG images."," páginas do PDF como imagens JPG.")+"\n"+t("ZIP size: ","Tamanho do ZIP: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.pdf$/i,"")+"-pages.zip"};
  }
  throw new Error(t("This PDF operation is unavailable.","Esta operação PDF não está disponível."));
 }

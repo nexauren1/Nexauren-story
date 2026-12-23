@@ -73,7 +73,7 @@ function head(title,desc,canonical,lang){
   const graph=[{"@type":"WebPage","@id":canonical+"#webpage","name":seo.title,"description":seo.description,"url":canonical,"inLanguage":locale,"isPartOf":{"@type":"WebSite","name":"Nexauren","url":SITE+"/","inLanguage":["en","pt-PT","es","fr","de"]}}];
   if(crumbs.length)graph.push({"@type":"BreadcrumbList","@id":canonical+"#breadcrumb","itemListElement":crumbs.map((item,index)=>({"@type":"ListItem","position":index+1,"name":item.name,"item":item.item}))});
   const schema=JSON.stringify({"@context":"https://schema.org","@graph":graph});
-  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070B16"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'">'+alternateLinks+xDefault+'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect/dist/esm/index.js"}}</script><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'">'+ogAlternateTags+'<meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.png"><meta property="og:image:alt" content="'+esc(seo.title)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.png"><meta name="twitter:image:alt" content="'+esc(seo.title)+'"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script></head>';
+  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B8052"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'">'+alternateLinks+xDefault+'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect/dist/esm/index.js"}}</script><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'">'+ogAlternateTags+'<meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.png"><meta property="og:image:alt" content="'+esc(seo.title)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.png"><meta name="twitter:image:alt" content="'+esc(seo.title)+'"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script></head>';
 }
 function networkLinks(lang){
  const pt=lang!=="en";
@@ -111,7 +111,7 @@ function toolDesc(tool,lang){return lang==="en"?(tool.description_en||english(to
 
 function iconMarkup(category,id=""){
  const key=({
-  "qr-code-scanner":"scan","qr-whatsapp-generator":"whatsapp","qr-email-generator":"mail","qr-vcard-generator":"contact","qr-location-generator":"location","bulk-qr-code-generator":"grid",
+  "favicon-generator":"spark","qr-code-scanner":"scan","qr-whatsapp-generator":"whatsapp","qr-email-generator":"mail","qr-vcard-generator":"contact","qr-location-generator":"location","bulk-qr-code-generator":"grid",
   "json-formatter":"code","json-minifier":"code","json-validator":"check-code","jwt-decoder":"shield","regex-tester":"search","timestamp-converter":"clock","url-parser":"link","html-escape":"brackets","css-minifier":"brackets","csv-validator":"table","percentage-calculator":"percent","percentage-change":"trend","uuid-generator":"spark","lorem-generator":"text-lines", "audio-cutter":"audio","audio-normalizer":"audio","audio-trim-silence":"audio","audio-volume":"audio","audio-fade-in":"audio","audio-fade-out":"audio","audio-reverse":"audio","audio-speed":"audio","audio-mono":"audio","audio-info":"audio", "hex-to-rgb":"colors","rgb-to-hex":"colors","contrast-checker":"colors","complementary-color":"colors","analogous-palette":"colors","gradient-css":"colors","color-mixer":"colors","random-color":"colors","alpha-color":"colors","text-color-picker":"colors", "date-difference":"dates","date-add-days":"dates","date-subtract-days":"dates","date-to-iso":"dates","unix-time":"dates","age-calculator":"dates","weekday-finder":"dates","days-in-month":"dates","iso-week":"dates","time-converter":"dates"
  })[id]||category||"tools";
  const paths={
@@ -162,11 +162,11 @@ function toolCard(tool,lang){
 function directory(lang){
  const pt=lang!=="en",locale=lang,route=prefix(lang)+"/tools/";
  const titleByLocale={
-  en:"106 Free Online Tools for Everyday Tasks | Nexauren",
-  pt:"106 Ferramentas Online Grátis para Tarefas do Dia a Dia | Nexauren",
-  es:"106 herramientas online gratis para tus tareas | Nexauren",
-  fr:"106 outils en ligne gratuits pour vos tâches | Nexauren",
-  de:"106 kostenlose Online-Tools für den Alltag | Nexauren"
+  en:tools.length+" Free Online Tools for Everyday Tasks | Nexauren",
+  pt:tools.length+" Ferramentas Online Grátis para Tarefas do Dia a Dia | Nexauren",
+  es:tools.length+" herramientas online gratis para tus tareas | Nexauren",
+  fr:tools.length+" outils en ligne gratuits pour vos tâches | Nexauren",
+  de:tools.length+" kostenlose Online-Tools für den Alltag | Nexauren"
  };
  const descByLocale={
   en:"Find the right free online tool for images, PDF, QR codes, audio, text, coding, colors, dates and calculations. Search by task or browse clear categories.",
@@ -190,7 +190,7 @@ function directory(lang){
   return '<details class="catalog-group" data-directory-group data-category="'+cat.id+'"'+(expanded?" open":"")+'><summary><span class="catalog-group-icon">'+iconMarkup(cat.id)+'</span><span class="catalog-group-heading"><strong>'+esc(catName(cat,lang))+'</strong><small>'+subset.length+' '+labels.count+'</small></span><span class="catalog-group-chevron" aria-hidden="true">⌄</span></summary><div class="catalog-tool-list">'+subset.map(tool=>toolCard(tool,lang)).join("")+'</div></details>';
  }).join("");
  const search='<section class="catalog-search-panel" aria-label="'+labels.search+'"><label class="catalog-search-box"><span class="catalog-search-symbol" aria-hidden="true">⌕</span><input data-directory-search data-count-one="'+({en:"tool",pt:"ferramenta",es:"herramienta",fr:"outil",de:"Tool"}[lang])+'" data-count-many="'+({en:"tools",pt:"ferramentas",es:"herramientas",fr:"outils",de:"Tools"}[lang])+'" type="search" placeholder="'+labels.placeholder+'" aria-label="'+labels.placeholder+'" enterkeyhint="search"><button type="button" data-directory-clear hidden aria-label="'+(pt?"Limpar pesquisa":"Clear search")+'">×</button><kbd>/</kbd></label><div class="catalog-search-bottom"><span>'+tools.length+' '+labels.count+'</span><span>✓ '+labels.noInstall+' · ✓ '+labels.browser+'</span></div></section>';
- const hero='<section class="catalog-hero"><div class="catalog-hero-copy"><span class="eyebrow">'+labels.eyebrow+'</span><h1>'+labels.h1+'<br><span>'+labels.sub+'</span></h1><p>'+labels.intro+'</p>'+search+'</div><div class="catalog-hero-art"><div class="catalog-orbit catalog-orbit-one"></div><div class="catalog-orbit catalog-orbit-two"></div><div class="catalog-hero-logo"><img src="/nexauren-symbol.svg" alt="Nexauren"></div><div class="catalog-hero-stat"><strong>106</strong><span>'+labels.count+'</span></div></div></section>';
+ const hero='<section class="catalog-hero"><div class="catalog-hero-copy"><span class="eyebrow">'+labels.eyebrow+'</span><h1>'+labels.h1+'<br><span>'+labels.sub+'</span></h1><p>'+labels.intro+'</p>'+search+'</div><div class="catalog-hero-art"><div class="catalog-orbit catalog-orbit-one"></div><div class="catalog-orbit catalog-orbit-two"></div><div class="catalog-hero-logo"><img src="/nexauren-symbol.svg" alt="Nexauren"></div><div class="catalog-hero-stat"><strong>'+tools.length+'</strong><span>'+labels.count+'</span></div></div></section>';
  const popularSection='<section class="catalog-section" data-catalog-discovery><div class="catalog-section-heading"><div><span class="eyebrow">'+labels.popular+'</span><h2>'+labels.popularTitle+'</h2><p>'+labels.popularDesc+'</p></div><span class="catalog-heading-index">01 / 03</span></div><div class="catalog-popular-grid">'+popular+'</div></section>';
  const categorySection='<section class="catalog-section" data-catalog-discovery><div class="catalog-section-heading"><div><span class="eyebrow">'+labels.categories+'</span><h2>'+labels.categoriesTitle+'</h2><p>'+labels.categoriesDesc+'</p></div><span class="catalog-heading-index">02 / 03</span></div><div class="catalog-category-grid">'+categoryCards+'</div></section>';
  const listing='<section class="catalog-section catalog-all-section"><div class="catalog-section-heading"><div><span class="eyebrow">03 / '+labels.allTitle.toUpperCase()+'</span><h2>'+labels.allTitle+'</h2><p>'+labels.allDesc+'</p></div><span class="catalog-result-count" data-directory-count>'+tools.length+' '+labels.count+'</span></div><div class="catalog-groups" data-directory-grid>'+groups+'</div><div class="catalog-empty" data-directory-empty hidden><strong>'+labels.empty+'</strong><button type="button" data-directory-reset>'+labels.clear+'</button></div></section>';
@@ -208,7 +208,8 @@ function categoryPage(cat,lang){
 }
 function kindOf(tool){return tool.category||"text";}
 function paramHtml(id,lang){
- const pt=lang!=="en";
+ const pt=lang==="pt";
+ const localeText=(en,ptText,es,fr,de)=>({en,pt:ptText,es,fr,de}[lang]||en);
  const today=new Date().toISOString().slice(0,10);
  const yearStart=today.slice(0,4)+"-01-01";
  const field=(key,label,type="text",attrs="",value="")=>'<label class="studio-field"><span>'+esc(label)+'</span><input data-param="'+key+'" type="'+type+'" '+attrs+(value!==""?' value="'+esc(value)+'"':"")+'></label>';
@@ -216,7 +217,16 @@ function paramHtml(id,lang){
  const check=(key,label,checked=true)=>'<label class="studio-check"><input data-param="'+key+'" type="checkbox"'+(checked?" checked":"")+'><span>'+esc(label)+'</span></label>';
  const quality=(key="a",value="78")=>field(key,pt?"Qualidade":"Quality","number",'min="35" max="95" step="1"',value);
  let out='<div class="studio-options">';
- if(id==="image-compressor"){
+ if(id==="favicon-generator"){
+  out+=field("a",localeText("Letters (1–3)","Letras (1–3)","Letras (1–3)","Initiales (1–3)","Buchstaben (1–3)"),"text",'maxlength="3" placeholder="NX"',"N");
+  out+=select("b",localeText("Symbol","Símbolo","Símbolo","Symbole","Symbol"),[["initials",localeText("Initials","Letras","Iniciales","Initiales","Initialen")],["spark",localeText("Spark","Brilho","Destello","Éclat","Funkeln")],["star",localeText("Star","Estrela","Estrella","Étoile","Stern")],["bolt",localeText("Bolt","Raio","Rayo","Éclair","Blitz")],["globe",localeText("Globe","Globo","Globo","Globe","Globus")],["heart",localeText("Heart","Coração","Corazón","Cœur","Herz")],["diamond",localeText("Diamond","Diamante","Diamante","Diamant","Diamant")],["shield",localeText("Shield","Escudo","Escudo","Bouclier","Schild")]],"initials");
+  out+=field("c",localeText("Main colour","Cor principal","Color principal","Couleur principale","Hauptfarbe"),"color","","#087F52");
+  out+=field("d",localeText("Symbol colour","Cor do símbolo","Color del símbolo","Couleur du symbole","Symbolfarbe"),"color","","#FFFFFF");
+  out+=select("e",localeText("Shape","Forma","Forma","Forme","Form"),[["rounded",localeText("Rounded square","Quadrado arredondado","Cuadrado redondeado","Carré arrondi","Abgerundetes Quadrat")],["circle",localeText("Circle","Círculo","Círculo","Cercle","Kreis")],["square",localeText("Square","Quadrado","Cuadrado","Carré","Quadrat")]],"rounded");
+  out+=select("f",localeText("Fill style","Preenchimento","Relleno","Remplissage","Füllstil"),[["gradient",localeText("Gradient","Gradiente","Degradado","Dégradé","Verlauf")],["solid",localeText("Solid colour","Cor sólida","Color sólido","Couleur unie","Einfarbig")]],"gradient");
+  out+=field("g",localeText("Accent colour","Segunda cor","Color de acento","Couleur d’accent","Akzentfarbe"),"color","","#25C787");
+  out+='<div class="favicon-live-preview"><canvas data-favicon-canvas width="160" height="160" aria-label="'+localeText("Favicon preview","Pré-visualização do favicon","Vista previa del favicon","Aperçu du favicon","Favicon-Vorschau")+'"></canvas><div><b>'+localeText("Live preview","Pré-visualização ao vivo","Vista previa en directo","Aperçu en direct","Live-Vorschau")+'</b><small>'+localeText("Changes appear as you edit.","As alterações aparecem imediatamente.","Los cambios aparecen al editar.","Les modifications apparaissent immédiatement.","Änderungen werden sofort angezeigt.")+'</small></div></div>';
+ }else if(id==="image-compressor"){
   out+=quality("a","78");
   out+=field("b",pt?"Largura máxima (px)":"Maximum width (px)","number",'min="1" max="12000" step="1"',"1920");
   out+=field("c",pt?"Altura máxima (px)":"Maximum height (px)","number",'min="1" max="12000" step="1"',"1920");
@@ -238,16 +248,16 @@ function paramHtml(id,lang){
   out+=field("a",pt?"Texto da marca de água":"Watermark text","text",'maxlength="100"',"NEXAUREN");
   out+=select("b",pt?"Posição":"Position",[["bottom-right",pt?"Inferior direita":"Bottom right"],["bottom-left",pt?"Inferior esquerda":"Bottom left"],["top-right",pt?"Superior direita":"Top right"],["top-left",pt?"Superior esquerda":"Top left"],["center",pt?"Centro":"Center"]],"bottom-right");
   out+=field("c",pt?"Cor":"Colour","color",'',"#FFFFFF");
-  out+=field("d",pt?"Opacidade (%)":"Opacity (%)","number",'min="10" max="100" step="5"',"78");
+  out+=field("d",pt?"Opacidade (%)":"Opacity (%)","number",'min="10" max="100" step="1"',"78");
   out+=field("e",pt?"Tamanho (%)":"Size (%)","number",'min="2" max="18" step="1"',"6");
   out+=select("f",pt?"Formato de saída":"Output format",[["image/webp","WebP"],["image/jpeg","JPG"],["image/png","PNG"]],"image/webp");
  }else if(id==="pdf-compressor"){
-  out+=field("a",pt?"Qualidade JPEG (%)":"JPEG quality (%)","number",'min="35" max="85" step="5"',"58");
+  out+=field("a",pt?"Qualidade JPEG (%)":"JPEG quality (%)","number",'min="35" max="85" step="1"',"58");
   out+=select("b",pt?"Resolução das páginas":"Page resolution",[["0.9","Baixa · 65 DPI"],["1","Equilibrada · 72 DPI"],["1.25","Alta · 90 DPI"],["1.5","Muito alta · 108 DPI"]],"1");
  }else if(id==="pdf-splitter"){
   out+=field("a",pt?"Páginas (ex.: 1-3, 5, 8-10)":"Pages (e.g. 1-3, 5, 8-10)","text",'placeholder="1-3,5"',"");
  }else if(id==="pdf-to-jpg"){
-  out+=field("a",pt?"Qualidade JPG (%)":"JPG quality (%)","number",'min="45" max="95" step="5"',"82");
+  out+=field("a",pt?"Qualidade JPG (%)":"JPG quality (%)","number",'min="45" max="95" step="1"',"82");
   out+=select("b",pt?"Resolução":"Resolution",[["1","Normal · 72 DPI"],["1.5","Alta · 108 DPI"],["2","Muito alta · 144 DPI"]],"1.5");
  }else if(id==="jpg-to-pdf"){
   out+=select("a",pt?"Tamanho da página":"Page size",[["fit","Ajustar à imagem / Fit to image"],["a4","A4"],["letter","Letter"]],"fit");
@@ -433,7 +443,7 @@ function paramHtml(id,lang){
 function toolPage(tool,lang){
  const pt=lang!=="en",locale=lang,kind=kindOf(tool),id=tool.id,name=toolName(tool,lang),desc=toolDesc(tool,lang),seo=SEO_MAP.tools[id]?.[locale],category=cats.find(item=>item.id===tool.category),categoryName=category?catName(category,lang):(pt?"Ferramentas":"Tools");
  const route=(prefix(lang))+tool.path+"/",canonical=SITE+route;
- const fileTool=["image","pdf","audio"].includes(kind)||id==="qr-code-scanner";
+ const fileTool=(["image","pdf","audio"].includes(kind)&&id!=="favicon-generator")||id==="qr-code-scanner";
  const multi=["pdf-merger","jpg-to-pdf"].includes(id);
  const fileAccept=kind==="audio"?"audio/*":kind==="image"?"image/*,.heic,.heif,.avif,.bmp,.gif":id==="qr-code-scanner"?"image/*":id==="jpg-to-pdf"?"image/jpeg,image/png,image/webp":".pdf,application/pdf";
  const runLabel=pt?({
@@ -445,7 +455,7 @@ function toolPage(tool,lang){
   "css-minifier":"Minificar CSS","csv-validator":"Validar CSV","uuid-generator":"Gerar UUID","lorem-generator":"Gerar texto",
   "percentage-calculator":"Calcular percentagem","percentage-change":"Calcular variação percentual",
   "pdf-page-counter":"Contar páginas","pdf-metadata":"Consultar metadados","image-info":"Ver informações da imagem",
-  "image-rotate":"Rodar imagem","image-flip":"Espelhar imagem","image-grayscale":"Converter para preto e branco","image-invert":"Inverter cores","image-base64":"Converter imagem para Base64",
+  "image-rotate":"Rodar imagem","image-flip":"Espelhar imagem","image-grayscale":"Converter para preto e branco","image-invert":"Inverter cores","image-base64":"Converter imagem para Base64","favicon-generator":"Criar pacote de favicon",
   "pdf-rotate":"Rodar páginas PDF","pdf-remove-pages":"Remover páginas PDF","pdf-reorder-pages":"Reordenar páginas PDF","pdf-duplicate-page":"Duplicar página PDF","pdf-clean-metadata":"Limpar metadados PDF",
   "audio-cutter":"Cortar áudio","audio-normalizer":"Normalizar volume","audio-trim-silence":"Remover silêncio","audio-volume":"Ajustar volume","audio-fade-in":"Aplicar Fade In","audio-fade-out":"Aplicar Fade Out","audio-reverse":"Inverter áudio","audio-speed":"Alterar velocidade","audio-mono":"Converter para mono","audio-info":"Ver informações do áudio",
   "text-reverse-lines":"Inverter linhas","text-slug":"Criar URL amigável","csv-to-json":"Converter CSV para JSON","json-to-csv":"Converter JSON para CSV","sha256-generator":"Gerar hash SHA-256",
@@ -462,7 +472,7 @@ function toolPage(tool,lang){
   "css-minifier":"Minify CSS","csv-validator":"Validate CSV","uuid-generator":"Generate UUID","lorem-generator":"Generate text",
   "percentage-calculator":"Calculate percentage","percentage-change":"Calculate percentage change",
   "pdf-page-counter":"Count PDF pages","pdf-metadata":"View PDF metadata","image-info":"View image details",
-  "image-rotate":"Rotate image","image-flip":"Flip image","image-grayscale":"Convert to grayscale","image-invert":"Invert image colours","image-base64":"Convert image to Base64",
+  "image-rotate":"Rotate image","image-flip":"Flip image","image-grayscale":"Convert to grayscale","image-invert":"Invert image colours","image-base64":"Convert image to Base64","favicon-generator":"Build favicon package",
   "pdf-rotate":"Rotate PDF pages","pdf-remove-pages":"Remove PDF pages","pdf-reorder-pages":"Reorder PDF pages","pdf-duplicate-page":"Duplicate PDF page","pdf-clean-metadata":"Clear PDF metadata",
   "audio-cutter":"Cut audio","audio-normalizer":"Normalize audio","audio-trim-silence":"Trim silence","audio-volume":"Change audio volume","audio-fade-in":"Apply fade-in","audio-fade-out":"Apply fade-out","audio-reverse":"Reverse audio","audio-speed":"Change audio speed","audio-mono":"Convert to mono","audio-info":"View audio information",
   "text-reverse-lines":"Reverse text lines","text-slug":"Generate URL slug","csv-to-json":"Convert CSV to JSON","json-to-csv":"Convert JSON to CSV","sha256-generator":"Generate SHA-256 hash",
@@ -478,14 +488,21 @@ function toolPage(tool,lang){
  };
  const input=fileTool
   ?'<label class="studio-dropzone"><input data-file type="file" accept="'+fileAccept+'" '+(multi?"multiple":"")+'><span class="drop-icon">'+iconMarkup(kind,id)+'</span><b data-file-name>'+labels.drop+'</b><small>'+(multi?(pt?"Podes seleccionar vários ficheiros.":"You can select multiple files."):kind==="image"?(pt?"JPG, PNG, WebP, AVIF, HEIC/HEIF, GIF e BMP. Os ficheiros permanecem no teu dispositivo.":"JPG, PNG, WebP, AVIF, HEIC/HEIF, GIF and BMP. Files stay on your device."):labels.help)+'</small><span class="drop-action">'+(pt?"Escolher ficheiro":"Choose file")+'</span></label>'
-  :(["password-generator","unit-converter","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","uuid-generator","lorem-generator","percentage-calculator","percentage-change","image-rotate","image-flip","image-grayscale","image-invert","image-base64","pdf-rotate","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","pdf-clean-metadata","audio-normalizer","audio-trim-silence","audio-volume","audio-fade-in","audio-fade-out","audio-speed","audio-reverse","audio-mono","audio-info","random-number-generator","username-generator","hex-generator","css-gradient-generator","html-starter-generator","discount-calculator","vat-calculator","rule-of-three","simple-interest","compound-interest","bill-splitter","hex-to-rgb","rgb-to-hex","contrast-checker","complementary-color","analogous-palette","gradient-css","color-mixer","random-color","alpha-color","text-color-picker","date-difference","date-add-days","date-subtract-days","date-to-iso","unix-time","age-calculator","weekday-finder","days-in-month","iso-week","time-converter"].includes(id)?"":'<label class="studio-field studio-text-input"><span>'+labels.input+'</span><textarea data-main-input rows="8" spellcheck="false" placeholder="'+(pt?"Escreve ou cola o conteúdo aqui…":"Type or paste your content here…")+'"></textarea></label>');
+  :(["favicon-generator","password-generator","unit-converter","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","uuid-generator","lorem-generator","percentage-calculator","percentage-change","image-rotate","image-flip","image-grayscale","image-invert","image-base64","pdf-rotate","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","pdf-clean-metadata","audio-normalizer","audio-trim-silence","audio-volume","audio-fade-in","audio-fade-out","audio-speed","audio-reverse","audio-mono","audio-info","random-number-generator","username-generator","hex-generator","css-gradient-generator","html-starter-generator","discount-calculator","vat-calculator","rule-of-three","simple-interest","compound-interest","bill-splitter","hex-to-rgb","rgb-to-hex","contrast-checker","complementary-color","analogous-palette","gradient-css","color-mixer","random-color","alpha-color","text-color-picker","date-difference","date-add-days","date-subtract-days","date-to-iso","unix-time","age-calculator","weekday-finder","days-in-month","iso-week","time-converter"].includes(id)?"":'<label class="studio-field studio-text-input"><span>'+labels.input+'</span><textarea data-main-input rows="8" spellcheck="false" placeholder="'+(pt?"Escreve ou cola o conteúdo aqui…":"Type or paste your content here…")+'"></textarea></label>');
  const camera=id==="qr-code-scanner"?'<button type="button" class="studio-secondary" data-camera-start>'+iconMarkup("scan")+' '+(pt?"Abrir câmara":"Open camera")+'</button><div class="camera-stage" data-camera-stage hidden></div>':"";
- const help=id==="pdf-compressor"?(pt?"Nota: a cópia comprimida transforma cada página numa imagem; o texto deixa de ser seleccionável.":"Note: the compressed copy turns each page into an image; text is no longer selectable."):id==="image-compressor"?(pt?"WebP é o formato recomendado para reduzir o tamanho. PNG mantém a qualidade sem perdas e pode não ficar mais pequeno.":"WebP is recommended for smaller files. PNG is lossless and may not become smaller."):labels.help;
+ const help=id==="favicon-generator"?({en:"Customize the icon and download a ZIP package with common website formats and sizes.",pt:"Personaliza o ícone e descarrega um pacote ZIP com formatos e tamanhos comuns para websites.",es:"Personaliza el icono y descarga un paquete ZIP con formatos y tamaños habituales para sitios web.",fr:"Personnalisez l’icône et téléchargez un pack ZIP avec les formats et tailles courants pour les sites web.",de:"Passe das Symbol an und lade ein ZIP-Paket mit gängigen Website-Formaten und -Größen herunter."}[lang]||"Customize the icon and download a ZIP package."):id==="pdf-compressor"?(pt?"Nota: a cópia comprimida transforma cada página numa imagem; o texto deixa de ser seleccionável.":"Note: the compressed copy turns each page into an image; text is no longer selectable."):id==="image-compressor"?(pt?"WebP é o formato recomendado para reduzir o tamanho. PNG mantém a qualidade sem perdas e pode não ficar mais pequeno.":"WebP is recommended for smaller files. PNG is lossless and may not become smaller."):labels.help;
  const steps=pt
   ?["Selecciona o ficheiro ou preenche os campos necessários.","Confirma as opções e executa a ferramenta.","Revê o resultado e descarrega-o ou copia o texto."]
   :["Choose a file or complete the required fields.","Review the options and run the tool.","Check the result, then download it or copy the text."];
  const howToSchema={"@context":"https://schema.org","@type":"HowTo","name":seo?.h1||name,"description":seo?.description||desc,"inLanguage":pt?"pt-PT":"en","step":steps.map((item,index)=>({"@type":"HowToStep","position":index+1,"name":(pt?"Passo ":"Step ")+(index+1),"text":item}))};
- const faqItems=kind==="image"?[
+ const faviconFaq={
+  en:[["What is included in the package?","The package includes multi-size PNG files, SVG, ICO, an Apple Touch icon, a web manifest and HTML tags."],["Is the favicon generated on my device?","Yes. The favicon is generated in your browser and downloaded directly to your device."]],
+  pt:[["Que ficheiros estão incluídos no pacote?","O pacote inclui PNG em vários tamanhos, SVG, ICO, ícone Apple Touch, manifesto web e etiquetas HTML."],["O favicon é criado no meu dispositivo?","Sim. A geração é feita no navegador e os ficheiros são descarregados directamente para o teu dispositivo."]],
+  es:[["¿Qué incluye el paquete?","Incluye PNG en varios tamaños, SVG, ICO, icono Apple Touch, manifiesto web y etiquetas HTML."],["¿El favicon se crea en mi dispositivo?","Sí. El favicon se genera en el navegador y los archivos se descargan directamente en tu dispositivo."]],
+  fr:[["Que contient le pack ?","Il comprend des PNG en plusieurs tailles, SVG, ICO, une icône Apple Touch, un manifeste web et les balises HTML."],["Le favicon est-il créé sur mon appareil ?","Oui. Le favicon est généré dans le navigateur et les fichiers sont téléchargés directement sur votre appareil."]],
+  de:[["Was ist im Paket enthalten?","Das Paket enthält PNG-Dateien in mehreren Größen, SVG, ICO, ein Apple-Touch-Symbol, ein Webmanifest und HTML-Tags."],["Wird das Favicon auf meinem Gerät erstellt?","Ja. Das Favicon wird im Browser erstellt und die Dateien werden direkt auf dein Gerät heruntergeladen."]]
+ };
+ const faqItems=id==="favicon-generator"?(faviconFaq[lang]||faviconFaq.en):kind==="image"?[
   [pt?"As imagens são enviadas para um servidor?":"Are my images uploaded to a server?",pt?"Não. Esta ferramenta processa a imagem no navegador do teu dispositivo.":"No. This tool processes the image in your browser on your device."],
   [pt?"Que formatos posso descarregar?":"Which output formats are available?",id==="image-base64"?(pt?"O resultado é uma data URL Base64 que podes copiar.":"The result is a Base64 data URL that you can copy."):id.startsWith("image-")&&["image-rotate","image-flip","image-grayscale","image-invert"].includes(id)?(pt?"As operações de edição exportam uma imagem PNG.":"The editing operations export a PNG image."):pt?"Os formatos disponíveis dependem das opções da ferramenta; confirma o formato antes de exportar.":"Available formats depend on the tool options; check the selected format before exporting."]
  ]:kind==="pdf"?[

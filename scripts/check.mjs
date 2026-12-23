@@ -28,9 +28,9 @@ if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.
 if(wrangler.d1_databases?.length)fail("The retired Discover database must not be bound to Nexauren Tools.");
 if(!wrangler.routes?.some(route=>route.pattern==="tools.nexaurenstory.com"&&route.custom_domain===true))fail("The Tools custom domain is missing.");
 
-if(active.tools.length!==106)fail("The active catalogue must contain exactly 106 tools.");
+if(active.tools.length!==107)fail("The active catalogue must contain exactly 107 tools.");
 if(active.categories.length!==11)fail("The active catalogue must contain exactly 11 categories.");
-if(Object.keys(SEO_MAP.tools).length!==106)fail("The multilingual SEO map must cover exactly 106 tools.");
+if(Object.keys(SEO_MAP.tools).length!==107)fail("The multilingual SEO map must cover exactly 107 tools.");
 if(Object.keys(SEO_MAP.categories).length!==11)fail("The multilingual SEO map must cover exactly 11 categories.");
 
 const ids=new Set(),paths=new Set();
@@ -75,7 +75,7 @@ const ptHome=await read("public/pt/index.html");
 for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese homepage",ptHome,"pt-PT"]]){
  if(!html.includes('href="/studio.css"'))fail(label+" does not use the new Studio theme.");
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))fail(label+" still references the old visual system.");
- if(!html.includes("106 "))fail(label+" does not advertise the 106-tool catalogue.");
+ if(!html.includes("107 "))fail(label+" does not advertise the 107-tool catalogue.");
  if(html.includes("discover.nexaurenstory.com")&&!/Discover\s*\((?:paused|em pausa)\)/i.test(html))fail(label+" must label Discover as paused while the site is suspended.");
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
  if(!html.includes('data-language-switch'))fail(label+" is missing the visible language selector.");
@@ -88,7 +88,7 @@ try{await transform(studio,{loader:"css"});}catch(error){fail("CSS syntax failed
 try{await transform(studio,{loader:"css"});}catch(error){fail("CSS syntax failed: "+error.message);}
 
 for(const [label,html] of [["English homepage",enHome],["Portuguese homepage",ptHome]]){if(!html.includes('src="/analytics-consent.js"'))fail(label+" is missing the analytics consent loader.");if(!html.includes("/og-cover.png"))fail(label+" is missing the social preview image.");}
-for(const token of ["--studio-bg:#F4FAFD","--studio-green:#159B67","--studio-blue:#00B9F0",".studio-tool-layout",".studio-primary","prefers-reduced-motion"])if(!studio.includes(token))fail("Studio design is missing "+token);
+for(const token of ["--studio-bg:#F4FAF6","--studio-green:#138452","--studio-blue:#477FC1",".studio-tool-layout",".studio-primary",".favicon-live-preview","prefers-reduced-motion"])if(!studio.includes(token))fail("Studio design is missing "+token);
 
 const build=await read("scripts/build.mjs");
 for(const token of ["node_modules","codecs","jszip.min.js","wasm-feature-detect","/studio.css","renderHomeTools","active.tools.length"])if(!build.includes(token))fail("Build script is missing "+token);
@@ -109,11 +109,17 @@ for(const token of ["/vendor/codecs/webp/index.js","/vendor/codecs/jpeg/index.js
 if(!imageEngine.includes("Your original is unchanged"))fail("Image compressor must keep the original untouched when output is not smaller.");
 const imageBuild=await read("scripts/build.mjs");
 for(const token of ['"avif"','"png"','"@discourse","heic"'])if(!imageBuild.includes(token))fail("Image build is missing local decoder asset "+token+".");
+if(!imageEngine.includes("IMAGE_MAX_PIXELS")||!imageEngine.includes("imageToBoundedData"))fail("Image decoding must cap raster memory for large images.");
+if(imageEngine.indexOf('if(id==="image-base64")')>imageEngine.indexOf("let data=await readImage"))fail("Base64 conversion must not decode the image into a full raster first.");
 const pdfEngine=await read("public/engines/pdf-engine.js");
+if(!pdfEngine.includes("PDF_MAX_RENDER_PIXELS"))fail("PDF rendering must cap canvas memory for large pages.");
 for(const token of ["pdf-compressor","pdf-merger","pdf-splitter","pdf-to-jpg","jpg-to-pdf","pdf-rotate","pdf-remove-pages","pdf-reorder-pages","pdf-duplicate-page","pdf-clean-metadata"])if(!pdfEngine.includes(token))fail("PDF engine is missing "+token);
 const textEngine=await read("public/engines/text-engine.js");
 for(const token of ["text-word-counter","text-case-converter","text-find-replace","json-formatter","json-minifier","json-validator","jwt-decoder","regex-tester","timestamp-converter","url-parser","html-escape","css-minifier","csv-validator","base64-toolkit","password-generator","unit-converter","percentage-calculator","percentage-change","uuid-generator","lorem-generator"])if(!textEngine.includes(token))fail("Text engine is missing "+token);
 if(!await exists("public/og-cover.png"))fail("The social preview PNG is missing from public assets.");
+const faviconEngine=await read("public/engines/favicon-engine.js");
+for(const token of ["drawFaviconPreview","runFaviconTool","favicon.svg","favicon.ico","apple-touch-icon.png","site.webmanifest","favicon-512x512.png"])if(!faviconEngine.includes(token))fail("Favicon engine is missing "+token);
+if(!active.tools.some(tool=>tool.id==="favicon-generator"&&tool.path==="/tools/favicon-generator"))fail("Favicon Studio is missing from the active catalogue.");
 const audioEngine=await read("public/engines/audio-engine.js");
 for(const token of ["audio-cutter","audio-normalizer","audio-trim-silence","audio-volume","audio-fade-in","audio-fade-out","audio-reverse","audio-speed","audio-mono","audio-info","MAX_BYTES","makeWav"])if(!audioEngine.includes(token))fail("Audio engine is missing "+token);
 const restoredEngine=await read("public/engines/restored-tools-engine.js");
@@ -124,7 +130,7 @@ for(const tool of active.tools.filter(item=>["text","converters","generators","c
 const qrEngine=await read("public/engines/qr-engine.js");
 for(const token of ["qr-code-generator","qr-code-scanner","wifi-qr-code-generator","qr-whatsapp-generator","qr-email-generator","qr-vcard-generator","qr-location-generator","bulk-qr-code-generator","getUserMedia"])if(!qrEngine.includes(token))fail("QR engine is missing "+token);
 const appEngine=await read("public/tools-engine.js");
-for(const token of ["/engines/image-engine.js","/engines/pdf-engine.js","/engines/qr-engine.js","/engines/text-engine.js","/engines/audio-engine.js","/engines/restored-tools-engine.js","data-camera-start"])if(!appEngine.includes(token))fail("Tool router is missing "+token);
+for(const token of ["/engines/image-engine.js","/engines/pdf-engine.js","/engines/qr-engine.js","/engines/text-engine.js","/engines/audio-engine.js","/engines/restored-tools-engine.js","/engines/favicon-engine.js","data-camera-start"])if(!appEngine.includes(token))fail("Tool router is missing "+token);
 if(!appEngine.includes('window.gtag("event","tool_run"'))fail("Tool usage analytics event is missing.");
 
 if(!build.includes("function inlineIcon")||!build.includes("inlineIcon(category.id)"))fail("Homepage SVG icon mapping is missing.");
@@ -167,4 +173,4 @@ for(const locale of ["en","pt","es","fr","de"]){
  if(!html||!html.includes("<!doctype html>"))fail("Public page did not render: "+path);
 }
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
-console.log("Source checks passed: 106 tools, 11 categories, five-language SEO, dictionaries, routes and browser engines.");
+console.log("Source checks passed: 107 tools, 11 categories, five-language SEO, dictionaries, routes and browser engines.");

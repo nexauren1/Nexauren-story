@@ -76,6 +76,29 @@ async function record(name,fn){
 }
 
 try{
+ await record("default form values satisfy browser validation across all tools",async()=>{
+  const auditPage=await browser.newPage();
+  const problems=[];
+  for(const tool of activeCatalog.tools){
+   const route=tool.path.endsWith("/")?tool.path:tool.path+"/";
+   const html=renderSitePage(route,"en",activeCatalog,translations);
+   if(!html)throw new Error("Could not render "+tool.id+" for the form audit.");
+   const invalid=await auditPage.evaluate(markup=>{
+    const doc=new DOMParser().parseFromString(markup,"text/html");
+    return [...doc.querySelectorAll('form[data-tool-form] [data-param]')]
+     .filter(control=>control.value!==""&&!control.validity.valid)
+     .map(control=>({
+      name:control.dataset.param||control.name||control.type,
+      type:control.type||control.tagName.toLowerCase(),
+      value:control.value,
+      rule:control.validationMessage
+     }));
+   },html);
+   if(invalid.length)problems.push({tool:tool.id,invalid});
+  }
+  await auditPage.close();
+  if(problems.length)throw new Error("Invalid default form values: "+JSON.stringify(problems));
+ });
  await record("image rotate PNG",async()=>{
   const {page,errors}=await openTool("/tools/image-rotate/");
   const data=await page.evaluate(()=>{
@@ -162,6 +185,73 @@ try{
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
+ await record("large image metadata with bounded raster memory",async()=>{
+  const {page,errors}=await openTool("/tools/image-info/");
+  const data=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=5000;canvas.height=4000;
+   const context=canvas.getContext("2d");
+   const gradient=context.createLinearGradient(0,0,5000,4000);
+   gradient.addColorStop(0,"#0D8052");gradient.addColorStop(1,"#B8E6C7");
+   context.fillStyle=gradient;context.fillRect(0,0,5000,4000);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[data-file]').setInputFiles({
+   name:"large-dimensions.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")
+  });
+  const result=await run(page);
+  if(!result.text.includes("5000 × 4000 px")||!result.text.includes("Processing resolution:"))throw new Error("Large image metadata or automatic raster scaling was not reported: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("Favicon Studio live preview and downloadable package",async()=>{
+  const {page,errors}=await openTool("/tools/favicon-generator/");
+  const canvas=page.locator("canvas[data-favicon-canvas]");
+  await canvas.waitFor({state:"visible",timeout:10000});
+  await page.waitForFunction(()=>document.querySelector("canvas[data-favicon-canvas]")?.dataset.ready==="true",{timeout:10000});
+  const before=await canvas.evaluate(element=>element.toDataURL("image/png"));
+  await page.locator('[data-param="a"]').fill("NX");
+  await page.locator('[data-param="b"]').selectOption("spark");
+  await page.locator('[data-param="c"]').fill("#14532D");
+  await page.locator('[data-param="g"]').fill("#86EFAC");
+  const after=await canvas.evaluate(element=>element.toDataURL("image/png"));
+  if(before===after)throw new Error("The favicon preview did not react to the design controls.");
+  const result=await run(page);
+  const preview=await page.locator("[data-result-preview]").isVisible();
+  const filename=await page.locator("[data-download]").getAttribute("download");
+  if(!result.downloadable||!result.text.includes('rel="icon"')||!result.text.includes("site.webmanifest"))throw new Error("The favicon output is missing the installation snippet or ZIP package: "+result.text);
+  if(!preview||filename!=="nexauren-favicon-package.zip")throw new Error("The favicon preview or ZIP download was not displayed.");
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("unreadable image shows a specific error",async()=>{
+  const {page,errors}=await openTool("/tools/image-info/");
+  const broken=Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,0,0,0]);
+  await page.locator('input[data-file]').setInputFiles({
+   name:"broken.png",mimeType:"image/png",buffer:broken
+  });
+  await page.locator(".run-button").click();
+  await page.locator("[data-tool-error]").waitFor({state:"visible",timeout:15000});
+  const message=await page.locator("[data-tool-error]").innerText();
+  if(!/PNG|decoder|damaged|incomplete/i.test(message))throw new Error("Unreadable image did not produce a clear format/decoder message: "+message);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("localized Favicon Studio pages",async()=>{
+  const cases=[
+   {path:"/es/tools/favicon-generator/",lang:"es",heading:"Creador de favicon"},
+   {path:"/fr/tools/favicon-generator/",lang:"fr",heading:"Studio de favicon"},
+   {path:"/de/tools/favicon-generator/",lang:"de",heading:"Favicon-Studio"}
+  ];
+  for(const item of cases){
+   const {page,errors}=await openTool(item.path);
+   const lang=await page.locator("html").getAttribute("lang");
+   const h1=await page.locator("h1").first().innerText();
+   if(lang!==item.lang||h1!==item.heading)throw new Error(item.lang+" favicon page is not localized: "+lang+" / "+h1);
+   if(await page.locator("canvas[data-favicon-canvas]").count()!==1)throw new Error(item.lang+" favicon preview is missing.");
+   if(errors.length)throw new Error(errors.join("; "));
+   await page.close();
+  }
+ });
  await record("PDF rotate",async()=>{
   const pdf=await PDFDocument.create();pdf.addPage([300,400]);pdf.addPage([400,300]);
   const bytes=Buffer.from(await pdf.save());
@@ -170,6 +260,72 @@ try{
   await page.locator('[data-param="a"]').selectOption("90");
   const result=await run(page);
   if(!result.text.includes("Rotated 2 pages by 90 degrees")||!result.downloadable)throw new Error("Unexpected PDF rotation result: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("image watermark default controls are valid",async()=>{
+  const {page,errors}=await openTool("/tools/image-watermark/");
+  const data=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=64;canvas.height=64;
+   const context=canvas.getContext("2d");context.fillStyle="#0D8052";context.fillRect(0,0,64,64);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[data-file]').setInputFiles({name:"watermark-test.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")});
+  const validity=await page.locator("form[data-tool-form]").evaluate(form=>({valid:form.checkValidity(),invalid:[...form.querySelectorAll("input,select")].filter(input=>!input.validity.valid).map(input=>({name:input.dataset.param,value:input.value,validation:input.validationMessage}))}));
+  if(!validity.valid)throw new Error("Image watermark defaults are invalid: "+JSON.stringify(validity.invalid));
+  const result=await run(page);
+  if(!result.downloadable)throw new Error("Image watermark did not produce a downloadable image.");
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("PDF compressor defaults are valid and compression runs",async()=>{
+  const {page,errors}=await openTool("/tools/pdf-compressor/");
+  const imageData=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=800;canvas.height=1000;
+   const context=canvas.getContext("2d"),image=context.createImageData(800,1000);
+   let seed=123456789;
+   for(let i=0;i<image.data.length;i+=4){
+    seed=(seed*1664525+1013904223)>>>0;
+    image.data[i]=seed&255;image.data[i+1]=(seed>>>8)&255;image.data[i+2]=(seed>>>16)&255;image.data[i+3]=255;
+   }
+   context.putImageData(image,0,0);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  const source=await PDFDocument.create();
+  const embedded=await source.embedPng(Buffer.from(imageData,"base64"));
+  source.addPage([600,800]).drawImage(embedded,{x:0,y:0,width:600,height:800});
+  const bytes=Buffer.from(await source.save());
+  await page.locator('input[data-file]').setInputFiles({name:"compression-test.pdf",mimeType:"application/pdf",buffer:bytes});
+  const validity=await page.locator("form[data-tool-form]").evaluate(form=>({valid:form.checkValidity(),invalid:[...form.querySelectorAll("input,select")].filter(input=>!input.validity.valid).map(input=>({name:input.dataset.param,value:input.value,validation:input.validationMessage}))}));
+  if(!validity.valid)throw new Error("PDF compressor defaults are invalid: "+JSON.stringify(validity.invalid));
+  const result=await run(page);
+  if(!result.downloadable||!result.text.includes("PDF compressed:"))throw new Error("PDF compression did not complete: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("PDF to JPG uses bounded raster engine",async()=>{
+  const pdf=await PDFDocument.create();const pageDoc=pdf.addPage([300,400]);pageDoc.drawText("Nexauren PDF rendering test");
+  const bytes=Buffer.from(await pdf.save());
+  const {page,errors}=await openTool("/tools/pdf-to-jpg/");
+  const failedRequests=[];
+  page.on("console",message=>{if(message.type()==="error")failedRequests.push("console: "+message.text());});
+  page.on("requestfailed",request=>failedRequests.push("request: "+request.url()+" "+request.failure()?.errorText));
+  await page.locator('input[data-file]').setInputFiles({name:"render-test.pdf",mimeType:"application/pdf",buffer:bytes});
+  const validity=await page.locator("form[data-tool-form]").evaluate(form=>({valid:form.checkValidity(),invalid:[...form.querySelectorAll("input,select")].filter(input=>!input.validity.valid).map(input=>({name:input.dataset.param,value:input.value,validation:input.validationMessage}))}));
+  if(!validity.valid)throw new Error("PDF to JPG defaults are invalid: "+JSON.stringify(validity.invalid));
+  let result;
+  try{result=await run(page);}
+  catch(error){
+   const state=await page.evaluate(()=>({
+    progress:document.querySelector("[data-progress-label]")?.textContent,
+    error:document.querySelector("[data-tool-error]")?.textContent,
+    outputHidden:document.querySelector("[data-tool-output]")?.hidden,
+    downloadHidden:document.querySelector("[data-download-row]")?.hidden,
+    runDisabled:document.querySelector(".run-button")?.disabled
+   }));
+   throw new Error(error.message+"; state="+JSON.stringify(state)+"; pageErrors="+errors.join("|")+"; requestErrors="+failedRequests.join("|"));
+  }
+  if(!result.text.includes("Exported 1 PDF pages as JPG images.")||!result.downloadable)throw new Error("PDF page raster export failed: "+result.text);
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
