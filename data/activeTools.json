@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-21",
+  "version": "2026-12-23",
   "categories": [
     {
       "id": "image",
@@ -1160,6 +1160,16 @@
       "category": "dates",
       "path": "/tools/time-converter",
       "icon": "◷"
+    },
+    {
+      "id": "favicon-generator",
+      "name": "Criador de Favicon",
+      "name_en": "Favicon Studio",
+      "description": "Cria um favicon personalizado para o teu website. Personaliza letras, símbolo, cores e forma e descarrega um pacote com vários tamanhos, SVG, ICO, ícones Apple e manifesto.",
+      "description_en": "Create a custom website favicon. Personalize letters, symbols, colors and shape, then download a ready-to-use package with multiple sizes, SVG, ICO, Apple icons and a web manifest.",
+      "category": "image",
+      "path": "/tools/favicon-generator",
+      "icon": "✦"
     }
   ]
 }
