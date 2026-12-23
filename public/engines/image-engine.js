@@ -116,14 +116,13 @@ async function readImage(file,language="en"){
   if(!width||!height)throw new Error(language==="pt"?"Não foi possível identificar as dimensões da imagem.":"The image dimensions could not be identified.");
   const target=safeImageSize(width,height);
   if(!target.scaled){imageSourceInfo.set(decoded.imageData,{originalWidth:width,originalHeight:height,scaled:false});return decoded.imageData;}
-  const sourceCanvas=document.createElement("canvas");
-  sourceCanvas.width=width;sourceCanvas.height=height;
-  const sourceContext=sourceCanvas.getContext("2d",{willReadFrequently:true});
-  if(!sourceContext)throw new Error(language==="pt"?"O navegador não tem memória suficiente para abrir esta imagem.":"The browser does not have enough memory to open this image.");
-  sourceContext.putImageData(decoded.imageData,0,0);
-  const data=imageToBoundedData(sourceCanvas,width,height);
-  sourceCanvas.width=0;sourceCanvas.height=0;
-  return data;
+  try{
+   const data=await resizeData(decoded.imageData,target.width,target.height,"lanczos3");
+   imageSourceInfo.set(data,{originalWidth:width,originalHeight:height,scaled:true});
+   return data;
+  }catch{
+   throw new Error(language==="pt"?"Esta imagem tem uma resolução demasiado alta para a memória disponível. Exporta uma versão menor e tenta novamente.":"This image has too many pixels for the available memory. Export a smaller version and try again.");
+  }
  }
  const bitmap=decoded.source;
  try{
@@ -254,7 +253,9 @@ export async function runImageTool(id,file,param,progress,language="en"){
   const detected=detectImageFormat(await file.slice(0,64).arrayBuffer(),file);
   const type=({jpeg:"JPEG",png:"PNG",webp:"WebP",avif:"AVIF",heic:"HEIC/HEIF",gif:"GIF",bmp:"BMP",tiff:"TIFF"})[detected]||(language==="pt"?"Desconhecido":"Unknown");
   const bytes=file.size<1048576?(file.size/1024).toFixed(1)+" KB":(file.size/1048576).toFixed(2)+" MB";
-  return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+data.width+" × "+data.height+" px\n"+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(data.width/data.height).toFixed(3)+"\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(data.width*data.height).toLocaleString()};
+  const source=imageSourceInfo.get(data)||{originalWidth:data.width,originalHeight:data.height,scaled:false};
+  const width=source.originalWidth,height=source.originalHeight;
+  return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+width+" × "+height+" px\\n"+(source.scaled?(language==="pt"?"Resolução de processamento: ":"Processing resolution: ")+data.width+" × "+data.height+" px\\n":"")+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(width/height).toFixed(3)+"\\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(width*height).toLocaleString()};
  }
  if(["image-rotate","image-flip","image-grayscale","image-invert"].includes(id)){
   progress(35,language==="pt"?"A preparar a imagem…":"Preparing image…");
