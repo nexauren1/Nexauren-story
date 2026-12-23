@@ -176,9 +176,7 @@ try{
    name:"large-dimensions.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")
   });
   const result=await run(page);
-  if(!result.text.includes("5000 × 4000 px")||!result.text.includes("Processing resolution:")||!result.downloadable===false) {
-   if(!result.text.includes("5000 × 4000 px")||!result.text.includes("Processing resolution:"))throw new Error("Large image metadata or automatic raster scaling was not reported: "+result.text);
-  }
+  if(!result.text.includes("5000 × 4000 px")||!result.text.includes("Processing resolution:"))throw new Error("Large image metadata or automatic raster scaling was not reported: "+result.text);
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
