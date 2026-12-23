@@ -454,3 +454,13 @@ button,input,select,textarea{accent-color:var(--nx-green)}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Brand mark fallback: no empty outlined logo boxes on mobile */
+.site-header .brand img,.site-footer .footer-brand img,.catalog-hero-logo img{display:none!important}
+.site-header .brand:before{content:"N";display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid rgba(221,245,124,.4);border-radius:14px;background:linear-gradient(145deg,#0b8055,#063c2c);box-shadow:0 7px 17px rgba(8,124,82,.16);color:#f5ffe4;font-size:27px;font-weight:950;letter-spacing:-.1em}
+.site-footer .footer-brand:before{content:"N";display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:11px;background:linear-gradient(145deg,#0b8055,#063c2c);color:#f5ffe4;font-size:22px;font-weight:950;letter-spacing:-.1em}
+.catalog-hero-logo:after{content:"N";display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(8,124,82,.14);border-radius:23px;background:linear-gradient(145deg,#0b8055,#063c2c);box-shadow:0 9px 22px rgba(8,124,82,.19);color:#f5ffe4;font-size:54px;font-weight:950;letter-spacing:-.12em;padding-right:5px}
+@media(max-width:480px){
+ .site-header .brand:before{width:37px;height:37px;border-radius:12px;font-size:24px}
+ .catalog-hero-logo:after{width:63px;height:63px;border-radius:19px;font-size:45px}
+}
