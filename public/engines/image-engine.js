@@ -255,7 +255,7 @@ export async function runImageTool(id,file,param,progress,language="en"){
   const bytes=file.size<1048576?(file.size/1024).toFixed(1)+" KB":(file.size/1048576).toFixed(2)+" MB";
   const source=imageSourceInfo.get(data)||{originalWidth:data.width,originalHeight:data.height,scaled:false};
   const width=source.originalWidth,height=source.originalHeight;
-  return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+width+" × "+height+" px\\n"+(source.scaled?(language==="pt"?"Resolução de processamento: ":"Processing resolution: ")+data.width+" × "+data.height+" px\\n":"")+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(width/height).toFixed(3)+"\\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(width*height).toLocaleString()};
+  return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+width+" × "+height+" px\n"+(source.scaled?(language==="pt"?"Resolução de processamento: ":"Processing resolution: ")+data.width+" × "+data.height+" px\n":"")+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(width/height).toFixed(3)+"\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(width*height).toLocaleString()};
  }
  if(["image-rotate","image-flip","image-grayscale","image-invert"].includes(id)){
   progress(35,language==="pt"?"A preparar a imagem…":"Preparing image…");
