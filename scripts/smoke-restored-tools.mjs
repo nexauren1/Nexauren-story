@@ -162,6 +162,45 @@ try{
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
+ await record("large image metadata with bounded raster memory",async()=>{
+  const {page,errors}=await openTool("/tools/image-info/");
+  const data=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=5000;canvas.height=4000;
+   const context=canvas.getContext("2d");
+   const gradient=context.createLinearGradient(0,0,5000,4000);
+   gradient.addColorStop(0,"#0D8052");gradient.addColorStop(1,"#B8E6C7");
+   context.fillStyle=gradient;context.fillRect(0,0,5000,4000);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[data-file]').setInputFiles({
+   name:"large-dimensions.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")
+  });
+  const result=await run(page);
+  if(!result.text.includes("5000 × 4000 px")||!result.text.includes("Processing resolution:")||!result.downloadable===false) {
+   if(!result.text.includes("5000 × 4000 px")||!result.text.includes("Processing resolution:"))throw new Error("Large image metadata or automatic raster scaling was not reported: "+result.text);
+  }
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("Favicon Studio live preview and downloadable package",async()=>{
+  const {page,errors}=await openTool("/tools/favicon-generator/");
+  const canvas=page.locator("canvas[data-favicon-canvas]");
+  await canvas.waitFor({state:"visible",timeout:10000});
+  const before=await canvas.evaluate(element=>element.toDataURL("image/png"));
+  await page.locator('[data-param="a"]').fill("NX");
+  await page.locator('[data-param="b"]').selectOption("spark");
+  await page.locator('[data-param="c"]').fill("#14532D");
+  await page.locator('[data-param="g"]').fill("#86EFAC");
+  const after=await canvas.evaluate(element=>element.toDataURL("image/png"));
+  if(before===after)throw new Error("The favicon preview did not react to the design controls.");
+  const result=await run(page);
+  const preview=await page.locator("[data-result-preview]").isVisible();
+  const filename=await page.locator("[data-download]").getAttribute("download");
+  if(!result.downloadable||!result.text.includes('rel="icon"')||!result.text.includes("site.webmanifest"))throw new Error("The favicon output is missing the installation snippet or ZIP package: "+result.text);
+  if(!preview||filename!=="nexauren-favicon-package.zip")throw new Error("The favicon preview or ZIP download was not displayed.");
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
  await record("PDF rotate",async()=>{
   const pdf=await PDFDocument.create();pdf.addPage([300,400]);pdf.addPage([400,300]);
   const bytes=Buffer.from(await pdf.save());
