@@ -28,9 +28,9 @@ if(wrangler.main!=="./worker.js"||wrangler.assets?.binding!=="ASSETS"||wrangler.
 if(wrangler.d1_databases?.length)fail("The retired Discover database must not be bound to Nexauren Tools.");
 if(!wrangler.routes?.some(route=>route.pattern==="tools.nexaurenstory.com"&&route.custom_domain===true))fail("The Tools custom domain is missing.");
 
-if(active.tools.length!==106)fail("The active catalogue must contain exactly 106 tools.");
+if(active.tools.length!==107)fail("The active catalogue must contain exactly 107 tools.");
 if(active.categories.length!==11)fail("The active catalogue must contain exactly 11 categories.");
-if(Object.keys(SEO_MAP.tools).length!==106)fail("The multilingual SEO map must cover exactly 106 tools.");
+if(Object.keys(SEO_MAP.tools).length!==107)fail("The multilingual SEO map must cover exactly 107 tools.");
 if(Object.keys(SEO_MAP.categories).length!==11)fail("The multilingual SEO map must cover exactly 11 categories.");
 
 const ids=new Set(),paths=new Set();
@@ -75,7 +75,7 @@ const ptHome=await read("public/pt/index.html");
 for(const [label,html,lang] of [["English homepage",enHome,"en"],["Portuguese homepage",ptHome,"pt-PT"]]){
  if(!html.includes('href="/studio.css"'))fail(label+" does not use the new Studio theme.");
  if(html.includes("site-static.css")||html.includes("site-enhancements.css")||html.includes("home-redesign.css"))fail(label+" still references the old visual system.");
- if(!html.includes("106 "))fail(label+" does not advertise the 106-tool catalogue.");
+ if(!html.includes("107 "))fail(label+" does not advertise the 107-tool catalogue.");
  if(html.includes("discover.nexaurenstory.com")&&!/Discover\s*\((?:paused|em pausa)\)/i.test(html))fail(label+" must label Discover as paused while the site is suspended.");
  if(!html.includes('lang="'+lang+'"'))fail(label+" has an incorrect language declaration.");
  if(!html.includes('data-language-switch'))fail(label+" is missing the visible language selector.");
@@ -167,4 +167,4 @@ for(const locale of ["en","pt","es","fr","de"]){
  if(!html||!html.includes("<!doctype html>"))fail("Public page did not render: "+path);
 }
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
-console.log("Source checks passed: 106 tools, 11 categories, five-language SEO, dictionaries, routes and browser engines.");
+console.log("Source checks passed: 107 tools, 11 categories, five-language SEO, dictionaries, routes and browser engines.");
