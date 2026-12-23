@@ -17,7 +17,7 @@ const requireFile=async path=>{if(!await exists(path))errors.push("Missing produ
 for(const path of [
  "dist/index.html","dist/pt/index.html","dist/404.html","dist/sitemap.xml","dist/robots.txt","dist/translations/en.json","dist/translations/es.json","dist/translations/fr.json","dist/translations/de.json",
  "dist/studio.css","dist/og-cover.png","dist/analytics-consent.js","dist/tools-engine.js","dist/engines/image-engine.js","dist/engines/pdf-engine.js","dist/engines/audio-engine.js","dist/engines/restored-tools-engine.js",
- "dist/engines/qr-engine.js","dist/engines/text-engine.js","dist/data/activeTools.json",
+ "dist/engines/qr-engine.js","dist/engines/text-engine.js","dist/engines/favicon-engine.js","dist/data/activeTools.json",
  "dist/vendor/qrcode.min.js","dist/vendor/jsQR.js","dist/vendor/pdf-lib.min.js","dist/vendor/pdf.mjs",
  "dist/vendor/pdf.worker.mjs","dist/vendor/jszip.min.js",
  "dist/vendor/codecs/webp/index.js","dist/vendor/codecs/jpeg/index.js",
