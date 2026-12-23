@@ -187,13 +187,16 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   return {text:t("Extracted pages: ","Páginas extraídas: ")+indexes.map(i=>i+1).join(", ")+"\n"+t("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:"extracted-pages.pdf"};
  }
  if(id==="pdf-compressor"){
+  const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
+  const {PDFDocument}=PDFLib;
+  const totalPages=source.numPages;
   const quality=Math.max(35,Math.min(85,Number(param("a"))||58))/100;
   const scale=Math.max(.8,Math.min(1.6,Number(param("b"))||1));
   const pdfjs=await loadPdfJs(),source=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
   const output=await PDFDocument.create();
   try{
-   for(let number=1;number<=source.numPages;number++){
-    progress(8+(number/source.numPages)*82,t("Rebuilding page ","A reconstruir página ")+number+"/"+source.numPages+"…");
+   for(let number=1;number<=totalPages;number++){
+    progress(8+(number/totalPages)*82,t("Rebuilding page ","A reconstruir página ")+number+"/"+totalPages+"…");
     const {canvas,viewport,scale:actualScale}=await renderPage(source,number,scale);
     const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
     const image=await output.embedJpg(await jpg.arrayBuffer());
@@ -212,8 +215,8 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   const quality=Math.max(45,Math.min(95,Number(param("a"))||82))/100;
   const scale=Math.max(1,Math.min(2,Number(param("b"))||1.5));
   try{
-   for(let number=1;number<=source.numPages;number++){
-    progress(8+(number/source.numPages)*82,t("Exporting page ","A exportar página ")+number+"/"+source.numPages+"…");
+   for(let number=1;number<=totalPages;number++){
+    progress(8+(number/totalPages)*82,t("Exporting page ","A exportar página ")+number+"/"+totalPages+"…");
     const {canvas}=await renderPage(source,number,scale);
     const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("JPG export failed.")),"image/jpeg",quality));
     zip.file("page-"+String(number).padStart(3,"0")+".jpg",jpg);
@@ -221,7 +224,7 @@ export async function runPdfTool(id,files,param,progress,language="en"){
    }
   }finally{await source.destroy?.();}
   const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}});
-  return {text:t("Exported ","Exportadas ")+source.numPages+t(" PDF pages as JPG images."," páginas do PDF como imagens JPG.")+"\n"+t("ZIP size: ","Tamanho do ZIP: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.pdf$/i,"")+"-pages.zip"};
+  return {text:t("Exported ","Exportadas ")+totalPages+t(" PDF pages as JPG images."," páginas do PDF como imagens JPG.")+"\n"+t("ZIP size: ","Tamanho do ZIP: ")+sizeLabel(blob.size),blob,name:file.name.replace(/\.pdf$/i,"")+"-pages.zip"};
  }
  throw new Error(t("This PDF operation is unavailable.","Esta operação PDF não está disponível."));
 }
