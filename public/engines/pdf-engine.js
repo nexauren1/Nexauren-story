@@ -27,16 +27,20 @@ function pageIndexes(value,total){
  }
  return indexes;
 }
+const PDF_MAX_RENDER_PIXELS=12000000;
 async function renderPage(pdf,pageNumber,scale){
  const page=await pdf.getPage(pageNumber);
- const viewport=page.getViewport({scale});
+ const requestedViewport=page.getViewport({scale});
+ const requestedPixels=requestedViewport.width*requestedViewport.height;
+ const safeScale=scale*Math.min(1,Math.sqrt(PDF_MAX_RENDER_PIXELS/Math.max(1,requestedPixels)));
+ const viewport=page.getViewport({scale:safeScale});
  const canvas=document.createElement("canvas");
- canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+ canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
  const context=canvas.getContext("2d",{alpha:false});
- if(!context)throw new Error("Canvas is not available.");
+ if(!context)throw new Error("Canvas is not available or device memory is exhausted.");
  context.fillStyle="#FFFFFF";context.fillRect(0,0,canvas.width,canvas.height);
  await page.render({canvasContext:context,viewport,background:"#FFFFFF"}).promise;
- return {canvas,viewport};
+ return {canvas,viewport,scale:safeScale};
 }
 async function imageFromFile(file){
  let bitmap;
@@ -49,8 +53,12 @@ async function imageFromFile(file){
  }
  const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
  if(!width||!height)throw new Error("Invalid image dimensions.");
- const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext("2d");ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,width,height);ctx.drawImage(bitmap,0,0);bitmap.close?.();
+ const ratio=Math.min(1,Math.sqrt(16000000/(width*height)),16000/Math.max(width,height));
+ const safeWidth=Math.max(1,Math.floor(width*ratio)),safeHeight=Math.max(1,Math.floor(height*ratio));
+ const canvas=document.createElement("canvas");canvas.width=safeWidth;canvas.height=safeHeight;
+ const ctx=canvas.getContext("2d");
+ if(!ctx){bitmap.close?.();throw new Error("The image is too large for the available device memory.");}
+ ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,safeWidth,safeHeight);ctx.drawImage(bitmap,0,0,safeWidth,safeHeight);bitmap.close?.();
  return canvas;
 }
 export async function runPdfTool(id,files,param,progress,language="en"){
@@ -161,10 +169,10 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   try{
    for(let number=1;number<=source.numPages;number++){
     progress(8+(number/source.numPages)*82,t("Rebuilding page ","A reconstruir página ")+number+"/"+source.numPages+"…");
-    const {canvas,viewport}=await renderPage(source,number,scale);
+    const {canvas,viewport,scale:actualScale}=await renderPage(source,number,scale);
     const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
     const image=await output.embedJpg(await jpg.arrayBuffer());
-    const page=output.addPage([viewport.width/scale,viewport.height/scale]);
+    const page=output.addPage([viewport.width/actualScale,viewport.height/actualScale]);
     page.drawImage(image,{x:0,y:0,width:viewport.width/scale,height:viewport.height/scale});
     canvas.width=0;canvas.height=0;
    }
