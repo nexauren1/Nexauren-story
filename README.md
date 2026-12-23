@@ -59,7 +59,7 @@ In Workers Builds, configure:
 
 ## Firebase
 
-Firebase project: `nexauren-story-e10727`.
+Firebase project: `nexauren-story-e8327`.
 
 Firebase Authentication and Firestore continue to support account features and dynamic QR link ownership. Keep Firestore and Storage security rules published in the Firebase Console. Never put service-account keys or Admin SDK credentials in browser or Worker code.
 
