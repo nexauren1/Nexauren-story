@@ -93,11 +93,19 @@ async function makeIco(pngBlob){
   return new Blob([header,png],{type:"image/x-icon"});
 }
 
+function loadGlobal(src,name){
+  if(window[name])return Promise.resolve(window[name]);
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement("script");script.src=src;script.async=true;
+    script.onload=()=>window[name]?resolve(window[name]):reject(new Error(name+" failed to initialise."));
+    script.onerror=()=>reject(new Error("Could not load the local "+name+" engine."));
+    document.head.append(script);
+  });
+}
 export async function runFaviconTool(param,language="en"){
   const pt=language==="pt",t=(en,ptText)=>pt?ptText:en;
   const options=readFaviconOptions(param);
-  const zipModule=await import("/vendor/jszip.min.js");
-  const JSZip=window.JSZip||zipModule.default||zipModule;
+  const JSZip=await loadGlobal("/vendor/jszip.min.js","JSZip");
   if(typeof JSZip!=="function")throw new Error(t("The ZIP package engine could not be loaded.","Não foi possível carregar o motor do pacote ZIP."));
   const zip=new JSZip(),folder=zip.folder("favicon");
   const svg=svgSource(options);
