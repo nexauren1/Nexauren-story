@@ -200,6 +200,35 @@ try{
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
+ await record("unreadable image shows a specific error",async()=>{
+  const {page,errors}=await openTool("/tools/image-info/");
+  const broken=Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,0,0,0]);
+  await page.locator('input[data-file]').setInputFiles({
+   name:"broken.png",mimeType:"image/png",buffer:broken
+  });
+  await page.locator(".run-button").click();
+  await page.locator("[data-tool-error]").waitFor({state:"visible",timeout:15000});
+  const message=await page.locator("[data-tool-error]").innerText();
+  if(!/PNG|decoder|damaged|incomplete/i.test(message))throw new Error("Unreadable image did not produce a clear format/decoder message: "+message);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("localized Favicon Studio pages",async()=>{
+  const cases=[
+   {path:"/es/tools/favicon-generator/",lang:"es",heading:"Creador de favicon"},
+   {path:"/fr/tools/favicon-generator/",lang:"fr",heading:"Studio de favicon"},
+   {path:"/de/tools/favicon-generator/",lang:"de",heading:"Favicon-Studio"}
+  ];
+  for(const item of cases){
+   const {page,errors}=await openTool(item.path);
+   const lang=await page.locator("html").getAttribute("lang");
+   const h1=await page.locator("h1").first().innerText();
+   if(lang!==item.lang||h1!==item.heading)throw new Error(item.lang+" favicon page is not localized: "+lang+" / "+h1);
+   if(await page.locator("canvas[data-favicon-canvas]").count()!==1)throw new Error(item.lang+" favicon preview is missing.");
+   if(errors.length)throw new Error(errors.join("; "));
+   await page.close();
+  }
+ });
  await record("PDF rotate",async()=>{
   const pdf=await PDFDocument.create();pdf.addPage([300,400]);pdf.addPage([400,300]);
   const bytes=Buffer.from(await pdf.save());
@@ -208,6 +237,16 @@ try{
   await page.locator('[data-param="a"]').selectOption("90");
   const result=await run(page);
   if(!result.text.includes("Rotated 2 pages by 90 degrees")||!result.downloadable)throw new Error("Unexpected PDF rotation result: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("PDF to JPG uses bounded raster engine",async()=>{
+  const pdf=await PDFDocument.create();const pageDoc=pdf.addPage([300,400]);pageDoc.drawText("Nexauren PDF rendering test");
+  const bytes=Buffer.from(await pdf.save());
+  const {page,errors}=await openTool("/tools/pdf-to-jpg/");
+  await page.locator('input[data-file]').setInputFiles({name:"render-test.pdf",mimeType:"application/pdf",buffer:bytes});
+  const result=await run(page);
+  if(!result.text.includes("Exported 1 PDF pages as JPG images.")||!result.downloadable)throw new Error("PDF page raster export failed: "+result.text);
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
