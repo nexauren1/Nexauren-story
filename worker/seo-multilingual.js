@@ -11,9 +11,9 @@ const localeWords={
 };
 const titleFor=(name,lang)=>lang==="es"?name+" online gratis | Nexauren":lang==="fr"?name+" en ligne | Nexauren":name+" online kostenlos | Nexauren";
 const directory={
- es:{title:"106 herramientas online gratis | Nexauren",h1:"Herramientas online gratis",description:"Encuentra herramientas gratuitas para PDF, imágenes, códigos QR, audio, texto, programación, colores, fechas y cálculos. Busca por tarea o explora las categorías."},
- fr:{title:"106 outils en ligne gratuits | Nexauren",h1:"Outils en ligne gratuits",description:"Trouvez des outils gratuits pour PDF, images, codes QR, audio, texte, programmation, couleurs, dates et calculs. Recherchez une tâche ou parcourez les catégories."},
- de:{title:"106 kostenlose Online-Tools | Nexauren",h1:"Kostenlose Online-Tools",description:"Finde kostenlose Tools für PDF, Bilder, QR-Codes, Audio, Text, Entwicklung, Farben, Datumsangaben und Berechnungen. Suche nach Aufgabe oder Kategorie."}
+ es:{title:"107 herramientas online gratis | Nexauren",h1:"Herramientas online gratis",description:"Encuentra herramientas gratuitas para PDF, imágenes, códigos QR, audio, texto, programación, colores, fechas y cálculos. Busca por tarea o explora las categorías."},
+ fr:{title:"107 outils en ligne gratuits | Nexauren",h1:"Outils en ligne gratuits",description:"Trouvez des outils gratuits pour PDF, images, codes QR, audio, texte, programmation, couleurs, dates et calculs. Recherchez une tâche ou parcourez les catégories."},
+ de:{title:"107 kostenlose Online-Tools | Nexauren",h1:"Kostenlose Online-Tools",description:"Finde kostenlose Tools für PDF, Bilder, QR-Codes, Audio, Text, Entwicklung, Farben, Datumsangaben und Berechnungen. Suche nach Aufgabe oder Kategorie."}
 };
 const tools={},categories={};
 for(const locale of Object.keys(dictionaries)){
