@@ -173,7 +173,7 @@ export async function runPdfTool(id,files,param,progress,language="en"){
     const jpg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
     const image=await output.embedJpg(await jpg.arrayBuffer());
     const page=output.addPage([viewport.width/actualScale,viewport.height/actualScale]);
-    page.drawImage(image,{x:0,y:0,width:viewport.width/scale,height:viewport.height/scale});
+    page.drawImage(image,{x:0,y:0,width:viewport.width/actualScale,height:viewport.height/actualScale});
     canvas.width=0;canvas.height=0;
    }
   }finally{await source.destroy?.();}
