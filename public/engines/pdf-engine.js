@@ -87,9 +87,7 @@ async function runPdfRasterTool(id,file,param,progress,t){
   const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
   const {PDFDocument}=PDFLib;
   const totalPages=source.numPages;
-  const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
-  const {PDFDocument}=PDFLib;
-  const totalPages=source.numPages;
+
   const quality=Math.max(35,Math.min(85,Number(param("a"))||58))/100;
   const scale=Math.max(.8,Math.min(1.6,Number(param("b"))||1));
   
