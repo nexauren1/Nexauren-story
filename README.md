@@ -7,9 +7,9 @@ Nexauren is a browser-first platform of practical online tools for documents, im
 The public Tools site is served at **https://tools.nexaurenstory.com/** and uses **HTML, CSS and vanilla JavaScript**.
 
 - `worker.js` is the Cloudflare Worker runtime and serves dynamic tool pages.
-- `worker/pages.js` renders the searchable tools directory, 11 tool categories, 83 tool pages, account pages and essential information pages on demand.
+- `worker/pages.js` renders the searchable tools directory, 11 tool categories, 107 tool pages, account pages and essential information pages on demand.
 - `public/` contains the bilingual homepages, shared visual system, browser tools and five specialist QR tool experiences.
-- `data/activeTools.json` is the active catalogue for the 83 published tools.
+- `data/activeTools.json` is the active catalogue for the 107 published tools.
 - `public/translations/en.json` supplies English names and descriptions for the Portuguese catalogue.
 - `scripts/build.mjs` prepares browser assets, page metadata, sitemap and robots.txt.
 - Firebase Authentication and Firestore continue to support account sign-in, favourites, activity history and dynamic QR ownership.
@@ -21,7 +21,7 @@ The old Discover product and Android app catalogue are retired from the public w
 
 - `/` and `/pt/` — redesigned, bilingual homepages. SEO titles and descriptions are in English on both language versions.
 - `/tools/` and `/pt/tools/` — searchable online tools directories.
-- 83 dedicated tool pages and 11 category pages, rendered in both languages. Five specialist QR pages use authored HTML and JavaScript.
+- 107 dedicated tool pages and 11 category pages, rendered in both languages. Five specialist QR pages use authored HTML and JavaScript.
 - `/account/` and `/pt/account/` — Firebase account, favourites and recent activity.
 - `/about/`, `/contact/`, `/privacy/`, `/terms/`, `/cookies/`, `/faq/`, `/story/` and `/legal-notice/` in both languages.
 - `/r/{id}` — dynamic QR destination resolver.
@@ -59,7 +59,7 @@ In Workers Builds, configure:
 
 ## Firebase
 
-Firebase project: `nexauren-story-e8327`.
+Firebase project: `nexauren-story-e10727`.
 
 Firebase Authentication and Firestore continue to support account features and dynamic QR link ownership. Keep Firestore and Storage security rules published in the Firebase Console. Never put service-account keys or Admin SDK credentials in browser or Worker code.
 
@@ -69,4 +69,4 @@ The Firebase web API key is public client configuration; access control must rem
 
 `npm run check` validates the catalogue, dynamic routes, tool engines, English SEO metadata, responsive theme and authentication routes.
 
-`npm run verify:output` verifies static browser assets, the bilingual sitemap and Worker-rendered pages, including all 83 tools and 11 categories. It also confirms that the retired Apps and Discover products are not published.
+`npm run verify:output` verifies static browser assets, the bilingual sitemap and Worker-rendered pages, including all 107 tools and 11 categories. It also confirms that the retired Apps and Discover products are not published.
