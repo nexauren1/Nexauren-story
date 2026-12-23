@@ -15,6 +15,14 @@ async function loadPdfJs(){
  window.NexaurenPdfjs=pdfjs;
  return pdfjs;
 }
+async function loadPdfDocument(bytes,PDFDocument,t){
+ try{return await PDFDocument.load(bytes);}
+ catch(error){
+  const message=String(error?.message||"");
+  if(/encrypt|password|decrypt/i.test(message))throw new Error(t("This PDF is password-protected or encrypted and cannot be opened by this tool.","Este PDF está protegido por palavra-passe ou encriptação e não pode ser aberto por esta ferramenta."));
+  throw new Error(t("The PDF could not be opened. It may be damaged, incomplete or not a valid PDF file.","Não foi possível abrir o PDF. Pode estar danificado, incompleto ou não ser um ficheiro PDF válido."));
+ }
+}
 function pageIndexes(value,total){
  if(!value.trim())throw new Error("Enter pages to extract, for example 1-3,5.");
  const indexes=[];
@@ -77,7 +85,7 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   const output=await PDFDocument.create();
   for(let i=0;i<files.length;i++){
    progress(10+i/files.length*78,t("Adding file ","A adicionar ficheiro ")+(i+1)+"/"+files.length+"…");
-   const source=await PDFDocument.load(await files[i].arrayBuffer());
+   const source=await loadPdfDocument(await files[i].arrayBuffer(),PDFDocument,t);
    const pages=await output.copyPages(source,source.getPageIndices());
    pages.forEach(page=>output.addPage(page));
   }
@@ -105,7 +113,7 @@ export async function runPdfTool(id,files,param,progress,language="en"){
   const bytes=await output.save({useObjectStreams:true}),blob=new Blob([bytes],{type:"application/pdf"});
   return {text:t("Created a PDF with ","PDF criado com ")+files.length+t(" images."," imagens.")+"\n"+t("Output: ","Resultado: ")+sizeLabel(blob.size),blob,name:"images-to-pdf.pdf"};
  }
- const file=files[0],pdf=await PDFDocument.load(await file.arrayBuffer());
+ const file=files[0],pdf=await loadPdfDocument(await file.arrayBuffer(),PDFDocument,t);
  const total=pdf.getPageCount();
  if(id==="pdf-rotate"){
   const angle=Number(param("a")||90);
