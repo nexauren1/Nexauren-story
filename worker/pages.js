@@ -521,7 +521,69 @@ function toolPage(tool,lang){
   [pt?"Preciso de instalar algum programa?":"Do I need to install software?",pt?"Não. Esta ferramenta funciona directamente no navegador.":"No. This tool works directly in your browser."],
   [pt?"A Nexauren guarda os dados que introduzo?":"Does Nexauren store the data I enter?",pt?"Esta operação é executada localmente no navegador e não exige uma conta.":"This operation runs locally in your browser and does not require an account."]
  ];
- const capabilityLabels=pt?["Adiciona os teus dados","Ajusta as opções disponíveis","Revê e exporta o resultado"]:["Add your input","Adjust the available options","Review and export the result"];
+ const capabilitySteps={
+  en:{
+   image:["Add an image","Choose format and quality","Preview and download"],
+   pdf:["Choose a PDF","Set pages or processing options","Review and export the PDF"],
+   qr:["Enter the QR content","Customise the code","Preview and export"],
+   audio:["Choose an audio file","Adjust the audio operation","Listen and export"],
+   text:["Paste your content","Choose the text operation","Review and copy the result"],
+   developer:["Enter your data or code","Choose the validation or transform","Inspect and copy the output"],
+   generators:["Set the generation options","Create a new result","Copy or download it"],
+   calculators:["Enter the values","Review the calculation inputs","Get the calculated result"],
+   colors:["Choose your colours","Adjust the colour settings","Copy the values or CSS"],
+   dates:["Enter the date or time","Choose the calculation","Review the converted result"]
+  },
+  pt:{
+   image:["Adiciona uma imagem","Escolhe o formato e a qualidade","Pré-visualiza e descarrega"],
+   pdf:["Escolhe um PDF","Define páginas ou opções","Revê e exporta o PDF"],
+   qr:["Introduz o conteúdo do QR","Personaliza o código","Pré-visualiza e exporta"],
+   audio:["Escolhe um ficheiro de áudio","Ajusta a operação de áudio","Ouve e exporta"],
+   text:["Cola o teu conteúdo","Escolhe a operação de texto","Revê e copia o resultado"],
+   developer:["Introduz os dados ou código","Escolhe a validação ou transformação","Analisa e copia o resultado"],
+   generators:["Define as opções de geração","Cria um novo resultado","Copia ou descarrega"],
+   calculators:["Introduz os valores","Confirma os dados do cálculo","Obtém o resultado calculado"],
+   colors:["Escolhe as cores","Ajusta as opções de cor","Copia os valores ou CSS"],
+   dates:["Introduz a data ou hora","Escolhe o cálculo","Revê o resultado convertido"]
+  },
+  es:{
+   image:["Añade una imagen","Elige formato y calidad","Previsualiza y descarga"],
+   pdf:["Elige un PDF","Define páginas u opciones","Revisa y exporta el PDF"],
+   qr:["Introduce el contenido QR","Personaliza el código","Previsualiza y exporta"],
+   audio:["Elige un archivo de audio","Ajusta la operación","Escucha y exporta"],
+   text:["Pega tu contenido","Elige la operación de texto","Revisa y copia el resultado"],
+   developer:["Introduce datos o código","Elige la validación o transformación","Inspecciona y copia el resultado"],
+   generators:["Define las opciones","Genera un nuevo resultado","Copia o descarga"],
+   calculators:["Introduce los valores","Revisa los datos","Obtén el resultado calculado"],
+   colors:["Elige los colores","Ajusta las opciones","Copia los valores o CSS"],
+   dates:["Introduce la fecha u hora","Elige el cálculo","Revisa el resultado"]
+  },
+  fr:{
+   image:["Ajoutez une image","Choisissez le format et la qualité","Prévisualisez et téléchargez"],
+   pdf:["Choisissez un PDF","Définissez les pages ou options","Vérifiez et exportez le PDF"],
+   qr:["Saisissez le contenu QR","Personnalisez le code","Prévisualisez et exportez"],
+   audio:["Choisissez un fichier audio","Réglez l’opération audio","Écoutez et exportez"],
+   text:["Collez votre contenu","Choisissez l’opération de texte","Vérifiez et copiez le résultat"],
+   developer:["Saisissez les données ou le code","Choisissez la validation ou transformation","Inspectez et copiez le résultat"],
+   generators:["Réglez les options","Générez un résultat","Copiez ou téléchargez"],
+   calculators:["Saisissez les valeurs","Vérifiez les données","Obtenez le résultat du calcul"],
+   colors:["Choisissez les couleurs","Réglez les options","Copiez les valeurs ou CSS"],
+   dates:["Saisissez la date ou l’heure","Choisissez le calcul","Vérifiez le résultat"]
+  },
+  de:{
+   image:["Bild hinzufügen","Format und Qualität wählen","Vorschau ansehen und laden"],
+   pdf:["PDF auswählen","Seiten oder Optionen festlegen","PDF prüfen und exportieren"],
+   qr:["QR-Inhalt eingeben","Code anpassen","Vorschau ansehen und exportieren"],
+   audio:["Audiodatei auswählen","Audioverarbeitung einstellen","Anhören und exportieren"],
+   text:["Inhalt einfügen","Textfunktion auswählen","Ergebnis prüfen und kopieren"],
+   developer:["Daten oder Code eingeben","Validierung oder Umwandlung wählen","Ausgabe prüfen und kopieren"],
+   generators:["Optionen festlegen","Neues Ergebnis erzeugen","Kopieren oder herunterladen"],
+   calculators:["Werte eingeben","Eingaben prüfen","Berechnetes Ergebnis erhalten"],
+   colors:["Farben auswählen","Farbeinstellungen anpassen","Werte oder CSS kopieren"],
+   dates:["Datum oder Uhrzeit eingeben","Berechnung auswählen","Ergebnis prüfen"]
+  }
+ };
+ const capabilityLabels=(capabilitySteps[lang]||capabilitySteps.en)[kind]||((capabilitySteps[lang]||capabilitySteps.en).text);
  const capabilityStrip='<div class="studio-capability-strip" aria-label="'+(pt?"Etapas desta ferramenta":"Tool workflow")+'">'+capabilityLabels.map((label,index)=>'<div><b>0'+(index+1)+'</b><span>'+esc(label)+'</span></div>').join("")+'</div>';
  const faqMarkup='<section class="tool-faq"><span class="studio-kicker">'+(pt?"DÚVIDAS FREQUENTES":"FREQUENT QUESTIONS")+'</span><h2>'+(pt?"Perguntas sobre esta ferramenta":"Questions about this tool")+'</h2>'+faqItems.map(item=>'<details><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>').join("")+'</section>';
  const faqSchema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqItems.map(item=>({"@type":"Question","name":item[0],"acceptedAnswer":{"@type":"Answer","text":item[1]}}))};
@@ -530,7 +592,7 @@ function toolPage(tool,lang){
  '<body>'+header(lang,"tools")+
  '<main id="main" class="studio-page studio-tool-page" data-tool-id="'+id+'" data-tool-kind="'+kind+'">'+
  '<nav class="studio-breadcrumb" aria-label="'+(pt?"Caminho de navegação":"Breadcrumb")+'"><a href="'+prefix(lang)+'/">'+labels.home+'</a><span>›</span><a href="'+(prefix(lang)+"/tools/")+'">'+labels.tools+'</a><span>›</span><a href="'+(prefix(lang))+"/tools/"+tool.category+'/">'+esc(categoryName)+'</a><span>›</span><span aria-current="page">'+esc(name)+'</span></nav>'+
- '<header class="studio-page-heading"><div><span class="studio-kicker">NEXAUREN / '+esc(categoryName)+'</span><h1>'+esc(seo?.h1||name)+'</h1><p>'+esc(desc)+'</p></div><span class="studio-free-label">✓ '+(pt?"GRÁTIS":"FREE")+'</span></header>'+
+ '<header class="studio-page-heading"><span class="studio-tool-hero-icon">'+iconMarkup(kind,id)+'</span><div><span class="studio-kicker">NEXAUREN / '+esc(categoryName)+'</span><h1>'+esc(seo?.h1||name)+'</h1><p>'+esc(desc)+'</p></div><span class="studio-free-label">✓ '+(pt?"GRÁTIS":"FREE")+'</span></header>'+
  capabilityStrip+
  '<div class="studio-tool-layout"><section class="studio-panel"><div class="studio-panel-heading"><div><span class="studio-kicker">01 / '+(pt?"OS TEUS DADOS":"YOUR INPUT")+'</span><h2>'+(pt?"Configura a ferramenta":"Set up the tool")+'</h2></div><span class="studio-local-pill">● '+labels.local+'</span></div>'+
  '<form data-tool-form>'+input+paramHtml(id,lang)+camera+'<div class="studio-progress"><div class="studio-progress-meta"><span data-progress-label>'+labels.ready+'</span><b data-progress-value>0%</b></div><div class="studio-progress-track"><span data-progress-bar></span></div></div><button class="studio-primary run-button" type="submit"><span data-run-label>'+labels.run+'</span><span aria-hidden="true">↗</span></button><p class="studio-privacy-note">◈ '+esc(help)+'</p></form></section>'+
