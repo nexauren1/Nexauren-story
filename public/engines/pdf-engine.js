@@ -73,11 +73,24 @@ async function imageFromFile(file){
  ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,safeWidth,safeHeight);ctx.drawImage(bitmap,0,0,safeWidth,safeHeight);bitmap.close?.();
  return canvas;
 }
+async function runPdfRasterTool(id,file,param,progress,t){
+ const pdfjs=await loadPdfJs();
+ let source;
+ try{source=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;}
+ catch(error){
+  const message=String(error?.message||"");
+  if(/password|encrypted/i.test(message))throw new Error(t("This PDF is password-protected or encrypted. Remove the password and try again.","Este PDF está protegido por palavra-passe ou encriptação. Remove a palavra-passe e tenta novamente."));
+  throw new Error(t("The PDF could not be read by the page renderer. It may be damaged or use an unsupported feature.","O motor de páginas não conseguiu ler este PDF. Pode estar danificado ou usar uma funcionalidade não suportada."));
+ }
+ throw new Error(t("This PDF operation is unavailable.","Esta operação PDF não está disponível."));
+}
+
 export async function runPdfTool(id,files,param,progress,language="en"){
  const pt=language==="pt";
  const t=(en,ptText)=>pt?ptText:en;
  if(!files.length)throw new Error(t("Choose a PDF file.","Escolhe um ficheiro PDF."));
  if(files.some(file=>file.size>100*1048576))throw new Error(t("Each file must be smaller than 100 MB.","Cada ficheiro deve ter menos de 100 MB."));
+ if(id==="pdf-compressor"||id==="pdf-to-jpg")return runPdfRasterTool(id,files[0],param,progress,t);
  const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
  const {PDFDocument,degrees}=PDFLib;
  if(id==="pdf-merger"){
