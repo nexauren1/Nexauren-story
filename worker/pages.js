@@ -73,7 +73,7 @@ function head(title,desc,canonical,lang){
   const graph=[{"@type":"WebPage","@id":canonical+"#webpage","name":seo.title,"description":seo.description,"url":canonical,"inLanguage":locale,"isPartOf":{"@type":"WebSite","name":"Nexauren","url":SITE+"/","inLanguage":["en","pt-PT","es","fr","de"]}}];
   if(crumbs.length)graph.push({"@type":"BreadcrumbList","@id":canonical+"#breadcrumb","itemListElement":crumbs.map((item,index)=>({"@type":"ListItem","position":index+1,"name":item.name,"item":item.item}))});
   const schema=JSON.stringify({"@context":"https://schema.org","@graph":graph});
-  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070B16"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'">'+alternateLinks+xDefault+'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect/dist/esm/index.js"}}</script><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'">'+ogAlternateTags+'<meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.png"><meta property="og:image:alt" content="'+esc(seo.title)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.png"><meta name="twitter:image:alt" content="'+esc(seo.title)+'"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script></head>';
+  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B8052"><meta name="description" content="'+esc(seo.description)+'"><meta name="robots" content="'+robots+'"><meta name="author" content="Nexauren"><link rel="canonical" href="'+canonical+'">'+alternateLinks+xDefault+'<link rel="icon" href="/nexauren-symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect/dist/esm/index.js"}}</script><meta property="og:type" content="website"><meta property="og:site_name" content="Nexauren"><meta property="og:locale" content="'+ogLocale+'">'+ogAlternateTags+'<meta property="og:title" content="'+esc(seo.title)+'"><meta property="og:description" content="'+esc(seo.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+SITE+'/og-cover.png"><meta property="og:image:alt" content="'+esc(seo.title)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(seo.title)+'"><meta name="twitter:description" content="'+esc(seo.description)+'"><meta name="twitter:image" content="'+SITE+'/og-cover.png"><meta name="twitter:image:alt" content="'+esc(seo.title)+'"><title>'+esc(seo.title)+'</title><script type="application/ld+json">'+schema.replace(/</g,"\\u003c")+'</script></head>';
 }
 function networkLinks(lang){
  const pt=lang!=="en";
@@ -111,7 +111,7 @@ function toolDesc(tool,lang){return lang==="en"?(tool.description_en||english(to
 
 function iconMarkup(category,id=""){
  const key=({
-  "qr-code-scanner":"scan","qr-whatsapp-generator":"whatsapp","qr-email-generator":"mail","qr-vcard-generator":"contact","qr-location-generator":"location","bulk-qr-code-generator":"grid",
+  "favicon-generator":"spark","qr-code-scanner":"scan","qr-whatsapp-generator":"whatsapp","qr-email-generator":"mail","qr-vcard-generator":"contact","qr-location-generator":"location","bulk-qr-code-generator":"grid",
   "json-formatter":"code","json-minifier":"code","json-validator":"check-code","jwt-decoder":"shield","regex-tester":"search","timestamp-converter":"clock","url-parser":"link","html-escape":"brackets","css-minifier":"brackets","csv-validator":"table","percentage-calculator":"percent","percentage-change":"trend","uuid-generator":"spark","lorem-generator":"text-lines", "audio-cutter":"audio","audio-normalizer":"audio","audio-trim-silence":"audio","audio-volume":"audio","audio-fade-in":"audio","audio-fade-out":"audio","audio-reverse":"audio","audio-speed":"audio","audio-mono":"audio","audio-info":"audio", "hex-to-rgb":"colors","rgb-to-hex":"colors","contrast-checker":"colors","complementary-color":"colors","analogous-palette":"colors","gradient-css":"colors","color-mixer":"colors","random-color":"colors","alpha-color":"colors","text-color-picker":"colors", "date-difference":"dates","date-add-days":"dates","date-subtract-days":"dates","date-to-iso":"dates","unix-time":"dates","age-calculator":"dates","weekday-finder":"dates","days-in-month":"dates","iso-week":"dates","time-converter":"dates"
  })[id]||category||"tools";
  const paths={
@@ -162,11 +162,11 @@ function toolCard(tool,lang){
 function directory(lang){
  const pt=lang!=="en",locale=lang,route=prefix(lang)+"/tools/";
  const titleByLocale={
-  en:"106 Free Online Tools for Everyday Tasks | Nexauren",
-  pt:"106 Ferramentas Online Grátis para Tarefas do Dia a Dia | Nexauren",
-  es:"106 herramientas online gratis para tus tareas | Nexauren",
-  fr:"106 outils en ligne gratuits pour vos tâches | Nexauren",
-  de:"106 kostenlose Online-Tools für den Alltag | Nexauren"
+  en:tools.length+" Free Online Tools for Everyday Tasks | Nexauren",
+  pt:tools.length+" Ferramentas Online Grátis para Tarefas do Dia a Dia | Nexauren",
+  es:tools.length+" herramientas online gratis para tus tareas | Nexauren",
+  fr:tools.length+" outils en ligne gratuits pour vos tâches | Nexauren",
+  de:tools.length+" kostenlose Online-Tools für den Alltag | Nexauren"
  };
  const descByLocale={
   en:"Find the right free online tool for images, PDF, QR codes, audio, text, coding, colors, dates and calculations. Search by task or browse clear categories.",
