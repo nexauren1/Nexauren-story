@@ -240,6 +240,46 @@ try{
   if(errors.length)throw new Error(errors.join("; "));
   await page.close();
  });
+ await record("image watermark default controls are valid",async()=>{
+  const {page,errors}=await openTool("/tools/image-watermark/");
+  const data=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=64;canvas.height=64;
+   const context=canvas.getContext("2d");context.fillStyle="#0D8052";context.fillRect(0,0,64,64);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[data-file]').setInputFiles({name:"watermark-test.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")});
+  const validity=await page.locator("form[data-tool-form]").evaluate(form=>({valid:form.checkValidity(),invalid:[...form.querySelectorAll("input,select")].filter(input=>!input.validity.valid).map(input=>({name:input.dataset.param,value:input.value,validation:input.validationMessage}))}));
+  if(!validity.valid)throw new Error("Image watermark defaults are invalid: "+JSON.stringify(validity.invalid));
+  const result=await run(page);
+  if(!result.downloadable)throw new Error("Image watermark did not produce a downloadable image.");
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
+ await record("PDF compressor defaults are valid and compression runs",async()=>{
+  const {page,errors}=await openTool("/tools/pdf-compressor/");
+  const imageData=await page.evaluate(()=>{
+   const canvas=document.createElement("canvas");canvas.width=800;canvas.height=1000;
+   const context=canvas.getContext("2d"),image=context.createImageData(800,1000);
+   let seed=123456789;
+   for(let i=0;i<image.data.length;i+=4){
+    seed=(seed*1664525+1013904223)>>>0;
+    image.data[i]=seed&255;image.data[i+1]=(seed>>>8)&255;image.data[i+2]=(seed>>>16)&255;image.data[i+3]=255;
+   }
+   context.putImageData(image,0,0);
+   return canvas.toDataURL("image/png").split(",")[1];
+  });
+  const source=await PDFDocument.create();
+  const embedded=await source.embedPng(Buffer.from(imageData,"base64"));
+  source.addPage([600,800]).drawImage(embedded,{x:0,y:0,width:600,height:800});
+  const bytes=Buffer.from(await source.save());
+  await page.locator('input[data-file]').setInputFiles({name:"compression-test.pdf",mimeType:"application/pdf",buffer:bytes});
+  const validity=await page.locator("form[data-tool-form]").evaluate(form=>({valid:form.checkValidity(),invalid:[...form.querySelectorAll("input,select")].filter(input=>!input.validity.valid).map(input=>({name:input.dataset.param,value:input.value,validation:input.validationMessage}))}));
+  if(!validity.valid)throw new Error("PDF compressor defaults are invalid: "+JSON.stringify(validity.invalid));
+  const result=await run(page);
+  if(!result.downloadable||!result.text.includes("PDF compressed:"))throw new Error("PDF compression did not complete: "+result.text);
+  if(errors.length)throw new Error(errors.join("; "));
+  await page.close();
+ });
  await record("PDF to JPG uses bounded raster engine",async()=>{
   const pdf=await PDFDocument.create();const pageDoc=pdf.addPage([300,400]);pageDoc.drawText("Nexauren PDF rendering test");
   const bytes=Buffer.from(await pdf.save());
@@ -248,6 +288,8 @@ try{
   page.on("console",message=>{if(message.type()==="error")failedRequests.push("console: "+message.text());});
   page.on("requestfailed",request=>failedRequests.push("request: "+request.url()+" "+request.failure()?.errorText));
   await page.locator('input[data-file]').setInputFiles({name:"render-test.pdf",mimeType:"application/pdf",buffer:bytes});
+  const validity=await page.locator("form[data-tool-form]").evaluate(form=>({valid:form.checkValidity(),invalid:[...form.querySelectorAll("input,select")].filter(input=>!input.validity.valid).map(input=>({name:input.dataset.param,value:input.value,validation:input.validationMessage}))}));
+  if(!validity.valid)throw new Error("PDF to JPG defaults are invalid: "+JSON.stringify(validity.invalid));
   let result;
   try{result=await run(page);}
   catch(error){
