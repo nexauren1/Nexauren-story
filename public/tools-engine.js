@@ -201,6 +201,7 @@ if(id==="favicon-generator"){
    form?.addEventListener("input",refresh);
    form?.addEventListener("change",refresh);
    refresh();
+   canvas.dataset.ready="true";
   }catch(caught){
    showError(describeFailure(caught));
   }
