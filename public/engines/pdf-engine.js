@@ -86,10 +86,10 @@ async function runPdfRasterTool(id,file,param,progress,t){
  if(id==="pdf-compressor"){
   const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
   const {PDFDocument}=PDFLib;
-  const totalPages=totalPages;
+  const totalPages=source.numPages;
   const PDFLib=await loadGlobal("/vendor/pdf-lib.min.js","PDFLib");
   const {PDFDocument}=PDFLib;
-  const totalPages=totalPages;
+  const totalPages=source.numPages;
   const quality=Math.max(35,Math.min(85,Number(param("a"))||58))/100;
   const scale=Math.max(.8,Math.min(1.6,Number(param("b"))||1));
   
@@ -110,7 +110,7 @@ async function runPdfRasterTool(id,file,param,progress,t){
   return {text:t("PDF compressed: ","PDF comprimido: ")+sizeLabel(file.size)+" → "+sizeLabel(blob.size)+" ("+Math.round((1-blob.size/file.size)*100)+"% "+t("smaller","mais pequeno")+")\n"+t("Pages: ","Páginas: ")+totalPages+"\n"+t("Important: text and links are flattened into page images.","Importante: o texto e as ligações ficam transformados em imagens."),blob,name:file.name.replace(/\.pdf$/i,"")+"-compressed.pdf"};
  }
  if(id==="pdf-to-jpg"){
-  const totalPages=totalPages;
+  const totalPages=source.numPages;
   
   const JSZip=await loadGlobal("/vendor/jszip.min.js","JSZip"),zip=new JSZip();
   const quality=Math.max(45,Math.min(95,Number(param("a"))||82))/100;
