@@ -248,16 +248,16 @@ function paramHtml(id,lang){
   out+=field("a",pt?"Texto da marca de água":"Watermark text","text",'maxlength="100"',"NEXAUREN");
   out+=select("b",pt?"Posição":"Position",[["bottom-right",pt?"Inferior direita":"Bottom right"],["bottom-left",pt?"Inferior esquerda":"Bottom left"],["top-right",pt?"Superior direita":"Top right"],["top-left",pt?"Superior esquerda":"Top left"],["center",pt?"Centro":"Center"]],"bottom-right");
   out+=field("c",pt?"Cor":"Colour","color",'',"#FFFFFF");
-  out+=field("d",pt?"Opacidade (%)":"Opacity (%)","number",'min="10" max="100" step="5"',"78");
+  out+=field("d",pt?"Opacidade (%)":"Opacity (%)","number",'min="10" max="100" step="1"',"78");
   out+=field("e",pt?"Tamanho (%)":"Size (%)","number",'min="2" max="18" step="1"',"6");
   out+=select("f",pt?"Formato de saída":"Output format",[["image/webp","WebP"],["image/jpeg","JPG"],["image/png","PNG"]],"image/webp");
  }else if(id==="pdf-compressor"){
-  out+=field("a",pt?"Qualidade JPEG (%)":"JPEG quality (%)","number",'min="35" max="85" step="5"',"58");
+  out+=field("a",pt?"Qualidade JPEG (%)":"JPEG quality (%)","number",'min="35" max="85" step="1"',"58");
   out+=select("b",pt?"Resolução das páginas":"Page resolution",[["0.9","Baixa · 65 DPI"],["1","Equilibrada · 72 DPI"],["1.25","Alta · 90 DPI"],["1.5","Muito alta · 108 DPI"]],"1");
  }else if(id==="pdf-splitter"){
   out+=field("a",pt?"Páginas (ex.: 1-3, 5, 8-10)":"Pages (e.g. 1-3, 5, 8-10)","text",'placeholder="1-3,5"',"");
  }else if(id==="pdf-to-jpg"){
-  out+=field("a",pt?"Qualidade JPG (%)":"JPG quality (%)","number",'min="45" max="95" step="5"',"82");
+  out+=field("a",pt?"Qualidade JPG (%)":"JPG quality (%)","number",'min="45" max="95" step="1"',"82");
   out+=select("b",pt?"Resolução":"Resolution",[["1","Normal · 72 DPI"],["1.5","Alta · 108 DPI"],["2","Muito alta · 144 DPI"]],"1.5");
  }else if(id==="jpg-to-pdf"){
   out+=select("a",pt?"Tamanho da página":"Page size",[["fit","Ajustar à imagem / Fit to image"],["a4","A4"],["letter","Letter"]],"fit");
