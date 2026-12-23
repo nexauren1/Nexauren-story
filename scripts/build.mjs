@@ -72,12 +72,12 @@ routes.add("/pt/tools/dynamic-qr-code-generator-free/");
 
 const staticSeoBySlug={
   index:{
-    en:["106 Free Online Tools for QR, PDF, Images & More | Nexauren","Use 106 free online tools for QR codes, PDFs, images, audio, text, coding, colors and calculations. Search by task and work in your browser."],
-    pt:["106 Ferramentas Online Grátis para QR, PDF e Imagens | Nexauren","Usa 106 ferramentas online grátis para QR Codes, PDF, imagens, áudio, texto e cálculos. Pesquisa por tarefa e trabalha no navegador."]
+    en:["107 Free Online Tools for QR, PDF, Images & More | Nexauren","Use 107 free online tools for QR codes, PDFs, images, audio, text, coding, colors and calculations. Search by task and work in your browser."],
+    pt:["107 Ferramentas Online Grátis para QR, PDF e Imagens | Nexauren","Usa 107 ferramentas online grátis para QR Codes, PDF, imagens, áudio, texto e cálculos. Pesquisa por tarefa e trabalha no navegador."]
   },
   tools:{
-    en:["Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Browse 106 browser-based tools for PDF, image editing, audio processing, QR codes, text, developer tasks, colors and date calculations."],
-    pt:["Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren","Explora 106 ferramentas no navegador para PDF, imagens, áudio, QR Codes, texto, programação, cores e cálculos de datas."]
+    en:["Free Online Tools for QR Codes, Developer Tasks, PDF & Images | Nexauren","Browse 107 browser-based tools for PDF, image editing, audio processing, QR codes, text, developer tasks, colors and date calculations."],
+    pt:["Ferramentas Online Grátis para QR Codes, Programação, PDF e Imagens | Nexauren","Explora 107 ferramentas no navegador para PDF, imagens, áudio, QR Codes, texto, programação, cores e cálculos de datas."]
   },
   "qr-code-generator":{
     en:["Free QR Code Generator Online | Nexauren","Create free QR codes for websites, text, Wi-Fi, email, phone numbers, SMS, contacts and WhatsApp. Customise and download PNG or SVG codes."],
