@@ -14,6 +14,8 @@ function mergeLocaleEntries(...sources){
 
 const FAVICON_TOOL_SEO = {
   "favicon-generator": {
+    path: "/tools/favicon-generator",
+    category: "image",
     en: {
       primary: "free favicon generator online",
       secondary: ["create website favicon", "favicon maker with PNG and SVG"],
