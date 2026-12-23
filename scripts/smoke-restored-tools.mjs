@@ -184,6 +184,7 @@ try{
   const {page,errors}=await openTool("/tools/favicon-generator/");
   const canvas=page.locator("canvas[data-favicon-canvas]");
   await canvas.waitFor({state:"visible",timeout:10000});
+  await page.waitForFunction(()=>document.querySelector("canvas[data-favicon-canvas]")?.dataset.ready==="true",{timeout:10000});
   const before=await canvas.evaluate(element=>element.toDataURL("image/png"));
   await page.locator('[data-param="a"]').fill("NX");
   await page.locator('[data-param="b"]').selectOption("spark");
