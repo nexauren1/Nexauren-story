@@ -86,31 +86,54 @@ async function loadImageSource(file,language="en"){
   return await decodeWithLocalCodec(file,language);
  }
 }
+const IMAGE_MAX_BYTES=100*1048576;
+const IMAGE_MAX_PIXELS=16000000;
+const imageSourceInfo=new WeakMap();
+
+function safeImageSize(width,height){
+ const pixels=width*height;
+ const ratio=Math.min(1,16000/Math.max(width,height),Math.sqrt(IMAGE_MAX_PIXELS/Math.max(1,pixels)));
+ return {width:Math.max(1,Math.floor(width*ratio)),height:Math.max(1,Math.floor(height*ratio)),scaled:ratio<1};
+}
+function imageToBoundedData(source,width,height){
+ const target=safeImageSize(width,height);
+ const canvas=document.createElement("canvas");
+ canvas.width=target.width;canvas.height=target.height;
+ const context=canvas.getContext("2d",{willReadFrequently:true});
+ if(!context)throw new Error("Canvas is unavailable in this browser.");
+ context.drawImage(source,0,0,target.width,target.height);
+ const data=context.getImageData(0,0,target.width,target.height);
+ imageSourceInfo.set(data,{originalWidth:width,originalHeight:height,scaled:target.scaled});
+ canvas.width=0;canvas.height=0;
+ return data;
+}
 async function readImage(file,language="en"){
  if(!file||!file.size)throw new Error(language==="pt"?"Escolhe um ficheiro de imagem válido.":"Choose a valid image file.");
- if(file.size>60*1048576)throw new Error(language==="pt"?"As imagens devem ter menos de 60 MB.":"Images must be smaller than 60 MB.");
+ if(file.size>IMAGE_MAX_BYTES)throw new Error(language==="pt"?"Este ficheiro excede 100 MB. Reduz o tamanho ou exporta uma cópia mais leve.":"This file is larger than 100 MB. Reduce its size or export a smaller copy.");
  const decoded=await loadImageSource(file,language);
  if(decoded.imageData){
   const {width,height}=decoded.imageData;
-  if(!width||!height||width>16000||height>16000){
-   throw new Error(language==="pt"?"A imagem tem dimensões não suportadas.":"The selected image has unsupported dimensions.");
-  }
-  return decoded.imageData;
+  if(!width||!height)throw new Error(language==="pt"?"Não foi possível identificar as dimensões da imagem.":"The image dimensions could not be identified.");
+  const target=safeImageSize(width,height);
+  if(!target.scaled){imageSourceInfo.set(decoded.imageData,{originalWidth:width,originalHeight:height,scaled:false});return decoded.imageData;}
+  const sourceCanvas=document.createElement("canvas");
+  sourceCanvas.width=width;sourceCanvas.height=height;
+  const sourceContext=sourceCanvas.getContext("2d",{willReadFrequently:true});
+  if(!sourceContext)throw new Error(language==="pt"?"O navegador não tem memória suficiente para abrir esta imagem.":"The browser does not have enough memory to open this image.");
+  sourceContext.putImageData(decoded.imageData,0,0);
+  const data=imageToBoundedData(sourceCanvas,width,height);
+  sourceCanvas.width=0;sourceCanvas.height=0;
+  return data;
  }
  const bitmap=decoded.source;
  try{
   const width=bitmap.width||bitmap.naturalWidth;
   const height=bitmap.height||bitmap.naturalHeight;
-  if(!width||!height||width>16000||height>16000){
-   throw new Error(language==="pt"?"A imagem tem dimensões não suportadas.":"The selected image has unsupported dimensions.");
-  }
-  const canvas=document.createElement("canvas");
-  canvas.width=width;
-  canvas.height=height;
-  const context=canvas.getContext("2d",{willReadFrequently:true});
-  if(!context)throw new Error(language==="pt"?"O Canvas não está disponível neste navegador.":"Canvas is unavailable in this browser.");
-  context.drawImage(bitmap,0,0,width,height);
-  return context.getImageData(0,0,width,height);
+  if(!width||!height)throw new Error(language==="pt"?"Não foi possível identificar as dimensões da imagem.":"The image dimensions could not be identified.");
+  return imageToBoundedData(bitmap,width,height);
+ }catch(error){
+  if(error instanceof Error&&/memory|Canvas|canvas/i.test(error.message))throw new Error(language==="pt"?"Esta imagem é demasiado grande para a memória disponível no dispositivo. Experimenta uma versão com menor resolução.":"This image is too large for the memory available on this device. Try a lower-resolution copy.");
+  throw error;
  }finally{
   bitmap.close?.();
   decoded.release?.();
@@ -220,17 +243,18 @@ function summary(file,blob,data,mime,language,strict){
 }
 
 export async function runImageTool(id,file,param,progress,language="en"){
+ if(id==="image-base64"){
+  if(!file||!file.size)throw new Error(language==="pt"?"Escolhe uma imagem válida.":"Choose a valid image.");
+  if(file.size>5*1048576)throw new Error(language==="pt"?"Para manter a página rápida, escolhe uma imagem até 5 MB.":"To keep the page responsive, choose an image up to 5 MB.");
+  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error(language==="pt"?"Não foi possível ler esta imagem.":"The image could not be read."));reader.readAsDataURL(file);});
+  return {text:dataUrl};
+ }
  let data=await readImage(file,language);
  if(id==="image-info"){
   const detected=detectImageFormat(await file.slice(0,64).arrayBuffer(),file);
   const type=({jpeg:"JPEG",png:"PNG",webp:"WebP",avif:"AVIF",heic:"HEIC/HEIF",gif:"GIF",bmp:"BMP",tiff:"TIFF"})[detected]||(language==="pt"?"Desconhecido":"Unknown");
   const bytes=file.size<1048576?(file.size/1024).toFixed(1)+" KB":(file.size/1048576).toFixed(2)+" MB";
   return {text:(language==="pt"?"Nome: ":"Name: ")+(file.name||"image")+"\n"+(language==="pt"?"Formato: ":"Format: ")+type+"\n"+(language==="pt"?"Dimensões: ":"Dimensions: ")+data.width+" × "+data.height+" px\n"+(language==="pt"?"Tamanho: ":"File size: ")+bytes+"\n"+(language==="pt"?"Proporção: ":"Aspect ratio: ")+(data.width/data.height).toFixed(3)+"\n"+(language==="pt"?"Pixels: ":"Pixels: ")+(data.width*data.height).toLocaleString()};
- }
- if(id==="image-base64"){
-  if(file.size>5*1048576)throw new Error(language==="pt"?"Para manter a página rápida, escolhe uma imagem até 5 MB.":"To keep the page responsive, choose an image up to 5 MB.");
-  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read the image."));reader.readAsDataURL(file);});
-  return {text:dataUrl};
  }
  if(["image-rotate","image-flip","image-grayscale","image-invert"].includes(id)){
   progress(35,language==="pt"?"A preparar a imagem…":"Preparing image…");
