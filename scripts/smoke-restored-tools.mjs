@@ -76,6 +76,29 @@ async function record(name,fn){
 }
 
 try{
+ await record("default form values satisfy browser validation across all tools",async()=>{
+  const auditPage=await browser.newPage();
+  const problems=[];
+  for(const tool of activeCatalog.tools){
+   const route=tool.path.endsWith("/")?tool.path:tool.path+"/";
+   const html=renderSitePage(route,"en",activeCatalog,translations);
+   if(!html)throw new Error("Could not render "+tool.id+" for the form audit.");
+   const invalid=await auditPage.evaluate(markup=>{
+    const doc=new DOMParser().parseFromString(markup,"text/html");
+    return [...doc.querySelectorAll('form[data-tool-form] [data-param]')]
+     .filter(control=>control.value!==""&&!control.validity.valid)
+     .map(control=>({
+      name:control.dataset.param||control.name||control.type,
+      type:control.type||control.tagName.toLowerCase(),
+      value:control.value,
+      rule:control.validationMessage
+     }));
+   },html);
+   if(invalid.length)problems.push({tool:tool.id,invalid});
+  }
+  await auditPage.close();
+  if(problems.length)throw new Error("Invalid default form values: "+JSON.stringify(problems));
+ });
  await record("image rotate PNG",async()=>{
   const {page,errors}=await openTool("/tools/image-rotate/");
   const data=await page.evaluate(()=>{
