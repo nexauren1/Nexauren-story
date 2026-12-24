@@ -45,11 +45,8 @@ for(const tool of active.tools){
  for(const locale of ["en","pt","es","fr","de"]){
   const item=mapped?.[locale];
   if(!item?.primary||!Array.isArray(item.secondary)||item.secondary.length<2||!item.title||!item.h1||!item.description)fail("Incomplete "+locale+" SEO for "+tool.id);
-  if(item?.title?.length>75||item?.description?.length>160)fail("SEO metadata too long for "+tool.id+" ("+locale+").");
-  if(["qr-code-scanner","qr-code-generator","image-compressor","pdf-remove-pages","date-difference"].includes(tool.id)){
-   if(item?.title?.length>60)fail("Priority SEO title exceeds 60 characters: "+tool.id+" ("+locale+").");
-   if(item?.description?.length<70)fail("Priority SEO description is shorter than 70 characters: "+tool.id+" ("+locale+").");
-  }
+  if(item?.title?.length>60)fail("SEO title exceeds 60 characters: "+tool.id+" ("+locale+").");
+  if(item?.description?.length<70||item?.description?.length>160)fail("SEO description must be 70–160 characters: "+tool.id+" ("+locale+").");
  }
 }
 for(const category of active.categories){
@@ -58,6 +55,8 @@ for(const category of active.categories){
  for(const locale of ["en","pt","es","fr","de"]){
   const item=entry?.[locale];
   if(!item?.primary||!Array.isArray(item.secondary)||item.secondary.length<2||!item.title||!item.h1||!item.description)fail("Incomplete category SEO for "+category.id+" ("+locale+").");
+  if(item?.title?.length>60)fail("Category SEO title exceeds 60 characters: "+category.id+" ("+locale+").");
+  if(item?.description?.length<70||item?.description?.length>160)fail("Category SEO description must be 70–160 characters: "+category.id+" ("+locale+").");
  }
 }
 for(const locale of ["es","fr","de"]){
