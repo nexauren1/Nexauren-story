@@ -27,9 +27,9 @@ const titleFor=(name,lang)=>{
 };
 const descriptionFor=(description,lang)=>{
  const suffix={
-  es:" Úsala directamente en tu navegador, sin instalar programas. Revisa el resultado antes de continuar.",
-  fr:" Utilisez-la dans votre navigateur, sans installer de logiciel. Vérifiez le résultat avant de continuer.",
-  de:" Nutze sie direkt im Browser, ohne Software zu installieren. Prüfe das Ergebnis vor der Verwendung."
+  es:" Utiliza esta herramienta en tu navegador, sin instalar programas. Revisa el resultado antes de continuar.",
+  fr:" Utilisez cet outil dans votre navigateur, sans installer de logiciel. Vérifiez le résultat avant de continuer.",
+  de:" Nutze das Tool direkt im Browser, ohne Software zu installieren. Prüfe das Ergebnis vor der Verwendung."
  }[lang]||"";
  let value=String(description||"").replace(/\s+/g," ").trim();
  if(value.length<70)value=(value+suffix).trim();

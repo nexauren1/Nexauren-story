@@ -502,7 +502,37 @@ function toolPage(tool,lang){
   fr:[["Que contient le pack ?","Il comprend des PNG en plusieurs tailles, SVG, ICO, une icône Apple Touch, un manifeste web et les balises HTML."],["Le favicon est-il créé sur mon appareil ?","Oui. Le favicon est généré dans le navigateur et les fichiers sont téléchargés directement sur votre appareil."]],
   de:[["Was ist im Paket enthalten?","Das Paket enthält PNG-Dateien in mehreren Größen, SVG, ICO, ein Apple-Touch-Symbol, ein Webmanifest und HTML-Tags."],["Wird das Favicon auf meinem Gerät erstellt?","Ja. Das Favicon wird im Browser erstellt und die Dateien werden direkt auf dein Gerät heruntergeladen."]]
  };
- const faqItems=id==="favicon-generator"?(faviconFaq[lang]||faviconFaq.en):kind==="image"?[
+ const toolSpecificFaqs={
+  "qr-code-scanner":{
+   en:[["Can I scan a QR code from an image?","Yes. Upload an image with a visible QR code, or use the camera if your browser supports camera access."],["Should I open a decoded link straight away?","Check the destination first and open only links you trust."]],
+   pt:[["Posso ler um QR Code a partir de uma imagem?","Sim. Carrega uma imagem com um QR Code ou utiliza a câmara, se o navegador permitir o acesso."],["Devo abrir automaticamente o link detectado?","Não. Verifica primeiro o endereço e abre apenas ligações em que confias."]],
+   es:[["¿Puedo leer un QR desde una imagen?","Sí. Sube una imagen con un código QR o utiliza la cámara si tu navegador permite el acceso."],["¿Debo abrir directamente el enlace detectado?","No. Comprueba primero el destino y abre solo enlaces en los que confíes."]],
+   fr:[["Puis-je lire un QR code depuis une image ?","Oui. Importez une image contenant un QR code ou utilisez la caméra si votre navigateur y a accès."],["Faut-il ouvrir directement le lien détecté ?","Non. Vérifiez d’abord la destination et n’ouvrez que les liens fiables."]],
+   de:[["Kann ich einen QR-Code aus einem Bild scannen?","Ja. Lade ein Bild mit sichtbarem QR-Code hoch oder nutze die Kamera, wenn dein Browser den Zugriff erlaubt."],["Soll ich einen erkannten Link sofort öffnen?","Nein. Prüfe zuerst das Ziel und öffne nur Links, denen du vertraust."]]
+  },
+  "qr-code-generator":{
+   en:[["What can I encode in a QR code?","Create a QR code for a web link, text, email address or phone number."],["How can I share the QR code?","Preview the code, download it as a PNG image and add it to a page, message or printed material."]],
+   pt:[["Que conteúdos posso colocar num QR Code?","Podes criar um QR Code para um link, texto, endereço de e-mail ou número de telefone."],["Como posso partilhar o QR Code?","Pré-visualiza o código, descarrega a imagem PNG e utiliza-a numa página, mensagem ou material impresso."]],
+   es:[["¿Qué puedo incluir en un código QR?","Puedes crear un código QR para un enlace web, texto, correo electrónico o teléfono."],["¿Cómo puedo compartir el código QR?","Previsualiza el código, descárgalo como imagen PNG y añádelo a una página, mensaje o material impreso."]],
+   fr:[["Que puis-je encoder dans un QR code ?","Créez un QR code pour un lien web, du texte, une adresse e-mail ou un numéro de téléphone."],["Comment partager le QR code ?","Prévisualisez le code, téléchargez-le en PNG puis ajoutez-le à une page, un message ou un support imprimé."]],
+   de:[["Welche Inhalte kann ich in einen QR-Code schreiben?","Erstelle einen QR-Code für einen Weblink, Text, eine E-Mail-Adresse oder eine Telefonnummer."],["Wie kann ich den QR-Code teilen?","Sieh dir die Vorschau an, lade den Code als PNG herunter und füge ihn in eine Seite, Nachricht oder Drucksache ein."]]
+  },
+  "image-compressor":{
+   en:[["Which image formats are supported?","You can use JPG, PNG, WebP, AVIF and HEIC/HEIF images. Available output choices are shown in the tool."],["Are my images uploaded to a server?","Image processing runs locally in your browser, so the selected image does not need to be uploaded to a Nexauren server."]],
+   pt:[["Que formatos de imagem são suportados?","Podes utilizar imagens JPG, PNG, WebP, AVIF e HEIC/HEIF. As opções de saída aparecem na ferramenta."],["As imagens são enviadas para um servidor?","O processamento decorre localmente no navegador, sem necessidade de enviar a imagem para um servidor da Nexauren."]],
+   es:[["¿Qué formatos de imagen se admiten?","Puedes usar imágenes JPG, PNG, WebP, AVIF y HEIC/HEIF. Las opciones de salida aparecen en la herramienta."],["¿Se suben mis imágenes a un servidor?","El procesamiento se realiza localmente en tu navegador, sin enviar la imagen a un servidor de Nexauren."]],
+   fr:[["Quels formats d’image sont pris en charge ?","Vous pouvez utiliser des images JPG, PNG, WebP, AVIF et HEIC/HEIF. Les formats de sortie sont indiqués dans l’outil."],["Mes images sont-elles envoyées à un serveur ?","Le traitement s’effectue localement dans votre navigateur, sans devoir envoyer l’image vers un serveur Nexauren."]],
+   de:[["Welche Bildformate werden unterstützt?","Du kannst JPG-, PNG-, WebP-, AVIF- und HEIC/HEIF-Bilder verwenden. Die verfügbaren Ausgabeformate werden im Tool angezeigt."],["Werden meine Bilder auf einen Server hochgeladen?","Die Verarbeitung erfolgt lokal im Browser. Das Bild muss nicht an einen Nexauren-Server gesendet werden."]]
+  },
+  "pdf-remove-pages":{
+   en:[["How do I select pages to remove?","Enter page numbers separated by commas and use a hyphen for ranges, such as 2, 4-6."],["Will this change my original PDF?","No. The tool creates a new PDF with the selected pages removed; your original file remains unchanged."]],
+   pt:[["Como selecciono as páginas que quero remover?","Introduz os números separados por vírgulas e utiliza um hífen para intervalos, por exemplo 2, 4-6."],["O PDF original é alterado?","Não. A ferramenta cria um novo PDF sem as páginas seleccionadas e mantém o ficheiro original intacto."]],
+   es:[["¿Cómo selecciono las páginas que quiero eliminar?","Introduce los números separados por comas y usa un guion para indicar intervalos, por ejemplo 2, 4-6."],["¿Se modifica el PDF original?","No. La herramienta crea un PDF nuevo sin las páginas seleccionadas y conserva el archivo original."]],
+   fr:[["Comment sélectionner les pages à supprimer ?","Saisissez les numéros séparés par des virgules et utilisez un trait d’union pour les plages, par exemple 2, 4-6."],["Le PDF d’origine est-il modifié ?","Non. L’outil crée un nouveau PDF sans les pages sélectionnées et conserve le fichier d’origine."]],
+   de:[["Wie wähle ich die zu entfernenden Seiten aus?","Gib die Seitenzahlen durch Kommas getrennt ein und nutze einen Bindestrich für Bereiche, zum Beispiel 2, 4-6."],["Wird die ursprüngliche PDF-Datei verändert?","Nein. Das Tool erstellt eine neue PDF-Datei ohne die ausgewählten Seiten und lässt das Original unverändert."]]
+  }
+ };
+ const faqItems=toolSpecificFaqs[id]?.[lang]||(id==="favicon-generator"?(faviconFaq[lang]||faviconFaq.en):kind==="image"?[
   [pt?"As imagens são enviadas para um servidor?":"Are my images uploaded to a server?",pt?"Não. Esta ferramenta processa a imagem no navegador do teu dispositivo.":"No. This tool processes the image in your browser on your device."],
   [pt?"Que formatos posso descarregar?":"Which output formats are available?",id==="image-base64"?(pt?"O resultado é uma data URL Base64 que podes copiar.":"The result is a Base64 data URL that you can copy."):id.startsWith("image-")&&["image-rotate","image-flip","image-grayscale","image-invert"].includes(id)?(pt?"As operações de edição exportam uma imagem PNG.":"The editing operations export a PNG image."):pt?"Os formatos disponíveis dependem das opções da ferramenta; confirma o formato antes de exportar.":"Available formats depend on the tool options; check the selected format before exporting."]
  ]:kind==="pdf"?[
@@ -520,7 +550,7 @@ function toolPage(tool,lang){
  ]:[
   [pt?"Preciso de instalar algum programa?":"Do I need to install software?",pt?"Não. Esta ferramenta funciona directamente no navegador.":"No. This tool works directly in your browser."],
   [pt?"A Nexauren guarda os dados que introduzo?":"Does Nexauren store the data I enter?",pt?"Esta operação é executada localmente no navegador e não exige uma conta.":"This operation runs locally in your browser and does not require an account."]
- ];
+ ]);
  const capabilitySteps={
   en:{
    image:["Add an image","Choose format and quality","Preview and download"],
@@ -592,7 +622,7 @@ function toolPage(tool,lang){
  '<body>'+header(lang,"tools")+
  '<main id="main" class="studio-page studio-tool-page" data-tool-id="'+id+'" data-tool-kind="'+kind+'">'+
  '<nav class="studio-breadcrumb" aria-label="'+(pt?"Caminho de navegação":"Breadcrumb")+'"><a href="'+prefix(lang)+'/">'+labels.home+'</a><span>›</span><a href="'+(prefix(lang)+"/tools/")+'">'+labels.tools+'</a><span>›</span><a href="'+(prefix(lang))+"/tools/"+tool.category+'/">'+esc(categoryName)+'</a><span>›</span><span aria-current="page">'+esc(name)+'</span></nav>'+
- '<header class="studio-page-heading"><span class="studio-tool-hero-icon">'+iconMarkup(kind,id)+'</span><div><span class="studio-kicker">NEXAUREN / '+esc(categoryName)+'</span><h1>'+esc(seo?.h1||name)+'</h1><p>'+esc(desc)+'</p></div><span class="studio-free-label">✓ '+(pt?"GRÁTIS":"FREE")+'</span></header>'+
+ '<header class="studio-page-heading"><span class="studio-tool-hero-icon">'+iconMarkup(kind,id)+'</span><div><span class="studio-kicker">NEXAUREN / '+esc(categoryName)+'</span><h1>'+esc(seo?.h1||name)+'</h1><p>'+esc(seo?.description||desc)+'</p></div><span class="studio-free-label">✓ '+(pt?"GRÁTIS":"FREE")+'</span></header>'+
  capabilityStrip+
  '<div class="studio-tool-layout"><section class="studio-panel"><div class="studio-panel-heading"><div><span class="studio-kicker">01 / '+(pt?"OS TEUS DADOS":"YOUR INPUT")+'</span><h2>'+(pt?"Configura a ferramenta":"Set up the tool")+'</h2></div><span class="studio-local-pill">● '+labels.local+'</span></div>'+
  '<form data-tool-form>'+input+paramHtml(id,lang)+camera+'<div class="studio-progress"><div class="studio-progress-meta"><span data-progress-label>'+labels.ready+'</span><b data-progress-value>0%</b></div><div class="studio-progress-track"><span data-progress-bar></span></div></div><button class="studio-primary run-button" type="submit"><span data-run-label>'+labels.run+'</span><span aria-hidden="true">↗</span></button><p class="studio-privacy-note">◈ '+esc(help)+'</p></form></section>'+

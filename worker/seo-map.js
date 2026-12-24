@@ -166,8 +166,8 @@ export const SEO_MAP = {
         ],
         "title": "Base64 Encoder and Decoder | Nexauren",
         "h1": "Base64 Encoder and Decoder",
-        "description": "Convert text and data between common formats with focused browser tools and clear input and output steps.",
-        "intro": "Use focused browser tools to convert text and data between common formats, with clear input and output steps."
+        "description": "Browse browser-based conversion utilities for encoded text and data formats, including Base64 conversion.",
+        "intro": "Explore browser-based conversion utilities for encoded text and data formats, including Base64 conversion."
       },
       "pt": {
         "primary": "codificador e descodificador Base64",
@@ -178,8 +178,8 @@ export const SEO_MAP = {
         ],
         "title": "Codificador e Descodificador Base64 | Nexauren",
         "h1": "Codificador e Descodificador Base64",
-        "description": "Converte texto e dados entre formatos comuns com ferramentas práticas, entrada e resultado claros, directamente no navegador.",
-        "intro": "Explora ferramentas de conversão para tarefas com texto e dados, com passos claros de entrada e resultado directamente no navegador."
+        "description": "Explora conversores no navegador para texto e dados codificados, incluindo tarefas de codificação e descodificação Base64.",
+        "intro": "Explora ferramentas no navegador para converter texto e dados codificados, incluindo operações com Base64."
       }
     },
     "calculators": {
