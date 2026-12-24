@@ -166,8 +166,8 @@ export const SEO_MAP = {
         ],
         "title": "Base64 Encoder and Decoder | Nexauren",
         "h1": "Base64 Encoder and Decoder",
-        "description": "Encode text to Base64 or decode Base64 into UTF-8 text directly in your browser.",
-        "intro": "Encode text to Base64 or decode Base64 into UTF-8 text directly in your browser."
+        "description": "Browse browser-based conversion utilities for encoded text and data formats, including Base64 conversion.",
+        "intro": "Explore browser-based conversion utilities for encoded text and data formats, including Base64 conversion."
       },
       "pt": {
         "primary": "codificador e descodificador Base64",
@@ -178,8 +178,8 @@ export const SEO_MAP = {
         ],
         "title": "Codificador e Descodificador Base64 | Nexauren",
         "h1": "Codificador e Descodificador Base64",
-        "description": "Codifica texto para Base64 ou descodifica Base64 para texto UTF-8 directamente no navegador.",
-        "intro": "Codifica texto para Base64 ou descodifica Base64 para texto UTF-8 directamente no navegador."
+        "description": "Explora conversores no navegador para texto e dados codificados, incluindo tarefas de codificação e descodificação Base64.",
+        "intro": "Explora ferramentas no navegador para converter texto e dados codificados, incluindo operações com Base64."
       }
     },
     "calculators": {
@@ -336,28 +336,28 @@ export const SEO_MAP = {
       "category": "qr",
       "intent": "Task completion — the searcher wants to use this specific tool online.",
       "en": {
-        "primary": "QR code generator free",
+        "primary": "QR code generator",
         "secondary": [
           "create QR code online",
-          "QR code maker",
-          "generate QR code for URL"
+          "free QR code maker",
+          "generate QR code for a link"
         ],
-        "title": "Free QR Code Generator Online | Nexauren",
+        "title": "QR Code Generator Online | Nexauren",
         "h1": "Free QR Code Generator Online",
-        "description": "Create QR codes for links, text, email, phone numbers and more. Download your code as a PNG image.",
-        "intro": "Create QR codes for links, text, email, phone numbers and more. Download your code as a PNG image."
+        "description": "Create QR codes for links, text, email addresses and phone numbers. Preview your code and download it as a PNG image.",
+        "intro": "Create QR codes for links, text, email addresses and phone numbers. Preview your code and download it as a PNG image."
       },
       "pt": {
-        "primary": "gerador de QR Code grátis",
+        "primary": "criar QR Code online grátis",
         "secondary": [
-          "criar QR Code online",
-          "criar código QR",
-          "gerar QR Code para link"
+          "gerador de QR Code grátis",
+          "criar QR Code para link",
+          "gerar código QR para texto"
         ],
-        "title": "Gerador de QR Code Online Grátis | Nexauren",
-        "h1": "Gerador de QR Code Online Grátis",
-        "description": "Cria QR Codes para links, texto, e-mail, telefone e outros conteúdos. Descarrega o código como imagem PNG.",
-        "intro": "Cria QR Codes para links, texto, e-mail, telefone e outros conteúdos. Descarrega o código como imagem PNG."
+        "title": "Criar QR Code Online Grátis | Nexauren",
+        "h1": "Criar QR Code Online Grátis",
+        "description": "Cria QR Codes para links, texto, e-mail e telefone. Personaliza os dados, pré-visualiza o código e descarrega a imagem PNG.",
+        "intro": "Cria QR Codes para links, texto, e-mail e telefone. Personaliza os dados, pré-visualiza o código e descarrega a imagem PNG."
       }
     },
     "qr-code-scanner": {
@@ -365,28 +365,28 @@ export const SEO_MAP = {
       "category": "qr",
       "intent": "Task completion — the searcher wants to use this specific tool online.",
       "en": {
-        "primary": "QR code scanner online",
+        "primary": "QR code scanner",
         "secondary": [
+          "QR code scanner online",
           "scan QR code with camera",
-          "read QR code from image",
-          "QR code reader free"
+          "read QR code from image"
         ],
-        "title": "QR Code Scanner Online Free | Nexauren",
+        "title": "QR Code Scanner Online | Nexauren",
         "h1": "QR Code Scanner Online Free",
-        "description": "Scan QR codes with your camera or an uploaded image, then copy or open the decoded content.",
-        "intro": "Scan QR codes with your camera or an uploaded image, then copy or open the decoded content."
+        "description": "Scan a QR code online using your camera or an uploaded image. Read the decoded link or text, then copy it or open it after checking the destination.",
+        "intro": "Scan a QR code online using your camera or an uploaded image. Read the decoded link or text, then copy it or open it after checking the destination."
       },
       "pt": {
         "primary": "leitor de QR Code online",
         "secondary": [
           "ler QR Code com câmara",
-          "ler QR Code de imagem",
-          "scanner QR grátis"
+          "ler QR Code de uma imagem",
+          "scanner de QR Code grátis"
         ],
-        "title": "Leitor de QR Code Online Grátis | Nexauren",
+        "title": "Leitor de QR Code Online | Nexauren",
         "h1": "Leitor de QR Code Online Grátis",
-        "description": "Lê QR Codes através da câmara ou de uma imagem guardada e apresenta o conteúdo para copiar ou abrir.",
-        "intro": "Lê QR Codes através da câmara ou de uma imagem guardada e apresenta o conteúdo para copiar ou abrir."
+        "description": "Lê QR Codes com a câmara ou através de uma imagem guardada. Consulta o link ou texto detectado e copia o resultado antes de abrir o destino.",
+        "intro": "Lê QR Codes com a câmara ou através de uma imagem guardada. Consulta o link ou texto detectado e copia o resultado antes de abrir o destino."
       }
     },
     "wifi-qr-code-generator": {
@@ -576,8 +576,8 @@ export const SEO_MAP = {
         ],
         "title": "Image Converter Online Free | Nexauren",
         "h1": "Image Converter Online Free",
-        "description": "Convert images between WebP, JPG and PNG using local browser codecs.",
-        "intro": "Convert images between WebP, JPG and PNG using local browser codecs."
+        "description": "Convert images between WebP, JPG and PNG with local browser codecs. Choose an output format and review the converted file before downloading.",
+        "intro": "Convert images between WebP, JPG and PNG with local browser codecs. Choose an output format and review the converted file before downloading."
       },
       "pt": {
         "primary": "converter imagem para WebP",
@@ -588,8 +588,8 @@ export const SEO_MAP = {
         ],
         "title": "Conversor de Imagem Online Grátis | Nexauren",
         "h1": "Conversor de Imagem Online Grátis",
-        "description": "Converte imagens entre WebP, JPG e PNG usando codecs locais no navegador.",
-        "intro": "Converte imagens entre WebP, JPG e PNG usando codecs locais no navegador."
+        "description": "Converte imagens entre WebP, JPG e PNG com codecs locais no navegador. Escolhe o formato de saída e confirma o ficheiro antes de o descarregar.",
+        "intro": "Converte imagens entre WebP, JPG e PNG com codecs locais no navegador. Escolhe o formato de saída e confirma o ficheiro antes de o descarregar."
       }
     },
     "image-watermark": {

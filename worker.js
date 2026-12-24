@@ -188,6 +188,15 @@ export default {
       return addSecurityHeaders(await env.ASSETS.fetch(resolverRequest),request);
     }
 
+    // All generated HTML pages use a trailing-slash canonical URL.
+    // Keep API, resolver, static assets and the preserved QR landing pages untouched.
+    if(!url.pathname.endsWith("/")&&!/\.[^/]+$/.test(url.pathname)&&routeForWorker(normalized)){
+      return addSecurityHeaders(
+        Response.redirect(new URL(normalized+"/"+url.search,url.origin),301),
+        request
+      );
+    }
+
     if(routeForWorker(normalized)){
       try{
         const {active,translations}=await loadSiteData(env,url.origin);

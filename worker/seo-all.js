@@ -37,8 +37,59 @@ const FAVICON_TOOL_SEO = {
 
 export const SEO_MAP = {
   ...CORE_SEO_MAP,
-  version: "2026-12-23",
+  version: "2026-12-24",
   directories: { ...(CORE_SEO_MAP.directories||{}), ...MULTILINGUAL_SEO.directories },
   categories: mergeLocaleEntries(CORE_SEO_MAP.categories,REVIVED_SEO_MAP.categories,MULTILINGUAL_SEO.categories),
   tools: mergeLocaleEntries(CORE_SEO_MAP.tools,REVIVED_SEO_MAP.tools,MULTILINGUAL_SEO.tools,FAVICON_TOOL_SEO)
 };
+
+const localeDescriptionSuffix = {
+  en: " Use this tool in your browser and review the result before downloading.",
+  pt: " Utiliza a ferramenta no navegador e verifica o resultado antes de descarregar.",
+  es: " Utiliza esta herramienta en el navegador y revisa el resultado antes de descargar.",
+  fr: " Utilisez cet outil dans votre navigateur et vérifiez le résultat avant le téléchargement.",
+  de: " Nutze das Tool im Browser und prüfe das Ergebnis vor dem Download."
+};
+
+function trimAtWord(value, limit) {
+  const text = String(value || "").trim();
+  if (text.length <= limit) return text;
+  const slice = text.slice(0, limit);
+  const boundary = slice.lastIndexOf(" ");
+  return (slice.slice(0, boundary > 0 ? boundary : limit).replace(/[.,;:!?-]+$/, "").trim()) + ".";
+}
+
+function normalizeMetadata(entry, locale) {
+  if (!entry) return;
+  const suffix = " | Nexauren";
+  let title = String(entry.title || "").trim();
+  title = title.replace(/\s*\|\s*Nexauren$/i, "").trim();
+  const titleMax = 60 - suffix.length;
+  if (title.length > titleMax) title = trimAtWord(title, titleMax);
+  entry.title = title + suffix;
+
+  const originalDescription = String(entry.description || "").trim();
+  let description = originalDescription;
+  if (description.length < 70) {
+    description = (description + localeDescriptionSuffix[locale]).trim();
+  }
+  if (description.length > 160) {
+    description = trimAtWord(description, 160);
+  }
+  entry.description = description;
+  if (!entry.intro || entry.intro === originalDescription) entry.intro = description;
+}
+
+for (const [toolId, tool] of Object.entries(SEO_MAP.tools)) {
+  for (const locale of ["en", "pt", "es", "fr", "de"]) {
+    normalizeMetadata(tool?.[locale], locale);
+  }
+}
+for (const [categoryId, category] of Object.entries(SEO_MAP.categories)) {
+  for (const locale of ["en", "pt", "es", "fr", "de"]) {
+    normalizeMetadata(category?.[locale], locale);
+  }
+}
+for (const [locale, directory] of Object.entries(SEO_MAP.directories || {})) {
+  normalizeMetadata(directory, locale);
+}
