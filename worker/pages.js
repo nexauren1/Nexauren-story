@@ -162,18 +162,18 @@ function toolCard(tool,lang){
 function directory(lang){
  const pt=lang!=="en",locale=lang,route=prefix(lang)+"/tools/";
  const titleByLocale={
-  en:tools.length+" Free Online Tools for Everyday Tasks | Nexauren",
-  pt:tools.length+" Ferramentas Online Grátis para Tarefas do Dia a Dia | Nexauren",
-  es:tools.length+" herramientas online gratis para tus tareas | Nexauren",
-  fr:tools.length+" outils en ligne gratuits pour vos tâches | Nexauren",
-  de:tools.length+" kostenlose Online-Tools für den Alltag | Nexauren"
+  en:tools.length+" Free Online Tools | Nexauren",
+  pt:tools.length+" Ferramentas Online Grátis | Nexauren",
+  es:tools.length+" herramientas online gratis | Nexauren",
+  fr:tools.length+" outils en ligne gratuits | Nexauren",
+  de:tools.length+" kostenlose Online-Tools | Nexauren"
  };
  const descByLocale={
-  en:"Find the right free online tool for images, PDF, QR codes, audio, text, coding, colors, dates and calculations. Search by task or browse clear categories.",
-  pt:"Encontra a ferramenta online grátis certa para imagens, PDF, códigos QR, áudio, texto, programação, cores, datas e cálculos. Pesquisa por tarefa ou explora categorias.",
-  es:"Encuentra herramientas online gratuitas para imágenes, PDF, códigos QR, audio, texto, programación, colores, fechas y cálculos. Busca por tarea o explora las categorías.",
-  fr:"Trouvez des outils en ligne gratuits pour les images, PDF, codes QR, audio, texte, programmation, couleurs, dates et calculs. Recherchez une tâche ou parcourez les catégories.",
-  de:"Finde kostenlose Online-Tools für Bilder, PDF, QR-Codes, Audio, Text, Entwicklung, Farben, Datumsangaben und Berechnungen. Suche nach Aufgabe oder Kategorie."
+  en:"Use "+tools.length+" free browser tools for QR codes, PDF files, images, audio, text, coding and calculations. Search by task or browse a category.",
+  pt:"Explora "+tools.length+" ferramentas grátis para QR Code, PDF, imagens, áudio, texto, programação e cálculos. Pesquisa por tarefa ou escolhe uma categoria.",
+  es:"Usa "+tools.length+" herramientas gratuitas para QR, PDF, imágenes, audio, texto, programación y cálculos. Busca por tarea o explora las categorías.",
+  fr:"Utilisez "+tools.length+" outils gratuits pour PDF, images, QR codes, audio, texte, développement et calculs. Recherchez une tâche ou parcourez les catégories.",
+  de:"Nutze "+tools.length+" kostenlose Tools für PDF, Bilder, QR-Codes, Audio, Text, Entwicklung und Berechnungen. Suche nach einer Aufgabe oder Kategorie."
  };
  const labels=pt
   ?{eyebrow:"NEXAUREN / CATÁLOGO DE FERRAMENTAS",h1:"Encontra a ferramenta certa.",sub:"Sem perder tempo.",intro:"Pesquisa pelo que precisas de fazer ou escolhe uma categoria. Cada ferramenta tem uma página própria e funciona directamente no navegador.",placeholder:"O que precisas de fazer? Ex.: comprimir PDF, criar QR Code…",all:"Todas as ferramentas",popular:"FERRAMENTAS POPULARES",popularTitle:"Começa pelas ferramentas essenciais",popularDesc:"Atalhos para as tarefas mais procuradas.",categories:"EXPLORAR POR CATEGORIA",categoriesTitle:"Escolhe uma área",categoriesDesc:"Abre uma categoria para veres apenas as ferramentas dessa área.",allTitle:"Todas as ferramentas",allDesc:"Organizadas por categoria para encontrares o que precisas.",empty:"Não encontrámos ferramentas para esta pesquisa.",clear:"Limpar pesquisa",count:"ferramentas",open:"Abrir ferramenta",showAll:"Ver categoria completa",noInstall:"Sem instalação",browser:"No navegador",local:"Processamento no dispositivo",search:"Pesquisar ferramentas"}

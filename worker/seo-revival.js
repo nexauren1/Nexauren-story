@@ -111,11 +111,11 @@ const keywordData = {
   ],
   "pdf-remove-pages": [
     [
-      "remove pages from PDF online",
+      "PDF page remover online",
       [
+        "remove pages from PDF online",
         "delete PDF pages",
-        "remove selected PDF pages",
-        "PDF page remover"
+        "remove selected PDF pages"
       ]
     ],
     [
@@ -1062,13 +1062,25 @@ for (const [id, locales] of Object.entries(keywordData)) {
     if (!Array.isArray(entry)) throw new Error("Missing " + key + " keyword entry for " + id);
     const [primary, secondary] = entry;
     const h1 = titleCase(primary);
+    const originalDescription = String(description || "").trim();
+    const suffix = key === "en"
+      ? " Use it in your browser, enter the data and review the result before continuing."
+      : " Utiliza a ferramenta no navegador, introduz os dados e confirma o resultado antes de continuar.";
+    const metaDescription = originalDescription.length < 70
+      ? originalDescription + suffix
+      : originalDescription;
+    const titleBase = h1.replace(/\s+(?:online\s+(?:free|gratis|grátis)|online|free|gratis|grátis)$/i, "").trim() || h1;
+    const titleLimit = 49;
+    const conciseTitle = titleBase.length > titleLimit
+      ? titleBase.slice(0, titleLimit + 1).replace(/\s+\S*$/, "").trim()
+      : titleBase;
     return {
       primary,
       secondary,
-      title: h1 + " | Nexauren",
+      title: conciseTitle + " | Nexauren",
       h1,
-      description,
-      intro: description
+      description: metaDescription,
+      intro: metaDescription
     };
   };
   tools[id] = {

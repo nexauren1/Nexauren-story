@@ -46,6 +46,10 @@ for(const tool of active.tools){
   const item=mapped?.[locale];
   if(!item?.primary||!Array.isArray(item.secondary)||item.secondary.length<2||!item.title||!item.h1||!item.description)fail("Incomplete "+locale+" SEO for "+tool.id);
   if(item?.title?.length>75||item?.description?.length>160)fail("SEO metadata too long for "+tool.id+" ("+locale+").");
+  if(["qr-code-scanner","qr-code-generator","image-compressor","pdf-remove-pages","date-difference"].includes(tool.id)){
+   if(item?.title?.length>60)fail("Priority SEO title exceeds 60 characters: "+tool.id+" ("+locale+").");
+   if(item?.description?.length<70)fail("Priority SEO description is shorter than 70 characters: "+tool.id+" ("+locale+").");
+  }
  }
 }
 for(const category of active.categories){
@@ -95,6 +99,9 @@ for(const token of ["node_modules","codecs","jszip.min.js","wasm-feature-detect"
 if(build.includes("83 free online tools")||build.includes("83 ferramentas online grátis"))fail("Build script still contains the former catalogue size.");
 if(!build.includes('["tools","pt/tools"]'))fail("Build must remove the legacy static tool pages so the Worker owns all routes.");
 const worker=await read("worker.js");
+if(!worker.includes('Response.redirect(new URL(normalized+"/"+url.search,url.origin),301)'))fail("Worker must permanently redirect generated page URLs to their trailing-slash canonical.");
+if(!worker.includes('!url.pathname.endsWith("/")')||!worker.includes("routeForWorker(normalized)"))fail("Canonical redirect must only run for generated page routes.");
+
 if(wrangler.routes.some(route=>route.pattern==="nexaurenstory.com"))fail("The apex domain must stay on the Nexauren Central Hub Worker, not Tools.");
 if(worker.includes('if(url.hostname.toLowerCase()==="nexaurenstory.com")'))fail("Tools Worker must not redirect the apex domain to Tools.");
 if(!worker.includes('const STATIC_TOOL_PAGES = new Set(["dynamic-qr-code-generator-free"]); '.trim()))fail("The Worker does not preserve the dynamic QR static landing page.");
