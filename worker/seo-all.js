@@ -63,7 +63,7 @@ function normalizeMetadata(entry, locale) {
   if (!entry) return;
   const suffix = " | Nexauren";
   let title = String(entry.title || "").trim();
-  title = title.replace(/\\s*\\|\\s*Nexauren$/i, "").trim();
+  title = title.replace(/\s*\|\s*Nexauren$/i, "").trim();
   const titleMax = 60 - suffix.length;
   if (title.length > titleMax) title = trimAtWord(title, titleMax);
   entry.title = title + suffix;

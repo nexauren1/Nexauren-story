@@ -47,6 +47,7 @@ for(const tool of active.tools){
   if(!item?.primary||!Array.isArray(item.secondary)||item.secondary.length<2||!item.title||!item.h1||!item.description)fail("Incomplete "+locale+" SEO for "+tool.id);
   if(item?.title?.length>60)fail("SEO title exceeds 60 characters: "+tool.id+" ("+locale+").");
   if(item?.description?.length<70||item?.description?.length>160)fail("SEO description must be 70–160 characters: "+tool.id+" ("+locale+").");
+  if((item?.title?.match(/\s\| Nexauren/g)||[]).length!==1)fail("SEO title must contain one Nexauren suffix: "+tool.id+" ("+locale+").");
  }
 }
 for(const category of active.categories){
