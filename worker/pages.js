@@ -501,10 +501,22 @@ function toolPage(tool,lang){
   "hex-to-rgb":"Convert HEX to RGB","rgb-to-hex":"Convert RGB to HEX","contrast-checker":"Check colour contrast","complementary-color":"Generate complementary colour","analogous-palette":"Create analogous palette","gradient-css":"Generate CSS gradient","color-mixer":"Mix colours","random-color":"Generate random colour","alpha-color":"Convert HEX with alpha","text-color-picker":"Choose accessible text colour",
   "date-difference":"Calculate date difference","date-add-days":"Add days to date","date-subtract-days":"Subtract days from date","date-to-iso":"Convert date to ISO","unix-time":"Generate Unix timestamp","age-calculator":"Calculate age","weekday-finder":"Find weekday","days-in-month":"Count days in month","iso-week":"Calculate ISO week","time-converter":"Convert time format"
  }[id]||(["pdf","image","audio"].includes(kind)?"Process file":"Run tool"));
- const labels=pt?{
-  home:"Início",tools:"Ferramentas",workspace:"Passo 1 · Adiciona os dados",input:"Texto ou dados de entrada",drop:"Escolher ou arrastar ficheiros",run:runLabel,result:"Resultado",copy:"Copiar resultado",reset:"Limpar",download:"Descarregar",ready:"Pronto",local:"Processamento no dispositivo",help:"Os ficheiros são processados localmente no teu navegador.",empty:"O resultado aparecerá aqui depois do processamento."
- }:{
-  home:"Home",tools:"Tools",workspace:"Step 1 · Add your input",input:"Input text or data",drop:"Choose or drop files",run:runLabel,result:"Your result",copy:"Copy result",reset:"Clear",download:"Download",ready:"Ready",local:"On-device processing",help:"Files are processed locally in your browser.",empty:"Your result will appear here after processing."
+ const displayRunLabel=lang==="pt"?runLabel:uiText(lang,"Run tool","Executar ferramenta");
+ const labels={
+  home:uiText(lang,"Home","Início"),
+  tools:uiText(lang,"Tools","Ferramentas"),
+  workspace:uiText(lang,"Step 1 · Add your input","Passo 1 · Adiciona os dados"),
+  input:uiText(lang,"Input text or data","Texto ou dados de entrada"),
+  drop:uiText(lang,"Choose or drop files","Escolher ou arrastar ficheiros"),
+  run:displayRunLabel,
+  result:uiText(lang,"Your result","Resultado"),
+  copy:uiText(lang,"Copy result","Copiar resultado"),
+  reset:uiText(lang,"Clear","Limpar"),
+  download:uiText(lang,"Download","Descarregar"),
+  ready:uiText(lang,"Ready","Pronto"),
+  local:uiText(lang,"On-device processing","Processamento no dispositivo"),
+  help:uiText(lang,"Files are processed locally in your browser.","Os ficheiros são processados localmente no teu navegador."),
+  empty:uiText(lang,"Your result will appear here after processing.","O resultado aparecerá aqui depois do processamento.")
  };
  const input=fileTool
   ?'<label class="studio-dropzone"><input data-file type="file" accept="'+fileAccept+'" '+(multi?"multiple":"")+'><span class="drop-icon">'+iconMarkup(kind,id)+'</span><b data-file-name>'+labels.drop+'</b><small>'+(multi?uiText(lang,"You can select multiple files.","Podes seleccionar vários ficheiros."):kind==="image"?uiText(lang,"JPG, PNG, WebP, AVIF, HEIC/HEIF, GIF and BMP. Files stay on your device.","JPG, PNG, WebP, AVIF, HEIC/HEIF, GIF e BMP. Os ficheiros permanecem no teu dispositivo."):labels.help)+'</small><span class="drop-action">'+uiText(lang,"Choose file","Escolher ficheiro")+'</span></label>'
