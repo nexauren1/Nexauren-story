@@ -613,7 +613,16 @@ function toolPage(tool,lang){
    dates:["Datum oder Uhrzeit eingeben","Berechnung auswählen","Ergebnis prüfen"]
   }
  };
- const capabilityLabels=(capabilitySteps[lang]||capabilitySteps.en)[kind]||((capabilitySteps[lang]||capabilitySteps.en).text);
+ const scannerCapabilitySteps={
+  en:["Choose the camera or upload an image","Scan the QR code","Review, copy or open the result"],
+  pt:["Escolhe a câmara ou adiciona uma imagem","Lê o QR Code","Revê, copia ou abre o resultado"],
+  es:["Elige la cámara o sube una imagen","Escanea el código QR","Revisa, copia o abre el resultado"],
+  fr:["Choisissez la caméra ou importez une image","Scannez le code QR","Vérifiez, copiez ou ouvrez le résultat"],
+  de:["Kamera wählen oder ein Bild hochladen","QR-Code scannen","Ergebnis prüfen, kopieren oder öffnen"]
+ };
+ const capabilityLabels=tool.id==="qr-code-scanner"
+  ?(scannerCapabilitySteps[lang]||scannerCapabilitySteps.en)
+  :(capabilitySteps[lang]||capabilitySteps.en)[kind]||((capabilitySteps[lang]||capabilitySteps.en).text);
  const capabilityStrip='<div class="studio-capability-strip" aria-label="'+(pt?"Etapas desta ferramenta":"Tool workflow")+'">'+capabilityLabels.map((label,index)=>'<div><b>0'+(index+1)+'</b><span>'+esc(label)+'</span></div>').join("")+'</div>';
  const faqMarkup='<section class="tool-faq"><span class="studio-kicker">'+(pt?"DÚVIDAS FREQUENTES":"FREQUENT QUESTIONS")+'</span><h2>'+(pt?"Perguntas sobre esta ferramenta":"Questions about this tool")+'</h2>'+faqItems.map(item=>'<details><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>').join("")+'</section>';
  const faqSchema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqItems.map(item=>({"@type":"Question","name":item[0],"acceptedAnswer":{"@type":"Answer","text":item[1]}}))};
