@@ -198,9 +198,9 @@ for(const locale of ["en","pt","es","fr","de"]){
  if(!directory.includes(expectedHeading))fail("Directory heading is not localized in "+locale+".");
 }
 const resultPanelTranslations={
- es:["Paso 1 · Añade tus datos","Texto o datos de entrada","● Procesamiento en el dispositivo","Tu resultado","Listo","Copiar resultado","Limpiar","Descargar"],
- fr:["Étape 1 · Ajoutez vos données","Texte ou données d’entrée","● Traitement sur l’appareil","Votre résultat","Prêt","Copier le résultat","Effacer","Télécharger"],
- de:["Schritt 1 · Eingaben hinzufügen","Eingabetext oder Daten","● Verarbeitung auf dem Gerät","Dein Ergebnis","Bereit","Ergebnis kopieren","Leeren","Herunterladen"]
+ es:["● Procesamiento en el dispositivo","Tu resultado","Listo","Copiar resultado","Limpiar","Descargar"],
+ fr:["● Traitement sur l’appareil","Votre résultat","Prêt","Copier le résultat","Effacer","Télécharger"],
+ de:["● Verarbeitung auf dem Gerät","Dein Ergebnis","Bereit","Ergebnis kopieren","Leeren","Herunterladen"]
 };
 for(const locale of ["es","fr","de"]){
  const scanner=renderSitePage(localePrefixes[locale]+"/tools/qr-code-scanner",locale,active,translations);
