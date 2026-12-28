@@ -84,7 +84,7 @@ function networkLinks(lang){
   ["https://artist.nexaurenstory.com/","Nexauren Artist"],
   ["https://discover.nexaurenstory.com/",pt?"Discover (em pausa)":"Discover (paused)"],
   ["https://marketplace.nexaurenstory.com/","Marketplace"],
-  ["https://en.nexaurenstory.com/",pt?"Blog em Inglês":"English Blog"],
+  ["https://www.nexaurenstory.com/",pt?"Blog em Inglês":"English Blog"],
   ["https://pt.nexaurenstory.com/",pt?"Blog em Português":"Portuguese Blog"]
  ];
  return items.map(([href,label])=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join("");
@@ -94,15 +94,15 @@ function header(lang,current,alternate){
  const words=pt
   ?{home:"Início",tools:"Ferramentas",about:"Sobre",contact:"Contacto",news:"Blog",network:"Ecossistema Nexauren",language:"Idioma do site",skip:"Saltar para o conteúdo",menu:"Abrir menu"}
   :{home:"Home",tools:"Tools",about:"About",contact:"Contact",news:"Blog",network:"Nexauren network",language:"Website language",skip:"Skip to content",menu:"Open menu"};
- const home=homePath(lang),toolsHref=p+"/tools/",blogHref=pt?"https://pt.nexaurenstory.com/":"https://en.nexaurenstory.com/";
+ const home=homePath(lang),toolsHref=p+"/tools/",blogHref=pt?"https://pt.nexaurenstory.com/":"https://www.nexaurenstory.com/";
  const links=networkLinks(lang);
  const select='<label class="language-select-wrap"><span class="sr-only">'+words.language+'</span><select class="language-select" data-language-switch aria-label="'+words.language+'" data-current-language="'+lang+'">'+
   [["en","English"],["pt","Português"],["es","Español"],["fr","Français"],["de","Deutsch"]].map(([code,label])=>'<option value="'+code+'"'+(code===lang?" selected":"")+'>'+label+'</option>').join("")+'</select></label>';
  return '<a class="skip-link" href="#main">'+words.skip+'</a><div class="site-shell"><header class="site-header"><a class="brand" href="'+home+'"><img src="/nexauren-symbol.svg" alt=""><span>Nexauren</span></a><nav class="desktop-nav"><a href="'+home+'" '+(current==="home"?'aria-current="page"':"")+'>'+words.home+'</a><a href="'+toolsHref+'" '+(current==="tools"?'aria-current="page"':"")+'>'+words.tools+'</a><a href="'+blogHref+'" rel="noopener noreferrer">'+words.news+'</a><details class="nx-network-menu"><summary>'+words.network+' ▾</summary><div class="nx-network-panel">'+links+'</div></details><a href="'+p+'/about/">'+words.about+'</a><a href="'+p+'/contact/">'+words.contact+'</a></nav><div class="header-actions">'+select+'<button class="menu-toggle" data-menu-toggle type="button" aria-expanded="false" aria-label="'+words.menu+'"><span></span><span></span><span></span></button></div></header><nav class="mobile-nav" data-mobile-menu><a href="'+home+'">'+words.home+'</a><a href="'+toolsHref+'">'+words.tools+'</a><a href="'+blogHref+'" rel="noopener noreferrer">'+words.news+'</a><div class="nx-mobile-network-title">'+words.network+'</div>'+links+'<a href="'+p+'/about/">'+words.about+'</a><a href="'+p+'/contact/">'+words.contact+'</a>'+select+'</nav>';
 }
 function footer(lang){
- const pt=lang!=="en",p=prefix(lang),blogHref=pt?"https://pt.nexaurenstory.com/":"https://en.nexaurenstory.com/";
- return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Ferramentas digitais úteis, sem complicar.":"Useful digital tools, without the clutter.")+'</span></div></div><nav><a href="'+p+'/tools/">'+(pt?"Ferramentas":"Tools")+'</a><a href="'+blogHref+'" rel="noopener noreferrer">'+(pt?"Blog":"Blog")+'</a><a href="https://nexaurenstory.com/" rel="noopener noreferrer">'+(pt?"Hub Nexauren":"Nexauren Hub")+'</a><a href="https://business.nexaurenstory.com/" rel="noopener noreferrer">Business Studio</a><a href="https://artist.nexaurenstory.com/" rel="noopener noreferrer">Nexauren Artist</a><a href="https://marketplace.nexaurenstory.com/" rel="noopener noreferrer">Marketplace</a><a href="https://en.nexaurenstory.com/" rel="noopener noreferrer">Blog EN</a><a href="https://pt.nexaurenstory.com/" rel="noopener noreferrer">Blog PT</a><a href="'+p+'/about/">'+(pt?"Sobre":"About")+'</a><a href="'+p+'/contact/">'+(pt?"Contacto":"Contact")+'</a><a href="'+p+'/faq/">FAQ</a><a href="'+p+'/privacy/">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+p+'/terms/">'+(pt?"Termos":"Terms")+'</a></nav><div class="tools-cafe-partner" style="display:flex;justify-content:center;align-items:center;margin:18px 0 0;"><a href="https://tools.cafe" target="_blank" rel="noopener"><img src="https://tools.cafe/b/dark.svg" alt="Featured on tools.cafe" width="256" height="80" style="display:block;max-width:100%;height:auto;"></a></div><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script><script src="/analytics-consent.js" defer></script></body></html>';
+ const pt=lang!=="en",p=prefix(lang),blogHref=pt?"https://pt.nexaurenstory.com/":"https://www.nexaurenstory.com/";
+ return '<footer class="site-footer"><div class="footer-brand"><img src="/nexauren-symbol.svg" alt=""><div><b>Nexauren</b><span>'+(pt?"Ferramentas digitais úteis, sem complicar.":"Useful digital tools, without the clutter.")+'</span></div></div><nav><a href="'+p+'/tools/">'+(pt?"Ferramentas":"Tools")+'</a><a href="'+blogHref+'" rel="noopener noreferrer">'+(pt?"Blog":"Blog")+'</a><a href="https://nexaurenstory.com/" rel="noopener noreferrer">'+(pt?"Hub Nexauren":"Nexauren Hub")+'</a><a href="https://business.nexaurenstory.com/" rel="noopener noreferrer">Business Studio</a><a href="https://artist.nexaurenstory.com/" rel="noopener noreferrer">Nexauren Artist</a><a href="https://marketplace.nexaurenstory.com/" rel="noopener noreferrer">Marketplace</a><a href="https://www.nexaurenstory.com/" rel="noopener noreferrer">Blog EN</a><a href="https://pt.nexaurenstory.com/" rel="noopener noreferrer">Blog PT</a><a href="'+p+'/about/">'+(pt?"Sobre":"About")+'</a><a href="'+p+'/contact/">'+(pt?"Contacto":"Contact")+'</a><a href="'+p+'/faq/">FAQ</a><a href="'+p+'/privacy/">'+(pt?"Privacidade":"Privacy")+'</a><a href="'+p+'/terms/">'+(pt?"Termos":"Terms")+'</a></nav><div class="tools-cafe-partner" style="display:flex;justify-content:center;align-items:center;margin:18px 0 0;"><a href="https://tools.cafe" target="_blank" rel="noopener"><img src="https://tools.cafe/b/dark.svg" alt="Featured on tools.cafe" width="256" height="80" style="display:block;max-width:100%;height:auto;"></a></div><small>© 2026 Nexauren. '+(pt?"Todos os direitos reservados.":"All rights reserved.")+'</small></footer></div><script src="/site-static.js" defer></script><script src="/analytics-consent.js" defer></script></body></html>';
 }
 function localized(source,lang){return lang==="en"?(english(source)):lang==="pt"?source:(dictionaries[lang]?.[source]||source);}
 function catName(cat,lang){return lang==="en"?(cat.name_en||english(cat.name)):localized(cat.name,lang);}
@@ -613,7 +613,16 @@ function toolPage(tool,lang){
    dates:["Datum oder Uhrzeit eingeben","Berechnung auswählen","Ergebnis prüfen"]
   }
  };
- const capabilityLabels=(capabilitySteps[lang]||capabilitySteps.en)[kind]||((capabilitySteps[lang]||capabilitySteps.en).text);
+ const scannerCapabilitySteps={
+  en:["Choose the camera or upload an image","Scan the QR code","Review, copy or open the result"],
+  pt:["Escolhe a câmara ou adiciona uma imagem","Lê o QR Code","Revê, copia ou abre o resultado"],
+  es:["Elige la cámara o sube una imagen","Escanea el código QR","Revisa, copia o abre el resultado"],
+  fr:["Choisissez la caméra ou importez une image","Scannez le code QR","Vérifiez, copiez ou ouvrez le résultat"],
+  de:["Kamera wählen oder ein Bild hochladen","QR-Code scannen","Ergebnis prüfen, kopieren oder öffnen"]
+ };
+ const capabilityLabels=tool.id==="qr-code-scanner"
+  ?(scannerCapabilitySteps[lang]||scannerCapabilitySteps.en)
+  :(capabilitySteps[lang]||capabilitySteps.en)[kind]||((capabilitySteps[lang]||capabilitySteps.en).text);
  const capabilityStrip='<div class="studio-capability-strip" aria-label="'+(pt?"Etapas desta ferramenta":"Tool workflow")+'">'+capabilityLabels.map((label,index)=>'<div><b>0'+(index+1)+'</b><span>'+esc(label)+'</span></div>').join("")+'</div>';
  const faqMarkup='<section class="tool-faq"><span class="studio-kicker">'+(pt?"DÚVIDAS FREQUENTES":"FREQUENT QUESTIONS")+'</span><h2>'+(pt?"Perguntas sobre esta ferramenta":"Questions about this tool")+'</h2>'+faqItems.map(item=>'<details><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>').join("")+'</section>';
  const faqSchema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqItems.map(item=>({"@type":"Question","name":item[0],"acceptedAnswer":{"@type":"Answer","text":item[1]}}))};
