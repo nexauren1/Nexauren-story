@@ -179,5 +179,23 @@ for(const locale of ["en","pt","es","fr","de"]){
  const html=renderSitePage(path,locale,active,translations);
  if(!html||!html.includes("<!doctype html>"))fail("Public page did not render: "+path);
 }
+const scannerInstructions={
+ en:["Choose the camera or upload an image","Scan the QR code","Review, copy or open the result"],
+ pt:["Escolhe a câmara ou adiciona uma imagem","Lê o QR Code","Revê, copia ou abre o resultado"],
+ es:["Elige la cámara o sube una imagen","Escanea el código QR","Revisa, copia o abre el resultado"],
+ fr:["Choisissez la caméra ou importez une image","Scannez le code QR","Vérifiez, copiez ou ouvrez le résultat"],
+ de:["Kamera wählen oder ein Bild hochladen","QR-Code scannen","Ergebnis prüfen, kopieren oder öffnen"]
+};
+for(const locale of ["en","pt","es","fr","de"]){
+ const scanner=renderSitePage(localePrefixes[locale]+"/tools/qr-code-scanner",locale,active,translations);
+ const expectedLanguage=locale==="pt"?"pt-PT":locale;
+ for(const phrase of scannerInstructions[locale])if(!scanner.includes(phrase))fail("QR scanner instructions are not localized correctly in "+locale+".");
+ if(!scanner.includes('"inLanguage":"'+expectedLanguage+'"'))fail("HowTo schema has an incorrect inLanguage value for "+locale+".");
+ if(scanner.includes("Choose a file or complete the required fields.")||scanner.includes("Selecciona o ficheiro ou preenche os campos necessários."))fail("Generic HowTo steps remain on the QR scanner ("+locale+").");
+ if(locale!=="pt"&&(scanner.includes("OS TEUS DADOS")||scanner.includes("Configura a ferramenta")||scanner.includes("Como utilizar:")))fail("Portuguese interface text leaked into the "+locale+" QR scanner page.");
+ const directory=renderSitePage(localePrefixes[locale]+"/tools",locale,active,translations);
+ const expectedHeading=locale==="pt"?"Encontra a ferramenta certa.":locale==="en"?"Find the right tool.":translations[locale]?.["Find the right tool."]||"Find the right tool.";
+ if(!directory.includes(expectedHeading))fail("Directory heading is not localized in "+locale+".");
+}
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
 console.log("Source checks passed: 107 tools, 11 categories, five-language SEO, dictionaries, routes and browser engines.");
