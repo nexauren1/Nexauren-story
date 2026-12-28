@@ -1203,5 +1203,16 @@
   "YOUR INPUT": "TUS DATOS",
   "Set up the tool": "Configura la herramienta",
   "YOUR RESULT": "TU RESULTADO",
-  "Local privacy": "Privacidad local"
+  "Local privacy": "Privacidad local",
+  "Step 1 · Add your input": "Paso 1 · Añade tus datos",
+  "Input text or data": "Texto o datos de entrada",
+  "Choose or drop files": "Selecciona o arrastra archivos",
+  "Your result": "Tu resultado",
+  "Copy result": "Copiar resultado",
+  "Clear": "Limpiar",
+  "Download": "Descargar",
+  "Ready": "Listo",
+  "Files are processed locally in your browser.": "Los archivos se procesan localmente en tu navegador.",
+  "Your result will appear here after processing.": "Tu resultado aparecerá aquí después del procesamiento.",
+  "Run tool": "Ejecutar herramienta"
 }

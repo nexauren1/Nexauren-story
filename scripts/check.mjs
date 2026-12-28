@@ -197,5 +197,15 @@ for(const locale of ["en","pt","es","fr","de"]){
  const expectedHeading=locale==="pt"?"Encontra a ferramenta certa.":locale==="en"?"Find the right tool.":translations[locale]?.["Find the right tool."]||"Find the right tool.";
  if(!directory.includes(expectedHeading))fail("Directory heading is not localized in "+locale+".");
 }
+const resultPanelTranslations={
+ es:["● Procesamiento en el dispositivo","Tu resultado","Listo","Copiar resultado","Limpiar","Descargar"],
+ fr:["● Traitement sur l’appareil","Votre résultat","Prêt","Copier le résultat","Effacer","Télécharger"],
+ de:["● Verarbeitung auf dem Gerät","Dein Ergebnis","Bereit","Ergebnis kopieren","Leeren","Herunterladen"]
+};
+for(const locale of ["es","fr","de"]){
+ const scanner=renderSitePage(localePrefixes[locale]+"/tools/qr-code-scanner",locale,active,translations);
+ for(const phrase of resultPanelTranslations[locale])if(!scanner.includes(phrase))fail("Tool result panel is not fully localized in "+locale+": "+phrase);
+ for(const stale of ["● On-device processing",">Ready</span>","<h2>Your result</h2>"])if(scanner.includes(stale))fail("English result-panel text remains on the "+locale+" QR scanner page: "+stale);
+}
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
 console.log("Source checks passed: 107 tools, 11 categories, five-language SEO, dictionaries, routes and browser engines.");
